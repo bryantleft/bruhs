@@ -18,6 +18,7 @@ const core = fileURLToPath(new URL("../native/Sources/PithCore", import.meta.url
 const diskMap = ["../native-web", "../src/components"].map((dir) => fileURLToPath(new URL(dir, import.meta.url)));
 
 const RULES = [
+  { pattern: /\bBruhsSpinner\b|\bProgressView\(\)/, fix: "use a content-shaped skeleton for an unknown wait; keep progress bars for measured progress", codeOnly: true },
   { pattern: /\.accentColor\b|Color\.accentColor/, fix: "use BruhsColor.accent; the system accent changes with the user's setting" },
   { pattern: /\bColor\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray|black|white)\b/, fix: "use a BruhsColor role, or a BruhsPalette token for data colours" },
   { pattern: /\.(foregroundStyle|foregroundColor|tint|fill|background)\(\.(red|orange|yellow|green|blue|purple|pink|gray)\)/, fix: "use a BruhsColor role, or a BruhsPalette token for data colours" },

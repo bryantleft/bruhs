@@ -16,6 +16,8 @@ extension AppDelegate {
             releaseUpdates.attach(engine)
             let localTools = try await LocalToolsFixture.make(binary: disk.binary)
             defer { try? FileManager.default.removeItem(at: localTools.folder) }
+            let skeletonChecks = await checkSkeletonMotion()
+            guard skeletonChecks.values.allSatisfy({ $0 }) else { throw DiskFailure("Skeleton motion checks failed: \(skeletonChecks)") }
             var findings: [String: Double] = [:]
             var panelHeights: [String: CGFloat] = [:]
             for scale in [1.0, 1.4] {
@@ -84,6 +86,7 @@ extension AppDelegate {
                     let welcome = WelcomeView(activity: activity, glyph: statusGlyph(), open: { _ in }, close: {})
                     _ = try await captureUI(welcome, name: "welcome-\(Int(scale * 100))-\(look)", size: nil, appearance: appearance, folder: folder)
                     try await captureLocalTools(localTools, scale: scale, look: look, appearance: appearance, folder: folder)
+                    try await captureLoadingStates(localTools, scale: scale, look: look, appearance: appearance, folder: folder)
                 }
             }
             TextSize.shared.reset()
@@ -97,7 +100,7 @@ extension AppDelegate {
                       let requestedWidth = measured["requestedWidth"] as? Double, let requestedHeight = measured["requestedHeight"] as? Double else { return "invalid geometry" }
                 return width > requestedWidth + 0.5 || height > requestedHeight + 0.5 ? name : nil
             }
-            let report = try JSONSerialization.data(withJSONObject: ["settingsHeights": findings, "panelContentHeights": panelHeights, "captures": captures, "overflowingCaptures": overflowing], options: [.prettyPrinted, .sortedKeys])
+            let report = try JSONSerialization.data(withJSONObject: ["settingsHeights": findings, "panelContentHeights": panelHeights, "skeletonChecks": skeletonChecks, "captures": captures, "overflowingCaptures": overflowing], options: [.prettyPrinted, .sortedKeys])
             try report.write(to: folder.appendingPathComponent("native-layout.json"))
             guard overflowing.isEmpty else { throw DiskFailure("Native content outgrew its window: \(overflowing.joined(separator: ", ")).") }
             print("Native UI audit saved \(captures.count) captures and their actual geometry to \(folder.path). Settings heights: \(findings)")
