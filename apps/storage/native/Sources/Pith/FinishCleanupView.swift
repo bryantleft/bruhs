@@ -91,10 +91,8 @@ private struct FinishCleanupSelection: View {
             Divider().overlay(BruhsColor.hairline)
             VStack(alignment: .leading, spacing: 12) {
                 if measuring {
-                    HStack(spacing: 8) {
-                        BruhsSpinner(diameter: 14, lineWidth: 2)
-                        Text("Measuring what these items can free…").font(BruhsType.body)
-                    }
+                    BruhsSkeleton(width: 224, height: 12)
+                    Text("Measuring what these items can free…").font(BruhsType.note).foregroundStyle(BruhsColor.textSecondary)
                 } else if let measurement {
                     Text("\(bytes(measurement.bytes)) estimated reclaimable space")
                         .font(BruhsType.data).foregroundStyle(BruhsColor.text)
@@ -111,8 +109,7 @@ private struct FinishCleanupSelection: View {
                 }
                 HStack(spacing: 12) {
                     if disk.isFinishingCleanup {
-                        BruhsSpinner(diameter: 14, lineWidth: 2).accessibilityLabel("Permanently deleting reviewed items")
-                        Text("Finishing cleanup…").font(BruhsType.body)
+                        LoadingStatus(title: "Finishing cleanup…")
                     } else {
                         Button("Put Back") { disk.undos.undo(group.record) }
                             .buttonStyle(.bruhsGhost).disabled(disk.isTrashing || disk.isScanning)

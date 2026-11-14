@@ -28,7 +28,7 @@ struct ConnectionSettings: View {
             Button("Copy MCP Configuration", action: copyConfiguration)
             Button(checking ? "Checking…" : "Test Connection", action: check)
                 .help("Checks the local server without scanning. Your assistant must be configured separately.")
-            if checking { ProgressView().controlSize(.small).accessibilityLabel("Checking the local connection") }
+            if checking { LoadingStatus(title: "Checking the local connection…") }
             if let notice { Text(notice).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("mcp-connection-notice") }
             if let problem { Text(problem).foregroundStyle(BruhsColor.statusCritical).fixedSize(horizontal: false, vertical: true) }
         } header: {

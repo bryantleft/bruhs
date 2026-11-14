@@ -58,7 +58,6 @@ struct CleanupView: View {
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if model.isInspecting {
-                BruhsSpinner(diameter: 14, lineWidth: 2).accessibilityLabel("Inspecting folder")
                 Button("Cancel") { model.cancel() }.buttonStyle(.bruhsGhost)
             } else {
                 Button("Check Again") { model.inspect(model.root ?? root, binary: disk.binary) }
@@ -74,13 +73,7 @@ struct CleanupView: View {
         case .idle:
             empty("Inspection cancelled", note: "Check Again reads file names and sizes in this folder. Nothing is removed.")
         case .running:
-            VStack(spacing: 12) {
-                BruhsSpinner(diameter: 24, lineWidth: 2.5)
-                Text("Looking for cleanup opportunities…").font(BruhsType.body)
-                Text("Reading metadata only. Your files stay in place.")
-                    .font(BruhsType.note).foregroundStyle(BruhsColor.textSecondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            CleanupSkeleton()
         case .failed(let message):
             empty("Couldn’t inspect this folder", note: message)
         case .ready(let report):
@@ -141,13 +134,9 @@ struct CleanupView: View {
                         .buttonStyle(.bruhsGhost)
                         .disabled(disk.isTrashing)
                 }
-                if model.isMeasuring {
-                    BruhsSpinner(diameter: 14, lineWidth: 2).accessibilityLabel("Measuring reclaimable space")
-                } else {
-                    Button("Measure Space") { model.measure(binary: disk.binary) }
-                        .buttonStyle(.bruhsGhost)
-                        .disabled(model.selected.isEmpty || model.needsCheck || disk.isTrashing)
-                }
+                Button(model.isMeasuring ? "Measuring…" : "Measure Space") { model.measure(binary: disk.binary) }
+                    .buttonStyle(.bruhsGhost)
+                    .disabled(model.isMeasuring || model.selected.isEmpty || model.needsCheck || disk.isTrashing)
                 Button(model.preparing ? "Checking…" : "Move to Trash…") { model.prepareMove() }
                     .buttonStyle(.bruhsSoftDanger)
                     .disabled(!model.canMove || disk.isTrashing || disk.isScanning)
@@ -162,6 +151,7 @@ struct CleanupView: View {
             Text("Measure the selection to account for shared blocks and snapshots.")
                 .font(BruhsType.note).foregroundStyle(BruhsColor.textSecondary)
         case .running:
+            BruhsSkeleton(width: 168, height: 12)
             Text("Measuring what permanent deletion could free…")
                 .font(BruhsType.note).foregroundStyle(BruhsColor.textSecondary)
         case .failed(let message):

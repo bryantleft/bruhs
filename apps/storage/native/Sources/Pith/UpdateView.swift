@@ -25,7 +25,9 @@ struct UpdateView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     // A wait with no measure of its own, shown with the words it belongs to.
-                    if phase == .checking || phase.isInstalling { BruhsSpinner().padding(.top, 4) }
+                    if phase == .checking || phase.isInstalling {
+                        BruhsSkeleton(width: 180, height: 10).padding(.top, 4)
+                    }
                 }
             }
             content
@@ -190,7 +192,7 @@ private extension UpdatePhase {
     }
 }
 
-/// How far a download or its unpacking has come; a spinner while that's unknown.
+/// Keeps the same track height before and after the download or unpacking reports its progress.
 private struct UpdateProgressBar: View {
     let fraction: Double?
 
@@ -207,7 +209,11 @@ private struct UpdateProgressBar: View {
             .accessibilityLabel("Progress")
             .accessibilityValue("\(Int((fraction * 100).rounded())) percent")
         } else {
-            BruhsSpinner()
+            BruhsSkeleton(height: 6)
+                .accessibilityHidden(false)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Progress")
+                .accessibilityValue("In progress")
         }
     }
 }

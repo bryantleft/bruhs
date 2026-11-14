@@ -24,11 +24,7 @@ struct DiskView: View {
                     if let live = model.live, model.liveView != nil, !live.state.isFailed {
                         LiveMapWaiting(live: live)
                     } else if model.isScanning {
-                        VStack(spacing: 10) {
-                            BruhsSpinner(diameter: 24, lineWidth: 2.5).accessibilityLabel("Scanning")
-                            Text("Building map…").font(BruhsType.body).foregroundStyle(BruhsColor.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        DiskMapSkeleton(title: "Building map…")
                     } else {
                         DiskVolumeList(model: model)
                     }
@@ -174,8 +170,6 @@ private struct DiskControlBar: View {
                     .accessibilityLabel("Disk actions")
             }
             if model.isScanning {
-                BruhsSpinner(diameter: 14, lineWidth: 2)
-                    .accessibilityLabel("Scanning")
                 Button("Cancel") { model.cancel() }
                     .buttonStyle(.bruhsGhost)
             }
@@ -351,19 +345,7 @@ private struct LiveMapWaiting: View {
     let live: LiveMap
 
     var body: some View {
-        VStack(spacing: 10) {
-            BruhsSpinner(diameter: 24, lineWidth: 2.5).accessibilityLabel(title)
-            Text(title).font(BruhsType.label).foregroundStyle(BruhsColor.text)
-            if let detail {
-                Text(detail)
-                    .font(BruhsType.body)
-                    .foregroundStyle(BruhsColor.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 420)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        DiskMapSkeleton(title: title, detail: detail)
     }
 
     private var title: String {

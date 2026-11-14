@@ -113,13 +113,23 @@ struct DiskMaintenanceView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if model.isBusy {
-                        HStack(spacing: 8) { ProgressView().controlSize(.small); Text(progress).font(BruhsType.body) }
-                            .accessibilityElement(children: .combine)
+                        LoadingStatus(title: progress)
                     }
                     if let problem = model.problem { message(problem, symbol: "exclamationmark.triangle", tint: BruhsColor.statusWarning) }
                     if let notice = model.notice { message(notice, symbol: "info.circle", tint: BruhsColor.textSecondary) }
                     Button("Refresh") { Task { await model.load() } }.buttonStyle(.bruhsSoft).disabled(model.isBusy)
-                    if let inventory = model.inventory { snapshotSection(inventory) }
+                    if let inventory = model.inventory {
+                        snapshotSection(inventory)
+                    } else if model.work == .loading {
+                        VStack(alignment: .leading, spacing: 16) {
+                            BruhsSkeleton(width: 112, height: 13)
+                            BruhsSkeleton(height: 10)
+                            BruhsSkeleton(width: 320, height: 10)
+                            ForEach([240.0, 288, 208], id: \.self) { width in
+                                BruhsSkeleton(width: width, height: 12).padding(.vertical, 8)
+                            }
+                        }
+                    }
                     administratorSection
                 }
                 .padding(16)
