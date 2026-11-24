@@ -1,0 +1,186 @@
+# Bruhs: a complete design system
+
+**Status:** Approved by Bryant · **Updated:** 2026-11-24
+
+Make `@bruhs/theme` a complete design system and make its site, `apps/design`, the best place to look anything up in it. This document sets the whole direction. It is a programme of six projects, each designed, planned and shipped on its own. The first one starts when this is approved.
+
+## Why
+
+Bruhs has strong foundations: fruit colour scales, Monaspace type roles, fruit radii, motion tokens, the Bruh and its dither. It stops short wherever an app has needed more. Each gap below is one an app already worked around.
+
+| Gap | Evidence |
+|---|---|
+| Light mode exists only for Swift | `src/lib/semantic.ts` feeds `scripts/swift-tokens.mjs`. The web theme pins `color-scheme: dark`. Pith's disk map declares ten roles by hand in `apps/storage/native-web/styles.css` and restyles `.tooltip`, `.surface-floating` and `.menu-item` for light. |
+| Tokens have no pipeline | Four scripts regex values out of `index.css`: `src/lib/oklch.ts`, `scripts/swift-tokens.mjs`, `apps/outside/scripts/sync-brand.py` (Python, colour maths duplicated) and `apps/design/src/utils/theme-tokens.ts`. |
+| Fonts are behind | The files are Monaspace 1.101, unchanged since June 2025. They have a slant axis the theme never declares, so italics are faked. Their stylistic sets are never set or documented. |
+| No icons | The guide says "use Heroicons" and ships none. Only Pith's disk map follows it, with Heroicons Micro paths copied into `apps/storage/src/lib/kind-glyphs.ts`. The React apps use Lucide (15 icons between them), the site pastes paths in by hand, Pith's native views use SF Symbols. |
+| Floating surfaces fail the system's own contrast floors | On `longan-700`, the tone of `surface-floating`, `.popover` and `.tooltip`, secondary text is 3.15:1 and tertiary 2.44:1 against a 4.5 floor. The accent, the critical colour and the scroll thumb miss their 3:1 too. The token check only tests canvas and panel, so it passes. |
+| Thin component set | About a dozen classes. Badge, select, checkbox, radio and toggle are long utility recipes. No tabs, table, toast, alert, progress or skeleton. `apps/ai` uses sonner and cmdk instead. |
+| No long text style | The site has 33 `.bruhs-md` rules of its own. `apps/ai` styles its own markdown blocks. |
+| One keyframe | The only animation is the spinner. `apps/www` wrote its own fade. |
+| Brand assets per app | Pith (`scripts/brand.mjs`) and Outside (`scripts/render-icon.ts`) each generate their own. |
+| Native pieces trapped in Pith | `BruhsType`, `BruhsButtonStyle`, `BruhsBadge`, `BruhsSidePanel`, `BruhsScroller` and the skeletons live in `apps/storage/native/Sources/Pith/Theme/`. A second Mac app would copy them. |
+| The site is hard to look things up in | No search, no heading links, no page contents, one copy format, fixed sample text, hand-synced examples, motion previews that only play on hover, no page descriptions or social cards. |
+
+## Goals
+
+1. **Every piece exists, is documented and is used.** Each gap above closes in the package, gets a page on the site, and the apps move onto it and delete their local copy.
+2. **One source of truth.** Tokens and roles are defined once. Every other form (CSS, Swift, React Native, the site's tables) is generated and checked for drift.
+3. **Works in every app without a framework.** Classes and native HTML, plus one small optional script.
+4. **Nothing changes silently.** Dark stays the default and light is opt-in. Increased contrast follows the system setting for the people who turned it on. Dark itself changes only as a listed fix. See [Dark fixes](#dark-fixes).
+5. **The site is the best place to look anything up.** Defined under [The site](#the-site).
+
+## Not doing
+
+- A React, or any framework, component library.
+- Heavy widgets as shipped components: date picker, data grid, rich text editor. They stay recipes that name a headless library.
+- Restyling Outside. It keeps its pixel fonts, sprites and square corners and shares only colours.
+- Replacing native Mac controls. Pith's rule stands: native chrome, Bruhs content.
+- A design tool library. The generated token file is the bridge if one is wanted later.
+
+## What would make this a failure
+
+- The catalogue grows and the apps keep their local copies.
+- A dark app looks different in a way nobody listed and signed off.
+- The site becomes a showpiece that is slower to look things up in.
+- Docs drift from the package again.
+- Bruhs starts to look like every other Tailwind site.
+- A new piece breaks the system's own rules: shadows, default radii, raw values.
+
+## Constraints
+
+- **Consumers.** Eight web front ends: `design`, `www`, `domains`, `storage`, `ai` and `outside-site` here, plus `bruhs-site` (Astro) and `bruhs-web` (Leptos) in the bruhs-ai repo, which vendors a copy of `dist/bruhs.css`. Pith natively in Swift. Outside in React Native.
+- **Browser floor.** Core styling must work on Tailwind v4's own floor: Safari 16.4, Chrome 111, Firefox 128. Pith's disk map runs in the system web view of macOS 14.0, which is Safari 17.0. Newer CSS (anchor positioning, `light-dark()`, `@starting-style`) may only add polish and must fail soft.
+- **The compiled bundle keeps working.** `dist/bruhs.css` is used from a CDN path and as a vendored file.
+- **Main deploys.** Pushes to main deploy the sites and the production API, so each project lands as small commits with every affected app's `check` green.
+- **Pith is shipped.** Its Swift token check, native lint and UI audit run in CI and must stay green. Projects 1, 3, 5 and 6 each touch it. Any change to how Pith looks goes out in a Pith release.
+- **The system's own rules hold**, including the writing rules in `AGENTS.md` section 17. `AGENTS.md` stays the canonical guide.
+
+## Approach
+
+How components get their behaviour shapes everything else.
+
+| | A. CSS and native HTML | B. React components | C. Web components |
+|---|---|---|---|
+| Ships | Classes, plus one optional script for what HTML can't do | A React package on a headless library | Custom elements |
+| Works in | Every app | The three React apps | Every app, with hydration quirks |
+| Covers | Dialogs, menus, tooltips, tabs, accordions, toasts | Everything | The same as A |
+| Cost | The heaviest widgets stay recipes | Undoes the 3 November removal of React; two layers to keep in step | A heavier runtime for no extra reach |
+
+**Chosen: A.** Only three of the eight web front ends are React, and the guide already says to prefer native elements. C is only a way to package A's script.
+
+## Decisions so far
+
+| Decision | Choice | Who |
+|---|---|---|
+| Scope | Close every gap in the table | Bryant |
+| Site | The best UI and UX it can be | Bryant |
+| Behaviour | Approach A | Claude, proposed |
+| Appearance | Dark default, light opt-in, increased contrast follows the system | Claude, proposed |
+| Dark fixes | Fix what fails the contrast floors, as listed changes | Bryant, on Claude's recommendation |
+| Icon set | Phosphor: bold at 16px, regular at 20 and 24, fill for selected states | Bryant, on Claude's recommendation |
+| Own icons | Yes, a core set. See project 3 | Bryant raised it; scope proposed by Claude |
+| Site direction | Reference layout, specimen bands on foundation pages, console keys throughout | Bryant, on Claude's recommendation |
+| Order | As listed under Projects | Claude, proposed |
+
+## Dark fixes
+
+Two goals collide. Dark apps should not change, and the token check should cover every surface. Today's floating tone fails that check, so one has to give.
+
+| | Fix dark | Freeze dark |
+|---|---|---|
+| What happens | The floating tone moves to a darker step that continues the ladder from card. Menus and tooltips shift in every dark app, Pith's hover card included. | Dark stays pixel for pixel. The check carries permanent exemptions for menus and tooltips. |
+| Cost | A visible change in shipped apps and a Pith release | A system whose own check excuses its menus |
+
+**Chosen: fix.** Dark changes only where today's value fails a contrast floor, or where two near-identical values merge into one role. Each change is listed with before and after pictures and signed off in [project 1's design](2026-11-24-colour-roles-design.md). The ladder has room: `longan-800` is at lightness 0.265 and `longan-700` jumps to 0.477.
+
+## The site
+
+"Best UI and UX" means these five things are true.
+
+1. **Find anything in one keystroke.** Search covers pages, headings, tokens, classes and icons. Every heading has a link. Every page lists its contents.
+2. **Copy anything in the format you need.** A colour copies as a class, CSS variable, OKLCH, hex or Swift.
+3. **Try everything live.** Each component with its states and themes, a type tester with your own text, easing curves you can scrub, an icon browser.
+4. **Examples can't drift.** The code shown is generated from the demo itself.
+5. **Works by touch, keyboard and screen reader.** Static pages, with script only where a tool needs it.
+
+**Direction.** Three mockups were compared on 2026-11-24. They are kept beside this document, built with the real theme: [A, Reference](2026-11-24-bruhs-complete-system/site-a-reference.html), [B, Specimen](2026-11-24-bruhs-complete-system/site-b-specimen.html), [C, Console](2026-11-24-bruhs-complete-system/site-c-console.html). The four icon sets compared are in [icon-sets.html](2026-11-24-bruhs-complete-system/icon-sets.html).
+
+| Part | Taken from | Why |
+|---|---|---|
+| Layout: sidebar, page, contents | Reference | Most visits are lookups, and this scans fastest across 30 or more pages. |
+| Full-width scale bands and large Krypton titles | Specimen | They show a scale better than a thin strip. Foundation pages only, where the content is visual. Component pages stay quiet. |
+| Type to filter, arrow to a row, Enter to copy, visible key hints | Console | It costs nothing on screen and makes lookup fastest with hands on the keys. |
+
+The merged page gets its own mockup before it is built.
+
+## Projects
+
+Each project gets a short design of its own, then a plan, then the build. A project is done when its piece is in the package, has its page on the site and its section in `AGENTS.md`, is covered by the lint or token checks, has a changelog entry and version bump, and the apps that need it use it.
+
+### 1. Colour roles and light mode
+
+- Extend the roles in `semantic.ts` to cover what components need: raised surfaces, ring strengths, accent and danger states, fields, scrim.
+- Generate the roles as CSS variables for dark, light and increased contrast, with role utilities for Tailwind. Variables keep the `--role-*` names Pith already uses.
+- Move the existing component classes and document defaults (page colours, focus ring, scroll bars) onto roles.
+- One generator in the package writes the role CSS, the Swift file and a token file for other tools. It replaces Outside's Python converter and the site's regex. Pith's hand-written role block and light overrides are deleted.
+- The token check grows to cover every text and mark role on every surface it sits on, soft fills included.
+
+Done when a new Appearance page on the site shows every component class in light, dark and increased contrast with nothing unreadable, dark screenshots of the rest of the site match the ones taken before apart from the listed fixes, Pith's disk map looks the same apart from them with its own role block gone, and Outside's generated palette is byte for byte the same. The site's other pages stay dark until project 2 rebuilds them on roles.
+
+Designed in [Colour roles and light mode](2026-11-24-colour-roles-design.md).
+
+### 2. The site's new shell
+
+The layout, search, page contents and heading links, the shared copy-format control, the keyboard layer, the theme switch, examples generated from their demos, specimen bands on foundation pages, a phone layout, page descriptions and social cards, a changelog page, and plain text per page for agents. All current pages move into it and onto role utilities, with a lint rule that flags raw neutrals in an app that supports light.
+
+Done when the five statements under The site hold on every page, and a pass at widths from 320 to 1920, with touch and on throttled 3G finds nothing broken.
+
+Its design settles: the merged page (with a mockup), how search is indexed, the key map.
+
+### 3. Fonts and icons
+
+- **Fonts.** Upgrade Monaspace to the current release, checking metrics in every app. Pith picks the new files up on its next build and finds them by family name, so its font smoke test is part of this. Declare the slant axis so italics are real. Add utilities for the stylistic sets. Add a long-text style that replaces the site's and `apps/ai`'s own.
+- **Icons.** Ship Phosphor as classes, so plain HTML gets icons, and as path data, since Pith's disk map draws its file-kind glyphs on a canvas. Move the apps off Lucide, the site off pasted paths and the disk map off its copied Heroicons, updating Pith's third-party notices. Give the Mac a table from each core icon to its SF Symbol.
+- **Own icons.** Draw a Bruhs core set: the icons the apps actually use, about 30, fitted to the 16px grid. Each replaces Phosphor's icon of the same name once it holds up beside it, with no change in the apps. Draw the icons no library has: the Bruh's expressions and the nine fruits. It starts with a trial sheet of twelve. If they don't beat Phosphor next to Monaspace, the own set stops at the Bruh and the fruits.
+
+Its design settles: how icons are delivered (mask classes or a sprite), the drawing rules, the core list.
+
+### 4. Motion and components
+
+- **Motion.** Named enter and exit animations as utilities, used by the components.
+- **Recipes become classes.** Badge, select, checkbox, radio, toggle, form field, link.
+- **New.** Tabs, table, toast, alert, progress, skeleton, breadcrumb, disclosure, command palette (grown from the site's search).
+- **The optional script.** Toast queue, arrow keys in tabs and menus, palette filtering. Everything stays usable without it where HTML allows.
+
+Each component ships with its states, all three appearances, keyboard and screen reader behaviour, reduced motion and a playground. Whether `apps/ai` drops sonner and cmdk is decided here, once the replacements exist.
+
+Its design settles: the final list and each component's markup.
+
+### 5. Brand assets
+
+One generator for favicons, app icons and social cards from the Bruh's geometry and the tokens, shared by the sites and Pith. Pith's lemon-slice art stays Pith's: `scripts/brand.mjs` builds on the shared generator and stays under `check:mac`. Outside's icon comes from its pixel sprite and stays its own. A page of logo rules.
+
+Its design settles: which outputs each app needs.
+
+### 6. Mac and mobile
+
+- **Mac.** A Swift package holding the generated tokens and the reusable pieces now inside Pith, with Pith as its first user. Nothing specific to Pith moves. The native lint becomes shared.
+- **Mobile.** A documented token module for React Native. Outside keeps its pixel look.
+
+Its design settles: where the Swift package lives and how Pith links it.
+
+## Risks
+
+| Risk | Held by |
+|---|---|
+| A dark app shifts beyond the listed fixes | Screenshots of every site page before and after project 1 |
+| Pith breaks | Its CI gates run in each of the four projects that touch it |
+| New font metrics move layouts | A check of every app in project 3 before the fonts land |
+| Own icons come out worse than Phosphor | The trial sheet and the one-by-one replacement rule |
+| The programme sprawls | One project at a time, each shipped before the next is designed |
+
+## Left open
+
+- **bruhs-ai's vendored `bruhs.css`** needs refreshing by hand after each release. That repo is outside this one.
+- **How releases reach npm** stays as it is today.
