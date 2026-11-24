@@ -50,7 +50,7 @@ Each block sets `color-scheme`, so native controls and scroll bars follow.
 | `canvas` | `bg-canvas` | longan-950 | longan-50 |
 | `surface` | `bg-surface` | longan-900 | longan-100 |
 | **`surfaceCard`** | `bg-surface-card` | longan-800 | rambutan-50 |
-| **`surfaceFloating`** | `bg-surface-floating` | 88% longan-800, 12% longan-700 | rambutan-50 |
+| **`surfaceFloating`** | `bg-surface-floating` | 90% longan-800, 10% longan-700 | rambutan-50 |
 | **`surfaceModal`** | `bg-surface-modal` | longan-800 | rambutan-50 |
 | `well` | `bg-well` | longan-900 at 60% | longan-100 at 55% |
 | **`scrim`** | `bg-scrim` | longan-950 at 70% | longan-950 at 40% |
@@ -76,7 +76,7 @@ In light, every raised surface shares the lightest tone and is told apart by its
 | `statusNormal`, `statusWarning`, `statusCritical` | pandan-400, durian-400, lychee-400 | pandan-700, durian-800, lychee-700 |
 | `scrollbar`, `scrollbarHover` | longan-600, longan-500 | longan-600, longan-700 |
 
-Existing increased-contrast variants are unchanged. One is added: `fillHover` goes to 25%, which is what Pith's disk map uses for a highlighted row today. Utilities follow the role name in kebab case (`bg-accent-fill`, `text-on-accent-fill`), except text roles, which are `fg` because `text-text` reads badly.
+Existing increased-contrast variants are unchanged. One is added: `fillHover` goes to 20% in dark and 25% in light. 25% is what Pith's disk map uses for a highlighted row in light today. Utilities follow the role name in kebab case (`bg-accent-fill`, `text-on-accent-fill`), except text roles, which are `fg` because `text-text` reads badly.
 
 **Internal roles.** Twelve more exist as variables for the component classes only, with no utility: `ring` (the ink rings are mixed from), `controlRaised` (the selected segment), hover and pressed states of the accent and danger fills, the scroll thumb on raised surfaces, the dither dot and the two meter colours. Swift gets every role.
 
@@ -131,7 +131,7 @@ Approved in principle on 2026-11-24. These twelve are all of them. [Before](2026
 
 | # | Where | Today | Becomes | Contrast |
 |---|---|---|---|---|
-| 1 | Menus, popovers, tooltips | longan-700 | 88% longan-800, 12% longan-700 | Secondary text 3.15 to 6.7, tertiary 2.44 to 5.2 |
+| 1 | Menus, popovers, tooltips | longan-700 | 90% longan-800, 10% longan-700 | Secondary text 3.15 to 6.8, tertiary 2.44 to 5.3 |
 | 2 | Scroll thumb on cards, menus, dialogs | longan-600 | longan-500, hover longan-400 | 2.93 to 4.19 on a card |
 | 3 | Delete button, hovered | lychee-500 | 40% lychee-600, 60% lychee-500 | Label 4.12 to 4.76 |
 | 4 | Primary button, pressed | persimmon-600 | halfway between persimmon-500 and 600 | Label 4.22 to 5.0 |
@@ -189,9 +189,11 @@ The hex palette clips out-of-gamut channels exactly as the Python did, so the ga
   - each scroll thumb on the surfaces it sits on;
   - `text` on `controlRaised`.
 
-  Floors are 4.5 for text and 3 for marks and thumbs. Today's check covers `canvas` and `surface` only and skips anything with an alpha.
+  Floors are 4.5 for text and 3 for marks and thumbs. That is 96 checks per appearance and 384 in all. Today's check covers `canvas` and `surface` only and skips anything with an alpha.
 
-  Tertiary text is checked on resting surfaces and in fields, not on hovered or selected rows. On a selected row it falls to between 3.65 and 4.43 on raised surfaces. `AGENTS.md` gains the rule: on a row that can be hovered or selected, use secondary text at most.
+  An alpha colour is painted over its surface in gamma-encoded sRGB, as a browser does it. A mixed role mixes in OKLab, as `color-mix(in oklab)` does.
+
+  Tertiary text is checked on resting surfaces and in fields, not on hovered or selected rows. On a selected row in dark it is 4.43 on a panel, 3.92 on a card and 3.69 on a menu. `AGENTS.md` gains the rule: on a row that can be hovered or selected, use secondary text at most.
 - **Drift.** `check:theme` fails when `roles.css` or `tokens.json` differs from what the generator writes. Outside's `check` and Pith's `check:mac` do the same for their files.
 - **No palette in components.** A check fails if `components.css` or the document defaults name a palette colour.
 - **Unit tests.** `node --test` in the package for the parser, the maths and each target's output. The package has no tests today.

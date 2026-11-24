@@ -10,7 +10,7 @@ export const roles = {
   canvas: { dark: "longan-950", light: "longan-50" },
   surface: { dark: "longan-900", light: "longan-100" },
   surfaceCard: { dark: "longan-800", light: "rambutan-50" },
-  surfaceFloating: { dark: mix("longan-800", "longan-700", 0.12), light: "rambutan-50" },
+  surfaceFloating: { dark: mix("longan-800", "longan-700", 0.1), light: "rambutan-50" },
   surfaceModal: { dark: "longan-800", light: "rambutan-50" },
   well: { dark: a("longan-900", 0.6), light: a("longan-100", 0.55) },
   scrim: { dark: a("longan-950", 0.7), light: a("longan-950", 0.4) },
@@ -25,7 +25,7 @@ export const roles = {
   ring: { dark: "rambutan-100", light: "longan-950", internal: true },
   hairline: { dark: a("rambutan-100", 0.1), light: a("longan-950", 0.1), darkHighContrast: a("rambutan-100", 0.25), lightHighContrast: a("longan-950", 0.25) },
   fill: { dark: a("rambutan-100", 0.05), light: a("longan-950", 0.04) },
-  fillHover: { dark: a("rambutan-100", 0.1), light: a("longan-950", 0.1), darkHighContrast: a("rambutan-100", 0.25), lightHighContrast: a("longan-950", 0.25) },
+  fillHover: { dark: a("rambutan-100", 0.1), light: a("longan-950", 0.1), darkHighContrast: a("rambutan-100", 0.2), lightHighContrast: a("longan-950", 0.25) },
 
   // Accent
   accent: { dark: "persimmon-400", light: "persimmon-700", darkHighContrast: "persimmon-300", lightHighContrast: "persimmon-800" },
