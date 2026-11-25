@@ -278,6 +278,38 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.deepEqual(missing, []);
   });
 
+  const SITE = "https://design.bruhs.dev";
+  const meta = (markup, key) => markup.match(new RegExp(`<meta\\b[^>]*(?:name|property)="${key}"[^>]*>`))?.[0];
+
+  test("every page has a description, a canonical address and what a shared link needs", () => {
+    for (const page of pages) {
+      const markup = html(page.path);
+      const title = page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`;
+      assert.equal(decode(attribute(meta(markup, "description"), "content")), `${page.line}.`, page.path);
+      assert.equal(attribute(markup.match(/<link\b[^>]*rel="canonical"[^>]*>/)[0], "href"), `${SITE}${page.path}`, page.path);
+      assert.equal(decode(attribute(meta(markup, "og:title"), "content")), title, page.path);
+      assert.equal(decode(attribute(meta(markup, "og:description"), "content")), `${page.line}.`, page.path);
+      assert.equal(attribute(meta(markup, "og:type"), "content"), "website", page.path);
+      assert.equal(attribute(meta(markup, "og:url"), "content"), `${SITE}${page.path}`, page.path);
+      assert.equal(attribute(meta(markup, "twitter:card"), "content"), "summary_large_image", page.path);
+      const image = attribute(meta(markup, "og:image"), "content");
+      assert.ok(image.startsWith(`${SITE}/og/`), page.path);
+      assert.ok(existsSync(new URL(image.slice(SITE.length + 1), OUT)), `${page.path}: ${image} is not in the build`);
+    }
+  });
+
+  test("every card is a 1200 by 630 PNG under 150KB", () => {
+    for (const page of pages) {
+      const file = new URL(`og/${page.path === "/" ? "index" : page.path.slice(1)}.png`, OUT);
+      const bytes = readFileSync(file);
+      // A PNG opens with its signature, then the header chunk: width and height at bytes 16 and 20.
+      assert.equal(bytes.subarray(1, 4).toString("latin1"), "PNG", page.path);
+      assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1200, 630], page.path);
+      assert.ok(bytes.length < 150_000, `${page.path}: ${bytes.length} bytes`);
+      assert.ok(bytes.length > 4_000, `${page.path}: ${bytes.length} bytes is too small to hold a drawn card`);
+    }
+  });
+
   test("a demo's code is its markup", () => {
     let seen = 0;
     for (const path of MOVED) {

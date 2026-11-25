@@ -23,6 +23,9 @@ const title = page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`;
 /** This page as plain text for an agent. */
 const markdown = page.path === "/" ? "/index.md" : `${page.path}.md`;
 const version = tokenFile.version.split(".").slice(0, 2).join(".");
+const description = `${page.line}.`;
+const canonical = new URL(page.path, Astro.site).href.replace(/\/$/, page.path === "/" ? "/" : "");
+const card = new URL(`/og/${page.path === "/" ? "index" : page.path.slice(1)}.png`, Astro.site).href;
 /** A column that stays put under the header while the page scrolls, and scrolls by itself when it is taller. */
 const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-auto lg:pointer-fine:pb-14";
 ---
@@ -35,6 +38,17 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bruhs" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="alternate" type="text/markdown" href={markdown} />
     {/* Before first paint: the remembered theme and contrast, and a mark that script runs. The keys and the values
         match src/site/appearance.ts. It runs again after the router swaps a page, which resets <html>. */}

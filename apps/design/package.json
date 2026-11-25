@@ -29,5 +29,9 @@
     "shiki": "4.6.0",
     "tailwindcss": "^4.3.4",
     "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2"
   }
 }
