@@ -439,6 +439,8 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.ok(at > main.indexOf("</header>"), `${page.path}: the toolbar sits inside the page's title block`);
       assert.match(main.slice(at).match(/<div\b[^>]*>/)[0], /class="[^"]*\blg:sticky\b[^"]*\blg:top-13\b/, page.path);
     }
+    // A heading reached by a link stops under the pinned toolbar, not behind it.
+    assert.match(stylesheets(), /@media[^{]*64rem[^{]*\{body:has\(\[data-toolbar\]\) \[data-heading\]\{scroll-margin-top:calc\(var\(--spacing\) ?\* ?32\)/);
   });
 
   test("a drawing of a control is a picture, with nothing in it to press", () => {
