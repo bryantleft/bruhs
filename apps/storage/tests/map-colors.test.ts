@@ -6,6 +6,7 @@ import { CATEGORY_TOKEN, CATEGORY_VAR } from "../src/lib/format.ts";
 import {
   inkFor,
   LABEL_INKS,
+  mapAppearance,
   parseOklch,
   roleTokens,
 } from "../src/lib/map-colors.ts";
@@ -135,5 +136,32 @@ describe("the disk map page", () => {
       "utf8",
     );
     assert.match(page, /<html[^>]*\sdata-theme="system"/);
+  });
+});
+
+describe("mapAppearance", () => {
+  const system = (light: boolean, more: boolean) => ({ light, more });
+
+  test("is light only where the host follows the system", () => {
+    assert.equal(mapAppearance(true, system(true, false)).appearance, "light");
+    assert.equal(mapAppearance(true, system(false, false)).appearance, "dark");
+    // The browser storage app is dark, whatever the system says.
+    assert.equal(mapAppearance(false, system(true, false)).appearance, "dark");
+  });
+
+  test("increases contrast with the system in every host", () => {
+    // The page around the map takes bruhs's roles, which follow the setting in every app. The map must match it.
+    assert.equal(
+      mapAppearance(false, system(false, true)).increasedContrast,
+      true,
+    );
+    assert.equal(
+      mapAppearance(true, system(true, true)).increasedContrast,
+      true,
+    );
+    assert.equal(
+      mapAppearance(false, system(false, false)).increasedContrast,
+      false,
+    );
   });
 });

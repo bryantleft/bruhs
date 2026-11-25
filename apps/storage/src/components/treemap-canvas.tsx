@@ -22,6 +22,7 @@ import {
   LABEL_INKS,
   MAP_ROLES,
   type MapRole,
+  mapAppearance,
   parseOklch,
   roleTokens,
 } from "~/lib/map-colors";
@@ -252,30 +253,25 @@ function resolvePalette(
   return { role, fill, ink, folderFill, font };
 }
 
-/** The system appearance when the host follows it; otherwise bruhs's dark. */
+/** What the map draws in: the system's appearance where the host follows it, and its contrast setting everywhere. */
 function useAppearance(follow: boolean) {
-  const query = (media: string) => follow && window.matchMedia(media).matches;
-  const [light, setLight] = useState(() =>
-    query("(prefers-color-scheme: light)"),
-  );
-  const [more, setMore] = useState(() => query("(prefers-contrast: more)"));
+  const [system, setSystem] = useState(() => ({
+    light: window.matchMedia("(prefers-color-scheme: light)").matches,
+    more: window.matchMedia("(prefers-contrast: more)").matches,
+  }));
   useEffect(() => {
-    if (!follow) return;
     const scheme = window.matchMedia("(prefers-color-scheme: light)");
     const contrast = window.matchMedia("(prefers-contrast: more)");
-    const update = () => {
-      setLight(scheme.matches);
-      setMore(contrast.matches);
-    };
+    const update = () =>
+      setSystem({ light: scheme.matches, more: contrast.matches });
     scheme.addEventListener("change", update);
     contrast.addEventListener("change", update);
     return () => {
       scheme.removeEventListener("change", update);
       contrast.removeEventListener("change", update);
     };
-  }, [follow]);
-  const appearance: Appearance = light ? "light" : "dark";
-  return { appearance, increasedContrast: more };
+  }, []);
+  return mapAppearance(follow, system);
 }
 
 /** The display's pixel density, which changes when the window moves between screens. */

@@ -26,6 +26,21 @@ export type MapRole = (typeof MAP_ROLES)[number];
  */
 export const LABEL_INKS = { dark: "longan-950", light: "rambutan-50" } as const;
 
+/**
+ * The appearance the map draws in, given what the system asks for. It is light only where the host follows the
+ * system: the browser storage app is dark. Contrast increases with the system in every host, as bruhs's roles do
+ * in the page around the map.
+ */
+export function mapAppearance(
+  followSystem: boolean,
+  system: { light: boolean; more: boolean },
+): { appearance: Appearance; increasedContrast: boolean } {
+  return {
+    appearance: followSystem && system.light ? "light" : "dark",
+    increasedContrast: system.more,
+  };
+}
+
 /** The token behind each role, using the increased-contrast variant where one exists. */
 export function roleTokens(
   appearance: Appearance,
