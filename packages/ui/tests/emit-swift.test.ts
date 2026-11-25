@@ -13,3 +13,10 @@ test("emitSwift writes the palette, the roles and the scales", () => {
   assert.ok(swift.includes("    static let lychee: CGFloat = 14"));
   assert.ok(swift.includes("    static let fast: Double = 0.15"));
 });
+
+test("emitSwift writes a mixed role as a literal colour and every role once", () => {
+  const swift = emitSwift(readTheme());
+  assert.ok(swift.includes("    static let surfaceFloating = appearanceColor(dark: NSColor(displayP3Red: 0.18027, green: 0.16235, blue: 0.14368, alpha: 1), light: BruhsPalette.rambutan50)"));
+  assert.ok(swift.includes("    static let controlRaised = Color(nsColor: BruhsNSColor.controlRaised)"));
+  assert.equal(swift.match(/static let \w+ = appearanceColor\(/g)?.length, 41);
+});

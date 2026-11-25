@@ -9,6 +9,7 @@
  */
 import { semanticColors } from "../src/lib/semantic.ts";
 import { emitSwift } from "./lib/emit-swift.ts";
+import { assertRolesExist } from "./lib/roles.ts";
 import { readTheme } from "./lib/theme.ts";
 import { writeOrCheck } from "./lib/write.ts";
 
@@ -19,6 +20,7 @@ if (!output || (flag && flag !== "--check")) {
 }
 
 const theme = readTheme();
+assertRolesExist(theme);
 const check = flag === "--check";
 writeOrCheck(output, emitSwift(theme), check, `node packages/ui/scripts/swift-tokens.mjs ${output}`);
 console.log(

@@ -3,7 +3,8 @@
  * (src/lib/semantic.ts) as appearance-aware colours, and the radius and motion tokens.
  */
 import { toRgb } from "../../src/lib/oklch.ts";
-import { semanticColors, type TokenRef } from "../../src/lib/semantic.ts";
+import { type RoleValue, semanticColors } from "../../src/lib/semantic.ts";
+import { assertRolesExist, resolve } from "./roles.ts";
 import type { Theme } from "./theme.ts";
 
 const swiftName = (token: string) => token.replace(/-([a-z0-9])/g, (_, ch: string) => ch.toUpperCase());
@@ -24,15 +25,18 @@ function bezier(theme: Theme, name: string): number[] {
 }
 
 export function emitSwift(theme: Theme): string {
-  function ref(r: TokenRef): string {
-    const token = typeof r === "string" ? r : r.token;
-    if (!theme.colors.has(token)) throw new Error(`Semantic role names --color-${token}, which doesn't exist.`);
-    return typeof r === "string" ? `BruhsPalette.${swiftName(r)}` : `BruhsPalette.${swiftName(r.token)}.withAlphaComponent(${r.alpha})`;
+  assertRolesExist(theme);
+  const literal = (rgb: readonly number[]) => `NSColor(displayP3Red: ${n(rgb[0])}, green: ${n(rgb[1])}, blue: ${n(rgb[2])}, alpha: 1)`;
+
+  // A mixed role has no palette entry to name, so it is written as the colour itself.
+  function ref(r: RoleValue): string {
+    if (typeof r === "string") return `BruhsPalette.${swiftName(r)}`;
+    if ("mix" in r) return literal(toRgb(resolve(r, theme), "p3"));
+    return `BruhsPalette.${swiftName(r.token)}.withAlphaComponent(${r.alpha})`;
   }
 
   const palette = [...theme.colors].map(([name, color]) => {
-    const [r, g, b] = toRgb(color.oklch, "p3");
-    return `    static let ${swiftName(name)} = NSColor(displayP3Red: ${n(r)}, green: ${n(g)}, blue: ${n(b)}, alpha: 1)`;
+    return `    static let ${swiftName(name)} = ${literal(toRgb(color.oklch, "p3"))}`;
   });
 
   const roles = Object.entries(semanticColors).map(([role, spec]) => {
