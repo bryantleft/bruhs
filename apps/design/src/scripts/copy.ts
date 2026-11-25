@@ -12,11 +12,9 @@ function announce(message: string): void {
 }
 
 document.addEventListener("click", async (event) => {
-  const target =
-    event.target instanceof Element
-      ? event.target.closest<HTMLElement>("[data-copy]")
-      : null;
-  const text = target?.dataset.copy;
+  const target = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-copy], [data-copy-text]") : null;
+  // `data-copy-text` holds the text itself. `data-copy` does too, on the pages not yet moved.
+  const text = target?.dataset.copyText ?? target?.dataset.copy;
   if (!target || text === undefined) return;
 
   try {

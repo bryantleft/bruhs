@@ -1,278 +1,90 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import Example from "@/components/Example.astro";
+import Demo from "@/components/Demo.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
+import { checkboxes, radios, selects, toggle } from "@/recipes/forms";
+
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+const rule = "text-body text-pretty text-fg-secondary";
+const darkOnly = "This recipe is dark-only until it becomes a class.";
 ---
 
-<BaseLayout title="Forms">
-  <div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-    <section>
-      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Form controls</h1>
-      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-        Style native HTML controls with CSS. State variants handle their appearance.
-      </p>
-    </section>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Style native HTML controls with CSS. State variants handle their appearance.
+    </Fragment>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Text input</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="text-input">
+      <p class={p}>
         Add <code class="code-inline">input</code> to a text field or textarea.
         Set <code class="code-inline">aria-invalid="true"</code> to show an error.
         The focus ring stays inside the field.
       </p>
-      <Example previewClass="grid gap-6 sm:grid-cols-2" code={`<div class="flex flex-col gap-2">
-  <label for="email" class="text-label text-rambutan-200">Email</label>
+      <Demo
+        previewClass="grid gap-6 sm:grid-cols-2"
+        code={`<div class="flex flex-col gap-2">
+  <label for="email" class="text-label text-fg">Email</label>
   <input id="email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
 </div>
 <div class="flex flex-col gap-2">
-  <label for="handle" class="text-label text-rambutan-200">Handle</label>
+  <label for="handle" class="text-label text-fg">Handle</label>
   <input id="handle" name="handle" value="bruh" aria-invalid="true" aria-describedby="handle-error" class="input" />
-  <p id="handle-error" class="text-body-sm text-lychee-300">That handle is taken. Choose another.</p>
+  <p id="handle-error" class="text-body-sm text-status-critical">That handle is taken. Choose another.</p>
 </div>
 <div class="flex flex-col gap-2 sm:col-span-2">
-  <label for="bio" class="text-label text-rambutan-200">Bio</label>
+  <label for="bio" class="text-label text-fg">Bio</label>
   <textarea id="bio" name="bio" rows="3" placeholder="A short bio" class="input"></textarea>
-</div>`}>
-        <div class="flex flex-col gap-2">
-          <label for="demo-email" class="text-label text-rambutan-200">Email</label>
-          <input id="demo-email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
-        </div>
-        <div class="flex flex-col gap-2">
-          <label for="demo-handle" class="text-label text-rambutan-200">Handle</label>
-          <input id="demo-handle" name="handle" value="bruh" aria-invalid="true" aria-describedby="demo-handle-error" class="input" />
-          <p id="demo-handle-error" class="text-body-sm text-lychee-300">That handle is taken. Choose another.</p>
-        </div>
-        <div class="flex flex-col gap-2 sm:col-span-2">
-          <label for="demo-bio" class="text-label text-rambutan-200">Bio</label>
-          <textarea id="demo-bio" name="bio" rows="3" placeholder="A short bio" class="input"></textarea>
-        </div>
-      </Example>
-    </section>
+</div>`}
+      />
+    </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Segmented control</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="segmented-control">
+      <p class={p}>
         Use a segmented control to choose one of two to four views.
         Mark the active item with the ARIA state that matches its role.
         The class supports <code class="code-inline">aria-pressed</code>, <code class="code-inline">aria-selected</code> and <code class="code-inline">aria-checked</code>.
       </p>
-      <Example code={`<div class="segmented" role="group" aria-label="View">
+      <Demo
+        code={`<div class="segmented" role="group" aria-label="View">
   <button type="button" class="segmented-item" aria-pressed="true">Preview</button>
   <button type="button" class="segmented-item" aria-pressed="false">Code</button>
-</div>`}>
-        <div class="segmented" role="group" aria-label="View" data-segmented>
-          <button type="button" class="segmented-item" aria-pressed="true">Preview</button>
-          <button type="button" class="segmented-item" aria-pressed="false">Code</button>
-        </div>
-      </Example>
-    </section>
+</div>`}
+      />
+    </Section>
 
-    <script>
-      // Demo only: flip aria-pressed so the segmented control responds.
-      document.addEventListener("astro:page-load", () => {
-        for (const group of document.querySelectorAll("[data-segmented]")) {
-          group.addEventListener("click", (event) => {
-            const item = event.target instanceof Element ? event.target.closest(".segmented-item") : null;
-            if (!item) return;
-            for (const other of group.querySelectorAll(".segmented-item")) {
-              other.setAttribute("aria-pressed", String(other === item));
-            }
-          });
-        }
-      });
-    </script>
-
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Select</h2>
-      <p class="text-body-sm text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="select">
+      <p class={p}>
         Use a native <code class="code-inline">&lt;select&gt;</code> with a custom chevron.
         The wrapper carries the focus ring. Examples below show the available sizes and states.
       </p>
+      <Demo theme="dark" note={darkOnly} previewClass="flex flex-col gap-6" code={selects} />
+    </Section>
 
-      <div class="rounded-lychee inset-ring inset-ring-rambutan-100/5 bg-longan-900 p-6 flex flex-col gap-6">
-        <div class="max-w-xs flex flex-col gap-2">
-          <label for="select-default" class="text-label text-rambutan-200">Favorite fruit</label>
-          <span class="inline-grid grid-cols-[1fr_--spacing(8)] rounded-grape bg-white/5 inset-ring inset-ring-white/10 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-persimmon-400 hover:inset-ring-white/15 transition">
-            <select
-              id="select-default"
-              name="fruit-default"
-              class="col-span-full row-start-1 appearance-none bg-transparent px-3 py-2 pr-8 text-body text-rambutan-100 focus:outline-hidden"
-            >
-              <option>Lychee</option>
-              <option>Persimmon</option>
-              <option>Durian</option>
-              <option>Mangosteen</option>
-            </select>
-            <svg viewBox="0 0 8 5" width="8" height="5" fill="none" class="pointer-events-none col-start-2 row-start-1 place-self-center text-rambutan-400">
-              <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
-            </svg>
-          </span>
-        </div>
-
-        <div class="max-w-xs flex flex-col gap-2">
-          <label for="select-small" class="text-label text-rambutan-200">Small</label>
-          <span class="inline-grid grid-cols-[1fr_--spacing(7)] rounded-grape bg-white/5 inset-ring inset-ring-white/10 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-persimmon-400 hover:inset-ring-white/15 transition">
-            <select
-              id="select-small"
-              name="fruit-small"
-              class="col-span-full row-start-1 appearance-none bg-transparent px-2.5 py-1.5 pr-7 text-body-sm text-rambutan-100 focus:outline-hidden"
-            >
-              <option>Lychee</option>
-              <option>Persimmon</option>
-              <option>Durian</option>
-            </select>
-            <svg viewBox="0 0 8 5" width="8" height="5" fill="none" class="pointer-events-none col-start-2 row-start-1 place-self-center text-rambutan-500">
-              <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
-            </svg>
-          </span>
-        </div>
-
-        <div class="max-w-xs flex flex-col gap-2">
-          <label for="select-icon" class="text-label text-rambutan-200">With leading icon</label>
-          <span class="inline-grid grid-cols-[--spacing(9)_1fr_--spacing(8)] rounded-grape bg-white/5 inset-ring inset-ring-white/10 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-persimmon-400 hover:inset-ring-white/15 transition">
-            <svg viewBox="0 0 16 16" fill="currentColor" class="pointer-events-none col-start-1 row-start-1 size-4 place-self-center text-persimmon-300">
-              <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm.75 3.25a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 .22.53l2 2a.75.75 0 1 0 1.06-1.06L8.75 7.44V4.75Z" />
-            </svg>
-            <select
-              id="select-icon"
-              name="fruit-icon"
-              class="col-start-2 col-end-4 row-start-1 appearance-none bg-transparent pr-8 py-2 text-body text-rambutan-100 focus:outline-hidden"
-            >
-              <option>Lychee in season</option>
-              <option>Persimmon in season</option>
-              <option>Durian in season</option>
-            </select>
-            <svg viewBox="0 0 8 5" width="8" height="5" fill="none" class="pointer-events-none col-start-3 row-start-1 place-self-center text-rambutan-400">
-              <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
-            </svg>
-          </span>
-        </div>
-
-        <div class="max-w-xs flex flex-col gap-2">
-          <label for="select-error" class="text-label text-rambutan-200">Error</label>
-          <span class="inline-grid grid-cols-[1fr_--spacing(8)] rounded-grape bg-lychee-500/5 inset-ring inset-ring-lychee-400/40 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-lychee-400 transition">
-            <select
-              id="select-error"
-              name="fruit-error"
-              class="col-span-full row-start-1 appearance-none bg-transparent px-3 py-2 pr-8 text-body text-rambutan-100 focus:outline-hidden"
-            >
-              <option>Choose a fruit</option>
-              <option>Lychee</option>
-              <option>Persimmon</option>
-            </select>
-            <svg viewBox="0 0 8 5" width="8" height="5" fill="none" class="pointer-events-none col-start-2 row-start-1 place-self-center text-lychee-300">
-              <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
-            </svg>
-          </span>
-          <p class="text-body-sm text-lychee-300">Choose a fruit to continue.</p>
-        </div>
-
-        <div class="max-w-xs flex flex-col gap-2">
-          <label for="select-disabled" class="text-label text-rambutan-500">Disabled</label>
-          <span class="inline-grid grid-cols-[1fr_--spacing(8)] rounded-grape bg-white/[0.02] inset-ring inset-ring-white/5 opacity-60">
-            <select
-              id="select-disabled"
-              name="fruit-disabled"
-              disabled
-              class="col-span-full row-start-1 appearance-none bg-transparent px-3 py-2 pr-8 text-body text-rambutan-500 focus:outline-hidden cursor-not-allowed"
-            >
-              <option>Unavailable</option>
-            </select>
-            <svg viewBox="0 0 8 5" width="8" height="5" fill="none" class="pointer-events-none col-start-2 row-start-1 place-self-center text-rambutan-600">
-              <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
-            </svg>
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Checkbox</h2>
-      <div class="rounded-lychee inset-ring inset-ring-rambutan-100/5 bg-longan-900 p-6 flex flex-col gap-3">
-        {[
-          { id: "cb-1", label: "Default", checked: false, indeterminate: false },
-          { id: "cb-2", label: "Checked", checked: true, indeterminate: false },
-          { id: "cb-3", label: "Indeterminate", checked: false, indeterminate: true },
-          { id: "cb-4", label: "Disabled", checked: false, indeterminate: false, disabled: true },
-        ].map(({ id, label, checked, indeterminate, disabled }) => (
-          <div class="flex items-center gap-2 text-body text-rambutan-200">
-            <span class="h-lh items-center inline-flex">
-              <span class="group inline-grid size-5 sm:size-4 grid-cols-1">
-                <input
-                  id={id}
-                  name={id}
-                  type="checkbox"
-                  checked={checked}
-                  disabled={disabled}
-                  data-indeterminate={indeterminate ? "true" : undefined}
-                  class="col-start-1 row-start-1 appearance-none rounded-seed border border-white/10 bg-white/5 checked:border-persimmon-500 checked:bg-persimmon-500 indeterminate:border-persimmon-500 indeterminate:bg-persimmon-500 disabled:border-white/5 disabled:bg-white/10 disabled:checked:bg-white/10 forced-colors:appearance-auto"
-                />
-                <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-longan-950 group-has-disabled:stroke-white/25">
-                  <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
-                  <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
-                </svg>
-              </span>
-            </span>
-            <label for={id}>{label}</label>
-          </div>
-        ))}
-      </div>
-      <p class="text-body-sm text-rambutan-400 mt-3 max-w-[65ch] text-pretty">
+    <Section id="checkbox">
+      <Demo theme="dark" note={darkOnly} previewClass="flex flex-col gap-3" code={checkboxes} />
+      <p class="mt-3 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">
         Set <code class="code-inline">input.indeterminate = true</code> in JavaScript for a partial selection.
         CSS handles the appearance through <code class="code-inline">:indeterminate</code> and <code class="code-inline">group-not-has-indeterminate</code>.
       </p>
-    </section>
+    </Section>
 
-    <script is:inline>
-      document.querySelectorAll('input[type="checkbox"][data-indeterminate="true"]').forEach(el => { el.indeterminate = true; });
-    </script>
+    <Section id="radio">
+      <Demo theme="dark" note={darkOnly} previewClass="flex flex-col gap-3" code={radios} />
+    </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Radio</h2>
-      <div class="rounded-lychee border border-rambutan-100/5 bg-longan-900 p-6 flex flex-col gap-3">
-        {[
-          { id: "r-1", label: "Left", value: "left" },
-          { id: "r-2", label: "Original", value: "original" },
-          { id: "r-3", label: "Right", value: "right" },
-        ].map(({ id, label, value }) => (
-          <div class="flex items-center gap-2 text-body text-rambutan-200">
-            <span class="h-lh items-center inline-flex">
-              <span class="group inline-grid size-5 sm:size-4 grid-cols-1">
-                <input
-                  id={id}
-                  name="variant"
-                  type="radio"
-                  value={value}
-                  checked={value === "original"}
-                  class="col-start-1 row-start-1 appearance-none rounded-orb border border-white/10 bg-white/5 checked:border-persimmon-500 checked:bg-persimmon-500 disabled:border-white/5 disabled:bg-white/10 disabled:checked:bg-white/10 forced-colors:appearance-auto"
-                />
-                <span class="pointer-events-none col-start-1 row-start-1 size-[round(down,40%,1px)] self-center justify-self-center rounded-orb bg-longan-950 group-not-has-checked:opacity-0 group-has-disabled:bg-white/25"></span>
-              </span>
-            </span>
-            <label for={id}>{label}</label>
-          </div>
-        ))}
+    <Section id="toggle">
+      <Demo theme="dark" note={darkOnly} previewClass="flex items-center gap-3" code={toggle} />
+    </Section>
+
+    <Section id="rules">
+      <div class="flex max-w-[72ch] flex-col gap-3">
+        <p class={rule}>Give every control a <code class="code-inline">name</code> and an accessible label.</p>
+        <p class={rule}>Use <code class="code-inline">input</code> for text fields. Use <code class="code-inline">inset-ring</code> for custom control outlines.</p>
+        <p class={rule}>Make choice controls larger on mobile with <code class="code-inline">size-5 sm:size-4</code>.</p>
+        <p class={rule}>Leave a gap between a field and its button, or place the button inside the field.</p>
       </div>
-    </section>
-
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Toggle</h2>
-      <div class="rounded-lychee border border-rambutan-100/5 bg-longan-900 p-6 flex items-center gap-3">
-        <div class="group relative inline-flex w-11 sm:w-9 shrink-0 rounded-orb bg-white/5 p-0.5 inset-ring inset-ring-white/10 outline-persimmon-500 outline-offset-2 has-checked:bg-persimmon-500 has-focus-visible:outline-2 transition-colors">
-          <span class="aspect-square w-1/2 rounded-orb bg-white ring-1 ring-white/10 transition-transform group-has-checked:translate-x-full"></span>
-          <input id="toggle-demo" name="toggle" type="checkbox" aria-label="Enable fruit mode" class="absolute inset-0 size-full appearance-none focus:outline-hidden" />
-        </div>
-        <label for="toggle-demo" class="text-body text-rambutan-200">Enable fruit mode</label>
-      </div>
-    </section>
-
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Rules</h2>
-      <div class="flex flex-col gap-3 max-w-[72ch]">
-        <p class="text-body text-rambutan-300 text-pretty">Give every control a <code class="code-inline">name</code> and an accessible label.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Use <code class="code-inline">input</code> for text fields. Use <code class="code-inline">inset-ring</code> for custom control outlines.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Make choice controls larger on mobile with <code class="code-inline">size-5 sm:size-4</code>.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Leave a gap between a field and its button, or place the button inside the field.</p>
-      </div>
-    </section>
-  </div>
-</BaseLayout>
+    </Section>
+  </Page>
+</Shell>

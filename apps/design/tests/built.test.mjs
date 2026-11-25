@@ -13,7 +13,7 @@ const changelog = read("../../../packages/ui/CHANGELOG.md");
 const outline = (page) => outlineOf(page, guide.blocks, changelog);
 
 /** Pages already in the new shell. It grows with each task that moves pages, until it is every page. */
-const MOVED = ["/"];
+const MOVED = ["/", "/buttons", "/forms", "/badges", "/overlays", "/feedback", "/code"];
 
 const fileOf = (path) => new URL(path === "/" ? "index.html" : `${path.slice(1)}/index.html`, OUT);
 const built = existsSync(fileOf("/"));
@@ -41,7 +41,57 @@ const links = (markup) => [...markup.matchAll(/<a\b[^>]*>/g)].map(([tag]) => ({ 
 /** Section headings carry `data-heading`, so a heading inside a demo is not mistaken for one. */
 const headings = (markup) => [...markup.matchAll(/<h([23])\b[^>]*\sdata-heading(?=[\s=>])[^>]*>/g)].map(([tag, level]) => ({ level: Number(level), id: attribute(tag, "id") }));
 
+/** Every demo on a page: the markup it renders and the code it prints. */
+function demos(markup) {
+  const found = [];
+  for (const match of markup.matchAll(/<div\b[^>]*\sdata-demo(?=[\s=>])/g)) {
+    const demo = region(markup.slice(match.index), "data-demo");
+    const preview = region(demo, "data-demo-preview");
+    const open = preview.match(/^<div\b[^>]*>/)[0];
+    found.push({
+      open,
+      rendered: preview.slice(open.length, -"</div>".length),
+      code: decode(demo.match(/<pre class="shiki[^>]*><code>([\s\S]*?)<\/code><\/pre>/)[1].replace(/<[^>]*>/g, "").replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))),
+      note: /<p\b[^>]*>[^<]*dark-only[^<]*<\/p>/.test(demo),
+    });
+  }
+  return found;
+}
+const squash = (value) => value.replace(/\s+/g, " ").trim();
+const FRUIT = /\b(?:lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit|rambutan|longan)-\d{2,3}\b|\bwhite\b/;
+
 describe("the built site", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+  test("a demo's code is its markup", () => {
+    let seen = 0;
+    for (const path of MOVED) {
+      for (const demo of demos(html(path))) {
+        assert.equal(squash(demo.code), squash(demo.rendered), path);
+        seen += 1;
+      }
+    }
+    assert.ok(seen >= 12, `only ${seen} demos in the build`);
+  });
+
+  test("a recipe with raw colors sits in a dark island and says so", () => {
+    for (const path of ["/badges", "/forms"]) {
+      const raw = demos(html(path)).filter((demo) => FRUIT.test(demo.code));
+      assert.ok(raw.length >= 1, `${path} has no recipe with raw colors`);
+      for (const demo of raw) {
+        assert.match(demo.open, /\sdata-theme="dark"/, `${path}: ${squash(demo.code).slice(0, 60)}`);
+        assert.ok(demo.note, `${path}: a dark island with no line saying why`);
+      }
+    }
+  });
+
+  test("a demo that follows the theme holds no raw color", () => {
+    for (const path of MOVED) {
+      for (const demo of demos(html(path))) {
+        if (/\sdata-theme="dark"/.test(demo.open)) continue;
+        assert.doesNotMatch(demo.code, FRUIT, `${path}: ${squash(demo.code).slice(0, 80)}`);
+      }
+    }
+  });
+
   for (const path of MOVED) {
     const page = pageAt(path);
     const sections = outline(page);

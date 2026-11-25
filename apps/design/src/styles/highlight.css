@@ -1,0 +1,17 @@
+/* Highlighted code (src/site/highlight.ts) in colors from roles, so it follows the theme. */
+.shiki {
+  --shiki-foreground: var(--role-text);
+  --shiki-background: transparent;
+  --shiki-token-constant: var(--role-accent);
+  --shiki-token-string: var(--role-accent);
+  --shiki-token-string-expression: var(--role-accent);
+  --shiki-token-keyword: var(--role-text-tertiary);
+  --shiki-token-function: var(--role-text-secondary);
+  --shiki-token-parameter: var(--role-text);
+  --shiki-token-punctuation: var(--role-text-tertiary);
+  --shiki-token-comment: var(--role-text-tertiary);
+  --shiki-token-link: var(--role-accent);
+  margin: 0;
+  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  tab-size: 2;
+}

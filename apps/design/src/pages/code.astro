@@ -1,57 +1,53 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import Example from "@/components/Example.astro";
+import Demo from "@/components/Demo.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
+
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 ---
 
-<BaseLayout title="Code">
-  <div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-    <section>
-      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Code and keys</h1>
-      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-        Code uses Monaspace Neon, the same font as body text.
-        Use these classes for code blocks and keyboard shortcuts.
-      </p>
-    </section>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Code uses Monaspace Neon, the same font as body text.
+      Use these classes for code blocks and keyboard shortcuts.
+    </Fragment>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Code block</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="code-block">
+      <p class={p}>
         Add <code class="code-inline">code-block</code> to <code class="code-inline">&lt;pre&gt;</code> for a recessed background and horizontal scrolling.
         Remove the syntax highlighter's background so the block's background shows.
       </p>
-      <Example previewClass="" code={`<pre class="code-block"><code>import "@bruhs/theme/styles/index.css";
+      <Demo
+        previewClass=""
+        code={`<pre class="code-block"><code>import "@bruhs/theme/styles/index.css";
 
-const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}>
-        <pre class="code-block"><code>import "@bruhs/theme/styles/index.css";
+const fruit = ["lychee", "persimmon", "durian"];</code></pre>`}
+      />
+    </Section>
 
-const fruit = ["lychee", "persimmon", "durian"];</code></pre>
-      </Example>
-    </section>
-
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Inline code</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="inline-code">
+      <p class={p}>
         Use <code class="code-inline">code-inline</code> within a paragraph. It inherits the surrounding text size.
       </p>
-      <Example previewClass="" code={`<p class="text-body text-rambutan-300">
+      <Demo
+        previewClass=""
+        code={`<p class="text-body text-fg-secondary">
   Run <code class="code-inline">pnpm check</code> before you push.
-</p>`}>
-        <p class="text-body text-rambutan-300">Run <code class="code-inline">pnpm check</code> before you push.</p>
-      </Example>
-    </section>
+</p>`}
+      />
+    </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Keys</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="keys">
+      <p class={p}>
         Add <code class="code-inline">kbd</code> to each <code class="code-inline">&lt;kbd&gt;</code> element. Use one element per key.
       </p>
-      <Example code={`<span class="flex items-center gap-1 text-body-sm text-rambutan-400">
+      <Demo
+        code={`<span class="flex items-center gap-1 text-body-sm text-fg-secondary">
   <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd> to search
-</span>`}>
-        <span class="flex items-center gap-1 text-body-sm text-rambutan-400">
-          <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd> to search
-        </span>
-      </Example>
-    </section>
-  </div>
-</BaseLayout>
+</span>`}
+      />
+    </Section>
+  </Page>
+</Shell>
