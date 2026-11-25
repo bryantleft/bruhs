@@ -34,7 +34,7 @@ export default function App() {
               unstyled: true,
               classNames: {
                 toast:
-                  "surface-panel rounded-grape absolute right-0 w-fit p-2 hover:[--surface-ring:10%]",
+                  "surface-panel rounded-grape absolute right-0 w-fit p-2 hover:[--surface-ring:var(--ring-10)]",
               },
             }}
           />

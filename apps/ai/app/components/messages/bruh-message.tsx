@@ -46,7 +46,7 @@ function BruhMessage({ content, error, selected = false }: BruhMessageProps) {
       <div
         className={cn(
           "group surface-panel relative flex flex-col gap-y-2 p-3",
-          "text-body-sm duration-standard hover:[--surface-ring:10%]",
+          "text-body-sm duration-standard hover:[--surface-ring:var(--ring-10)]",
           error &&
             "inset-ring-lychee-600 hover:inset-ring-lychee-500 inset-ring",
           selected &&

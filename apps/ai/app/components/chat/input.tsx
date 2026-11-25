@@ -60,7 +60,7 @@ export default function Input({ generating, onSend, onStop }: InputProps) {
   return (
     <form
       onSubmit={handleFormSubmit}
-      className="surface-panel relative overflow-hidden rounded-b-none py-3 group-hover:[--surface-ring:10%]"
+      className="surface-panel relative overflow-hidden rounded-b-none py-3 group-hover:[--surface-ring:var(--ring-10)]"
     >
       <div className="relative flex flex-col px-4">
         <label htmlFor="chat-input" className="sr-only">

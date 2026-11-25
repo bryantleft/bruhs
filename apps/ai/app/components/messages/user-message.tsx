@@ -18,7 +18,7 @@ function UserMessage({ content, error, selected = false }: UserMessageProps) {
     <div ref={ref} className="flex flex-col gap-y-1">
       <div
         className={cn(
-          "surface-panel text-body-sm p-3 hover:[--surface-ring:10%]",
+          "surface-panel text-body-sm p-3 hover:[--surface-ring:var(--ring-10)]",
           "duration-standard transition-[opacity,box-shadow]",
           visible ? "opacity-100" : "opacity-0",
           error &&
