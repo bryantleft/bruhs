@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { assertRolesExist, cssValue, kebab, resolve, roleUtility, roleVariable, tokensIn, valueFor } from "../scripts/lib/roles.ts";
+import { assertRolesExist, cssValue, kebab, propertyOf, resolve, roleUtility, roleVariable, tokensIn, valueFor } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { toHex } from "../src/lib/oklch.ts";
 import { type RoleValue, semanticColors, type SemanticColor } from "../src/lib/semantic.ts";
@@ -46,6 +46,16 @@ describe("the role table", () => {
 });
 
 describe("helpers", () => {
+  test("name the property each public role usually colours", () => {
+    assert.equal(propertyOf("canvas"), "bg");
+    assert.equal(propertyOf("accentFill"), "bg");
+    assert.equal(propertyOf("textSecondary"), "text");
+    assert.equal(propertyOf("accentSoftText"), "text");
+    assert.equal(propertyOf("onDangerFill"), "text");
+    assert.equal(propertyOf("statusCritical"), "text");
+    assert.equal(propertyOf("accent"), "text");
+    assert.equal(propertyOf("hairline"), "border");
+  });
   test("name variables and utilities", () => {
     assert.equal(kebab("onAccentFill"), "on-accent-fill");
     assert.equal(roleVariable("textSecondary"), "--role-text-secondary");

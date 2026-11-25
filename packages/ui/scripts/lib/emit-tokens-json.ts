@@ -4,7 +4,7 @@
  */
 import { toHex, toRgb } from "../../src/lib/oklch.ts";
 import { ringStrengths, type Role, semanticColors } from "../../src/lib/semantic.ts";
-import { kebab, utilityOf } from "./roles.ts";
+import { kebab, propertyOf, utilityOf } from "./roles.ts";
 import type { Theme } from "./theme.ts";
 
 export function emitTokensJson(theme: Theme, version: string): string {
@@ -17,10 +17,20 @@ export function emitTokensJson(theme: Theme, version: string): string {
   const roles = Object.fromEntries(
     Object.entries(semanticColors as Record<string, Role>).map(([name, { internal, ...values }]) => [
       name,
-      { variable: `--role-${kebab(name)}`, utility: utilityOf(name, { internal, ...values }), internal: internal === true, ...values },
+      {
+        variable: `--role-${kebab(name)}`,
+        utility: utilityOf(name, { internal, ...values }),
+        internal: internal === true,
+        ...(internal ? {} : { property: propertyOf(name) }),
+        ...values,
+      },
     ]),
   );
-  const json = JSON.stringify({ version, colors, roles, rings: ringStrengths, radius: theme.radius, duration: theme.duration, ease: theme.ease }, null, 2);
+  const json = JSON.stringify(
+    { version, colors, roles, rings: ringStrengths, radius: theme.radius, duration: theme.duration, ease: theme.ease, type: theme.type, font: theme.font, layer: theme.layer },
+    null,
+    2,
+  );
   // Keep each short list on one line, so a colour is one row of a diff.
   return `${json.replace(/\[\n\s+([^[\]{}]*?)\n\s+\]/g, (_, items: string) => `[${items.split(/,\n\s+/).join(", ")}]`)}\n`;
 }

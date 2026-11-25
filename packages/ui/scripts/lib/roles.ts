@@ -14,6 +14,14 @@ export function utilityOf(name: string, spec: Role): string | null {
 
 export const roleUtility = (role: SemanticColor): string | null => utilityOf(role, semanticColors[role]);
 
+const PAINTS_TEXT = new Set(["accent", "statusNormal", "statusWarning", "statusCritical"]);
+
+/** The property a role most often colours, for anything that must offer one whole class: `bg-canvas`, `text-fg`. */
+export function propertyOf(name: string): "bg" | "text" | "border" {
+  if (name === "hairline") return "border";
+  return /^text|Text$|^on[A-Z]/.test(name) || PAINTS_TEXT.has(name) ? "text" : "bg";
+}
+
 /** A role's value in an appearance, falling back to its plain dark or light value. */
 export function valueOf(spec: Role, appearance: Appearance): RoleValue {
   return spec[appearance] ?? spec[appearance.startsWith("dark") ? "dark" : "light"];

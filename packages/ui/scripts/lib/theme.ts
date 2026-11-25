@@ -13,12 +13,28 @@ export interface ThemeColor {
   readonly oklch: Oklch;
 }
 
+/** A text role: what one `text-*` utility sets. */
+export interface ThemeType {
+  readonly size: string;
+  readonly lineHeight: string;
+  readonly weight: string;
+  readonly tracking: string;
+  /** A key of the theme's `font`. */
+  readonly family: string;
+}
+
 export interface Theme {
   /** Literal colour tokens only, keyed without the `--color-` prefix, in source order. */
   readonly colors: ReadonlyMap<string, ThemeColor>;
   readonly radius: Readonly<Record<string, string>>;
   readonly duration: Readonly<Record<string, string>>;
   readonly ease: Readonly<Record<string, string>>;
+  /** The five Monaspace families by their short name. The `sans` and `mono` aliases are left out. */
+  readonly font: Readonly<Record<string, string>>;
+  /** Text roles, keyed without the `text-` prefix, in source order. */
+  readonly type: Readonly<Record<string, ThemeType>>;
+  /** Stacking layers, keyed without the `--z-` prefix. They live in `:root`, outside the `@theme` block. */
+  readonly layer: Readonly<Record<string, number>>;
 }
 
 function themeBlock(css: string): string {
@@ -33,14 +49,34 @@ function themeBlock(css: string): string {
   throw new Error("The stylesheet's @theme block never closes.");
 }
 
+const TYPE_PARTS = { size: "font-size", lineHeight: "line-height", weight: "font-weight", tracking: "letter-spacing" } as const;
+
+/** The `text-*` utilities. One that can't be read stops here by name, or its row would go missing without a word. */
+function parseType(css: string, font: Record<string, string>): Record<string, ThemeType> {
+  const type: Record<string, ThemeType> = {};
+  for (const [, name, body] of css.matchAll(/@utility\s+text-([\w-]+)\s*\{([^}]*)\}/g)) {
+    const declared = new Map([...body.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)].map(([, property, value]) => [property, value.trim()]));
+    const read = (property: string): string => {
+      const value = declared.get(property);
+      if (value === undefined) throw new Error(`text-${name} sets no ${property}.`);
+      return value;
+    };
+    const family = read("font-family").match(/^var\(--font-([\w-]+)\)/)?.[1];
+    if (!family || !(family in font)) throw new Error(`text-${name} names the family ${family ?? read("font-family")}, which the theme doesn't have.`);
+    type[name] = { size: read(TYPE_PARTS.size), lineHeight: read(TYPE_PARTS.lineHeight), weight: read(TYPE_PARTS.weight), tracking: read(TYPE_PARTS.tracking), family };
+  }
+  return type;
+}
+
 export function parseTheme(css: string): Theme {
   const colors = new Map<string, ThemeColor>();
-  const scales = { radius: {}, duration: {}, ease: {} } as Record<"radius" | "duration" | "ease", Record<string, string>>;
-  const block = themeBlock(css.replace(/\/\*[\s\S]*?\*\//g, ""));
+  const scales = { radius: {}, duration: {}, ease: {}, font: {} } as Record<"radius" | "duration" | "ease" | "font", Record<string, string>>;
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const block = themeBlock(plain);
   for (const [, name, raw] of block.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
     const value = raw.trim();
     if (value.startsWith("var(")) continue;
-    const [, scale, key] = name.match(/^(color|radius|duration|ease)-(.+)$/) ?? [];
+    const [, scale, key] = name.match(/^(color|radius|duration|ease|font)-(.+)$/) ?? [];
     if (scale === "color") {
       // `initial` unsets a token. Anything else must be a colour this can read, or it would go missing from every
       // file written from the theme without a word.
@@ -48,9 +84,11 @@ export function parseTheme(css: string): Theme {
       const literal = value.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
       if (!literal) throw new Error(`--color-${key} is written as ${value}. Write it as oklch(L C H): three plain numbers, no percentage, unit or alpha.`);
       colors.set(key, { value, oklch: { l: Number(literal[1]), c: Number(literal[2]), h: Number(literal[3]) } });
-    } else if (scale) scales[scale as "radius" | "duration" | "ease"][key] = value;
+    } else if (scale === "font") scales.font[key] = value.replace(/^["']|["']$/g, "");
+    else if (scale) scales[scale as "radius" | "duration" | "ease"][key] = value;
   }
-  return { colors, ...scales };
+  const layer = Object.fromEntries([...plain.matchAll(/--z-([\w-]+):\s*(\d+)\s*;/g)].map(([, name, value]) => [name, Number(value)]));
+  return { colors, ...scales, type: parseType(plain, scales.font), layer };
 }
 
 /**

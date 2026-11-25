@@ -22,6 +22,22 @@ describe("readTheme", () => {
       bloom: "cubic-bezier(0.34, 1.56, 0.64, 1)",
     });
   });
+  test("reads every type role with its family", () => {
+    assert.equal(Object.keys(theme.type).length, 21);
+    assert.deepEqual(theme.type["display-lg"], { size: "clamp(2.5rem, 4vw + 1rem, 4.5rem)", lineHeight: "1.1", weight: "300", tracking: "-0.025em", family: "krypton" });
+    assert.equal(theme.type.eyebrow.family, "argon");
+    for (const [name, role] of Object.entries(theme.type)) assert.ok(role.family in theme.font, `text-${name} names the family ${role.family}`);
+  });
+  test("reads the five families and the seven layers", () => {
+    assert.deepEqual(theme.font, {
+      argon: "MonaspaceArgonVariable",
+      krypton: "MonaspaceKryptonVariable",
+      neon: "MonaspaceNeonVariable",
+      radon: "MonaspaceRadonVariable",
+      xenon: "MonaspaceXenonVariable",
+    });
+    assert.deepEqual(theme.layer, { raised: 10, sticky: 20, overlay: 40, modal: 50, popover: 60, toast: 70, tooltip: 80 });
+  });
 });
 
 describe("parseTheme", () => {
@@ -34,6 +50,13 @@ describe("parseTheme", () => {
         value,
       );
     }
+  });
+  test("stops at a type role it can't read, by name", () => {
+    // A role that named a family the theme lacks would print a font nobody ships.
+    const role = (family: string, more = "") => `@theme { --font-neon: "N"; }\n@utility text-odd { font-size: 1rem; line-height: 1.5; font-weight: 400; letter-spacing: 0; ${more}font-family: var(--font-${family}), monospace; }`;
+    assert.deepEqual(parseTheme(role("neon")).type, { odd: { size: "1rem", lineHeight: "1.5", weight: "400", tracking: "0", family: "neon" } });
+    assert.throws(() => parseTheme(role("argon")), /text-odd.*argon/);
+    assert.throws(() => parseTheme(`@theme { --font-neon: "N"; }\n@utility text-odd { font-family: var(--font-neon); }`), /text-odd.*font-size/);
   });
   test("leaves out a colour the theme unsets", () => {
     assert.deepEqual([...parseTheme("@theme { --color-a-500: oklch(0.5 0.1 20); --color-b-500: initial; }").colors.keys()], ["a-500"]);
