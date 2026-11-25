@@ -662,6 +662,9 @@ importers:
       '@tailwindcss/cli':
         specifier: ^4.3.4
         version: 4.3.4
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
       tailwindcss:
         specifier: ^4.3.4
         version: 4.3.4

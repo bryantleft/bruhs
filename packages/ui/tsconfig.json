@@ -1,0 +1,17 @@
+{
+  // Type-checks the TypeScript the package ships and runs: the token writers, the modules apps import, and the tests.
+  // Node runs these files as they are, so nothing is emitted.
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["scripts/lib/**/*.ts", "src/lib/**/*.ts", "tests/**/*.ts"]
+}
