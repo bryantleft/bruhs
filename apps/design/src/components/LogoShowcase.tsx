@@ -166,7 +166,8 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
         {/* Variant Info and Navigation */}
         <div className="p-4 sm:p-6 md:p-8 text-center">
           <div className="mb-4">
-            <h3 className="text-h2 sm:text-h1 font-semibold text-fg mb-2">{activeVariant.name}</h3>
+            {/* The page's title is the h1 above the showcase, so the expression on show is an h2. */}
+            <h2 className="text-h2 sm:text-h1 font-semibold text-fg mb-2">{activeVariant.name}</h2>
             <p className="text-body sm:text-body-lg text-fg-secondary">{activeVariant.description}</p>
             <p className="text-label text-fg-secondary mt-2">
               {activeColor.name} palette

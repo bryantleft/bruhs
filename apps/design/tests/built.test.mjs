@@ -347,6 +347,18 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(decode(html("/dither")), /class="braille-meter" role="meter" aria-label="[^"]+" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2"/);
   });
 
+  test("on every page the headings step down one level at a time", () => {
+    // A heading that skips a level hides the page's outline from anyone who moves through it by headings.
+    for (const page of pages) {
+      const levels = [...html(page.path).matchAll(/<h([1-6])\b/g)].map((match) => Number(match[1]));
+      assert.equal(levels[0], 1, `${page.path} opens with an h${levels[0]}`);
+      assert.equal(levels.filter((level) => level === 1).length, 1, `${page.path} has more than one h1`);
+      levels.forEach((level, at) => {
+        if (at > 0) assert.ok(level <= levels[at - 1] + 1, `${page.path}: an h${level} follows an h${levels[at - 1]}`);
+      });
+    }
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
