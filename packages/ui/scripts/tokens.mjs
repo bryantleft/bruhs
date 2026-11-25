@@ -25,6 +25,9 @@ const inPackage = (file) => fileURLToPath(new URL(`../${file}`, import.meta.url)
 
 const version = () => JSON.parse(readFileSync(inPackage("package.json"), "utf8")).version;
 
+/** A path as a shell takes it: quoted when it holds a space. */
+const quoted = (text) => (/\s/.test(text) ? JSON.stringify(text) : text);
+
 /** Each target's writer, and the file it writes when none is named. */
 const TARGETS = {
   "roles-css": { emit: () => emitRolesCss(), file: inPackage("src/styles/roles.css") },
@@ -57,7 +60,7 @@ if (!spec || !file || unknown || rest.length > (named ? 1 : 0) + (check ? 1 : 0)
 const theme = readTheme();
 assertRolesExist(theme);
 const shown = path.relative(process.cwd(), path.resolve(file)) || file;
-// The hint is run from the repository root, like the paths in each app's check script.
-const regenerate = `node packages/ui/scripts/tokens.mjs ${target}${named ? ` ${named}` : ""}`;
+// The hint runs from the folder this command was run in, so it names this script and the file from there.
+const regenerate = `node ${quoted(path.relative(process.cwd(), fileURLToPath(import.meta.url)))} ${target}${named ? ` ${quoted(named)}` : ""}`;
 writeOrCheck(file, spec.emit(theme), check, regenerate);
 console.log(check ? `bruhs-theme-tokens: ${shown} matches the tokens` : `bruhs-theme-tokens: wrote ${shown}`);

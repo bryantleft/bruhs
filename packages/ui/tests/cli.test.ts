@@ -55,3 +55,18 @@ test("bruhs-theme-swift refuses a flag where the file belongs and writes nothing
     });
   }
 });
+
+test("a drifted file's message names a command that puts it right, from the same folder", () => {
+  for (const [name, args] of [["tokens.mjs", ["palette-ts", "palette.ts"]], ["swift-tokens.mjs", ["Tokens.swift"]]] as const) {
+    inFolder((run, folder) => {
+      const file = path.join(folder, args[args.length - 1]);
+      writeFileSync(file, "stale\n");
+      const drifted = run(name, [...args, "--check"]);
+      assert.equal(drifted.status, 1, name);
+      const hint = drifted.stderr.match(/Run `([^`]+)`/)?.[1];
+      assert.ok(hint, `${name} names no command: ${drifted.stderr}`);
+      assert.equal(spawnSync(hint, { cwd: folder, shell: true, encoding: "utf8" }).status, 0, `${name}: ${hint}`);
+      assert.equal(run(name, [...args, "--check"]).status, 0, name);
+    });
+  }
+});
