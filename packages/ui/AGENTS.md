@@ -480,8 +480,11 @@ Rows highlight on hover or when marked with an active state. The class reads `ar
   <button type="button" class="menu-item" role="menuitem">Rename</button>
   <button type="button" class="menu-item" role="menuitem" data-highlighted>Duplicate</button>
   <button type="button" class="menu-item" role="menuitem" aria-disabled="true">Share</button>
+  <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
 </div>
 ```
+
+Add `menu-item-danger` to a destructive row. It rests in the critical colour and takes the soft danger fill when highlighted. Don't colour a row with a text utility instead: the critical colour alone is 3.50:1 on a highlighted row in dark.
 
 ### 10.6 Tooltip
 

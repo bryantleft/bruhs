@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runContrastChecks } from "../scripts/lib/contrast.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
-import { APPEARANCES, type ContrastCheck, contrastChecks, type Role, semanticColors } from "../src/lib/semantic.ts";
+import { APPEARANCES, type ContrastCheck, contrastChecks, type Role, semanticColors, surfaceRoles } from "../src/lib/semantic.ts";
 
 const theme = readTheme();
 
@@ -44,4 +44,11 @@ test("a see-through surface is painted over the canvas of its own appearance", (
   const roles = { ...semanticColors, well: { dark: clear, light: clear }, text: { dark: "longan-50", light: "longan-50" } };
   const { failures } = runContrastChecks(theme, roles, [{ ink: "text", on: null, surfaces: ["well"], min: 4.5 }]);
   assert.deepEqual(failures, ["text on well (light) is 1.00:1; it needs 4.5:1.", "text on well (lightHighContrast) is 1.00:1; it needs 4.5:1."]);
+});
+
+test("the critical colour is held to the text floor on every surface", () => {
+  // It is text as well as a mark: an error under a field, and a destructive menu row at rest.
+  const held = contrastChecks.filter((check) => check.ink === "statusCritical" && check.on === null);
+  assert.deepEqual(held.map((check) => check.min), [4.5]);
+  assert.deepEqual([...held[0].surfaces], [...surfaceRoles]);
 });

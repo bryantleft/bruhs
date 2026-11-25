@@ -151,7 +151,9 @@ const pairs = (inks: readonly SemanticColor[], on: readonly (SemanticColor | nul
  */
 export const contrastChecks: readonly ContrastCheck[] = [
   ...pairs(["text", "textSecondary", "textTertiary"], [null], surfaceRoles, 4.5),
-  ...pairs(["accent", "statusNormal", "statusWarning", "statusCritical"], [null], surfaceRoles, 3),
+  ...pairs(["accent", "statusNormal", "statusWarning"], [null], surfaceRoles, 3),
+  // The critical colour is text as well as a mark: an error under a field, a destructive menu row at rest.
+  ...pairs(["statusCritical"], [null], surfaceRoles, 4.5),
   ...pairs(["text", "textSecondary"], ["fillHover", "selection"], surfaceRoles, 4.5),
   ...pairs(["textTertiary"], ["fill"], surfaceRoles, 4.5),
   ...pairs(["accentSoftText"], ["accentSoft", "accentSoftHover"], surfaceRoles, 4.5),

@@ -315,6 +315,25 @@
     cursor: not-allowed;
   }
 
+  /* A destructive row, added to menu-item. It rests in the critical colour. Highlighted, that colour alone would
+   * fall under 4.5:1, so the row takes the soft danger fill and its text. */
+  .menu-item-danger {
+    color: var(--role-status-critical);
+  }
+  .menu-item-danger[aria-selected="true"],
+  .menu-item-danger[aria-pressed="true"],
+  .menu-item-danger[aria-current]:not([aria-current="false"]),
+  .menu-item-danger[data-highlighted] {
+    background-color: var(--role-danger-soft-hover);
+    color: var(--role-danger-soft-text);
+  }
+  @media (hover: hover) {
+    .menu-item-danger:hover:not([aria-disabled="true"]) {
+      background-color: var(--role-danger-soft-hover);
+      color: var(--role-danger-soft-text);
+    }
+  }
+
   /* The tooltip bubble. Show it from the trigger (group-hover, popover or JS); keep an
    * aria-label or aria-describedby on the trigger, since screen readers skip hover. */
   .tooltip {

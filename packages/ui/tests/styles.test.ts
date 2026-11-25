@@ -47,6 +47,23 @@ describe("the theme's own styles", () => {
     // Text colour inherits as a colour, not as a variable, so an element that sets the appearance sets it again.
     assert.match(baseLayers, /(?:^|[\s}]):where\(\[data-theme\]\) \{\s*color: var\(--role-text\);\s*\}/);
   });
+  test("give a destructive row the soft danger pairing when highlighted", () => {
+    // The critical colour alone falls to 3.50:1 on a highlighted row in dark. The contrast checks hold the soft
+    // danger text on its fill over every surface.
+    const rule = (selector: RegExp) => [...components.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((match) => selector.test(match[1])).map((match) => ({ selectors: match[1].split(",").map((part) => part.trim()), body: match[2] }));
+    const rest = rule(/^\s*\.menu-item-danger\s*$/);
+    assert.equal(rest.length, 1, "menu-item-danger has no resting rule");
+    assert.match(rest[0].body, /color: var\(--role-status-critical\);/);
+    // Every state that highlights a row has its destructive counterpart, with the same selectors.
+    const plain = rule(/\.menu-item(?!-)[^{}]*(?:\[|:hover)/).filter((found) => found.body.includes("var(--role-fill-hover)"));
+    const danger = rule(/\.menu-item-danger[^{}]*(?:\[|:hover)/);
+    assert.ok(plain.length >= 2, "the plain row's highlight rules were not found");
+    assert.deepEqual(danger.map((found) => found.selectors), plain.map((found) => found.selectors.map((selector) => selector.replace(".menu-item", ".menu-item-danger"))));
+    for (const { body } of danger) {
+      assert.match(body, /background-color: var\(--role-danger-soft-hover\);/);
+      assert.match(body, /color: var\(--role-danger-soft-text\);/);
+    }
+  });
   test("keep the raised scroll thumb through an island", () => {
     // An island restates the plain thumb, which is under 3:1 on a raised surface in dark. The same surfaces that
     // point at the raised thumb must point an island inside them at it again.

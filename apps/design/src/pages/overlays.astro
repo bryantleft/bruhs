@@ -59,7 +59,8 @@ const layers = [
       <h2 class="text-h1 font-semibold tracking-tight mb-2">Menu</h2>
       <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
         Use <code class="code-inline">popover</code> for the surface and <code class="code-inline">menu-item</code> for each row.
-        Rows highlight on hover or when marked as active. The example stays open to show the styles.
+        Rows highlight on hover or when marked as active. Add <code class="code-inline">menu-item-danger</code> to a destructive row.
+        The example stays open to show the styles.
         In an app, use a <code class="code-inline">[popover]</code> element.
       </p>
       <Example previewClass="flex" code={`<div class="popover w-64" role="menu" aria-label="File">
@@ -67,14 +68,14 @@ const layers = [
   <button type="button" class="menu-item" role="menuitem" data-highlighted>Duplicate</button>
   <button type="button" class="menu-item" role="menuitem" aria-disabled="true">Share</button>
   <div class="my-1 border-t border-rambutan-100/10" role="separator"></div>
-  <button type="button" class="menu-item text-lychee-300" role="menuitem">Move to Trash</button>
+  <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
 </div>`}>
         <div class="popover w-64" role="menu" aria-label="File">
           <button type="button" class="menu-item" role="menuitem">Rename</button>
           <button type="button" class="menu-item" role="menuitem" data-highlighted>Duplicate</button>
           <button type="button" class="menu-item" role="menuitem" aria-disabled="true">Share</button>
           <div class="my-1 border-t border-rambutan-100/10" role="separator"></div>
-          <button type="button" class="menu-item text-lychee-300" role="menuitem">Move to Trash</button>
+          <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
         </div>
       </Example>
     </section>

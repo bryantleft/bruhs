@@ -12,7 +12,8 @@ Roles, light mode and increased contrast. Dark apps keep their look apart from t
 - **`bruhs-theme-tokens`.** One command writes the roles as CSS, the Swift tokens, a JSON token file and a hex palette for React Native, each with `--check`. Like `bruhs-theme-swift`, it runs from a checkout of this repository, not from an installed package.
 - **`@bruhs/theme/tokens.json`.** Every colour, role and scale in one file. Its shape may change until 1.0.
 - **Ring strengths.** `--ring-5`, `--ring-10`, `--ring-15` and `--ring-20`.
-- **A contrast check on every surface.** `verify-tokens` holds 96 pairs to their floor in each of four appearances.
+- **`menu-item-danger`.** A destructive menu row. It rests in the critical colour and takes the soft danger fill when highlighted, where the critical colour alone was 3.50:1 in dark.
+- **A contrast check on every surface.** `verify-tokens` holds 96 pairs to their floor in each of four appearances. The critical status colour is held to the text floor, 4.5:1, since errors and destructive rows use it as text.
 
 ### Changed
 

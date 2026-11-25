@@ -21,7 +21,7 @@ const expected = [
   ...["bg-canvas", "text-fg", "text-fg-secondary", "border-hairline", "bg-surface-floating", "bg-fill-hover", "inset-ring-accent"],
   ...["btn", "btn-primary", "btn-soft", "btn-outline", "btn-ghost", "btn-danger", "btn-soft-danger", "btn-sm", "btn-icon"],
   ...["input", "surface-panel", "surface-card", "surface-floating", "surface-modal", "surface-well", "surface-interactive"],
-  ...["dialog", "popover", "menu-item", "tooltip", "kbd", "code-block", "code-inline", "spinner"],
+  ...["dialog", "popover", "menu-item", "menu-item-danger", "tooltip", "kbd", "code-block", "code-inline", "spinner"],
   ...["segmented", "segmented-item", "empty-state"],
   ...["dither-rule", "braille-meter"],
 ];
