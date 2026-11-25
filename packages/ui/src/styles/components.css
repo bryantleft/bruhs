@@ -4,6 +4,10 @@
  * Plain classes in the `components` layer, so any Tailwind utility on the same element
  * overrides them (`btn btn-primary w-full`, `surface-card rounded-mango`). Written as raw
  * CSS rather than @apply so hover rules can skip disabled controls and links alike.
+ *
+ * Every colour here is a role (`--role-*`, generated into roles.css from src/lib/semantic.ts),
+ * so one set of classes renders in dark, light and increased contrast. Rings are the ring ink
+ * at a strength: `--ring-5`, `--ring-10`, `--ring-15` or `--ring-20`.
  */
 
 @layer components {
@@ -57,64 +61,64 @@
   }
 
   .btn-primary {
-    background-color: var(--color-persimmon-500);
-    color: var(--color-longan-950);
-    box-shadow: 0 0 0 1px var(--color-persimmon-500);
+    background-color: var(--role-accent-fill);
+    color: var(--role-on-accent-fill);
+    box-shadow: 0 0 0 1px var(--role-accent-fill);
   }
   .btn-soft {
-    background-color: color-mix(in oklab, var(--color-persimmon-500) 15%, transparent);
-    color: var(--color-persimmon-200);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-persimmon-400) 20%, transparent);
+    background-color: var(--role-accent-soft);
+    color: var(--role-accent-soft-text);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-accent) 20%, transparent);
   }
   .btn-outline {
     background-color: transparent;
-    color: var(--color-rambutan-100);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-rambutan-100) 15%, transparent);
+    color: var(--role-text);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);
   }
   .btn-ghost {
     background-color: transparent;
-    color: var(--color-rambutan-200);
+    color: var(--role-text);
   }
   .btn-danger {
-    background-color: var(--color-lychee-600);
-    color: var(--color-lychee-50);
-    box-shadow: 0 0 0 1px var(--color-lychee-600);
+    background-color: var(--role-danger-fill);
+    color: var(--role-on-danger-fill);
+    box-shadow: 0 0 0 1px var(--role-danger-fill);
   }
   /* Destructive but not the page's main action — the default for delete buttons. */
   .btn-soft-danger {
-    background-color: color-mix(in oklab, var(--color-lychee-500) 15%, transparent);
-    color: var(--color-lychee-200);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-lychee-400) 20%, transparent);
+    background-color: var(--role-danger-soft);
+    color: var(--role-danger-soft-text);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 20%, transparent);
   }
   .btn-danger:focus-visible,
   .btn-soft-danger:focus-visible {
-    outline-color: var(--color-lychee-400);
+    outline-color: var(--role-status-critical);
   }
 
   @media (hover: hover) {
     .btn-primary:hover:not(:disabled, [aria-disabled="true"]) {
-      background-color: var(--color-persimmon-400);
-      box-shadow: 0 0 0 1px var(--color-persimmon-400);
+      background-color: var(--role-accent-fill-hover);
+      box-shadow: 0 0 0 1px var(--role-accent-fill-hover);
     }
     .btn-soft:hover:not(:disabled, [aria-disabled="true"]) {
-      background-color: color-mix(in oklab, var(--color-persimmon-500) 25%, transparent);
+      background-color: var(--role-accent-soft-hover);
     }
     .btn-outline:hover:not(:disabled, [aria-disabled="true"]),
     .btn-ghost:hover:not(:disabled, [aria-disabled="true"]) {
-      background-color: var(--color-longan-800);
-      color: var(--color-rambutan-100);
+      background-color: var(--role-fill-hover);
+      color: var(--role-text);
     }
     .btn-soft-danger:hover:not(:disabled, [aria-disabled="true"]) {
-      background-color: color-mix(in oklab, var(--color-lychee-500) 25%, transparent);
+      background-color: var(--role-danger-soft-hover);
     }
     .btn-danger:hover:not(:disabled, [aria-disabled="true"]) {
-      background-color: var(--color-lychee-500);
-      box-shadow: 0 0 0 1px var(--color-lychee-500);
+      background-color: var(--role-danger-fill-hover);
+      box-shadow: 0 0 0 1px var(--role-danger-fill-hover);
     }
   }
   .btn-primary:active:not(:disabled, [aria-disabled="true"]) {
-    background-color: var(--color-persimmon-600);
-    box-shadow: 0 0 0 1px var(--color-persimmon-600);
+    background-color: var(--role-accent-fill-active);
+    box-shadow: 0 0 0 1px var(--role-accent-fill-active);
   }
 
   /* Text input, textarea and bare select. */
@@ -124,26 +128,26 @@
     padding: --spacing(2) --spacing(3);
     border: 0;
     border-radius: var(--radius-grape);
-    background-color: color-mix(in oklab, white 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 10%, transparent);
-    color: var(--color-rambutan-100);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+    color: var(--role-text);
     font-family: var(--font-neon), ui-monospace, Menlo, monospace;
     font-size: 1rem;
     line-height: 1.6;
   }
   .input::placeholder {
-    color: var(--color-rambutan-500);
+    color: var(--role-text-tertiary);
   }
   .input:focus-visible {
-    outline: 2px solid var(--color-persimmon-400);
+    outline: 2px solid var(--role-accent);
     outline-offset: -1px;
   }
   .input[aria-invalid="true"] {
-    background-color: color-mix(in oklab, var(--color-lychee-500) 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-lychee-400) 40%, transparent);
+    background-color: color-mix(in oklab, var(--role-status-critical) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 40%, transparent);
   }
   .input[aria-invalid="true"]:focus-visible {
-    outline-color: var(--color-lychee-400);
+    outline-color: var(--role-status-critical);
   }
   .input:disabled {
     opacity: 0.6;
@@ -154,8 +158,9 @@
   }
 
   /*
-   * Surfaces — the elevation ladder as classes. Each sets a tone and a white inset ring;
-   * `surface-interactive` lifts the ring one step on hover for clickable surfaces.
+   * Surfaces — the elevation ladder as classes. Each sets a tone and an inset ring;
+   * `surface-interactive` lifts the ring on hover for clickable surfaces. `--surface-ring`
+   * is the ring's strength as a percentage, which an app may override.
    */
   .surface-panel,
   .surface-card,
@@ -163,38 +168,50 @@
   .surface-modal,
   .surface-well {
     border-radius: var(--radius-lychee);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white var(--surface-ring), transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--surface-ring), transparent);
     transition-property: background-color, box-shadow;
     transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-standard);
   }
   .surface-panel {
-    --surface-ring: 5%;
-    background-color: var(--color-longan-900);
+    --surface-ring: var(--ring-5);
+    background-color: var(--role-surface);
   }
   .surface-card {
-    --surface-ring: 10%;
-    background-color: var(--color-longan-800);
+    --surface-ring: var(--ring-10);
+    background-color: var(--role-surface-card);
   }
   .surface-floating {
-    --surface-ring: 15%;
-    background-color: var(--color-longan-700);
+    --surface-ring: var(--ring-15);
+    background-color: var(--role-surface-floating);
   }
   .surface-modal {
-    --surface-ring: 20%;
-    background-color: var(--color-longan-800);
+    --surface-ring: var(--ring-20);
+    background-color: var(--role-surface-modal);
   }
   .surface-well {
-    --surface-ring: 5%;
-    background-color: color-mix(in oklab, var(--color-longan-900) 60%, transparent);
+    --surface-ring: var(--ring-5);
+    background-color: var(--role-well);
   }
   @media (hover: hover) {
     .surface-interactive:hover {
-      --surface-ring: 15%;
+      --surface-ring: var(--ring-15);
     }
     .surface-panel.surface-interactive:hover {
-      background-color: var(--color-longan-800);
+      background-color: var(--role-surface-card);
     }
+  }
+
+  /* On a raised surface the plain scroll thumb falls under 3:1 in dark, so these point everything inside them at
+   * the raised one. */
+  .surface-card,
+  .surface-floating,
+  .surface-modal,
+  .dialog,
+  .popover,
+  .tooltip {
+    --role-scrollbar: var(--role-scrollbar-raised);
+    --role-scrollbar-hover: var(--role-scrollbar-raised-hover);
   }
 
   /* Native <dialog>. Opens with `showModal()`; the top layer makes z-index irrelevant. */
@@ -205,12 +222,13 @@
     padding: --spacing(6);
     border: 0;
     border-radius: var(--radius-mango);
-    background-color: var(--color-longan-800);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 20%, transparent);
-    color: var(--color-rambutan-100);
+    background-color: var(--role-surface-modal);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    color: var(--role-text);
   }
+  /* ::backdrop inherits variables only in newer engines (Safari 17.4), so the scrim falls back to its dark value. */
   .dialog::backdrop {
-    background-color: color-mix(in oklab, var(--color-longan-950) 70%, transparent);
+    background-color: var(--role-scrim, oklch(0.18 0.01 65 / 0.7));
   }
   @media (prefers-reduced-motion: no-preference) {
     .dialog,
@@ -245,9 +263,9 @@
     padding: --spacing(1);
     border: 0;
     border-radius: var(--radius-lychee);
-    background-color: var(--color-longan-700);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 15%, transparent);
-    color: var(--color-rambutan-100);
+    background-color: var(--role-surface-floating);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);
+    color: var(--role-text);
     z-index: var(--z-popover);
   }
 
@@ -260,7 +278,7 @@
     gap: --spacing(2);
     padding: --spacing(1.5) --spacing(2.5);
     border-radius: var(--radius-grape);
-    color: var(--color-rambutan-200);
+    color: var(--role-text);
     font-family: var(--font-neon), ui-monospace, Menlo, monospace;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -278,13 +296,13 @@
   .menu-item[aria-pressed="true"],
   .menu-item[aria-current]:not([aria-current="false"]),
   .menu-item[data-highlighted] {
-    background-color: color-mix(in oklab, white 10%, transparent);
-    color: var(--color-rambutan-50);
+    background-color: var(--role-fill-hover);
+    color: var(--role-text);
   }
   @media (hover: hover) {
     .menu-item:hover:not([aria-disabled="true"]) {
-      background-color: color-mix(in oklab, white 10%, transparent);
-      color: var(--color-rambutan-50);
+      background-color: var(--role-fill-hover);
+      color: var(--role-text);
     }
   }
   .menu-item[aria-disabled="true"] {
@@ -299,9 +317,9 @@
     max-width: 20rem;
     padding: --spacing(1) --spacing(2);
     border-radius: var(--radius-grape);
-    background-color: var(--color-longan-700);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 15%, transparent);
-    color: var(--color-rambutan-50);
+    background-color: var(--role-surface-floating);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);
+    color: var(--role-text);
     font-family: var(--font-argon), ui-monospace, Menlo, monospace;
     font-size: 0.75rem;
     line-height: 1.5;
@@ -318,11 +336,11 @@
     justify-content: center;
     padding: 0 --spacing(1.5);
     border-radius: var(--radius-seed);
-    background-color: var(--color-longan-800);
+    background-color: var(--role-surface-card);
     box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, white 10%, transparent),
-      inset 0 -1px 0 color-mix(in oklab, white 10%, transparent);
-    color: var(--color-rambutan-200);
+      inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent),
+      inset 0 -1px 0 color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+    color: var(--role-text);
     font-family: var(--font-argon), ui-monospace, Menlo, monospace;
     font-size: 0.75rem;
     font-weight: 500;
@@ -334,9 +352,9 @@
     overflow-x: auto;
     padding: --spacing(4);
     border-radius: var(--radius-lychee);
-    background-color: var(--color-longan-900);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 5%, transparent);
-    color: var(--color-rambutan-200);
+    background-color: var(--role-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-5), transparent);
+    color: var(--role-text);
     font-family: var(--font-neon), ui-monospace, Menlo, monospace;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -345,8 +363,8 @@
   .code-inline {
     padding: 0.125em 0.375em;
     border-radius: var(--radius-seed);
-    background-color: color-mix(in oklab, white 5%, transparent);
-    color: var(--color-rambutan-200);
+    background-color: var(--role-fill);
+    color: var(--role-text);
     font-family: var(--font-neon), ui-monospace, Menlo, monospace;
     font-size: 0.875em;
   }
@@ -375,8 +393,8 @@
     gap: --spacing(1);
     padding: --spacing(1);
     border-radius: var(--radius-grape);
-    background-color: color-mix(in oklab, white 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 10%, transparent);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
   }
   .segmented-item {
     display: inline-flex;
@@ -384,7 +402,7 @@
     gap: --spacing(1.5);
     padding: --spacing(1.5) --spacing(3);
     border-radius: var(--radius-seed);
-    color: var(--color-rambutan-300);
+    color: var(--role-text-secondary);
     font-family: var(--font-argon), ui-monospace, Menlo, monospace;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -396,13 +414,13 @@
   }
   @media (hover: hover) {
     .segmented-item:hover {
-      color: var(--color-rambutan-100);
+      color: var(--role-text);
     }
   }
   .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
-    background-color: var(--color-longan-700);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 10%, transparent);
-    color: var(--color-rambutan-50);
+    background-color: var(--role-control-raised);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+    color: var(--role-text);
   }
 
   /* Dither. A row of braille-sized dots that divides brand surfaces (landing pages,
@@ -412,7 +430,7 @@
     height: 7px;
     border: 0;
     margin: 0;
-    background: radial-gradient(circle, var(--dither-color, var(--color-longan-700)) 1px, transparent 1.5px) 0 50% / 7px 7px repeat-x;
+    background: radial-gradient(circle, var(--dither-color, var(--role-dot)) 1px, transparent 1.5px) 0 50% / 7px 7px repeat-x;
   }
 
   /* One braille cell as a level meter: two columns of four dots, filled from the
@@ -430,13 +448,13 @@
     width: var(--meter-dot, 4px);
     height: var(--meter-dot, 4px);
     border-radius: var(--radius-orb);
-    background-color: var(--color-longan-700);
+    background-color: var(--role-dot);
   }
   .braille-meter > i:nth-child(-n + 4)[data-lit] {
-    background-color: var(--meter-left, var(--color-dragonfruit-400));
+    background-color: var(--meter-left, var(--role-meter-left));
   }
   .braille-meter > i:nth-child(n + 5)[data-lit] {
-    background-color: var(--meter-right, var(--color-pandan-400));
+    background-color: var(--meter-right, var(--role-meter-right));
   }
 
   /* Empty, error and 404 states: a centred column. Bring your own heading and action. */
@@ -451,7 +469,7 @@
   }
   .empty-state p {
     max-width: 45ch;
-    color: var(--color-rambutan-400);
+    color: var(--role-text-secondary);
   }
 }
 

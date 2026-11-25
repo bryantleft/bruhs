@@ -86,6 +86,15 @@
 
 @source inline("{hover:,focus-visible:,}{bg,text,ring,inset-ring}-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}-{50,{100..900..100},950}/{5,10,15,20,25,30,40,50}");
 
+/*
+ * Role utilities — what a colour is for, in dark, light and increased contrast (roles.css).
+ * An app that supports light uses these instead of raw longan and rambutan utilities.
+ * tests/styles.test.ts holds each list below to the role table.
+ */
+@source inline("{bg,text,border,ring,inset-ring,outline,divide,fill,stroke,decoration}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}");
+@source inline("{hover:,focus-visible:,active:,disabled:}{bg,text,border,ring,inset-ring,outline}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}");
+@source inline("{bg,text,border,ring,inset-ring}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}/{5,10,15,20,25,30,40,50}");
+
 /* White + black opacity helpers (elevation rings, scrims) */
 @source inline("{bg,text,border,ring,inset-ring,outline,divide,fill,stroke}-{white,black}/{2,5,10,15,20,25,30,40,50,60,70,75,80,90,95}");
 @source inline("{hover:,focus-visible:}{bg,ring,inset-ring}-{white,black}/{5,10,15,20,25,30,40}");

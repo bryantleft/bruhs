@@ -18,6 +18,7 @@ const expected = [
   ),
   "bg-persimmon-500",
   "inset-ring-persimmon-400",
+  ...["bg-canvas", "text-fg", "text-fg-secondary", "border-hairline", "bg-surface-floating", "bg-fill-hover", "inset-ring-accent"],
   ...["btn", "btn-primary", "btn-soft", "btn-outline", "btn-ghost", "btn-danger", "btn-soft-danger", "btn-sm", "btn-icon"],
   ...["input", "surface-panel", "surface-card", "surface-floating", "surface-modal", "surface-well", "surface-interactive"],
   ...["dialog", "popover", "menu-item", "tooltip", "kbd", "code-block", "code-inline", "spinner"],
