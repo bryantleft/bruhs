@@ -30,6 +30,17 @@ test("no snippet in the guide holds a raw neutral, unless its recipe says it is 
   assert.deepEqual(found, []);
 });
 
+test("the guide's words name a raw neutral utility only where the palette is the subject or the recipe is dark-only", () => {
+  // Advice such as "text-rambutan-200 is fine on inline code" sends a reader to a class the linter then flags.
+  const utility = /`[^`]*\b(?:bg|text|border|ring|inset-ring|outline|fill|stroke|divide|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?[^`]*`/;
+  const found: string[] = [];
+  for (const { title, body } of sections(guide)) {
+    if (body.includes(DARK_ONLY) || title === "Utilities") continue;
+    for (const line of body.replace(/```[^\n]*\n[\s\S]*?```/g, "").split("\n")) if (utility.test(line)) found.push(`${title}: ${line.trim().slice(0, 90)}`);
+  }
+  assert.deepEqual(found, []);
+});
+
 test("only a recipe with a colour tuned for dark is marked dark-only", () => {
   // The note must not spread to a section that would render in light as it stands.
   const fruit = /(?:lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit)-\d{2,3}/;

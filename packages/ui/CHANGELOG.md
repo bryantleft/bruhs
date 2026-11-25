@@ -14,7 +14,7 @@ Tools and the guide. Nothing in the stylesheet changed, so an app looks the same
 
 - **The guide's snippets use roles.** Eight lines that set a raw neutral now set its role, as in `text-fg-secondary` where they had `text-rambutan-400`. Seven recipes in section 10 are tuned for dark alone and say so, until each becomes a class.
 - **One spelling.** The guide, the README and this file write "color" and "gray" throughout.
-- **The guide has a site.** [design.bruhs.dev](https://design.bruhs.dev) shows every token, class and rule in dark, light and increased contrast. Each page is also plain text at its address plus `.md`, for an agent that needs one topic.
+- **The guide has a site.** [design.bruhs.dev](https://design.bruhs.dev) shows every token, class and rule in dark, light and increased contrast. Each page is also plain text at its address plus `.md`, and the first page at `/index.md`, for an agent that needs one topic.
 
 ## 0.5.0 (2026-11-24)
 

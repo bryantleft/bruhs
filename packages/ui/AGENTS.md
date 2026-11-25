@@ -6,7 +6,7 @@ Bruhs works anywhere Tailwind CSS v4 runs. A compiled CSS bundle also works in p
 
 Use the tokens and classes in this guide. Keep custom values within the documented scales.
 
-This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each page there is plain text at its address plus `.md`, for when you need one topic.
+This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each page there is plain text at its address plus `.md`, for when you need one topic. The first page's is `/index.md`.
 
 ---
 
@@ -259,7 +259,7 @@ Keep the heading role's line height. Add `text-balance` to headings and `text-pr
 
 Limit prose width with `max-w-[65ch]` or `max-w-[72ch]`. Use `tabular-nums` for changing numbers.
 
-Let inline elements inherit their parent's text role. A color class such as `text-rambutan-200` is fine on inline code. Reserve `text-code-*` roles for block code.
+Let inline elements inherit their parent's text role. A color class such as `text-fg` is fine on inline code. Reserve `text-code-*` roles for block code.
 
 ---
 
