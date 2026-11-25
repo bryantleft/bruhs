@@ -92,7 +92,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     <Dock />
     <div class="mx-auto max-w-384 lg:flex">
       <aside class="hidden w-58 shrink-0 border-r border-hairline lg:block">
-        <div class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
+        <div data-sidebar-column class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
           <Sidebar current={page.path} />
         </div>
       </aside>
@@ -126,6 +126,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
       import "@/scripts/keys";
       import "@/scripts/search";
       import "@/scripts/dock";
+      import "@/scripts/sidebar";
     </script>
   </body>
 </html>

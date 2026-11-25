@@ -273,6 +273,18 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   const stylesheets = () => readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
 
+  test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
+    // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
+    // link would stay on the page just left.
+    const sidebar = region(html("/colors"), "data-sidebar");
+    const classes = [...sidebar.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attribute(tag, "class"));
+    assert.equal(classes.length, pages.filter((page) => page.group !== "Header").length);
+    assert.equal(new Set(classes).size, 1, "the current link carries classes of its own");
+    assert.match(stylesheets(), /\[data-sidebar\] a\[aria-current=["']?page["']?\]/);
+    const { files } = scriptsOf(html("/colors"));
+    assert.ok([...files.values()].some((source) => source.includes("[data-sidebar] a[aria-current")), "no script moves the mark");
+  });
+
   test("on a narrow phone the dock's two pickers keep their words and drop their pictures", () => {
     // Under 390px a long page name and a long format don't both fit beside two icons. Words say more than pictures.
     const dock = region(html("/typography"), "data-dock");

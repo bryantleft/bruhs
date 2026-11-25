@@ -69,6 +69,26 @@ body:has([data-toolbar]) [data-keys-for="pages"] {
 }
 
 /*
+ * The page being read, in the sidebar. The router keeps the sidebar in place between pages, which keeps its scroll,
+ * so the mark is drawn from `aria-current` alone and a script moves that one attribute.
+ */
+[data-sidebar] a[aria-current="page"] {
+  @apply bg-surface text-fg;
+}
+
+[data-sidebar] a[aria-current="page"]::before {
+  @apply absolute inset-y-1.5 left-0 w-0.5 rounded-orb bg-accent-fill content-[''];
+}
+
+/* Forced colors drop every background, and the mark with them. This one is kept, in the system's own highlight. */
+@media (forced-colors: active) {
+  :is([data-sidebar], [data-pages-sheet]) a[aria-current="page"]::before {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+/*
  * A change of theme or contrast lands in one frame. A card eases its color and the canvas doesn't, so without this
  * a switch shows the page in one theme with its cards still leaving the other.
  */
