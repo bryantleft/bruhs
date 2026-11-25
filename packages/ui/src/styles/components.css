@@ -495,6 +495,155 @@
     max-width: 45ch;
     color: var(--role-text-secondary);
   }
+
+  /*
+   * Forced colours, as Windows contrast themes set them. The browser paints its own palette over every colour above
+   * and drops box-shadows, which is how the rings are drawn. So an outline stands in for each ring, a state told by
+   * tone takes the system's highlight pair, and what was drawn with a background alone names a system colour.
+   * Keep this block last: at equal specificity its rules must win over the ones above.
+   */
+  @media (forced-colors: active) {
+    .btn-primary,
+    .btn-soft,
+    .btn-outline,
+    .btn-danger,
+    .btn-soft-danger,
+    .input,
+    .surface-panel,
+    .surface-card,
+    .surface-floating,
+    .surface-modal,
+    .surface-well,
+    .dialog,
+    .popover,
+    .tooltip,
+    .kbd,
+    .code-block,
+    .code-inline,
+    .segmented {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .btn-primary,
+    .btn-soft,
+    .btn-outline,
+    .btn-danger,
+    .btn-soft-danger {
+      outline-color: ButtonText;
+    }
+    /* A filled button is the main action. Without its fill, a heavier edge says so, as does an invalid field's. */
+    .btn-primary,
+    .btn-danger,
+    .input[aria-invalid="true"] {
+      outline-width: 2px;
+      outline-offset: -2px;
+    }
+    @media (hover: hover) {
+      .btn:hover:not(:disabled, [aria-disabled="true"]),
+      .surface-interactive:hover {
+        outline-color: Highlight;
+      }
+      .btn-ghost:hover:not(:disabled, [aria-disabled="true"]),
+      .segmented-item:hover {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+
+    /* Greyed, not faded: opacity would lower the contrast this mode exists to raise. */
+    .btn:disabled,
+    .btn[aria-disabled="true"],
+    .input:disabled,
+    .menu-item[aria-disabled="true"] {
+      opacity: 1;
+      color: GrayText;
+      outline-color: GrayText;
+    }
+
+    /* The browser backs forced text with the canvas colour, so the highlight pair needs forcing turned off. */
+    .menu-item[aria-selected="true"],
+    .menu-item[aria-pressed="true"],
+    .menu-item[aria-current]:not([aria-current="false"]),
+    .menu-item[data-highlighted],
+    .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    /* Nothing inside is forced any more. Those colours come from utilities, a later layer, hence !important. */
+    .menu-item[aria-selected="true"] *,
+    .menu-item[aria-pressed="true"] *,
+    .menu-item[aria-current]:not([aria-current="false"]) *,
+    .menu-item[data-highlighted] *,
+    .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) * {
+      color: HighlightText !important;
+      background-color: transparent !important;
+      outline-color: HighlightText;
+    }
+    @media (hover: hover) {
+      .menu-item:hover:not([aria-disabled="true"]) {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+      .menu-item:hover:not([aria-disabled="true"]) * {
+        color: HighlightText !important;
+        background-color: transparent !important;
+        outline-color: HighlightText;
+      }
+    }
+
+    /* The focus ring is an outline too, so everything that took one above gets its focus ring back. */
+    .btn-primary:focus-visible,
+    .btn-soft:focus-visible,
+    .btn-outline:focus-visible,
+    .btn-danger:focus-visible,
+    .btn-soft-danger:focus-visible,
+    .input:focus-visible,
+    .surface-panel:focus-visible,
+    .surface-card:focus-visible,
+    .surface-floating:focus-visible,
+    .surface-modal:focus-visible,
+    .surface-well:focus-visible,
+    .dialog:focus-visible,
+    .popover:focus-visible,
+    .tooltip:focus-visible,
+    .kbd:focus-visible,
+    .code-block:focus-visible,
+    .code-inline:focus-visible,
+    .segmented:focus-visible,
+    .segmented-item:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    .input:focus-visible {
+      outline-offset: -1px;
+    }
+    /* A row's focus ring sits inside it. On a highlighted row that is inside the fill. */
+    .menu-item[aria-selected="true"]:focus-visible,
+    .menu-item[aria-pressed="true"]:focus-visible,
+    .menu-item[aria-current]:not([aria-current="false"]):focus-visible,
+    .menu-item[data-highlighted]:focus-visible,
+    .menu-item:hover:focus-visible {
+      outline-color: HighlightText;
+    }
+
+    /* Every side of a border is forced to one colour, which would close the spinner's gap. */
+    .spinner {
+      border-right-color: Canvas;
+    }
+    .dither-rule {
+      forced-color-adjust: none;
+      background-image: radial-gradient(circle, CanvasText 1px, transparent 1.5px);
+    }
+    .braille-meter > i {
+      background-color: GrayText;
+    }
+    .braille-meter > i:nth-child(-n + 4)[data-lit],
+    .braille-meter > i:nth-child(n + 5)[data-lit] {
+      background-color: CanvasText;
+    }
+  }
 }
 
 @keyframes bruhs-spin {

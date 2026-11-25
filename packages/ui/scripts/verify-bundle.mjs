@@ -32,4 +32,16 @@ if (missing.length) {
   console.error("Check the token namespace Tailwind reads for that utility, or the bundle.css safelist.");
   process.exit(1);
 }
-console.log(`verify-bundle: all ${expected.length} documented classes compile`);
+
+// What the docs promise that isn't a class: rules inside a media query or behind an attribute.
+const promised = {
+  "the forced-colours rules": "@media (forced-colors:active){.btn-primary",
+  'data-contrast="standard"': ":root[data-contrast=standard]",
+  "light on paper for a page that follows the system": "@media (prefers-color-scheme:light),print{[data-theme=system]",
+};
+const dropped = Object.entries(promised).filter(([, needle]) => !css.includes(needle)).map(([name]) => name);
+if (dropped.length) {
+  console.error(`dist/bruhs.css is missing ${dropped.join(", ")}`);
+  process.exit(1);
+}
+console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes`);

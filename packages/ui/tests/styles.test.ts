@@ -97,6 +97,96 @@ describe("the theme's own styles", () => {
   });
 });
 
+/** The body of the first block whose prelude is `prelude`, and where it ends in `css`. */
+function block(css: string, prelude: string): { body: string; end: number } | null {
+  const at = css.indexOf(`${prelude} {`);
+  if (at < 0) return null;
+  const open = css.indexOf("{", at);
+  for (let depth = 0, i = open; i < css.length; i++) {
+    if (css[i] === "{") depth += 1;
+    if (css[i] === "}" && --depth === 0) return { body: css.slice(open + 1, i), end: i + 1 };
+  }
+  return null;
+}
+
+/** Every innermost rule: its selectors and its declarations. */
+const rulesIn = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selectors: match[1].split(/,(?![^(]*\))/).map((part) => part.trim()), body: match[2] }));
+
+describe("in forced colours, the theme's own styles", () => {
+  // Windows contrast themes: the browser paints its own palette and drops every box-shadow.
+  const forced = block(components, "@media (forced-colors: active)");
+  const inside = forced?.body ?? "";
+  const outside = forced ? components.replace(inside, "") : components;
+  const forcedRules = rulesIn(inside);
+  const having = (...declarations: string[]) => forcedRules.filter((rule) => declarations.every((declaration) => rule.body.includes(declaration)));
+  const selectorsHaving = (...declarations: string[]) => new Set(having(...declarations).flatMap((rule) => rule.selectors));
+
+  test("come last, so they win over the rules above at equal specificity", () => {
+    assert.ok(forced, "components.css has no forced-colours block");
+    assert.match(components.slice(forced.end, components.indexOf("@keyframes")), /^\s*\}\s*$/, "rules follow the forced-colours block");
+  });
+  test("draw an outline wherever a ring was a box-shadow", () => {
+    // A class that rests with a ring. States are held by the tests below.
+    const ringed = rulesIn(outside).filter((rule) => rule.body.includes("box-shadow:")).flatMap((rule) => rule.selectors).filter((selector) => /^\.[\w-]+$/.test(selector));
+    assert.ok(ringed.includes(".surface-card") && ringed.includes(".input") && ringed.includes(".btn-outline"), "the ringed classes were not found");
+    const outlined = selectorsHaving("outline: 1px solid CanvasText;", "outline-offset: -1px;");
+    for (const selector of ringed) assert.ok(outlined.has(selector), `${selector} has a ring and no outline in forced colours`);
+  });
+  test("give focus back to everything that took an outline", () => {
+    // The outline that stands in for a ring would otherwise replace the focus ring, which is an outline too.
+    const outlined = selectorsHaving("outline: 1px solid CanvasText;", "outline-offset: -1px;");
+    const focus = having("outline: 2px solid Highlight;").flatMap((rule) => rule.selectors).join(", ");
+    assert.ok(outlined.size > 0 && focus.length > 0, "no focus rule in forced colours");
+    for (const selector of outlined) assert.match(focus, new RegExp(`${selector.replace(".", "\\.")}(?![\\w-])[^,]*:focus-visible`), `${selector} loses its focus ring in forced colours`);
+  });
+  test("fill highlighted rows and the selected segment with the system's highlight pair", () => {
+    // Told apart by tone alone, they would all be the canvas colour. Every selector that fills a row or a segment
+    // needs its counterpart, and so does everything inside it: nothing in there is forced any more.
+    const states = [...new Set(rulesIn(outside).filter((rule) => /background-color: var\(--role-(?:fill-hover|danger-soft-hover|control-raised)\)/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => /^\.(?:menu-item|segmented-item)/.test(selector)).map((selector) => selector.replace(".menu-item-danger", ".menu-item")))];
+    assert.ok(states.length >= 6, `only ${states.length} highlight selectors were found`);
+    const filled = selectorsHaving("forced-color-adjust: none;", "background-color: Highlight;", "color: HighlightText;");
+    const within = selectorsHaving("color: HighlightText !important;", "background-color: transparent !important;");
+    for (const selector of states) {
+      assert.ok(filled.has(selector), `${selector} has no highlight in forced colours`);
+      assert.ok(within.has(`${selector} *`), `what is inside ${selector} keeps its own colours in forced colours`);
+    }
+  });
+  test("grey out what is disabled, at full opacity", () => {
+    const faded = rulesIn(outside).filter((rule) => /opacity: 0\.[1-9]/.test(rule.body)).flatMap((rule) => rule.selectors);
+    assert.ok(faded.includes(".btn:disabled") && faded.includes('.menu-item[aria-disabled="true"]'), "the disabled rules were not found");
+    const greyed = selectorsHaving("opacity: 1;", "color: GrayText;");
+    for (const selector of faded) assert.ok(greyed.has(selector), `${selector} is faded, not greyed, in forced colours`);
+  });
+  test("keep what was drawn with a background alone", () => {
+    assert.ok(selectorsHaving("background-color: GrayText;").has(".braille-meter > i"), "unlit meter dots disappear");
+    const lit = selectorsHaving("background-color: CanvasText;");
+    for (const selector of rulesIn(outside).flatMap((rule) => rule.selectors).filter((selector) => selector.includes("[data-lit]"))) assert.ok(lit.has(selector), `${selector} disappears`);
+    assert.ok(selectorsHaving("forced-color-adjust: none;", "background-image: radial-gradient(circle, CanvasText 1px, transparent 1.5px);").has(".dither-rule"), "the dotted rule disappears");
+    // Every side of a border is forced to one colour, which would close the spinner's gap.
+    assert.ok(selectorsHaving("border-right-color: Canvas;").has(".spinner"), "the spinner's gap closes");
+  });
+  test("name system colours only", () => {
+    assert.ok(inside.length > 0, "components.css has no forced-colours block");
+    assert.deepEqual(inside.match(/var\(--(?:role|color)-[\w-]+/g) ?? [], []);
+    for (const value of inside.match(/(?<=(?:color|outline|background-image): )[^;]+/g) ?? []) {
+      for (const word of value.replace(/radial-gradient\(circle,|\d[\w.%-]*|solid|!important|[(),]/g, " ").split(/\s+/).filter(Boolean)) {
+        assert.ok(["Canvas", "CanvasText", "ButtonText", "Highlight", "HighlightText", "GrayText", "transparent"].includes(word), `${word} is not a system colour`);
+      }
+    }
+  });
+  test("colour the focus ring and the scroll thumb in the base layer", () => {
+    const bodies: string[] = [];
+    for (let rest = baseLayers, found = block(rest, "@media (forced-colors: active)"); found; found = block(rest, "@media (forced-colors: active)")) {
+      bodies.push(found.body);
+      rest = rest.slice(found.end);
+    }
+    assert.ok(bodies.length > 0, "index.css has no forced-colours rules in its base layer");
+    const rules = rulesIn(bodies.join("\n"));
+    assert.ok(rules.some((rule) => rule.selectors.includes(":focus-visible") && rule.body.includes("outline-color: Highlight;")), "the focus ring has no system colour");
+    assert.ok(rules.some((rule) => rule.selectors.includes("*::-webkit-scrollbar-thumb") && rule.body.includes("background-color: CanvasText;")), "the scroll thumb has no system colour");
+  });
+});
+
 describe("the compiled bundle", () => {
   test("safelists every role utility", () => {
     // Every brace group that lists role utilities must list all of them.

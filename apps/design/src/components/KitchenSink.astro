@@ -128,10 +128,11 @@ const { label } = Astro.props;
 
   <hr class="dither-rule" />
 
+  <!-- A dot is drawn with a background alone, which forced colours replace with the canvas colour. -->
   <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-body-sm text-fg-secondary">
-    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-normal"></span>Normal</span>
-    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-warning"></span>Warning</span>
-    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-critical"></span>Critical</span>
+    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-normal forced-colors:bg-[CanvasText]"></span>Normal</span>
+    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-warning forced-colors:bg-[CanvasText]"></span>Warning</span>
+    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-critical forced-colors:bg-[CanvasText]"></span>Critical</span>
     <span class="flex items-center gap-2"><span class="spinner size-3.5" aria-hidden="true"></span>Scanning</span>
     <span class="flex items-center gap-2">
       <span
