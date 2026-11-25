@@ -23,9 +23,14 @@ export function offeredFormats(): readonly FormatId[] {
   return listed?.length ? listed : ["class"];
 }
 
+/** The format the person chose, whatever this page offers. Search copies in it from any page. */
+export function chosenFormat(): FormatId {
+  return readFormat(remembered(storage(), FORMAT_KEY));
+}
+
 /** The chosen format, or Class on a page that doesn't offer it. The choice itself is left alone. */
 export function currentFormat(): FormatId {
-  const chosen = readFormat(remembered(storage(), FORMAT_KEY));
+  const chosen = chosenFormat();
   return offeredFormats().includes(chosen) ? chosen : "class";
 }
 

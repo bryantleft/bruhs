@@ -9,6 +9,7 @@ import Contents from "@/components/shell/Contents.astro";
 import Header from "@/components/shell/Header.astro";
 import KeyBar from "@/components/shell/KeyBar.astro";
 import KeysDialog from "@/components/shell/KeysDialog.astro";
+import SearchDialog from "@/components/shell/SearchDialog.astro";
 import Sidebar from "@/components/shell/Sidebar.astro";
 import { outline } from "@/site/load";
 import { pageAt } from "@/site/pages";
@@ -81,6 +82,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     </div>
     <KeyBar />
     <KeysDialog />
+    <SearchDialog />
     <div id="copy-status" class="sr-only" aria-live="polite"></div>
     <script>
       import "@/scripts/copy";
@@ -89,6 +91,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
       import "@/scripts/demos";
       import "@/scripts/filter";
       import "@/scripts/keys";
+      import "@/scripts/search";
     </script>
   </body>
 </html>

@@ -207,6 +207,28 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
+  test("every page has one search dialog and a button that opens it", () => {
+    for (const page of pages) {
+      const markup = html(page.path);
+      assert.equal([...markup.matchAll(/<dialog\b[^>]*\sdata-search-dialog(?=[\s=>])/g)].length, 1, page.path);
+      assert.ok([...markup.matchAll(/<button\b[^>]*\sdata-open-search(?=[\s=>])/g)].length >= 1, page.path);
+      assert.doesNotMatch(markup, /search\.json/, `${page.path} names the search file before it is asked for`);
+    }
+  });
+
+  test("every search result lands on a real element", () => {
+    const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
+    const ids = new Map();
+    for (const record of index) {
+      const [path, anchor] = record.u.split("#");
+      const page = pages.find((entry) => entry.path === path);
+      assert.ok(page, `${record.n} points at ${path}`);
+      if (!anchor) continue;
+      if (!ids.has(path)) ids.set(path, new Set([...html(path).matchAll(/\sid="([^"]+)"/g)].map((match) => decode(match[1]))));
+      assert.ok(ids.get(path).has(anchor), `${record.k} ${record.n} points at ${record.u}, which has no such id`);
+    }
+  });
+
   test("a demo's code is its markup", () => {
     let seen = 0;
     for (const path of MOVED) {

@@ -1,0 +1,47 @@
+---
+/**
+ * Search, over every page, section, token and class by name. The list is filled by `search.ts` from a file fetched
+ * the first time someone reaches for search. Enter copies a token or a class, and opens a page or a section.
+ */
+import Icon from "@/components/Icon.astro";
+---
+
+<dialog data-search-dialog class="dialog mt-24 mb-auto w-[min(40rem,100%-2rem)] p-0 max-sm:mt-4" aria-label="Search">
+  <div class="flex max-h-[min(34rem,100dvh-8rem)] flex-col">
+    <div class="flex h-13 shrink-0 items-center gap-3 border-b border-hairline pr-2 pl-4">
+      <Icon name="search" class="text-fg-tertiary" />
+      <input
+        data-search-input
+        type="text"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="search-results"
+        aria-autocomplete="list"
+        aria-label="Search pages, tokens and classes"
+        placeholder="Search pages, tokens and classes"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        class="min-w-0 flex-1 bg-transparent text-body text-fg placeholder:text-fg-tertiary focus:outline-hidden"
+      />
+      <form method="dialog"><button class="btn btn-ghost btn-sm" aria-label="Close search"><kbd class="kbd">Esc</kbd></button></form>
+    </div>
+    <div id="search-results" data-search-results role="listbox" aria-label="Results" class="min-h-0 flex-1 overflow-y-auto p-2 empty:hidden"></div>
+    <div data-search-status role="status" class="flex flex-wrap items-center gap-3 px-5 py-6 text-body-sm text-fg-secondary empty:hidden"></div>
+    <div class="hidden h-10 shrink-0 items-center gap-5 border-t border-hairline px-4 text-label-sm whitespace-nowrap text-fg-secondary lg:pointer-fine:flex" aria-hidden="true">
+      <span class="flex items-center gap-1.5"><span class="flex gap-0.5"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd></span>Move</span>
+      <span class="flex items-center gap-1.5"><kbd class="kbd">Enter</kbd><span data-search-enter>Open</span></span>
+      <span data-search-open-hint hidden class="flex items-center gap-1.5"><span class="flex gap-0.5"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">Enter</kbd></span>Open</span>
+      <span class="ml-auto">Copies as <span data-search-format class="text-fg">Class</span></span>
+    </div>
+  </div>
+  {/* The marks a row starts with, copied into rows by the script. */}
+  <template data-search-marks>
+    <span data-mark="class" class="text-fg-tertiary"><Icon name="code" /></span>
+    <span data-mark="section" class="text-fg-tertiary"><Icon name="hash" /></span>
+    <span data-mark="page" class="text-fg-tertiary"><Icon name="file" /></span>
+    <span data-mark="open" class="text-fg-secondary"><Icon name="arrow-right" /></span>
+    <span data-mark="copied" class="text-status-normal"><Icon name="check" /></span>
+  </template>
+</dialog>
