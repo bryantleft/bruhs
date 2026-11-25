@@ -149,6 +149,8 @@ Set the attribute on `<html>` for the whole page, or on any element for an islan
 
 An island switches every role and the text colour inside it. It paints no background, so give it `bg-canvas` or a surface class. Islands nest, and the nearest `data-theme` decides. Contrast follows the first of these that is set: `data-contrast` on the element that set the theme, `data-contrast` on `<html>`, then the system.
 
+A shadow root that loads the theme starts again: dark, at the system's contrast. The attributes on `<html>` don't reach into it, so set them on an element inside.
+
 ```html
 <html lang="en" data-theme="system">
 ```
@@ -163,7 +165,7 @@ A page or an island that follows the system prints in light. A page that is dark
 
 In forced colours, such as a Windows contrast theme, the browser paints its own palette and drops every box shadow. Tones and rings disappear.
 
-The component classes handle it. An outline stands in for each ring. Highlighted rows and the selected segment take the system's highlight colours. Disabled controls are greyed at full opacity. Focus rings stay.
+The component classes handle it. An outline stands in for each ring. A highlighted row and the selected segment get a frame in the system's highlight colour. Disabled controls are greyed at full opacity. Focus rings stay.
 
 A surface you build from utilities needs its own outline there.
 

@@ -14,9 +14,10 @@ function words(value: Value): string {
   return `${value.token} at ${percent(value.alpha)}`;
 }
 
+// The first two hold standard contrast, so the page shows all four appearances whatever the system asks for.
 const islands = [
-  { label: "Dark", theme: "dark" },
-  { label: "Light", theme: "light" },
+  { label: "Dark", theme: "dark", contrast: "standard" },
+  { label: "Light", theme: "light", contrast: "standard" },
   { label: "Dark, increased contrast", theme: "dark", contrast: "more" },
   { label: "Light, increased contrast", theme: "light", contrast: "more" },
 ];
@@ -100,8 +101,8 @@ const roles = Object.entries(tokens.roles)
       </p>
       <p class="text-body text-rambutan-400 mb-4 max-w-[65ch] text-pretty">
         In forced colours, such as a Windows contrast theme, the browser paints its own palette and drops every
-        box shadow. The component classes handle it. An outline stands in for each ring, highlighted rows and the
-        selected segment take the system's highlight colours, and disabled controls are greyed.
+        box shadow. The component classes handle it. An outline stands in for each ring, a highlighted row and the
+        selected segment get a frame in the system's highlight colour, and disabled controls are greyed.
       </p>
       <p class="text-body text-rambutan-400 max-w-[65ch] text-pretty">
         A surface built from utilities needs its own outline there, as in
