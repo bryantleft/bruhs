@@ -59,7 +59,7 @@ import { bruhGeometry } from "@bruhs/theme/logo";
 
 The full adoption guide lives in [`AGENTS.md`](./AGENTS.md) — vocabulary, every component pattern, accessibility checklist, and the hard bans. It's the canonical reference; agents should read it once and implement.
 
-The live docs site is at [bruhs.dev](https://bruhs.dev). Raw markdown is served at [bruhs.dev/llms.txt](https://bruhs.dev/llms.txt).
+The live docs site is at [design.bruhs.dev](https://design.bruhs.dev). Raw markdown is served at [design.bruhs.dev/llms.txt](https://design.bruhs.dev/llms.txt).
 
 ## License
 
