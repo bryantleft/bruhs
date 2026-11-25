@@ -61,9 +61,12 @@ const RULES = [
     id: "neutral",
     // Only with --light. A raw neutral is one tone in every appearance, so it is wrong in one of them.
     light: true,
+    // A utility, or the variable itself: `var(--color-longan-900)` and Tailwind's short form `bg-(--color-longan-900)`.
     pattern:
-      /\b(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|from|via|to|placeholder|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?(?![\w-])|var\(--color-(?:longan|rambutan)-\d{2,3}\)/g,
-    cssPattern: /var\(--color-(?:longan|rambutan)-\d{2,3}\)|(?<![\w-])white(?![\w-])/g,
+      /\b(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|from|via|to|placeholder|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?(?![\w-])|\(--color-(?:longan|rambutan)-\d{2,3}\)/g,
+    // In CSS the same, since `@apply` takes utilities, and the keyword `white` as a value.
+    cssPattern:
+      /\b(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|from|via|to|placeholder|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?(?![\w-])|\(--color-(?:longan|rambutan)-\d{2,3}\)|(?<![\w-])white(?![\w-])/g,
     fix: "this app supports light; use a role such as bg-canvas, text-fg-secondary or border-hairline",
   },
 ];
@@ -120,9 +123,13 @@ for (const root of paths) {
     const shown = relative(process.cwd(), file);
     if (ignore.some((part) => part && shown.includes(part))) continue;
     const isCss = extname(file) === ".css";
-    const lines = readFileSync(file, "utf8").split("\n");
-    lines.forEach((line, index) => {
-      if (line.includes(IGNORE_MARK) || lines[index - 1]?.includes(IGNORE_MARK)) return;
+    const source = readFileSync(file, "utf8");
+    const lines = source.split("\n");
+    // In CSS a comment is words, not values: "a white card" is no color. The comments are blanked for matching, line
+    // for line, and kept for the ignore mark, which lives in one.
+    const read = isCss ? source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " ")).split("\n") : lines;
+    read.forEach((line, index) => {
+      if (lines[index].includes(IGNORE_MARK) || lines[index - 1]?.includes(IGNORE_MARK)) return;
       for (const rule of rules) {
         if (rule.skipLine?.test(line)) continue;
         const pattern = (isCss && rule.cssPattern) || rule.pattern;

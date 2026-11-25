@@ -42,6 +42,28 @@ test("with --light, raw neutral variables and the white keyword fail in CSS", ()
   assert.equal(findings(out.stderr).length, 2, out.stderr);
 });
 
+test("with --light, a raw neutral in @apply fails in CSS", () => {
+  const out = lint({ "a.css": `.x {\n  @apply bg-longan-900 text-rambutan-100 border-white/10;\n}\n` }, ["--light"]);
+  assert.equal(out.status, 1);
+  assert.equal(findings(out.stderr).length, 3, out.stderr);
+});
+
+test("with --light, a raw neutral named by its variable in a class fails", () => {
+  const out = lint({ "page.html": `<p class="bg-(--color-longan-900) text-(--color-rambutan-100)">Live</p>\n` }, ["--light"]);
+  assert.equal(out.status, 1);
+  assert.equal(findings(out.stderr).length, 2, out.stderr);
+});
+
+test("with --light, a comment in CSS is not read as a value", () => {
+  const out = lint({ "a.css": `/* A white card on paper, and var(--color-longan-900) behind it. */\n.x {\n  color: var(--role-text); /* not white */\n}\n` }, ["--light"]);
+  assert.equal(out.status, 0, out.stderr);
+});
+
+test("a comment in CSS still silences the line under it", () => {
+  const out = lint({ "a.css": `/* bruhs-theme-ignore: the palette is the subject here */\n.x { color: var(--color-longan-900); }\n` }, ["--light"]);
+  assert.equal(out.status, 0, out.stderr);
+});
+
 test("with --light, fruit accents and roles pass", () => {
   const out = lint({ "page.html": `<p class="bg-persimmon-500 text-fg-secondary border-hairline bg-pandan-500/15 text-on-accent-fill">Live</p>\n` }, ["--light"]);
   assert.equal(out.status, 0, out.stderr);
