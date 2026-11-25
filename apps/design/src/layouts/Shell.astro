@@ -19,13 +19,31 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
 ---
 
 <!doctype html>
-<html lang="en" class="scheme-only-dark antialiased">
+<html lang="en" class="antialiased">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    {/* Before first paint: the remembered theme and contrast, and a mark that script runs. The keys and the values
+        match src/site/appearance.ts. It runs again after the router swaps a page, which resets <html>. */}
+    <script is:inline>
+      (() => {
+        const apply = () => {
+          const root = document.documentElement;
+          root.dataset.js = "";
+          try {
+            const theme = localStorage.getItem("bruhs-theme");
+            const contrast = localStorage.getItem("bruhs-contrast");
+            if (theme === "light" || theme === "system") root.dataset.theme = theme;
+            if (contrast === "more" || contrast === "standard") root.dataset.contrast = contrast;
+          } catch {}
+        };
+        apply();
+        document.addEventListener("astro:after-swap", apply);
+      })();
+    </script>
     <ClientRouter />
   </head>
   <body data-shell class="bg-canvas font-neon text-fg">
@@ -60,6 +78,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     <script>
       import "@/scripts/copy";
       import "@/scripts/contents";
+      import "@/scripts/appearance";
     </script>
   </body>
 </html>

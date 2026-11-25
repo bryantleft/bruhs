@@ -1,0 +1,42 @@
+---
+/**
+ * The theme, and whether contrast is increased: two settings, so two controls. `appearance.ts` makes them work and
+ * keeps the choice; until it runs they keep their place and stay out of sight.
+ */
+import Icon from "@/components/Icon.astro";
+
+interface Props {
+  /** Words beside the icons, where there is room for them. */
+  labels?: boolean;
+}
+
+const { labels = false } = Astro.props;
+const themes = [
+  ["dark", "Dark", "moon"],
+  ["light", "Light", "sun"],
+  ["system", "System", "monitor"],
+] as const;
+---
+
+<div data-needs-script class:list={["flex items-center gap-1", labels && "w-full"]}>
+  <div class:list={["segmented gap-0.5 p-0.5", labels && "min-w-0 flex-1"]} role="group" aria-label="Theme">
+    {
+      themes.map(([key, label, icon]) => (
+        <button
+          type="button"
+          data-set-theme={key}
+          aria-pressed={key === "dark" ? "true" : "false"}
+          aria-label={labels ? undefined : label}
+          title={labels ? undefined : label}
+          class:list={["segmented-item", labels ? "min-h-11 flex-1 justify-center px-2 text-button-sm" : "px-2 py-1.5 pointer-coarse:px-3 pointer-coarse:py-3"]}
+        >
+          <Icon name={icon} />
+          {labels && label}
+        </button>
+      ))
+    }
+  </div>
+  <button type="button" data-toggle-contrast aria-pressed="false" aria-label="Increase contrast" title="Increase contrast" class="btn btn-ghost btn-sm btn-icon aria-pressed:bg-fill-hover">
+    <Icon name="contrast" size={labels ? 20 : 16} />
+  </button>
+</div>
