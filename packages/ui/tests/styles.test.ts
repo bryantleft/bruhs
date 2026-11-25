@@ -139,23 +139,44 @@ describe("in forced colours, the theme's own styles", () => {
     assert.ok(outlined.size > 0 && focus.length > 0, "no focus rule in forced colours");
     for (const selector of outlined) assert.match(focus, new RegExp(`${selector.replace(".", "\\.")}(?![\\w-])[^,]*:focus-visible`), `${selector} loses its focus ring in forced colours`);
   });
-  test("fill highlighted rows and the selected segment with the system's highlight pair", () => {
-    // Told apart by tone alone, they would all be the canvas colour. Every selector that fills a row or a segment
-    // needs its counterpart, and so does everything inside it: nothing in there is forced any more.
+  test("name a system colour for every focus ring the rules above colour", () => {
+    // A more specific rule above keeps its outline colour, a role the browser then replaces with a colour of its
+    // own: Firefox uses the text colour, which an invalid field's edge already is.
+    const coloured = rulesIn(outside).filter((rule) => /outline(?:-color)?:/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => selector.includes(":focus-visible"));
+    assert.ok(coloured.includes('.input[aria-invalid="true"]:focus-visible') && coloured.includes(".btn-danger:focus-visible"), "the coloured focus rings were not found");
+    const named = new Set(forcedRules.filter((rule) => /outline(?:-color)?: [^;]*Highlight/.test(rule.body)).flatMap((rule) => rule.selectors));
+    for (const selector of coloured) assert.ok(named.has(selector), `${selector} keeps a role colour for its focus ring in forced colours`);
+  });
+  test("never draw a hover outline over the focus ring", () => {
+    const hovered = forcedRules.filter((rule) => /outline: /.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => selector.includes(":hover"));
+    assert.ok(hovered.length > 0, "no hover outline in forced colours");
+    for (const selector of hovered) assert.ok(selector.includes(":not(:focus-visible)"), `${selector} replaces the focus ring while the pointer is over it`);
+  });
+  test("frame highlighted rows and the selected segment in the system's highlight colour", () => {
+    // Told apart by tone alone, they would all be the canvas colour. The frame is a border on ::after, which leaves
+    // the outline for the focus ring and touches nothing inside the row.
     const states = [...new Set(rulesIn(outside).filter((rule) => /background-color: var\(--role-(?:fill-hover|danger-soft-hover|control-raised)\)/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => /^\.(?:menu-item|segmented-item)/.test(selector)).map((selector) => selector.replace(".menu-item-danger", ".menu-item")))];
     assert.ok(states.length >= 6, `only ${states.length} highlight selectors were found`);
-    const filled = selectorsHaving("forced-color-adjust: none;", "background-color: Highlight;", "color: HighlightText;");
-    const within = selectorsHaving("color: HighlightText !important;", "background-color: transparent !important;");
-    for (const selector of states) {
-      assert.ok(filled.has(selector), `${selector} has no highlight in forced colours`);
-      assert.ok(within.has(`${selector} *`), `what is inside ${selector} keeps its own colours in forced colours`);
-    }
+    const framed = selectorsHaving('content: "";', "position: absolute;", "inset: 0;", "border: 2px solid Highlight;", "border-radius: inherit;", "pointer-events: none;");
+    for (const selector of states) assert.ok(framed.has(`${selector}::after`), `${selector} has no frame in forced colours`);
+    const anchored = selectorsHaving("position: relative;");
+    assert.ok(anchored.has(".menu-item") && anchored.has(".segmented-item"), "the frame has nothing to sit against");
+  });
+  test("leave forcing on wherever an app puts content", () => {
+    // With forcing off an app's own colours come back. A background utility on a highlighted row once put dark text
+    // on a dark fill, and marks inside the row were cleared. Only the dotted rule, which holds nothing, turns it off.
+    assert.deepEqual([...selectorsHaving("forced-color-adjust: none;")], [".dither-rule"]);
+    // The one thing forced on a row's contents: grey, when the row is disabled.
+    for (const rule of having("!important")) assert.match(rule.body, /^\s*color: GrayText !important;\s*$/, `${rule.selectors.join(", ")} overrides what an app set`);
   });
   test("grey out what is disabled, at full opacity", () => {
     const faded = rulesIn(outside).filter((rule) => /opacity: 0\.[1-9]/.test(rule.body)).flatMap((rule) => rule.selectors);
     assert.ok(faded.includes(".btn:disabled") && faded.includes('.menu-item[aria-disabled="true"]'), "the disabled rules were not found");
     const greyed = selectorsHaving("opacity: 1;", "color: GrayText;");
     for (const selector of faded) assert.ok(greyed.has(selector), `${selector} is faded, not greyed, in forced colours`);
+    // What is inside keeps the colour the browser forces, so it is greyed too. A field holds nothing.
+    const within = selectorsHaving("color: GrayText !important;");
+    for (const selector of faded.filter((found) => !found.startsWith(".input"))) assert.ok(within.has(`${selector} *`), `what is inside ${selector} isn't greyed in forced colours`);
   });
   test("keep what was drawn with a background alone", () => {
     assert.ok(selectorsHaving("background-color: GrayText;").has(".braille-meter > i"), "unlit meter dots disappear");
@@ -168,7 +189,7 @@ describe("in forced colours, the theme's own styles", () => {
   test("name system colours only", () => {
     assert.ok(inside.length > 0, "components.css has no forced-colours block");
     assert.deepEqual(inside.match(/var\(--(?:role|color)-[\w-]+/g) ?? [], []);
-    for (const value of inside.match(/(?<=(?:color|outline|background-image): )[^;]+/g) ?? []) {
+    for (const value of inside.match(/(?<=(?:color|outline|border|background-image): )[^;]+/g) ?? []) {
       for (const word of value.replace(/radial-gradient\(circle,|\d[\w.%-]*|solid|!important|[(),]/g, " ").split(/\s+/).filter(Boolean)) {
         assert.ok(["Canvas", "CanvasText", "ButtonText", "Highlight", "HighlightText", "GrayText", "transparent"].includes(word), `${word} is not a system colour`);
       }
