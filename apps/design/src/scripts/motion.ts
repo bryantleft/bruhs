@@ -55,3 +55,6 @@ document.addEventListener("input", (event) => {
     animation.currentTime = (Number(scrub.value) / 100) * run.duration;
   }
 });
+
+// This file is a module, so its names are its own.
+export {};

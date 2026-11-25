@@ -13,3 +13,6 @@ document.addEventListener("click", (event) => {
 document.addEventListener("astro:page-load", () => {
   for (const box of document.querySelectorAll<HTMLInputElement>('[data-demo-preview] input[type="checkbox"][data-indeterminate]')) box.indeterminate = true;
 });
+
+// This file is a module, so its names are its own.
+export {};

@@ -41,3 +41,6 @@ function bind(): void {
 }
 
 document.addEventListener("astro:page-load", bind);
+
+// This file is a module, so its names are its own.
+export {};

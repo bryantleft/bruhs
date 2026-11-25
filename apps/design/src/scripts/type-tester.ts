@@ -38,3 +38,6 @@ document.addEventListener("astro:page-load", () => {
   field.value = kept();
   if (field.value) show(field.value);
 });
+
+// This file is a module, so its names are its own.
+export {};
