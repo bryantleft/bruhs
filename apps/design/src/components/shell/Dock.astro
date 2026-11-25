@@ -10,9 +10,12 @@ import { pageAt } from "@/site/pages";
 const page = pageAt(Astro.url.pathname);
 const part = "h-11 items-center gap-2 rounded-orb text-label text-fg transition-colors hover:bg-fill-hover";
 /**
- * A picker: a picture, its word and a caret. The word's column is the only one that gives, so a long word shortens
- * with an ellipsis and the picture never runs into the caret. Under 390px a long page name and a long format don't
- * both fit beside two pictures, so the pictures go and the words stay.
+ * A picker: a picture, its word and a caret. Its name is what it holds, after a word for what it is: "Page: Colors",
+ * "Copy as Class". The words on show are part of the name, so they can be spoken to.
+ *
+ * The word's column is the only one that gives, so a long word shortens with an ellipsis and the picture never runs
+ * into the caret. Under 390px a long page name and a long format don't both fit beside two pictures, so the pictures
+ * go and the words stay.
  */
 const picker = [part, "grid grid-cols-[auto_minmax(0,1fr)_auto] pr-3 pl-3.5 max-[24.375rem]:grid-cols-[minmax(0,1fr)_auto]"];
 const picture = "max-[24.375rem]:hidden";
@@ -26,20 +29,22 @@ const caret = "-ml-1 size-3.5 text-fg-secondary";
     <div data-dock-pill class="surface-floating flex items-center gap-0.5 overflow-x-auto rounded-orb p-1 [scrollbar-width:none]">
       <a href="#pages" data-open-pages aria-haspopup="dialog" class:list={[picker, "shrink-[999]"]}>
         <Icon name="list" class={picture} />
-        <span class="truncate">{page.name}</span>
+        <span class="truncate"><span class="sr-only">Page: </span>{page.name}</span>
         <Icon name="caret-up-down" class={caret} />
       </a>
       <span data-needs-script class="h-5 w-px shrink-0 bg-hairline"></span>
       <button type="button" data-open-search data-needs-script aria-label="Search" class:list={[part, "flex w-11 shrink-0 justify-center"]}><Icon name="search" size={20} /></button>
       <span data-dock-format data-needs-script class="flex min-w-0 items-center gap-0.5">
         <span class="h-5 w-px shrink-0 bg-hairline"></span>
-        <button type="button" data-open-formats aria-haspopup="menu" aria-expanded="false" aria-label="Copy format" class:list={picker}>
+        <button type="button" data-open-formats aria-haspopup="menu" aria-expanded="false" class:list={picker}>
           <Icon name="copy" class={picture} />
-          <span data-dock-format-label class="truncate">Class</span>
+          <span class="truncate"><span class="sr-only">Copy as </span><span data-dock-format-label>Class</span></span>
           <Icon name="caret-up-down" class={caret} />
         </button>
       </span>
     </div>
     <div data-format-menu hidden role="menu" aria-label="Copy format" class="popover absolute right-0 bottom-full mb-2 min-w-40"></div>
+    {/* The check that marks the chosen format in the menu. The script copies it into that row. */}
+    <template data-format-check><Icon name="check" class="ml-auto" /></template>
   </div>
 </nav>

@@ -30,6 +30,7 @@ function openMenu(): void {
   const list = menu();
   if (!list) return;
   const chosen = currentFormat();
+  const check = document.querySelector<HTMLTemplateElement>("[data-format-check]");
   list.replaceChildren(
     ...offeredFormats().map((format) => {
       const item = document.createElement("button");
@@ -40,6 +41,7 @@ function openMenu(): void {
       // `copy.ts` hears this press and keeps the choice.
       item.dataset.setFormat = format;
       item.textContent = labelOf(format);
+      if (format === chosen && check) item.append(check.content.cloneNode(true));
       return item;
     }),
   );

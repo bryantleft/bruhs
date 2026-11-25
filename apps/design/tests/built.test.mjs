@@ -294,6 +294,18 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
+  test("the dock's pickers are named by what they hold", () => {
+    // A name that leaves out the words on show fails anyone who speaks to their phone: "tap Class" finds nothing.
+    const dock = region(html("/colors"), "data-dock");
+    const pagesLink = dock.match(/<a\b[^>]*\sdata-open-pages\b[\s\S]*?<\/a>/)[0];
+    assert.equal(text(pagesLink), "Page: Colors");
+    const formats = dock.match(/<button\b[^>]*\sdata-open-formats\b[\s\S]*?<\/button>/)[0];
+    assert.equal(attribute(formats.match(/<button\b[^>]*>/)[0], "aria-label"), undefined);
+    assert.equal(text(formats), "Copy as Class");
+    // The menu marks the chosen format with a check, which the script takes from here.
+    assert.match(dock, /<template\b[^>]*\sdata-format-check\b[^>]*>\s*<svg\b/);
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
