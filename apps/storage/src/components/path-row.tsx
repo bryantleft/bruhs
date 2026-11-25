@@ -32,8 +32,7 @@ interface Props {
 /**
  * A row of an item in the side lists, as Largest files lists files and Grew since what grew: the item's name over the
  * folder it's in, in a secondary colour, and its figure. A row selects its item; it's no toggle, so it says the item is
- * selected after its name (`selectedRow`, `rowLabel`). Colours use the host's semantic roles when it defines them, as
- * Pith's web view does, and fall back to bruhs's dark tokens.
+ * selected after its name (`selectedRow`, `rowLabel`). Colours are bruhs's roles, so they follow the page's appearance.
  */
 export function PathRow({
   name,

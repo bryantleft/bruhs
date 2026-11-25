@@ -44,8 +44,8 @@ const inside = (path: string, folder: string) =>
 /**
  * The largest files, each a row of its name over the folder it's in, and its size (`PathRow`). Where its parent gives
  * it a height, as the browser storage app's column does, its list scrolls inside it; in a column that scrolls as a
- * whole, as Pith's does, it takes its natural height. Colours use the host's semantic roles when it defines them (Pith's
- * web view follows the system appearance) and fall back to bruhs's dark tokens.
+ * whole, as Pith's does, it takes its natural height. Colours are bruhs's roles, so they follow the page's appearance:
+ * dark in the browser storage app, the system's in Pith's web view.
  */
 export function LargestFiles({
   files,

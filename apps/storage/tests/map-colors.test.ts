@@ -126,3 +126,14 @@ describe("label inks", () => {
     assert.equal(inkFor(token("durian-500"), inks), "dark");
   });
 });
+
+describe("the disk map page", () => {
+  test("follows the system appearance", () => {
+    // Its roles come from the theme now. Without this attribute the page would stay dark inside a light window.
+    const page = readFileSync(
+      new URL("../native-web/index.html", import.meta.url),
+      "utf8",
+    );
+    assert.match(page, /<html[^>]*\sdata-theme="system"/);
+  });
+});
