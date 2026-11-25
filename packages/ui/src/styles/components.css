@@ -213,6 +213,11 @@
     --role-scrollbar: var(--role-scrollbar-raised);
     --role-scrollbar-hover: var(--role-scrollbar-raised-hover);
   }
+  /* An island restates the plain thumb, so one inside a raised surface is pointed at its own raised thumb again. */
+  :where(.surface-card, .surface-floating, .surface-modal, .dialog, .popover, .tooltip) [data-theme] {
+    --role-scrollbar: var(--role-scrollbar-raised);
+    --role-scrollbar-hover: var(--role-scrollbar-raised-hover);
+  }
 
   /* Native <dialog>. Opens with `showModal()`; the top layer makes z-index irrelevant. */
   .dialog {

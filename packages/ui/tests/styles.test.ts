@@ -47,6 +47,16 @@ describe("the theme's own styles", () => {
     // Text colour inherits as a colour, not as a variable, so an element that sets the appearance sets it again.
     assert.match(baseLayers, /(?:^|[\s}]):where\(\[data-theme\]\) \{\s*color: var\(--role-text\);\s*\}/);
   });
+  test("keep the raised scroll thumb through an island", () => {
+    // An island restates the plain thumb, which is under 3:1 on a raised surface in dark. The same surfaces that
+    // point at the raised thumb must point an island inside them at it again.
+    const list = (selectors: string) => selectors.split(",").map((selector) => selector.trim()).sort();
+    const raised = components.match(/([^{}]+)\{\s*--role-scrollbar: var\(--role-scrollbar-raised\);\s*--role-scrollbar-hover: var\(--role-scrollbar-raised-hover\);\s*\}/);
+    assert.ok(raised, "no surface points at the raised thumb");
+    const island = components.match(/:where\(([^)]+)\) \[data-theme\] \{\s*--role-scrollbar: var\(--role-scrollbar-raised\);\s*--role-scrollbar-hover: var\(--role-scrollbar-raised-hover\);\s*\}/);
+    assert.ok(island, "an island inside a raised surface takes the plain thumb again");
+    assert.deepEqual(list(island[1]), list(raised[1]));
+  });
   test("keep --surface-ring a percentage an app can override", () => {
     assert.ok(components.includes("color-mix(in oklab, var(--role-ring) var(--surface-ring), transparent)"));
     assert.ok(components.includes("--surface-ring: var(--ring-5);"));
