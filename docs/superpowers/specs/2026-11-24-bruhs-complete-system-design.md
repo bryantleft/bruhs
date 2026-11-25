@@ -130,12 +130,7 @@ Done when a new Appearance page on the site shows every component class in light
 
 Designed in [Colour roles and light mode](2026-11-24-colour-roles-design.md).
 
-Built on 2026-11-24 as `@bruhs/theme` 0.5.0. A review of the whole change left two things for later projects:
-
-| Left over | Goes to |
-|---|---|
-| `forced-colors`, print, and a way to turn increased contrast off for a preview when the system asks for it | Project 2, with the theme switch |
-| The token commands run from a checkout only. Installed from the registry, Node won't run their TypeScript. A load hook over `stripTypeScriptTypes` lifts that, with an experimental-feature warning on every run | Project 6 |
+Built on 2026-11-24 as `@bruhs/theme` 0.5.0. A review of the whole change left four things, all built the same day: forced colours, light on paper for a page that follows the system, `data-contrast="standard"` to turn increased contrast off, and the token commands running from an installed package. The theme switch in project 2 can offer contrast as well as appearance.
 
 ### 2. The site's new shell
 

@@ -32,7 +32,7 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 
 - **Tokens:** fruit-named OKLCH colours, the fruit radius scale, motion durations and easings, stacking layers.
 - **Roles:** what a colour is for (`bg-canvas`, `text-fg-secondary`, `border-hairline`), with a value for each appearance.
-- **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, and increased contrast when the system asks for it.
+- **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, increased contrast when the system asks for it, and forced colours.
 - **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
 - **Document defaults:** canvas and text colours, Monaspace as the default family, and the focus ring, set in the base layer.
 - **Component classes:** `btn`, `input`, `surface-*`, `dialog`, `popover`, `menu-item`, `tooltip`, `segmented`, `kbd`, `code-block`, `spinner`, `empty-state`.
@@ -41,7 +41,7 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 
 `bruhs-theme-tokens <target> [file]` writes the tokens for whatever can't read the stylesheet: `swift` for native Mac apps, `palette-ts` for React Native, `json` for other tools. Add `--check` in CI to fail when a written file has drifted. The JSON is also exported as `@bruhs/theme/tokens.json`; its shape may change until 1.0.
 
-The command runs from a checkout of this repository, where apps link the package from the workspace. Installed from the registry it stops, because Node won't run a package's TypeScript from `node_modules`. Read `@bruhs/theme/tokens.json` there instead.
+The command runs the same from a checkout and from an installed package.
 
 ### Lint
 

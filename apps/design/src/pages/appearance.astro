@@ -29,6 +29,7 @@ const choices = [
     attribute: 'data-contrast="more"',
     result: "Increased contrast, for previews and manual switches. It also turns on by itself when the system asks for it.",
   },
+  { attribute: 'data-contrast="standard"', result: "Standard contrast, even when the system asks for more." },
 ];
 
 const roles = Object.entries(tokens.roles)
@@ -78,6 +79,8 @@ const roles = Object.entries(tokens.roles)
         Set the attribute on <code class="code-inline">&lt;html&gt;</code> for the whole page, or on any element for an island.
         Put <code class="code-inline">data-contrast</code> on <code class="code-inline">&lt;html&gt;</code> or beside
         <code class="code-inline">data-theme</code>. Islands nest, and the nearest one decides.
+        For contrast, the attribute beside <code class="code-inline">data-theme</code> comes first,
+        then the one on <code class="code-inline">&lt;html&gt;</code>, then the system.
       </p>
       <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
         {choices.map((choice) => (
@@ -87,6 +90,24 @@ const roles = Object.entries(tokens.roles)
           </li>
         ))}
       </ul>
+    </section>
+
+    <section>
+      <h2 class="text-h1 font-semibold tracking-tight mb-2">Paper and forced colours</h2>
+      <p class="text-body text-rambutan-400 mb-4 max-w-[65ch] text-pretty">
+        A page or an island that follows the system prints in light. A page that is dark by default or by choice
+        prints as it is.
+      </p>
+      <p class="text-body text-rambutan-400 mb-4 max-w-[65ch] text-pretty">
+        In forced colours, such as a Windows contrast theme, the browser paints its own palette and drops every
+        box shadow. The component classes handle it. An outline stands in for each ring, highlighted rows and the
+        selected segment take the system's highlight colours, and disabled controls are greyed.
+      </p>
+      <p class="text-body text-rambutan-400 max-w-[65ch] text-pretty">
+        A surface built from utilities needs its own outline there, as in
+        <code class="code-inline">forced-colors:outline</code>. A mark drawn with a background alone, such as a
+        status dot, needs a system colour, as in <code class="code-inline">forced-colors:bg-[CanvasText]</code>.
+      </p>
     </section>
 
     <section>

@@ -22,6 +22,8 @@ Serve fonts at `/fonts/*`. Copy `@bruhs/theme/fonts/*` into `public/fonts/` at b
 
 The import sets the page colors and Monaspace Neon as the default font. It also sets the `font-mono` family and persimmon focus ring. See section 12 for document defaults.
 
+Leave Tailwind's `prefix()` off. The roles read the palette as `--color-*`, which a prefix renames.
+
 ### Keep it in the vocabulary
 
 Add `bruhs-theme-lint` to your `check` script. It checks the rules in section 14 and rejects raw values that bypass the tokens.
@@ -141,16 +143,41 @@ Dark is the default and needs nothing. Light is opt-in. Increased contrast follo
 | `data-theme="light"` | Light |
 | `data-theme="system"` | Follows the system |
 | `data-contrast="more"` | Increased contrast, for previews and manual switches |
+| `data-contrast="standard"` | Standard contrast, even when the system asks for more |
 
 Set the attribute on `<html>` for the whole page, or on any element for an island. Put `data-contrast` on `<html>` or beside `data-theme`.
 
-An island switches every role and the text colour inside it. It paints no background, so give it `bg-canvas` or a surface class. Islands nest, and the nearest `data-theme` decides. Contrast is increased when the system asks, when `<html>` has `data-contrast`, or when the element that set the theme has it.
+An island switches every role and the text colour inside it. It paints no background, so give it `bg-canvas` or a surface class. Islands nest, and the nearest `data-theme` decides. Contrast follows the first of these that is set: `data-contrast` on the element that set the theme, `data-contrast` on `<html>`, then the system.
 
 ```html
 <html lang="en" data-theme="system">
 ```
 
 The theme's classes and the role utilities follow the appearance. Raw fruit utilities stay as written.
+
+### Paper
+
+A page or an island that follows the system prints in light. A page that is dark by default or by choice prints as it is, because its raw dark utilities would not follow the roles. To print one in light, set `data-theme="light"` on `<html>` in a `beforeprint` listener and put it back in `afterprint`.
+
+### Forced colours
+
+In forced colours, such as a Windows contrast theme, the browser paints its own palette and drops every box shadow. Tones and rings disappear.
+
+The component classes handle it. An outline stands in for each ring. Highlighted rows and the selected segment take the system's highlight colours. Disabled controls are greyed at full opacity. Focus rings stay.
+
+A surface you build from utilities needs its own outline there.
+
+```html
+<div class="bg-surface-card inset-ring inset-ring-hairline forced-colors:outline forced-colors:-outline-offset-1">
+```
+
+A mark drawn with a background alone, such as a status dot, takes the canvas colour and vanishes. Give it a system colour.
+
+```html
+<span class="size-2 rounded-orb bg-status-critical forced-colors:bg-[CanvasText]"></span>
+```
+
+With the compiled bundle, write both in a `@media (forced-colors: active)` rule of your own.
 
 ### Canvas / panel / card tones
 
@@ -722,6 +749,8 @@ Leave a gap between a field and its button, or place the button inside the field
 
 On a row that can be hovered or selected, use secondary text at most. The token check holds tertiary text to 4.5:1 on resting surfaces and in fields, not on highlighted rows.
 
+Say a state in words or a symbol as well as in colour or tone. Forced colours replace both. See Forced colours in section 3.
+
 ---
 
 ## 14. Required design rules
@@ -795,7 +824,7 @@ Native apps keep the system's controls and use Bruhs for their surfaces and cont
 
 ### Tokens
 
-Generate Swift tokens from the theme instead of copying values. Run the same command with `--check` in CI; it fails when the file has drifted from the CSS. The command runs from a checkout of this repository. Installed from the registry it stops, because Node won't run a package's TypeScript from `node_modules`.
+Generate Swift tokens from the theme instead of copying values. Run the same command with `--check` in CI; it fails when the file has drifted from the CSS. The command runs the same from a checkout and from an installed package.
 
 ```sh
 bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift

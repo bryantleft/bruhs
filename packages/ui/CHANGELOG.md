@@ -2,14 +2,16 @@
 
 ## 0.5.0 (2026-11-24)
 
-Roles, light mode and increased contrast. Dark apps keep their look apart from the changes listed under Changed, and they now follow the system's Increase Contrast setting.
+Roles, light mode, increased contrast and forced colours. Dark apps keep their look apart from the changes listed under Changed, and they now follow the system's Increase Contrast setting.
 
 ### Added
 
 - **Roles in CSS.** Every role in `src/lib/semantic.ts` is a `--role-*` variable. The 29 public ones have a utility, as in `bg-canvas`, `text-fg-secondary` and `border-hairline`; twelve more serve the component classes only. New roles cover raised surfaces, the scrim, neutral fills and the danger fill. They are declared on `:root` and on `:host`, so a shadow root that loads only the theme gets them.
 - **Light and follow-the-system.** Set `data-theme="light"` or `data-theme="system"` on `<html>`, or on any element for an island. Dark stays the default. An island switches the roles and the text colour inside it and paints no background. Islands nest, and the nearest one decides.
-- **Increased contrast.** The theme's classes follow the system's setting, and `data-contrast="more"` turns it on by hand, on `<html>` or beside `data-theme`.
-- **`bruhs-theme-tokens`.** One command writes the roles as CSS, the Swift tokens, a JSON token file and a hex palette for React Native, each with `--check`. Like `bruhs-theme-swift`, it runs from a checkout of this repository, not from an installed package.
+- **Increased contrast.** The theme's classes follow the system's setting. `data-contrast="more"` turns it on by hand and `data-contrast="standard"` turns it off, on `<html>` or beside `data-theme`. The nearer attribute wins. Rings, hover fills and the selection grow stronger with it, and soft text moves a step further from its fill.
+- **Forced colours.** In a Windows contrast theme the component classes keep their edges, states and focus rings. An outline stands in for each ring, highlighted rows and the selected segment take the system's highlight colours, and disabled controls are greyed.
+- **Paper.** A page or an island that follows the system prints in light.
+- **`bruhs-theme-tokens`.** One command writes the roles as CSS, the Swift tokens, a JSON token file and a hex palette for React Native, each with `--check`. It runs from a checkout and from an installed package, and so does `bruhs-theme-swift`, which used to stop when installed.
 - **`@bruhs/theme/tokens.json`.** Every colour, role and scale in one file. Its shape may change until 1.0.
 - **Ring strengths.** `--ring-5`, `--ring-10`, `--ring-15` and `--ring-20`.
 - **`menu-item-danger`.** A destructive menu row. It rests in the critical colour and takes the soft danger fill when highlighted, where the critical colour alone was 3.50:1 in dark.
