@@ -821,10 +821,7 @@ export function TreemapCanvas({
 
   if ("error" in colors) {
     return (
-      <p
-        role="alert"
-        className="text-body-sm p-4 text-(--role-status-critical,var(--color-lychee-400))"
-      >
+      <p role="alert" className="text-body-sm text-status-critical p-4">
         The disk map can't draw: {colors.error}
       </p>
     );
@@ -886,7 +883,7 @@ export function TreemapCanvas({
       aria-roledescription="disk map"
       aria-label={`Disk map of ${root.name || root.path}`}
       onKeyDown={onKeyDown}
-      className="rounded-seed relative h-full w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-(--role-accent,var(--color-persimmon-400))"
+      className="rounded-seed focus-visible:ring-accent relative h-full w-full overflow-hidden outline-none focus-visible:ring-2"
     >
       <canvas
         ref={canvasRef}
@@ -907,7 +904,7 @@ export function TreemapCanvas({
         onContextMenu={onContextMenu}
       />
       {layout && layout.tiles.length === 0 && (
-        <p className="text-body-sm pointer-events-none absolute inset-0 flex items-center justify-center text-(--role-text-secondary,var(--color-rambutan-400))">
+        <p className="text-body-sm text-fg-secondary pointer-events-none absolute inset-0 flex items-center justify-center">
           Nothing in this folder takes up space.
         </p>
       )}
@@ -931,7 +928,7 @@ export function TreemapCanvas({
           style={hoverCardStyle(pointer, size)}
         >
           {icon && pointed ? (
-            <p className="text-code-sm flex gap-1.5 font-medium text-(--role-text,var(--color-rambutan-50))">
+            <p className="text-code-sm text-fg flex gap-1.5 font-medium">
               {/* Hidden when there's no icon to show, so the title starts where it would without one. */}
               <span
                 aria-hidden="true"
@@ -942,15 +939,15 @@ export function TreemapCanvas({
               <span className="min-w-0 break-all">{card.title}</span>
             </p>
           ) : (
-            <p className="text-code-sm font-medium break-all text-(--role-text,var(--color-rambutan-50))">
+            <p className="text-code-sm text-fg font-medium break-all">
               {card.title}
             </p>
           )}
           {card.kind && (
-            <p className="text-label-sm mt-1 flex items-center gap-1.5 text-(--role-text-secondary,var(--color-rambutan-300))">
+            <p className="text-label-sm text-fg-secondary mt-1 flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className={`rounded-seed size-2.5 shrink-0 ${card.kind.fill ? "" : "inset-ring inset-ring-(--role-text-tertiary,var(--color-rambutan-400))"}`}
+                className={`rounded-seed size-2.5 shrink-0 ${card.kind.fill ? "" : "inset-ring-fg-tertiary inset-ring"}`}
                 style={
                   card.kind.fill ? { background: card.kind.fill } : undefined
                 }
@@ -959,26 +956,22 @@ export function TreemapCanvas({
             </p>
           )}
           <p className="text-code-sm mt-0.5 flex flex-wrap items-baseline gap-x-2 tabular-nums">
-            <span className="text-(--role-text,var(--color-rambutan-50))">
-              {card.size}
-            </span>
-            <span className="text-(--role-text-secondary,var(--color-rambutan-300))">
-              {card.share}
-            </span>
+            <span className="text-fg">{card.size}</span>
+            <span className="text-fg-secondary">{card.share}</span>
           </p>
           {card.change && (
-            <p className="text-code-sm mt-0.5 text-(--role-text-secondary,var(--color-rambutan-300)) tabular-nums">
+            <p className="text-code-sm text-fg-secondary mt-0.5 tabular-nums">
               {card.change}
             </p>
           )}
           {card.unreadable && (
-            <p className="text-label-sm mt-1 flex items-center gap-1.5 text-(--role-text-secondary,var(--color-rambutan-300))">
+            <p className="text-label-sm text-fg-secondary mt-1 flex items-center gap-1.5">
               <LockGlyph />
               {card.unreadable}
             </p>
           )}
           {card.hint && (
-            <p className="text-label-sm mt-1 text-pretty text-(--role-text-tertiary,var(--color-rambutan-400))">
+            <p className="text-label-sm text-fg-tertiary mt-1 text-pretty">
               {card.hint}
             </p>
           )}

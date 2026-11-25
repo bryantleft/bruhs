@@ -83,10 +83,10 @@ export const TreemapItems = memo(function TreemapItems({
               onFocus={() =>
                 onFocusItem(child.kind === "aggregate" ? null : child.path)
               }
-              className="menu-item block min-w-0 flex-1 truncate px-2 py-1 data-selected:bg-(--role-selection,var(--color-persimmon-950))"
+              className="menu-item data-selected:bg-selection block min-w-0 flex-1 truncate px-2 py-1"
             >
               {child.name}{" "}
-              <span className="text-code-sm text-(--role-text-secondary,var(--color-rambutan-400)) tabular-nums">
+              <span className="text-code-sm text-fg-secondary tabular-nums">
                 {child.kind === "unreadable"
                   ? "couldn’t be read"
                   : child.kind === "volume"
@@ -133,7 +133,7 @@ export const TreemapItems = memo(function TreemapItems({
             className="menu-item block min-w-0 flex-1 truncate px-2 py-1"
           >
             {NOT_MEASURED}{" "}
-            <span className="text-code-sm text-(--role-text-secondary,var(--color-rambutan-400)) tabular-nums">
+            <span className="text-code-sm text-fg-secondary tabular-nums">
               {formatBytes(unmeasured)}
             </span>
           </button>

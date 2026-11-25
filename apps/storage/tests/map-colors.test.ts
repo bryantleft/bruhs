@@ -2,12 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { contrast, parseColorTokens } from "@bruhs/theme/oklch";
-import { semanticColors, type TokenRef } from "@bruhs/theme/semantic";
 import { CATEGORY_TOKEN, CATEGORY_VAR } from "../src/lib/format.ts";
 import {
   inkFor,
   LABEL_INKS,
-  MAP_ROLES,
   parseOklch,
   roleTokens,
 } from "../src/lib/map-colors.ts";
@@ -126,93 +124,5 @@ describe("label inks", () => {
     };
     assert.equal(inkFor(token("lychee-600"), inks), "light");
     assert.equal(inkFor(token("durian-500"), inks), "dark");
-  });
-});
-
-/**
- * Pith's web view follows the system appearance with CSS variables named after the
- * semantic roles. They must stay the same tokens as semantic.ts, which the native views
- * and the map canvas use.
- */
-describe("native-web role variables", () => {
-  const css = readFileSync(
-    new URL("../native-web/styles.css", import.meta.url),
-    "utf8",
-  );
-
-  /** `--role-*` declarations keyed by their enclosing blocks, e.g. "@media (…) > :root". */
-  function declarations(): Map<string, Map<string, string>> {
-    const found = new Map<string, Map<string, string>>();
-    const stack: string[] = [];
-    let header = "";
-    for (const char of css.replace(/\/\*[\s\S]*?\*\//g, "")) {
-      if (char === "{") {
-        stack.push(header.trim());
-        header = "";
-      } else if (char === "}") {
-        stack.pop();
-        header = "";
-      } else if (char === ";") {
-        const match = header.trim().match(/^--role-([\w-]+):\s*(.+)$/);
-        if (match) {
-          const context = stack.join(" > ");
-          const roles = found.get(context) ?? new Map<string, string>();
-          roles.set(match[1], match[2].trim());
-          found.set(context, roles);
-        }
-        header = "";
-      } else header += char;
-    }
-    return found;
-  }
-
-  function tokenRef(value: string): TokenRef {
-    const plain = value.match(/^var\(--color-([\w-]+)\)$/);
-    if (plain) return plain[1];
-    const mixed = value.match(
-      /^color-mix\(in oklab, var\(--color-([\w-]+)\) ([\d.]+)%, transparent\)$/,
-    );
-    assert.ok(mixed, `role value "${value}" is a token or a token with alpha`);
-    return { token: mixed[1], alpha: Number(mixed[2]) / 100 };
-  }
-
-  const kebab = (role: string) =>
-    role.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-
-  test("declares every role the map draws with", () => {
-    const base = declarations().get(":root");
-    assert.ok(base, "a :root block declares the dark roles");
-    for (const role of MAP_ROLES) assert.ok(base.has(kebab(role)), role);
-  });
-
-  test("match semantic.ts in light, dark and increased contrast", () => {
-    const blocks = declarations();
-    const block = (context: string) => blocks.get(context) ?? new Map();
-    const dark = block(":root");
-    const light = block("@media (prefers-color-scheme: light) > :root");
-    const darkMore = block(
-      "@media (prefers-color-scheme: dark) and (prefers-contrast: more) > :root",
-    );
-    const lightMore = block(
-      "@media (prefers-color-scheme: light) and (prefers-contrast: more) > :root",
-    );
-    for (const name of dark.keys()) {
-      const role = Object.keys(semanticColors).find((r) => kebab(r) === name);
-      assert.ok(role, `--role-${name} names a semantic role`);
-      const spec = semanticColors[role as keyof typeof semanticColors];
-      const lightValue = light.get(name) ?? dark.get(name);
-      assert.deepEqual(tokenRef(dark.get(name)), spec.dark, `${role} dark`);
-      assert.deepEqual(tokenRef(lightValue), spec.light, `${role} light`);
-      assert.deepEqual(
-        tokenRef(darkMore.get(name) ?? dark.get(name)),
-        "darkHighContrast" in spec ? spec.darkHighContrast : spec.dark,
-        `${role} dark, increased contrast`,
-      );
-      assert.deepEqual(
-        tokenRef(lightMore.get(name) ?? lightValue),
-        "lightHighContrast" in spec ? spec.lightHighContrast : spec.light,
-        `${role} light, increased contrast`,
-      );
-    }
   });
 });

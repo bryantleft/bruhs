@@ -80,9 +80,7 @@ export function LargestFiles({
   if (rows.length === 0) return null;
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-2">
-      <h2 className="text-eyebrow shrink-0 text-(--role-text-tertiary,var(--color-rambutan-500))">
-        Largest files
-      </h2>
+      <h2 className="text-eyebrow text-fg-tertiary shrink-0">Largest files</h2>
       <ul className="-mx-2 min-h-0 flex-1 space-y-px overflow-y-auto">
         {rows.map(({ file: f, folderPath, name, folder, size, color }) => (
           <li key={f.path}>

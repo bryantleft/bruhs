@@ -61,18 +61,18 @@ export function PathRow({
       {...selectedRow(selected)}
       data-highlighted={highlighted ? "" : undefined}
       title={title}
-      className="menu-item items-start gap-2 px-2 py-1 data-selected:bg-(--role-selection,var(--color-persimmon-950))"
+      className="menu-item data-selected:bg-selection items-start gap-2 px-2 py-1"
     >
       {lead}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-code-sm flex min-w-0 text-(--role-text,var(--color-rambutan-200))">
+        <span className="text-code-sm text-fg flex min-w-0">
           <span className="min-w-0 overflow-hidden text-ellipsis whitespace-pre">
             {name.head}
           </span>
           <span className="shrink-0 whitespace-pre">{name.tail}</span>
         </span>
         {folder && (
-          <span className="text-code-sm flex min-w-0 text-(--role-text-tertiary,var(--color-rambutan-500))">
+          <span className="text-code-sm text-fg-tertiary flex min-w-0">
             <span className="min-w-0 overflow-hidden text-ellipsis whitespace-pre">
               {folder.head}
             </span>
@@ -82,7 +82,7 @@ export function PathRow({
           </span>
         )}
       </span>
-      <span className="text-code-sm shrink-0 text-(--role-text-secondary,var(--color-rambutan-400)) tabular-nums">
+      <span className="text-code-sm text-fg-secondary shrink-0 tabular-nums">
         {figure}
       </span>
     </button>
