@@ -313,6 +313,25 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(stylesheets(), /html:not\(\[data-js\]\) \[data-dock\] \[data-needs-script\][^{}]*\{display:none\}/);
   });
 
+  test("what a band writes over its shades is drawn in an ink that reads there", () => {
+    const markup = html("/colors");
+    const band = (key) => region(markup, `aria-labelledby="${key}"`);
+    // A shade's step number: the shade's own ink, at full strength.
+    const shade = (key, step) => band(key).match(new RegExp(`<button\\b[^>]*\\sid="${key}-${step}"[^>]*>\\s*<span\\b[^>]*>`))[0];
+    assert.match(shade("lychee", 50), /style="[^"]*color: var\(--color-lychee-950\)/);
+    assert.match(shade("lychee", 500), /style="[^"]*color: black/);
+    assert.match(shade("lychee", 900), /style="[^"]*color: var\(--color-lychee-50\)/);
+    assert.doesNotMatch(shade("lychee", 500), /opacity-/);
+    // The link sits on the last shade of its row: 500 where the band folds in two, 950 where it runs in one.
+    const link = band("durian").match(/<a\b[^>]*\shref="#durian"[^>]*>/)[0];
+    assert.match(attribute(link, "style"), /--on-fold: var\(--color-durian-950\); --on-row: var\(--color-durian-50\)/);
+    assert.match(attribute(link, "class"), /(?:^| )text-\(--on-fold\) sm:text-\(--on-row\)(?: |$)/);
+    // The use is kept over the four darkest shades, in the scale's lightest.
+    const use = band("blueberry").match(/<p\b[^>]*class="[^"]*\babsolute\b[^"]*"[^>]*>/)[0];
+    assert.match(attribute(use, "style"), /^color: var\(--color-blueberry-50\)$/);
+    assert.match(attribute(use, "class"), /max-w-\[min\(13rem,calc\(400%\/11_-_3\.25rem\)\)\]/);
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.

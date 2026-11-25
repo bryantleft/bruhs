@@ -12,19 +12,33 @@ interface Props {
 }
 
 const { scale } = Astro.props;
-const ink = (name: string, strength: number) => `color: color-mix(in oklab, var(--color-${name}) ${strength}%, transparent)`;
+/**
+ * Everything written over the band is drawn in an ink that reads on the shade under it, at 4.5:1 or better. An ink
+ * is a token of the scale or, in the middle of a scale where neither end reads, black or white.
+ */
+const colorOf = (ink: string) => (ink === "black" || ink === "white" ? ink : `var(--color-${ink})`);
+const inkOn = (step: number) => colorOf(scale.shades.find((shade) => shade.step === step)?.ink ?? "black");
 ---
 
 <section data-band aria-labelledby={scale.key} class="relative -mx-6 md:-mx-10">
-  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised scroll-mt-20 text-display-sm sm:top-3 sm:left-4" style={ink(`${scale.key}-950`, 100)}>
+  {/* The name starts on the lightest shades, at a size that reads on every shade it can reach. */}
+  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised scroll-mt-20 text-display-sm sm:top-3 sm:left-4" style={`color: ${colorOf(`${scale.key}-950`)}`}>
     {scale.name}
   </h3>
-  <p class="pointer-events-none absolute top-4 right-11 z-raised hidden max-w-52 text-right text-body-sm sm:block" style={ink(`${scale.key}-100`, 80)}>{scale.use}</p>
+  {/* The use is kept over the four darkest shades, 700 to 950, where the scale's lightest reads. Its width is those
+      four shades of eleven, less the link at its right. */}
+  <p
+    class="pointer-events-none absolute top-4 right-11 z-raised hidden max-w-[min(13rem,calc(400%/11_-_3.25rem))] text-right text-body-sm sm:block"
+    style={`color: ${colorOf(`${scale.key}-50`)}`}
+  >
+    {scale.use}
+  </p>
+  {/* The link sits on the last shade of its row: 500 where the band folds in two, 950 where it runs in one. */}
   <a
     href={`#${scale.key}`}
     aria-label={`Link to ${scale.name}`}
-    class="absolute top-2 right-2 z-raised grid size-7 place-items-center rounded-grape pointer-coarse:size-11"
-    style={ink(`${scale.key}-100`, 80)}
+    class="absolute top-2 right-2 z-raised grid size-7 place-items-center rounded-grape text-(--on-fold) sm:text-(--on-row) pointer-coarse:size-11"
+    style={`--on-fold: ${inkOn(500)}; --on-row: ${inkOn(950)}`}
   >
     <Icon name="link" />
   </a>
@@ -40,9 +54,9 @@ const ink = (name: string, strength: number) => `color: color-mix(in oklab, var(
           aria-label={`Copy ${shade.name}`}
           aria-expanded="false"
           class="group/copy relative h-18 min-w-0 grow basis-1/6 scroll-mt-32 outline-offset-[-3px] focus-visible:z-raised sm:h-26 sm:basis-0 aria-expanded:z-raised"
-          style={`background: var(--color-${shade.name}); ${ink(shade.light ? `${scale.key}-950` : `${scale.key}-50`, 100)}`}
+          style={`background: var(--color-${shade.name}); color: ${colorOf(shade.ink)}`}
         >
-          <span class="absolute bottom-2 left-2.5 text-label-sm tabular-nums opacity-70">{shade.step}</span>
+          <span class="absolute bottom-2 left-2.5 text-label-sm tabular-nums">{shade.step}</span>
           <span class="absolute top-2 right-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block max-sm:top-auto max-sm:bottom-2"><Icon name="check" /></span>
           <span class="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-current group-aria-expanded/copy:block"></span>
         </button>

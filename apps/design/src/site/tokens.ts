@@ -33,8 +33,11 @@ export interface TokenRow {
 
 export interface Shade extends TokenRow {
   readonly step: number;
-  /** Light enough to need dark text on it. */
-  readonly light: boolean;
+  /**
+   * What its step number is drawn in: the darkest or the lightest shade of its own scale, whichever reads better, as
+   * a token's name. In the middle of a scale neither reaches 4.5:1, and there it is `black` or `white`.
+   */
+  readonly ink: string;
   /** Contrast as text on the dark canvas and on the light one. */
   readonly onDark: number;
   readonly onLight: number;
@@ -87,6 +90,18 @@ function colorRow(file: TokenFile, name: string): TokenRow {
   return { kind: "color", name, copies: { class: `bg-${name}`, variable: `var(--color-${name})`, value, hex, swift: `BruhsPalette.${camel(name)}` }, hint: hex };
 }
 
+/** The contrast small text needs on its background. */
+const READS = 4.5;
+const BLACK = { l: 0, c: 0, h: 0 };
+const WHITE = { l: 1, c: 0, h: 0 };
+
+/** The ink a shade's label is drawn in. Black or white always reaches 4.5:1, since one of them is at least 4.58:1. */
+function inkOn(file: TokenFile, scale: string, color: { l: number; c: number; h: number }): string {
+  const [end] = [`${scale}-950`, `${scale}-50`].map((name) => ({ name, reads: contrast(color, colorOf(file, name)) })).sort((a, b) => b.reads - a.reads);
+  if (end.reads >= READS) return end.name;
+  return contrast(color, BLACK) >= contrast(color, WHITE) ? "black" : "white";
+}
+
 const publicRoles = (file: TokenFile) => Object.entries(file.roles).filter(([, role]) => !role.internal && role.utility !== null);
 
 export function scales(file: TokenFile): Scale[] {
@@ -102,7 +117,7 @@ export function scales(file: TokenFile): Scale[] {
       const usedBy = publicRoles(file)
         .filter(([, role]) => [role.dark, role.light].some((value) => tokensIn(value as RoleValue).includes(token)))
         .map(([, role]) => role.utility as string);
-      return { ...colorRow(file, token), step, light: color.l >= 0.6, onDark: contrast(color, dark), onLight: contrast(color, light), usedBy };
+      return { ...colorRow(file, token), step, ink: inkOn(file, key, color), onDark: contrast(color, dark), onLight: contrast(color, light), usedBy };
     }),
   }));
 }

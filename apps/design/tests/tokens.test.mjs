@@ -87,9 +87,53 @@ test("a shade knows how it reads as text and what uses it", () => {
   const shade = named(scales(file).find((scale) => scale.key === "persimmon").shades, "persimmon-500");
   assert.equal(shade.onDark.toFixed(1), "6.0");
   assert.equal(shade.onLight.toFixed(1), "2.8");
-  assert.equal(shade.light, true);
   assert.deepEqual(shade.usedBy, ["accent-fill", "accent-soft", "selection", "chart-fill"]);
-  assert.equal(named(scales(file)[0].shades, "lychee-900").light, false);
+});
+
+/** WCAG contrast between two hex colors. */
+function ratio(a, b) {
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test("a shade's label is drawn in an ink that reads on it", () => {
+  // The step number on a shade is small text, so it needs 4.5:1 on all 99.
+  const hexOf = (ink) => (ink === "black" ? "#000000" : ink === "white" ? "#ffffff" : file.colors[ink].hex);
+  for (const scale of scales(file)) {
+    for (const shade of scale.shades) {
+      assert.ok([`${scale.key}-950`, `${scale.key}-50`, "black", "white"].includes(shade.ink), `${shade.name} is labelled in ${shade.ink}`);
+      const reads = ratio(shade.copies.hex, hexOf(shade.ink));
+      assert.ok(reads >= 4.5, `${shade.name} is labelled in ${shade.ink} at ${reads.toFixed(2)}:1`);
+    }
+  }
+});
+
+test("a shade keeps its scale's own ink where that reads, and takes black or white where it can't", () => {
+  const ink = (name) => named(scales(file).find((scale) => name.startsWith(scale.key)).shades, name).ink;
+  assert.equal(ink("lychee-50"), "lychee-950");
+  assert.equal(ink("lychee-900"), "lychee-50");
+  // The better of the two ends, not the one a lightness cut-off would pick.
+  assert.equal(ink("dragonfruit-500"), "dragonfruit-50");
+  assert.equal(ink("durian-700"), "durian-50");
+  // In the middle of a scale neither end reaches 4.5:1. Black or white always does.
+  assert.equal(ink("lychee-500"), "black");
+  assert.equal(ink("persimmon-600"), "black");
+  assert.equal(ink("blueberry-600"), "black");
+});
+
+test("a scale's lightest shade reads on its four darkest, where the band writes the scale's use", () => {
+  // Band.astro keeps that sentence over 700 to 950 and draws it in the scale's 50.
+  for (const scale of scales(file)) {
+    const lightest = named(scale.shades, `${scale.key}-50`).copies.hex;
+    for (const step of [700, 800, 900, 950]) {
+      const reads = ratio(named(scale.shades, `${scale.key}-${step}`).copies.hex, lightest);
+      assert.ok(reads >= 4.5, `${scale.key}-50 on ${scale.key}-${step} is ${reads.toFixed(2)}:1`);
+    }
+  }
 });
 
 test("allTokens has one row per token and no doubled name", () => {
