@@ -273,6 +273,27 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   const stylesheets = () => readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
 
+  test("on a phone the brand sits in a header of its own, with targets a thumb can hit", () => {
+    // The wide header is hidden below lg, which left the brand outside every landmark.
+    for (const path of ["/", "/colors", "/writing"]) {
+      const brand = region(html(path), "data-phone-header");
+      assert.match(brand, /^<header\b[^>]*class="[^"]*\blg:hidden\b/, path);
+      const [home, version] = [...brand.matchAll(/<a\b[^>]*>/g)].map(([tag]) => ({ href: attribute(tag, "href"), classes: attribute(tag, "class").split(" ") }));
+      assert.equal(home.href, "/", path);
+      assert.ok(home.classes.includes("min-h-11"), `${path}: the brand is shorter than 44px`);
+      assert.equal(version.href, "/changelog", path);
+      assert.ok(version.classes.includes("min-h-11") && version.classes.includes("min-w-11"), `${path}: the version is smaller than 44px`);
+    }
+  });
+
+  test("a page has one complementary region, and it has a name", () => {
+    // Two unnamed asides read as the same region twice. The sidebar is a navigation already.
+    for (const path of ["/", "/colors", "/agents"]) {
+      const asides = [...html(path).matchAll(/<aside\b[^>]*>/g)].map(([tag]) => attribute(tag, "aria-label"));
+      assert.deepEqual(asides, ["This page"], path);
+    }
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.

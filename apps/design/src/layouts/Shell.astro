@@ -79,27 +79,29 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     </a>
     <Header />
     {/* Below lg nothing sticks to the top: the brand opens the page, and the dock at the foot steers. It comes
-        early in the document, so a screen reader meets it before the page. */}
-    <div class="flex h-14 items-center px-4 lg:hidden">
-      <a href="/" class="flex items-center gap-2.5 rounded-grape">
+        early in the document, so a screen reader meets it before the page. The wide header is not shown here, so
+        this row is the page's header. Each link is a 44px target, whatever it shows. */}
+    <header data-phone-header class="flex h-14 items-center px-4 lg:hidden">
+      <a href="/" class="flex min-h-11 items-center gap-2.5 rounded-grape">
         <BruhLogo class="size-6 shrink-0" />
         <span class="font-krypton text-h4 font-semibold tracking-tight text-fg">Bruhs</span>
       </a>
-      <a href="/changelog" aria-label={`Version ${version}, see what changed`} class="ml-auto flex min-h-11 items-center">
+      <a href="/changelog" aria-label={`Version ${version}, see what changed`} class="ml-auto flex min-h-11 min-w-11 items-center justify-end rounded-grape">
         <span class="rounded-seed px-1.5 py-0.5 text-label-sm tabular-nums text-fg-secondary inset-ring inset-ring-hairline">{version}</span>
       </a>
-    </div>
+    </header>
     <Dock />
     <div class="mx-auto max-w-384 lg:flex">
-      <aside class="hidden w-58 shrink-0 border-r border-hairline lg:block">
+      {/* The sidebar is a navigation, named in Sidebar.astro. Its column is only a box. */}
+      <div class="hidden w-58 shrink-0 border-r border-hairline lg:block">
         <div data-sidebar-column class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
           <Sidebar current={page.path} />
         </div>
-      </aside>
+      </div>
       <main id="content" data-page-main class="min-w-0 flex-1">
         <slot />
       </main>
-      <aside class="hidden w-56 shrink-0 border-l border-hairline xl:block">
+      <aside aria-label="This page" class="hidden w-56 shrink-0 border-l border-hairline xl:block">
         <div class:list={[column, "px-5 pt-9 pb-6"]}>
           <Contents sections={sections} markdown={markdown} />
         </div>
