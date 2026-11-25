@@ -144,6 +144,8 @@ Dark is the default and needs nothing. Light is opt-in. Increased contrast follo
 
 Set the attribute on `<html>` for the whole page, or on any element for an island. Put `data-contrast` on `<html>` or beside `data-theme`.
 
+An island switches every role and the text colour inside it. It paints no background, so give it `bg-canvas` or a surface class. Islands nest, and the nearest `data-theme` decides. Contrast is increased when the system asks, when `<html>` has `data-contrast`, or when the element that set the theme has it.
+
 ```html
 <html lang="en" data-theme="system">
 ```

@@ -56,7 +56,8 @@ const roles = Object.entries(tokens.roles)
       <h2 class="text-h1 font-semibold tracking-tight mb-2">Every component</h2>
       <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
         The same markup four times. Each block is an island: an element with
-        <code class="code-inline">data-theme</code>, which sets the appearance for everything inside it.
+        <code class="code-inline">data-theme</code>. Every role and the text colour inside it follow that appearance.
+        An island paints no background, so give it one, such as <code class="code-inline">bg-canvas</code>.
       </p>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         {islands.map((island) => (
@@ -76,7 +77,7 @@ const roles = Object.entries(tokens.roles)
       <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
         Set the attribute on <code class="code-inline">&lt;html&gt;</code> for the whole page, or on any element for an island.
         Put <code class="code-inline">data-contrast</code> on <code class="code-inline">&lt;html&gt;</code> or beside
-        <code class="code-inline">data-theme</code>.
+        <code class="code-inline">data-theme</code>. Islands nest, and the nearest one decides.
       </p>
       <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
         {choices.map((choice) => (

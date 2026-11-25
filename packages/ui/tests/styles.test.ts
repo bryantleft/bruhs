@@ -43,6 +43,10 @@ describe("the theme's own styles", () => {
     assert.ok(index.includes('@import "./roles.css";'));
     assert.equal(baseLayers.includes("color-scheme"), false);
   });
+  test("give an island its text colour, at no specificity", () => {
+    // Text colour inherits as a colour, not as a variable, so an element that sets the appearance sets it again.
+    assert.match(baseLayers, /(?:^|[\s}]):where\(\[data-theme\]\) \{\s*color: var\(--role-text\);\s*\}/);
+  });
   test("keep --surface-ring a percentage an app can override", () => {
     assert.ok(components.includes("color-mix(in oklab, var(--role-ring) var(--surface-ring), transparent)"));
     assert.ok(components.includes("--surface-ring: var(--ring-5);"));
