@@ -2,9 +2,10 @@
 /**
  * bruhs-theme-lint — fails when app code steps outside the Bruhs vocabulary.
  *
- *   bruhs-theme-lint [paths…] [--skip rule,rule] [--ignore path-substring]…
+ *   bruhs-theme-lint [paths…] [--light] [--skip rule,rule] [--ignore path-substring]…
  *
- * Paths default to `src`. Silence one line with a `bruhs-theme-ignore` comment on it or
+ * Paths default to `src`. Pass `--light` in an app that supports light: it adds the `neutral` rule, which sends raw
+ * longan, rambutan and white to a role. Silence one line with a `bruhs-theme-ignore` comment on it or
  * on the line above, and say why next to it.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -56,6 +57,15 @@ const RULES = [
     fix: "use a colour token: a fruit utility or var(--color-…)",
     skipLine: /\b(?:href|to|id)=["'{]/,
   },
+  {
+    id: "neutral",
+    // Only with --light. A raw neutral is one tone in every appearance, so it is wrong in one of them.
+    light: true,
+    pattern:
+      /\b(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|from|via|to|placeholder|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?(?![\w-])|var\(--color-(?:longan|rambutan)-\d{2,3}\)/g,
+    cssPattern: /var\(--color-(?:longan|rambutan)-\d{2,3}\)|(?<![\w-])white(?![\w-])/g,
+    fix: "this app supports light; use a role such as bg-canvas, text-fg-secondary or border-hairline",
+  },
 ];
 
 const EXTENSIONS = new Set([".astro", ".tsx", ".ts", ".jsx", ".js", ".mjs", ".css", ".html", ".svelte", ".vue", ".mdx"]);
@@ -66,9 +76,11 @@ function parseArgs(argv) {
   const paths = [];
   const skip = new Set();
   const ignore = [];
+  let light = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--skip") for (const id of (argv[++i] ?? "").split(",")) skip.add(id.trim());
+    if (arg === "--light") light = true;
+    else if (arg === "--skip") for (const id of (argv[++i] ?? "").split(",")) skip.add(id.trim());
     else if (arg === "--ignore") ignore.push(argv[++i] ?? "");
     else paths.push(arg);
   }
@@ -79,7 +91,7 @@ function parseArgs(argv) {
       process.exit(2);
     }
   }
-  return { paths: paths.length ? paths : ["src"], skip, ignore };
+  return { paths: paths.length ? paths : ["src"], skip, ignore, light };
 }
 
 function* walk(path) {
@@ -99,8 +111,8 @@ function* walk(path) {
   }
 }
 
-const { paths, skip, ignore } = parseArgs(process.argv.slice(2));
-const rules = RULES.filter((r) => !skip.has(r.id));
+const { paths, skip, ignore, light } = parseArgs(process.argv.slice(2));
+const rules = RULES.filter((r) => !skip.has(r.id) && (light || !r.light));
 const findings = [];
 
 for (const root of paths) {
