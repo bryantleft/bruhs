@@ -142,7 +142,7 @@ Its design settles: the merged page (with a mockup), how search is indexed, the 
 
 Designed in [The site's new shell](2026-11-25-site-shell-design.md), approved on 2026-11-25.
 
-Built on 2026-11-25, with the package at 0.6.0. Its pass covered seven widths in dark and light, touch at four device sizes, the keyboard, script off, a second page, a slow connection, forced colours and large text, and left twenty fixes, all built the same day.
+Built on 2026-11-25, with the package at 0.6.0. Its pass covered seven widths in dark and light, touch at four device sizes, the keyboard, script off, a second page, a slow connection, forced colours and large text, and left twenty-two fixes. A review of the whole branch then found twelve more defects, most of them in the scripts, which nothing in `check` ran; all were fixed the same day, and `check` now drives the built site in a headless browser (`apps/design/tests/browser`).
 
 Left over:
 
@@ -152,6 +152,9 @@ Left over:
 - Text may wrap again once when Monaspace arrives, until project 3 gives the fallback matching metrics.
 - A specimen of a component is shown at the size it ships, which for a button is under 44px on touch, until project 4 sizes the components for a finger.
 - The guide's own recipes size a checkbox and a toggle by the window's width, not by the pointer. The site stopped doing that in the pass; project 4 moves the recipes when they become classes.
+- The rows and shades an arrow key moves through carry no grid role, where the design says a screen reader announces one. Adding the roles needs testing with VoiceOver and NVDA.
+- There is no 404 page: the host's own shows.
+- Small things the review found and this project left: the dock does not hand focus back after a format is chosen; the sheet has no backdrop in Safari before 17.4 and no edge in forced colours; the site has no print rules; the linter's messages still say "colour" and the README's Lint section does not mention `--light`.
 
 ### 3. Fonts and icons
 
