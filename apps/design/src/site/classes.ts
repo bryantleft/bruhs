@@ -1,0 +1,30 @@
+/** The theme's component classes, and the section of the site that shows each. */
+
+/** Class names in `components.css`, in order and once each. The forced-colors block only restyles them. */
+export function classesIn(css: string): string[] {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const end = plain.indexOf("@media (forced-colors: active)");
+  return [...new Set([...(end < 0 ? plain : plain.slice(0, end)).matchAll(/\.([a-z][a-z0-9-]*)/g)].map((match) => match[1]))];
+}
+
+const at = (address: string, ...names: string[]): [string, string][] => names.map((name) => [name, address]);
+
+/** Where each class is shown: a page and one of its sections. A test holds this to the theme's own list. */
+export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries([
+  ...at("/buttons#tones", "btn", "btn-primary", "btn-soft", "btn-outline", "btn-ghost", "btn-danger", "btn-soft-danger"),
+  ...at("/buttons#sizes-and-states", "btn-sm"),
+  ...at("/buttons#with-icons", "btn-icon"),
+  ...at("/forms#text-input", "input"),
+  ...at("/forms#segmented-control", "segmented", "segmented-item"),
+  ...at("/surfaces#hierarchy", "surface-panel", "surface-card", "surface-floating", "surface-modal", "surface-well", "surface-interactive"),
+  ...at("/overlays#dialog", "dialog"),
+  ...at("/overlays#menu", "popover", "menu-item", "menu-item-danger"),
+  ...at("/overlays#tooltip", "tooltip"),
+  ...at("/code#keys", "kbd"),
+  ...at("/code#code-block", "code-block"),
+  ...at("/code#inline-code", "code-inline"),
+  ...at("/feedback#spinner", "spinner"),
+  ...at("/feedback#empty-state", "empty-state"),
+  ...at("/dither#rule", "dither-rule"),
+  ...at("/dither#level-meter", "braille-meter"),
+]);
