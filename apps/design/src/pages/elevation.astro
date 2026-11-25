@@ -48,9 +48,10 @@ const steps = [
         Use the persimmon glow for focus or an active control.
         Reserve it for moments that need attention.
       </p>
-      <div class="surface-panel flex items-center justify-center gap-6 p-8">
-        <button type="button" class="rounded-grape bg-accent-fill px-4 py-2 text-button text-on-accent-fill ring-1 ring-accent-fill [box-shadow:var(--shadow-bloom)]">Focused</button>
-        <div class="size-12 rounded-orb bg-accent-fill [box-shadow:var(--shadow-bloom)]"></div>
+      {/* A drawing of the glow, not a control: nothing here can be pressed, so nothing here takes focus. */}
+      <div role="img" aria-label="A button and a dot, each with the persimmon glow around it" class="surface-panel flex items-center justify-center gap-6 p-8">
+        <span class="rounded-grape bg-accent-fill px-4 py-2 text-button text-on-accent-fill ring-1 ring-accent-fill [box-shadow:var(--shadow-bloom)]">Focused</span>
+        <span class="size-12 rounded-orb bg-accent-fill [box-shadow:var(--shadow-bloom)]"></span>
       </div>
     </Section>
 

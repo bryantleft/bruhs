@@ -441,6 +441,13 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
+  test("a drawing of a control is a picture, with nothing in it to press", () => {
+    // Elevation shows the glow around a button's shape. A real button there is a Tab stop that does nothing.
+    const bloom = region(html("/elevation"), 'aria-labelledby="bloom"');
+    assert.doesNotMatch(bloom, /<button\b/);
+    assert.match(bloom, /<div\b[^>]*\srole="img"[^>]*\saria-label="[^"]+"/);
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
