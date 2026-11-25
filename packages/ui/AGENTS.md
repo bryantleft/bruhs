@@ -244,7 +244,7 @@ Use background tones and inset rings to show depth.
 | Floating | `surface-floating` | Between `longan-800` and `longan-700` | `rambutan-50` | 15% |
 | Modal | `surface-modal` | `longan-800` | `rambutan-50` | 20% |
 
-In dark each step is lighter than the last. In light the raised steps share the lightest tone, and the ring tells them apart.
+In dark the steps lighten up to floating. A modal shares the card's tone: it sits over the scrim, with the strongest ring. In light the raised steps share the lightest tone, and the ring tells them apart.
 
 Each `surface-*` class sets the tone and ring with `rounded-lychee` corners. Override the radius with a fruit radius class. Add `surface-interactive` to strengthen a clickable surface's ring on hover.
 
@@ -762,7 +762,7 @@ The `input` class keeps focus inside the field. For a custom field, add `focus-v
 
 On hover, strengthen an elevated surface's ring by one step. For example, change `--ring-5` to `--ring-10`. Lighten the background if needed.
 
-For a pressed state, use a darker fill such as `bg-persimmon-600`. Use `active:scale-[0.98]` for subtle size feedback.
+The `btn` classes carry their own pressed state. For a custom filled control, darken the fill by less than a full step: the accent's label on `bg-persimmon-600` is 4.22:1. Use `active:scale-[0.98]` for subtle size feedback.
 
 Use `opacity-60` and `cursor-not-allowed` for disabled styles. Apply the `disabled:` variant to interactive children.
 
@@ -792,7 +792,7 @@ Native apps keep the system's controls and use Bruhs for their surfaces and cont
 
 ### Tokens
 
-Generate Swift tokens from the theme instead of copying values. Run the same command with `--check` in CI; it fails when the file has drifted from the CSS.
+Generate Swift tokens from the theme instead of copying values. Run the same command with `--check` in CI; it fails when the file has drifted from the CSS. The command runs from a checkout of this repository. Installed from the registry it stops, because Node won't run a package's TypeScript from `node_modules`.
 
 ```sh
 bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift
@@ -837,7 +837,7 @@ Keep bullets, middle dots and dashes out of UI text, both between figures and in
 
 Count storage in decimal units, as Finder does (995 GB), and memory in binary units, as Activity Monitor does. Pith's `formatBytes` and `formatMemory` hold the two rules.
 
-Keep text at 4.5:1 or more on both background roles, tertiary text included: the HIG asks it of text under 18 pt, which is nearly all of a Mac app's text.
+Keep text at 4.5:1 or more on every surface role, tertiary text included: the HIG asks it of text under 18 pt, which is nearly all of a Mac app's text.
 
 Use `BruhsPalette` hues for data only. The one exception is the disk map: its eight file kinds need eight hues that tell apart at a glance, so they use the whole fruit palette, the accent's and status colours' hues included. Where a kind shares the accent's hue, the selected block gets a ring of its label ink inside the accent.
 
@@ -903,7 +903,7 @@ Draw a Bruh static by default. A reveal or a face that follows the pointer is fo
 
 Remove dither motion for `prefers-reduced-motion`: draw the finished dots and navigate without a transition.
 
-Keep the mascot's own colours for a dot Bruh (`bruh-base` and `bruh-mouth`) and `longan-700` for rules and unlit meter dots. Use the meter's fruit colours to tell its two inputs apart, and say what each column is in its label.
+Keep the mascot's own colours for a dot Bruh (`bruh-base` and `bruh-mouth`). Rules and unlit meter dots take the dot role, which the classes set: `longan-700` in dark and `longan-300` in light. Use the meter's fruit colours to tell its two inputs apart, and say what each column is in its label.
 
 Treat a dot Bruh as decoration. Hide its canvas from assistive technology, and keep the words that matter in text.
 

@@ -41,6 +41,8 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 
 `bruhs-theme-tokens <target> [file]` writes the tokens for whatever can't read the stylesheet: `swift` for native Mac apps, `palette-ts` for React Native, `json` for other tools. Add `--check` in CI to fail when a written file has drifted. The JSON is also exported as `@bruhs/theme/tokens.json`; its shape may change until 1.0.
 
+The command runs from a checkout of this repository, where apps link the package from the workspace. Installed from the registry it stops, because Node won't run a package's TypeScript from `node_modules`. Read `@bruhs/theme/tokens.json` there instead.
+
 ### Lint
 
 `bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and colour literals. Put it in your `check` script. `--skip <rule,…>` turns rules off; a `bruhs-theme-ignore` comment exempts one line.
