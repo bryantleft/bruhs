@@ -359,6 +359,23 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
+  test("a block that scrolls sideways can be reached by keyboard, and one that fits adds no stop", () => {
+    // A table that is its own scroller stops being a table to some browsers, so it sits in a box that scrolls.
+    for (const path of ["/colors", "/responsive", "/mac"]) {
+      const markup = html(path);
+      const tables = [...markup.matchAll(/<table\b/g)].length;
+      assert.ok(tables >= 1, `${path} has a table`);
+      assert.equal([...markup.matchAll(/<div\b[^>]*\sdata-scroll="Table"[^>]*>\s*<table\b/g)].length, tables, `${path}: a table sits outside a box that scrolls`);
+    }
+    assert.doesNotMatch(stylesheets(), /\.prose table\{[^}]*display:block/);
+    assert.match(stylesheets(), /\.prose \[data-scroll\]\{[^}]*overflow-x:auto/);
+    // No code block takes a place in the Tab order by default: the script gives one to those that overflow.
+    for (const page of pages) assert.doesNotMatch(html(page.path), /<pre\b[^>]*\stabindex=/, `${page.path}: a code block is a Tab stop whether or not it scrolls`);
+    assert.match(region(html("/buttons"), "data-demo"), /<div\b[^>]*\sdata-scroll(?=[\s=>])[^>]*class="[^"]*\boverflow-x-auto\b/);
+    const { files } = scriptsOf(html("/colors"));
+    assert.ok([...files.values()].some((source) => source.includes("data-scroll-focus")), "no script looks for blocks that overflow");
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.

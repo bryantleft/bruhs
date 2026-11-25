@@ -112,10 +112,12 @@
   border-top: 1px solid var(--role-hairline);
 }
 
-.prose table {
-  display: block;
-  width: 100%;
+/* A table's box scrolls sideways. The table inside stays a table, as wide as its cells need. */
+.prose [data-scroll] {
   overflow-x: auto;
+}
+
+.prose table {
   border-collapse: collapse;
   font-family: var(--font-neon), ui-monospace, Menlo, monospace;
   font-size: 0.875rem;

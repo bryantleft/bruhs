@@ -18,6 +18,13 @@ const marked = new Marked({
   },
 });
 
+/**
+ * A table sits in a box that scrolls sideways, so a wide one doesn't widen the page. The table stays a table: one
+ * made to scroll by itself is no longer a table to some browsers. The box's name is what `scrollers.ts` gives it
+ * when it overflows and takes focus. Code in the Markdown is escaped by then, so only real tables match.
+ */
+const boxed = (html: string): string => html.replaceAll("<table>", '<div data-scroll="Table"><table>').replaceAll("</table>", "</table></div>");
+
 export async function renderMarkdown(markdown: string): Promise<string> {
-  return marked.parse(markdown) as Promise<string>;
+  return boxed((await marked.parse(markdown)) as string);
 }

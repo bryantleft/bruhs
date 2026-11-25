@@ -42,10 +42,10 @@ const html = await highlight(code, "html");
             <span class="group-open/code:hidden">Show all {lines} lines</span>
             <span class="hidden group-open/code:inline">Hide the code</span>
           </summary>
-          <div class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
+          <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
         </details>
       ) : (
-        <div class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
+        <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
       )
     }
   </div>
