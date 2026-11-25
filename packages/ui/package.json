@@ -41,6 +41,7 @@
     "./dither": "./src/lib/dither.ts",
     "./oklch": "./src/lib/oklch.ts",
     "./semantic": "./src/lib/semantic.ts",
+    "./tokens.json": "./src/lib/tokens.json",
     "./fonts/*": "./fonts/*",
     "./dist/bruhs.css": "./dist/bruhs.css",
     "./dist/fonts/*": "./dist/fonts/*",
@@ -52,7 +53,7 @@
     "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && pnpm run copy-fonts",
     "prepublishOnly": "pnpm run build",
     "test": "node --test 'tests/*.test.ts'",
-    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && node scripts/tokens.mjs roles-css --check && pnpm run test"
+    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && node scripts/tokens.mjs roles-css --check && node scripts/tokens.mjs json --check && pnpm run test"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.4",

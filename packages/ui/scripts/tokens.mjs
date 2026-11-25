@@ -4,23 +4,29 @@
  * its role table (src/lib/semantic.ts).
  *
  *   bruhs-theme-tokens roles-css [file]   the roles as CSS variables (default: src/styles/roles.css in the package)
+ *   bruhs-theme-tokens json [file]        every token as JSON (default: src/lib/tokens.json in the package)
  *   bruhs-theme-tokens swift <file>       colours, roles, radii and motion for native Mac apps
  *
  * Add --check to leave the file alone and fail if it differs from what the tokens produce.
  */
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { emitRolesCss } from "./lib/emit-roles-css.ts";
 import { emitSwift } from "./lib/emit-swift.ts";
+import { emitTokensJson } from "./lib/emit-tokens-json.ts";
 import { assertRolesExist } from "./lib/roles.ts";
 import { readTheme } from "./lib/theme.ts";
 import { writeOrCheck } from "./lib/write.ts";
 
 const inPackage = (file) => fileURLToPath(new URL(`../${file}`, import.meta.url));
 
+const version = () => JSON.parse(readFileSync(inPackage("package.json"), "utf8")).version;
+
 /** Each target's writer, and the file it writes when none is named. */
 const TARGETS = {
   "roles-css": { emit: () => emitRolesCss(), file: inPackage("src/styles/roles.css") },
+  json: { emit: (theme) => emitTokensJson(theme, version()), file: inPackage("src/lib/tokens.json") },
   swift: { emit: (theme) => emitSwift(theme) },
 };
 
@@ -34,6 +40,7 @@ if (!spec || !file || rest.length > (named ? 1 : 0) + (check ? 1 : 0)) {
     [
       "usage: bruhs-theme-tokens <target> [file] [--check]",
       "  roles-css [file]   the roles as CSS variables (default: src/styles/roles.css in the package)",
+      "  json [file]        every token as JSON (default: src/lib/tokens.json in the package)",
       "  swift <file>       colours, roles, radii and motion for native Mac apps",
     ].join("\n"),
   );
