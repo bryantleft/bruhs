@@ -79,6 +79,60 @@ export function fitChroma(color: Oklch, gamut: Gamut): Oklch {
   return { ...color, c: low };
 }
 
+const toLab = ({ l, c, h }: Oklch): [number, number, number] => [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
+const fromLab = (l: number, a: number, b: number): Oklch => ({ l, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 });
+const encode = (linear: number): number => (linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055);
+const decode = (encoded: number): number => (encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4);
+const clip = (v: number): number => Math.min(1, Math.max(0, v));
+const hex = (channels: readonly number[]): string => `#${channels.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+
+/** A mix of two colours in OKLab, as CSS `color-mix(in oklab, …)` computes it: weight 0 gives `a`, 1 gives `b`. */
+export function mix(a: Oklch, b: Oklch, weight: number): Oklch {
+  const [la, aa, ba] = toLab(a);
+  const [lb, ab, bb] = toLab(b);
+  return fromLab(la + (lb - la) * weight, aa + (ab - aa) * weight, ba + (bb - ba) * weight);
+}
+
+/** The colour of gamma-encoded sRGB components, each 0…1. */
+export function fromRgb(rgb: readonly [number, number, number]): Oklch {
+  const [r, g, b] = rgb.map(decode);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return fromLab(
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  );
+}
+
+/**
+ * `top` at `alpha` painted over opaque `under`, as a browser paints it: source-over in gamma-encoded sRGB, with both
+ * colours clipped to sRGB first.
+ */
+export function over(top: Oklch, alpha: number, under: Oklch): Oklch {
+  const painted = (color: Oklch) => toLinear(color, "srgb").map((v) => encode(clip(v)));
+  const [t, u] = [painted(top), painted(under)];
+  return fromRgb([t[0] * alpha + u[0] * (1 - alpha), t[1] * alpha + u[1] * (1 - alpha), t[2] * alpha + u[2] * (1 - alpha)]);
+}
+
+/** `#rrggbb` in sRGB, with chroma reduced until the colour fits. */
+export function toHex(color: Oklch): string {
+  return hex(toRgb(fitChroma(color, "srgb"), "srgb").map((v) => Math.round(v * 255)));
+}
+
+/**
+ * `#rrggbb` in sRGB with each channel clipped and rounded half to even, and no chroma fitting. Outside's palette was
+ * generated this way, so its colours stay where they are.
+ */
+export function toClippedHex(color: Oklch): string {
+  const halfEven = (x: number) => {
+    const rounded = Math.round(x);
+    return x % 1 === 0.5 && rounded % 2 !== 0 ? rounded - 1 : rounded;
+  };
+  return hex(toLinear(color, "srgb").map((v) => halfEven(clip(encode(v)) * 255)));
+}
+
 /** WCAG 2 contrast ratio between two opaque sRGB colours. */
 export function contrast(a: Oklch, b: Oklch): number {
   const luminance = (color: Oklch) => {

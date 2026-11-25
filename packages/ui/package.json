@@ -50,7 +50,8 @@
     "copy-fonts": "rm -rf ./dist/fonts && cp -r ./fonts ./dist/fonts",
     "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && pnpm run copy-fonts",
     "prepublishOnly": "pnpm run build",
-    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs"
+    "test": "node --test 'tests/*.test.ts'",
+    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && pnpm run test"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.4",
