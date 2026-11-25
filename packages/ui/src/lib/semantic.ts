@@ -80,8 +80,16 @@ export const semanticColors = {
   accentFillActive: { dark: { mix: ["persimmon-500", "persimmon-600"], weight: 0.5 }, light: { mix: ["persimmon-500", "persimmon-600"], weight: 0.5 }, internal: true },
   onAccentFill: { dark: "longan-950", light: "longan-950" },
   accentSoft: { dark: { token: "persimmon-500", alpha: 0.16 }, light: { token: "persimmon-500", alpha: 0.14 } },
-  accentSoftHover: { dark: { token: "persimmon-500", alpha: 0.25 }, light: { token: "persimmon-500", alpha: 0.22 }, internal: true },
-  accentSoftText: { dark: "persimmon-200", light: "persimmon-800" },
+  /** Stronger with increased contrast, as every fill that shows a state is. */
+  accentSoftHover: {
+    dark: { token: "persimmon-500", alpha: 0.25 },
+    light: { token: "persimmon-500", alpha: 0.22 },
+    darkHighContrast: { token: "persimmon-500", alpha: 0.34 },
+    lightHighContrast: { token: "persimmon-500", alpha: 0.34 },
+    internal: true,
+  },
+  /** A step further from its fill with increased contrast, where the hover fill is stronger. */
+  accentSoftText: { dark: "persimmon-200", light: "persimmon-800", darkHighContrast: "persimmon-100", lightHighContrast: "persimmon-900" },
   selection: {
     dark: { token: "persimmon-500", alpha: 0.24 },
     light: { token: "persimmon-500", alpha: 0.18 },
@@ -97,8 +105,14 @@ export const semanticColors = {
   dangerFillHover: { dark: { mix: ["lychee-600", "lychee-500"], weight: 0.6 }, light: "lychee-700", internal: true },
   onDangerFill: { dark: "lychee-50", light: "lychee-50" },
   dangerSoft: { dark: { token: "lychee-500", alpha: 0.16 }, light: { token: "lychee-500", alpha: 0.12 } },
-  dangerSoftHover: { dark: { token: "lychee-500", alpha: 0.25 }, light: { token: "lychee-500", alpha: 0.2 }, internal: true },
-  dangerSoftText: { dark: "lychee-200", light: "lychee-800" },
+  dangerSoftHover: {
+    dark: { token: "lychee-500", alpha: 0.25 },
+    light: { token: "lychee-500", alpha: 0.2 },
+    darkHighContrast: { token: "lychee-500", alpha: 0.34 },
+    lightHighContrast: { token: "lychee-500", alpha: 0.34 },
+    internal: true,
+  },
+  dangerSoftText: { dark: "lychee-200", light: "lychee-800", darkHighContrast: "lychee-100", lightHighContrast: "lychee-900" },
   statusNormal: { dark: "pandan-400", light: "pandan-700", darkHighContrast: "pandan-300", lightHighContrast: "pandan-800" },
   statusWarning: { dark: "durian-400", light: "durian-800", darkHighContrast: "durian-300", lightHighContrast: "durian-900" },
   statusCritical: { dark: "lychee-400", light: "lychee-700", darkHighContrast: "lychee-300", lightHighContrast: "lychee-800" },

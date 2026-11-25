@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runContrastChecks } from "../scripts/lib/contrast.ts";
+import { resolve, valueFor } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
-import { APPEARANCES, type ContrastCheck, contrastChecks, type Role, semanticColors, surfaceRoles } from "../src/lib/semantic.ts";
+import { contrast } from "../src/lib/oklch.ts";
+import { APPEARANCES, type Appearance, type ContrastCheck, contrastChecks, type Role, type SemanticColor, semanticColors, surfaceRoles } from "../src/lib/semantic.ts";
 
 const theme = readTheme();
 
@@ -51,4 +53,23 @@ test("the critical colour is held to the text floor on every surface", () => {
   const held = contrastChecks.filter((check) => check.ink === "statusCritical" && check.on === null);
   assert.deepEqual(held.map((check) => check.min), [4.5]);
   assert.deepEqual([...held[0].surfaces], [...surfaceRoles]);
+});
+
+test("soft text loses no contrast on its hover fill when contrast is increased", () => {
+  // The hover fill grows stronger with increased contrast, which pulls it toward its text. The text moves a step
+  // further to make that up, so the setting never makes a hovered soft button or a destructive row harder to read.
+  const lowest = (text: SemanticColor, fill: SemanticColor, appearance: Appearance): number => {
+    const canvas = resolve(valueFor("canvas", appearance), theme);
+    return Math.min(...surfaceRoles.map((name) => {
+      const ground = resolve(valueFor(fill, appearance), theme, resolve(valueFor(name, appearance), theme, canvas));
+      return contrast(resolve(valueFor(text, appearance), theme, ground), ground);
+    }));
+  };
+  for (const [text, fill] of [["accentSoftText", "accentSoftHover"], ["dangerSoftText", "dangerSoftHover"]] as const) {
+    for (const scheme of ["dark", "light"] as const) {
+      const plain = lowest(text, fill, scheme);
+      const more = lowest(text, fill, `${scheme}HighContrast`);
+      assert.ok(more >= plain, `${text} on ${fill} (${scheme}) is ${more.toFixed(2)}:1 with increased contrast and ${plain.toFixed(2)}:1 without`);
+    }
+  }
 });

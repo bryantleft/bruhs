@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import { assertRolesExist, cssValue, kebab, resolve, roleUtility, roleVariable, tokensIn, valueFor } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { toHex } from "../src/lib/oklch.ts";
-import { semanticColors, type SemanticColor } from "../src/lib/semantic.ts";
+import { type RoleValue, semanticColors, type SemanticColor } from "../src/lib/semantic.ts";
 
 const theme = readTheme();
 const names = Object.keys(semanticColors) as SemanticColor[];
@@ -24,6 +24,17 @@ describe("the role table", () => {
   test("keeps the values the Swift app already uses", () => {
     assert.equal(semanticColors.text.dark, "rambutan-100");
     assert.deepEqual(semanticColors.hairline.lightHighContrast, { token: "longan-950", alpha: 0.25 });
+  });
+  test("strengthens every hover fill and the selection with increased contrast", () => {
+    // A state shown by a see-through fill has to grow with the contrast setting, as the neutral one does. A soft
+    // fill that kept its strength would read weaker than the neutral row beside it.
+    const alpha = (value: RoleValue) => (typeof value === "object" && "alpha" in value ? value.alpha : null);
+    const states = names.filter((name) => (name.endsWith("Hover") || name === "selection") && alpha(semanticColors[name].dark) !== null);
+    assert.deepEqual(states, ["fillHover", "accentSoftHover", "selection", "dangerSoftHover"]);
+    for (const name of states) for (const scheme of ["dark", "light"] as const) {
+      const more = alpha(valueFor(name, `${scheme}HighContrast`));
+      assert.ok(more !== null && more > alpha(valueFor(name, scheme))!, `${name} (${scheme}) is no stronger with increased contrast`);
+    }
   });
   test("holds the new values", () => {
     assert.deepEqual(semanticColors.surfaceFloating.dark, { mix: ["longan-800", "longan-700"], weight: 0.1 });

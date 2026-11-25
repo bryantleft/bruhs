@@ -32,6 +32,14 @@ describe("the theme's own styles", () => {
     for (const mix of mixes) assert.match(mix, /var\(--role-ring\) var\(--(?:ring-(?:5|10|15|20)|surface-ring)\), transparent\)$/, `${mix} doesn't use a ring strength`);
     for (const set of components.match(/--surface-ring:[^;]+/g) ?? []) assert.match(set, /^--surface-ring: var\(--ring-(?:5|10|15|20)\)$/, `${set} isn't a ring strength`);
   });
+  test("strengthen the soft buttons' rings with increased contrast", () => {
+    // A literal percentage would leave their edges as they are while every neutral ring grows stronger.
+    for (const [tone, role] of [["btn-soft", "accent"], ["btn-soft-danger", "status-critical"]] as const) {
+      const body = components.match(new RegExp(`\\.${tone} \\{([^}]*)\\}`))?.[1];
+      assert.ok(body, `${tone} has no rule`);
+      assert.ok(body.includes(`box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-${role}) var(--ring-20), transparent);`), `${tone}'s ring isn't mixed at a ring strength`);
+    }
+  });
   test("use only roles that exist", () => {
     const known = new Set(roles.map(roleVariable));
     for (const used of new Set(`${components}\n${baseLayers}`.match(/--role-[\w-]+/g))) assert.ok(known.has(used), `${used} is not a role`);
