@@ -2,6 +2,7 @@
 /**
  * Every component class once, written with role utilities only, so it renders in whatever
  * appearance its nearest `data-theme` ancestor sets. The Appearance page shows it four times.
+ * tests/kitchen-sink.test.mjs fails when the theme has a class this doesn't use.
  */
 interface Props {
   /** Names the appearance this copy sits in. */
@@ -36,10 +37,34 @@ const { label } = Astro.props;
     <div class="surface-well p-3 text-body-sm text-fg-secondary">A well, set into the panel.</div>
   </div>
 
+  <div class="grid grid-cols-2 gap-3">
+    <div class="surface-floating flex min-w-0 flex-col gap-1 p-3">
+      <p class="text-label">Floating</p>
+      <p class="text-body-sm text-fg-secondary">Menus and popovers.</p>
+    </div>
+    <div class="surface-modal flex min-w-0 flex-col gap-1 p-3">
+      <p class="text-label">Modal</p>
+      <p class="text-body-sm text-fg-secondary">Dialogs.</p>
+    </div>
+  </div>
+
+  <button type="button" class="surface-panel surface-interactive flex flex-col gap-1 p-3 text-left">
+    <span class="text-label">A panel you can press</span>
+    <span class="text-body-sm text-fg-secondary">Its ring grows stronger under the pointer.</span>
+  </button>
+
   <div class="flex flex-wrap items-center gap-2">
     <button type="button" class="btn btn-danger btn-sm">Delete</button>
     <button type="button" class="btn btn-soft-danger btn-sm">Remove</button>
     <button type="button" class="btn btn-outline btn-sm" disabled>Disabled</button>
+    <button type="button" class="btn btn-soft btn-sm" aria-busy="true">
+      <span class="spinner" aria-hidden="true"></span>Saving
+    </button>
+    <button type="button" class="btn btn-ghost btn-icon" aria-label={`Close, ${label}`}>
+      <svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true">
+        <path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z" />
+      </svg>
+    </button>
   </div>
 
   <div class="flex flex-col gap-2">
@@ -57,15 +82,16 @@ const { label } = Astro.props;
     <code class="code-inline text-body-sm">pnpm check</code>
   </div>
 
+  <!-- Hints on rows that can be hovered are secondary at most: tertiary falls under 4.5:1 on a hovered row. -->
   <div class="popover static w-full" role="menu" aria-label={`File, ${label}`}>
     <button type="button" class="menu-item" role="menuitem">
-      Rename<span class="ml-auto text-label-sm text-fg-tertiary">F2</span>
+      Rename<span class="ml-auto text-label-sm text-fg-secondary">F2</span>
     </button>
     <button type="button" class="menu-item" role="menuitem" data-highlighted>
       Duplicate<span class="ml-auto text-label-sm text-fg-secondary">⌘D</span>
     </button>
     <button type="button" class="menu-item" role="menuitem">
-      Share<span class="ml-auto text-label-sm text-fg-tertiary">⌘S</span>
+      Share<span class="ml-auto text-label-sm text-fg-secondary">⌘S</span>
     </button>
     <div class="my-1 border-t border-hairline" role="separator"></div>
     <button type="button" class="menu-item text-status-critical" role="menuitem">Move to Trash</button>
@@ -90,9 +116,36 @@ const { label } = Astro.props;
 
   <pre class="code-block text-code-sm"><code>@import "@bruhs/theme/styles/index.css";</code></pre>
 
+  <div class="surface-well">
+    <div class="empty-state py-8">
+      <p class="text-eyebrow text-fg-tertiary">No scans yet</p>
+      <p class="text-h4 text-fg">Pick a folder to see what uses space</p>
+      <p class="text-body-sm">Choose a folder to start your first scan.</p>
+      <button type="button" class="btn btn-outline btn-sm mt-2">Choose folder</button>
+    </div>
+  </div>
+
+  <hr class="dither-rule" />
+
   <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-body-sm text-fg-secondary">
     <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-normal"></span>Normal</span>
     <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-warning"></span>Warning</span>
     <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-critical"></span>Critical</span>
+    <span class="flex items-center gap-2"><span class="spinner size-3.5" aria-hidden="true"></span>Scanning</span>
+    <span class="flex items-center gap-2">
+      <span
+        class="braille-meter"
+        role="meter"
+        aria-label={`Microphone and system audio, ${label}`}
+        aria-valuemin="0"
+        aria-valuemax="4"
+        aria-valuenow="2"
+        aria-valuetext="Microphone 2 of 4, system audio 1 of 4"
+      >
+        <i></i><i></i><i data-lit></i><i data-lit></i>
+        <i></i><i></i><i></i><i data-lit></i>
+      </span>
+      Levels
+    </span>
   </div>
 </div>
