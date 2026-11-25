@@ -511,6 +511,16 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     for (const names of drawings) assert.ok(names.includes("forced-color-adjust-none"), "a tile's drawing is blank");
   });
 
+  test("the page has its place before the column after it arrives", () => {
+    // On a slow connection the markup comes in pieces. In a flex row the page took the contents' room until the
+    // contents arrived, then gave it back, and every line of the title and lead wrapped again.
+    const markup = html("/colors");
+    const columns = markup.match(/<div\b[^>]*class="([^"]*)"[^>]*>\s*(?:<!--[\s\S]*?-->\s*)?<div\b[^>]*>\s*<div\b[^>]*\sdata-sidebar-column\b/)[1].split(" ");
+    assert.ok(columns.includes("lg:grid"), columns.join(" "));
+    assert.ok(columns.includes("lg:grid-cols-[--spacing(58)_minmax(0,1fr)]") && columns.includes("xl:grid-cols-[--spacing(58)_minmax(0,1fr)_--spacing(56)]"), columns.join(" "));
+    assert.ok(!attribute(markup.match(/<main\b[^>]*>/)[0], "class").split(" ").includes("flex-1"));
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
