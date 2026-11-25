@@ -8,10 +8,11 @@ export const kebab = (name: string): string => name.replace(/[A-Z]/g, (ch) => `-
 export const roleVariable = (role: SemanticColor): string => `--role-${kebab(role)}`;
 
 /** The name a role's Tailwind utilities use, or null for an internal role. Text roles are `fg`: `text-text` reads badly. */
-export function roleUtility(role: SemanticColor): string | null {
-  if ("internal" in semanticColors[role]) return null;
-  return kebab(role).replace(/^text(?=-|$)/, "fg");
+export function utilityOf(name: string, spec: Role): string | null {
+  return spec.internal ? null : kebab(name).replace(/^text(?=-|$)/, "fg");
 }
+
+export const roleUtility = (role: SemanticColor): string | null => utilityOf(role, semanticColors[role]);
 
 /** A role's value in an appearance, falling back to its plain dark or light value. */
 export function valueOf(spec: Role, appearance: Appearance): RoleValue {

@@ -32,7 +32,8 @@
   "bin": {
     "bruhs-theme-fonts": "./scripts/copy-fonts.mjs",
     "bruhs-theme-lint": "./scripts/lint.mjs",
-    "bruhs-theme-swift": "./scripts/swift-tokens.mjs"
+    "bruhs-theme-swift": "./scripts/swift-tokens.mjs",
+    "bruhs-theme-tokens": "./scripts/tokens.mjs"
   },
   "exports": {
     "./styles/*": "./src/styles/*",
@@ -51,7 +52,7 @@
     "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && pnpm run copy-fonts",
     "prepublishOnly": "pnpm run build",
     "test": "node --test 'tests/*.test.ts'",
-    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && pnpm run test"
+    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && node scripts/tokens.mjs roles-css --check && pnpm run test"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.4",
