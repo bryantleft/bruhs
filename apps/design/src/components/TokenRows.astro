@@ -61,7 +61,7 @@ const { columns, rows, template } = Astro.props;
                 is kept for a screen reader, since the headings above are not part of the row. */}
             {!cell.prose && <span class="w-10 shrink-0 text-label-sm text-fg-tertiary md:sr-only">{columns[at + 1]}</span>}
             {cell.swatch && (
-              <span data-theme={cell.theme} class="block size-5 shrink-0 rounded-seed bg-canvas p-0.5 inset-ring inset-ring-hairline" aria-hidden="true">
+              <span data-theme={cell.theme} class="block size-5 shrink-0 rounded-seed bg-canvas p-0.5 inset-ring inset-ring-hairline forced-color-adjust-none" aria-hidden="true">
                 <span class="block size-full rounded-seed" style={`background: ${cell.swatch}`} />
               </span>
             )}

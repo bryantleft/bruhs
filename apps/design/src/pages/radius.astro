@@ -46,7 +46,7 @@ const rows: Row[] = tokens.map((token) => ({
         {
           tokens.map((token) => (
             <div class="border-hairline p-3 not-last:border-r max-sm:nth-[3n]:border-r-0 max-sm:nth-[-n+3]:border-b sm:p-4">
-              <div class:list={["grid aspect-square place-items-center bg-accent-soft p-2 inset-ring inset-ring-accent/40", token.shape]}>
+              <div class:list={["grid aspect-square place-items-center bg-accent-soft p-2 inset-ring inset-ring-accent/40 forced-colors:outline forced-colors:-outline-offset-1", token.shape]}>
                 <span class="text-label-sm text-accent-soft-text">{token.name.replace("rounded-", "")}</span>
               </div>
             </div>

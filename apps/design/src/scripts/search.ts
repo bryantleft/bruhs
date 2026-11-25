@@ -124,7 +124,7 @@ function render(groups: SearchGroup[], query: string): void {
       lead.className = "flex w-5 shrink-0 justify-center";
       if (record.w) {
         const swatch = document.createElement("span");
-        swatch.className = "block size-4 rounded-seed inset-ring inset-ring-hairline";
+        swatch.className = "block size-4 rounded-seed inset-ring inset-ring-hairline forced-color-adjust-none";
         swatch.style.background = record.w;
         lead.append(swatch);
       } else lead.append(mark(record.k === "token" ? "class" : record.k));

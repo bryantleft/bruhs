@@ -37,7 +37,7 @@ const { labels = {} } = Astro.props;
         <div class="flex gap-2">
           {
             (["dark", "light"] as const).map((theme) => (
-              <span data-theme={theme} class="flex flex-1 items-baseline justify-center gap-1.5 rounded-grape bg-canvas py-1.5 inset-ring inset-ring-hairline">
+              <span data-theme={theme} class="flex flex-1 items-baseline justify-center gap-1.5 rounded-grape bg-canvas py-1.5 inset-ring inset-ring-hairline forced-color-adjust-none">
                 <span data-slot="sample" class="text-label">Aa</span>
                 <span data-slot={`ratio-${theme}`} class="text-label-sm tabular-nums text-fg-secondary"></span>
                 <span data-slot={`grade-${theme}`} class="text-label-sm text-fg-tertiary data-[grade=aa]:text-status-normal data-[grade=large]:text-status-warning"></span>

@@ -485,6 +485,32 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(home, /<a\b[^>]*\shref="\/start"[^>]*>\s*<span class="min-w-0 wrap-anywhere">/);
   });
 
+  test("in forced colors a page still shows what it is about", () => {
+    // Forced colors replace every background with the system's. Where the color or the shape is the subject, the
+    // page keeps it: a swatch keeps its color, and a shape drawn with a fill gets an outline or a system color.
+    const has = (tag, name) => attribute(tag, "class").split(" ").includes(name);
+    const colors = html("/colors");
+    const band = region(colors, 'aria-labelledby="lychee"');
+    assert.ok(has(band.match(/<section\b[^>]*>/)[0], "forced-color-adjust-none"), "a band loses its shades");
+    // What sits under the band is words, and follows the system again.
+    assert.ok(has(band.match(/<div\b[^>]*\sdata-shade-panel\b[^>]*>/)[0], "forced-color-adjust-auto"));
+    assert.ok(has(band.match(/<p\b[^>]*class="[^"]*\bsm:hidden\b[^"]*"[^>]*>/)[0], "forced-color-adjust-auto"));
+    for (const [tag] of region(colors, "data-shade-template").matchAll(/<span\b[^>]*\sdata-theme="(?:dark|light)"[^>]*>/g)) assert.ok(has(tag, "forced-color-adjust-none"), "a shade's sample as text loses its color");
+    const chips = [...region(html("/roles"), 'id="canvas"').matchAll(/<span\b[^>]*\sdata-theme="(?:dark|light)"[^>]*>/g)];
+    assert.equal(chips.length, 2);
+    for (const [tag] of chips) assert.ok(has(tag, "forced-color-adjust-none"), "a role's swatch loses its color");
+    const shapes = [...region(html("/radius"), 'aria-labelledby="scale"').matchAll(/<div\b[^>]*class="[^"]*\baspect-square\b[^"]*"[^>]*>/g)];
+    assert.equal(shapes.length, 6);
+    for (const [tag] of shapes) assert.ok(has(tag, "forced-colors:outline"), "a corner's shape has nothing to show it");
+    const bars = [...html("/spacing").matchAll(/<span\b[^>]*class="[^"]*\bbg-accent-soft\b[^"]*"[^>]*style="width: \d+px"[^>]*>/g)];
+    assert.ok(bars.length >= 5);
+    for (const [tag] of bars) assert.ok(has(tag, "forced-colors:bg-[CanvasText]"), "a spacing bar has nothing to show it");
+    for (const [tag] of html("/motion").matchAll(/<span\b[^>]*\sdata-motion-dot\b[^>]*>/g)) assert.ok(has(tag, "forced-colors:bg-[Highlight]"), "the moving dot can't be seen");
+    assert.ok(has(region(html("/elevation"), 'aria-labelledby="bloom"').match(/<div\b[^>]*\srole="img"[^>]*>/)[0], "forced-color-adjust-none"));
+    const drawings = [...region(html("/"), "data-page-main").matchAll(/<span\b[^>]*class="([^"]*)"[^>]*aria-hidden="true"[^>]*>/g)].map((match) => match[1].split(" ")).filter((names) => names.includes("h-8"));
+    for (const names of drawings) assert.ok(names.includes("forced-color-adjust-none"), "a tile's drawing is blank");
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
