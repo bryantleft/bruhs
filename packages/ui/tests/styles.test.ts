@@ -13,11 +13,24 @@ const baseLayers = [...index.matchAll(/@layer base \{([\s\S]*?)\n\}/g)].map((m) 
 const roles = Object.keys(semanticColors) as SemanticColor[];
 
 describe("the theme's own styles", () => {
-  test("name no palette colour and no white", () => {
+  test("take every colour from a role", () => {
+    // No --color- variable at all: an app may define one with a role's utility name, and components must not follow it.
+    const colourFunctions = /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/g;
     for (const [file, css] of [["components.css", components], ["index.css base layers", baseLayers]] as const) {
-      assert.deepEqual(css.match(/var\(--color-[a-z]+-\d+\)/g) ?? [], [], file);
-      assert.deepEqual(css.match(/\bwhite\b(?!-space)/g) ?? [], [], file);
+      assert.deepEqual(css.match(/var\(--color-[\w-]*/g) ?? [], [], `${file} reads a --color- variable`);
+      assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [], [], `${file} has a hex colour`);
+      assert.deepEqual(css.match(/\b(?:white|black)\b(?!-space)/g) ?? [], [], `${file} names a colour`);
     }
+    // One literal is allowed: the dialog backdrop's fallback, held to the scrim's value below.
+    assert.deepEqual(components.match(colourFunctions), ["oklch("]);
+    assert.equal(baseLayers.match(colourFunctions), null);
+  });
+  test("mix every ring at a ring strength", () => {
+    // A literal percentage, or the ink on its own, would not grow stronger with increased contrast.
+    const mixes = components.match(/color-mix\(in oklab, var\(--role-ring\) [^,]+, transparent\)/g) ?? [];
+    assert.equal(mixes.length, components.match(/var\(--role-ring\)/g)?.length, "the ring role is used outside a ring mix");
+    for (const mix of mixes) assert.match(mix, /var\(--role-ring\) var\(--(?:ring-(?:5|10|15|20)|surface-ring)\), transparent\)$/, `${mix} doesn't use a ring strength`);
+    for (const set of components.match(/--surface-ring:[^;]+/g) ?? []) assert.match(set, /^--surface-ring: var\(--ring-(?:5|10|15|20)\)$/, `${set} isn't a ring strength`);
   });
   test("use only roles that exist", () => {
     const known = new Set(roles.map(roleVariable));

@@ -65,4 +65,12 @@ describe("helpers", () => {
       /Role "broken" \(light\) names --color-guava-500, which doesn't exist\./,
     );
   });
+  test("stop a role whose increased-contrast variant names a missing token", () => {
+    for (const variant of ["darkHighContrast", "lightHighContrast"] as const) {
+      assert.throws(
+        () => assertRolesExist(theme, { broken: { dark: "longan-950", light: "longan-50", [variant]: { token: "guava-900", alpha: 0.5 } } }),
+        new RegExp(`Role "broken" \\(${variant}\\) names --color-guava-900, which doesn't exist\\.`),
+      );
+    }
+  });
 });
