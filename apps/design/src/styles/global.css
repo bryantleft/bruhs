@@ -16,6 +16,11 @@ html:not([data-js]) [data-needs-script] {
   visibility: hidden;
 }
 
+/* In the dock that place would be an empty stretch of pill, so there the control is left out. */
+html:not([data-js]) [data-dock] [data-needs-script] {
+  display: none;
+}
+
 /* The bar shows the keys for a page of tokens or for any other page, by whether the page has a toolbar. */
 body:not(:has([data-toolbar])) [data-keys-for="tokens"],
 body:has([data-toolbar]) [data-keys-for="pages"] {

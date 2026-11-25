@@ -306,6 +306,13 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(dock, /<template\b[^>]*\sdata-format-check\b[^>]*>\s*<svg\b/);
   });
 
+  test("without script the dock is its first part alone", () => {
+    // Elsewhere a control that needs script keeps its place, so nothing moves when script arrives. In the dock that
+    // place is an empty stretch of pill beside the one part that works.
+    // A minifier may fold this into a list of selectors that share the declaration.
+    assert.match(stylesheets(), /html:not\(\[data-js\]\) \[data-dock\] \[data-needs-script\][^{}]*\{display:none\}/);
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
