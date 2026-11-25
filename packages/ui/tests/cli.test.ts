@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -68,5 +68,33 @@ test("a drifted file's message names a command that puts it right, from the same
       assert.equal(spawnSync(hint, { cwd: folder, shell: true, encoding: "utf8" }).status, 0, `${name}: ${hint}`);
       assert.equal(run(name, [...args, "--check"]).status, 0, name);
     });
+  }
+});
+
+test("the commands run from an installed copy, where Node refuses the package's TypeScript", () => {
+  // Under node_modules Node won't strip types, so an installed copy runs the writers compiled into dist/tokens.
+  const pkg = fileURLToPath(new URL("..", import.meta.url));
+  const manifest = JSON.parse(readFileSync(path.join(pkg, "package.json"), "utf8"));
+  assert.match(manifest.scripts.build, /tsc -p tsconfig\.build\.json/, "the build doesn't compile the token writers");
+  assert.ok(manifest.files.includes("dist/"), "the compiled writers aren't packed");
+  const root = mkdtempSync(path.join(tmpdir(), "bruhs-theme-installed-"));
+  try {
+    const installed = path.join(root, "node_modules", "@bruhs", "theme");
+    mkdirSync(installed, { recursive: true });
+    for (const entry of ["package.json", "scripts", "src"]) cpSync(path.join(pkg, entry), path.join(installed, entry), { recursive: true });
+    const compiled = spawnSync(path.join(pkg, "node_modules", ".bin", "tsc"), ["-p", "tsconfig.build.json", "--outDir", path.join(installed, "dist", "tokens")], { cwd: pkg, encoding: "utf8" });
+    assert.equal(compiled.status, 0, `the token writers didn't compile: ${compiled.stdout}${compiled.stderr}`);
+    const run = (from: string, name: string, args: readonly string[]) => spawnSync(process.execPath, [path.join(from, "scripts", name), ...args], { cwd: root, encoding: "utf8" });
+    for (const [name, args] of [["tokens.mjs", ["palette-ts", "palette.ts"]], ["tokens.mjs", ["json", "tokens.json"]], ["swift-tokens.mjs", ["Tokens.swift"]]] as const) {
+      const file = path.join(root, args[args.length - 1]);
+      const fromInstalled = run(installed, name, args);
+      assert.equal(fromInstalled.status, 0, `${name} ${args.join(" ")} from an installed copy: ${fromInstalled.stderr}`);
+      const written = readFileSync(file, "utf8");
+      // The checkout's own writers agree with what the installed copy wrote.
+      assert.equal(run(pkg, name, [...args, "--check"]).status, 0, `${name} ${args.join(" ")} wrote something else from an installed copy`);
+      assert.ok(written.length > 1000, `${name} wrote almost nothing`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

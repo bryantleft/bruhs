@@ -2,7 +2,9 @@
  * The theme's tokens, read once from the `@theme` block of `src/styles/index.css`. The palette lives in CSS because
  * Tailwind apps import that file directly; every other form of the tokens is written from what this returns.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Oklch } from "../../src/lib/oklch.ts";
 
 export interface ThemeColor {
@@ -51,6 +53,20 @@ export function parseTheme(css: string): Theme {
   return { colors, ...scales };
 }
 
+/**
+ * The package's folder: the nearest one above this file that has a package.json. Counted from the file rather than
+ * written as a relative path, because this module also runs as a copy compiled into dist/tokens.
+ */
+function packageRoot(): string {
+  let folder = path.dirname(fileURLToPath(import.meta.url));
+  while (!existsSync(path.join(folder, "package.json"))) {
+    const above = path.dirname(folder);
+    if (above === folder) throw new Error("The theme's stylesheet can't be found: no package.json above the token writers.");
+    folder = above;
+  }
+  return folder;
+}
+
 export function readTheme(): Theme {
-  return parseTheme(readFileSync(new URL("../../src/styles/index.css", import.meta.url), "utf8"));
+  return parseTheme(readFileSync(path.join(packageRoot(), "src", "styles", "index.css"), "utf8"));
 }

@@ -1,0 +1,12 @@
+{
+  // Compiles the token writers to dist/tokens for an installed copy: under node_modules Node won't run TypeScript.
+  // A checkout runs the sources as they are.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist/tokens",
+    "rootDir": ".",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["scripts/lib/**/*.ts", "src/lib/**/*.ts"]
+}

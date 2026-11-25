@@ -13,13 +13,15 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { emitPaletteTs } from "./lib/emit-palette-ts.ts";
-import { emitRolesCss } from "./lib/emit-roles-css.ts";
-import { emitSwift } from "./lib/emit-swift.ts";
-import { emitTokensJson } from "./lib/emit-tokens-json.ts";
-import { assertRolesExist } from "./lib/roles.ts";
-import { readTheme } from "./lib/theme.ts";
-import { writeOrCheck } from "./lib/write.ts";
+import { load } from "./load.mjs";
+
+const { emitPaletteTs } = await load("scripts/lib/emit-palette-ts");
+const { emitRolesCss } = await load("scripts/lib/emit-roles-css");
+const { emitSwift } = await load("scripts/lib/emit-swift");
+const { emitTokensJson } = await load("scripts/lib/emit-tokens-json");
+const { assertRolesExist } = await load("scripts/lib/roles");
+const { readTheme } = await load("scripts/lib/theme");
+const { writeOrCheck } = await load("scripts/lib/write");
 
 const inPackage = (file) => fileURLToPath(new URL(`../${file}`, import.meta.url));
 

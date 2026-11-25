@@ -9,11 +9,13 @@
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { semanticColors } from "../src/lib/semantic.ts";
-import { emitSwift } from "./lib/emit-swift.ts";
-import { assertRolesExist } from "./lib/roles.ts";
-import { readTheme } from "./lib/theme.ts";
-import { writeOrCheck } from "./lib/write.ts";
+import { load } from "./load.mjs";
+
+const { semanticColors } = await load("src/lib/semantic");
+const { emitSwift } = await load("scripts/lib/emit-swift");
+const { assertRolesExist } = await load("scripts/lib/roles");
+const { readTheme } = await load("scripts/lib/theme");
+const { writeOrCheck } = await load("scripts/lib/write");
 
 const [output, flag, ...extra] = process.argv.slice(2);
 // A flag where the file belongs is a mistake, never the file's name.
