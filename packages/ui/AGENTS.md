@@ -95,7 +95,7 @@ Use opacity for softer tints, as in `bg-persimmon-500/15`. Keep the existing sha
 
 ### Roles
 
-A role says what a colour is for. It holds a value for each appearance, so one class renders in dark, light and increased contrast. Add a role's name to any colour utility.
+A role says what a color is for. It holds a value for each appearance, so one class renders in dark, light and increased contrast. Add a role's name to any color utility.
 
 ```html
 <div class="bg-canvas text-fg">
@@ -147,7 +147,7 @@ Dark is the default and needs nothing. Light is opt-in. Increased contrast follo
 
 Set the attribute on `<html>` for the whole page, or on any element for an island. Put `data-contrast` on `<html>` or beside `data-theme`.
 
-An island switches every role and the text colour inside it. It paints no background, so give it `bg-canvas` or a surface class. Islands nest, and the nearest `data-theme` decides. Contrast follows the first of these that is set: `data-contrast` on the element that set the theme, `data-contrast` on `<html>`, then the system.
+An island switches every role and the text color inside it. It paints no background, so give it `bg-canvas` or a surface class. Islands nest, and the nearest `data-theme` decides. Contrast follows the first of these that is set: `data-contrast` on the element that set the theme, `data-contrast` on `<html>`, then the system.
 
 A shadow root that loads the theme starts again: dark, at the system's contrast. The attributes on `<html>` don't reach into it, so set them on an element inside.
 
@@ -161,11 +161,11 @@ The theme's classes and the role utilities follow the appearance. Raw fruit util
 
 A page or an island that follows the system prints in light. A page that is dark by default or by choice prints as it is, because its raw dark utilities would not follow the roles. To print one in light, set `data-theme="light"` on `<html>` in a `beforeprint` listener and put it back in `afterprint`.
 
-### Forced colours
+### Forced colors
 
-In forced colours, such as a Windows contrast theme, the browser paints its own palette and drops every box shadow. Tones and rings disappear.
+In forced colors, such as a Windows contrast theme, the browser paints its own palette and drops every box shadow. Tones and rings disappear.
 
-The component classes handle it. An outline stands in for each ring. A highlighted row and the selected segment get a frame in the system's highlight colour. Disabled controls are greyed at full opacity. Focus rings stay.
+The component classes handle it. An outline stands in for each ring. A highlighted row and the selected segment get a frame in the system's highlight color. Disabled controls are grayed at full opacity. Focus rings stay.
 
 A surface you build from utilities needs its own outline there.
 
@@ -173,7 +173,7 @@ A surface you build from utilities needs its own outline there.
 <div class="bg-surface-card inset-ring inset-ring-hairline forced-colors:outline forced-colors:-outline-offset-1">
 ```
 
-A mark drawn with a background alone, such as a status dot, takes the canvas colour and vanishes. Give it a system colour.
+A mark drawn with a background alone, such as a status dot, takes the canvas color and vanishes. Give it a system color.
 
 ```html
 <span class="size-2 rounded-orb bg-status-critical forced-colors:bg-[CanvasText]"></span>
@@ -457,7 +457,7 @@ Give icon buttons an `aria-label`. On touch screens, `btn-icon` adds an invisibl
 
 ```html
 <div class="flex flex-col gap-2">
-  <label for="email" class="text-label text-rambutan-200">Email</label>
+  <label for="email" class="text-label text-fg">Email</label>
   <input id="email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
 </div>
 <textarea id="bio" name="bio" rows="3" class="input"></textarea>
@@ -471,8 +471,8 @@ Choose a surface class from section 6 to set its background and ring.
 
 ```html
 <div class="surface-card p-6">
-  <h3 class="text-h3 text-rambutan-100 mb-2">Card title</h3>
-  <p class="text-body text-rambutan-300">Card body.</p>
+  <h3 class="text-h3 text-fg mb-2">Card title</h3>
+  <p class="text-body text-fg-secondary">Card body.</p>
 </div>
 <a href="/settings" class="surface-panel surface-interactive block p-5">Settings</a>
 ```
@@ -485,7 +485,7 @@ Add `dialog` to a native `<dialog>` and open it with `showModal()`. The class se
 <dialog id="trash" class="dialog" aria-labelledby="trash-title">
   <form method="dialog" class="flex flex-col gap-4">
     <h2 id="trash-title" class="text-h3">Move to Trash?</h2>
-    <p class="text-body-sm text-rambutan-400">You can restore the file until you empty the Trash.</p>
+    <p class="text-body-sm text-fg-secondary">You can restore the file until you empty the Trash.</p>
     <div class="flex justify-end gap-3">
       <button type="submit" value="cancel" class="btn btn-ghost">Cancel</button>
       <button type="submit" value="confirm" class="btn btn-danger">Move to Trash</button>
@@ -511,7 +511,7 @@ Rows highlight on hover or when marked with an active state. The class reads `ar
 </div>
 ```
 
-Add `menu-item-danger` to a destructive row. It rests in the critical colour and takes the soft danger fill when highlighted. Don't colour a row with a text utility instead: the critical colour alone is 3.50:1 on a highlighted row in dark.
+Add `menu-item-danger` to a destructive row. It rests in the critical color and takes the soft danger fill when highlighted. Don't color a row with a text utility instead: the critical color alone is 3.50:1 on a highlighted row in dark.
 
 ### 10.6 Tooltip
 
@@ -548,7 +548,7 @@ Use `code-block` for horizontal scrolling instead of wrapping. Remove the syntax
 ### 10.9 Spinner
 
 ```html
-<span class="spinner size-4 text-rambutan-400" aria-hidden="true"></span>
+<span class="spinner size-4 text-fg-secondary" aria-hidden="true"></span>
 ```
 
 Set the spinner's size with `size-*` or the font size. Set its color with a text color class. Use `--spinner-width` to change the default 2px stroke.
@@ -559,7 +559,7 @@ Pair it with visible text or label its button. The spinner slows down for reduce
 
 ```html
 <main class="empty-state min-h-dvh">
-  <p class="text-eyebrow text-rambutan-500">404</p>
+  <p class="text-eyebrow text-fg-tertiary">404</p>
   <h1 class="text-h1">This page doesn't exist</h1>
   <p class="text-body-sm">Go to the home page to find what you need.</p>
   <a href="/" class="btn btn-primary mt-4">Go home</a>
@@ -569,6 +569,8 @@ Pair it with visible text or label its button. The spinner slows down for reduce
 Give each empty state one action. Say what's missing and what to do next.
 
 ### 10.11 Soft badge
+
+This recipe is dark-only until it becomes a class.
 
 ```html
 <span class="inline-flex items-center rounded-grape bg-pandan-500/15 text-pandan-200 px-2 py-1 text-label-sm inset-ring inset-ring-pandan-400/20">
@@ -580,6 +582,8 @@ Use the chosen tone's `500` shade at 15% opacity for the background. Pair it wit
 
 ### 10.12 Outline badge
 
+This recipe is dark-only until it becomes a class.
+
 ```html
 <span class="inline-flex items-center rounded-grape px-2 py-1 text-label-sm text-persimmon-300 inset-ring inset-ring-persimmon-400/30">
   Draft
@@ -587,6 +591,8 @@ Use the chosen tone's `500` shade at 15% opacity for the background. Pair it wit
 ```
 
 ### 10.13 Badge with icon
+
+This recipe is dark-only until it becomes a class.
 
 ```html
 <span class="inline-flex items-center gap-1 rounded-grape bg-pandan-500/15 text-pandan-200 inset-ring inset-ring-pandan-400/20 py-1 pr-2 pl-1 text-label-sm">
@@ -596,6 +602,8 @@ Use the chosen tone's `500` shade at 15% opacity for the background. Pair it wit
 ```
 
 ### 10.14 Select
+
+This recipe is dark-only until it becomes a class.
 
 ```html
 <span class="inline-grid grid-cols-[1fr_--spacing(8)] rounded-grape bg-white/5 inset-ring inset-ring-white/10 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-persimmon-400">
@@ -622,6 +630,8 @@ For a leading icon, use `grid-cols-[--spacing(9)_1fr_--spacing(8)]`. Place the i
 
 ### 10.15 Checkbox
 
+This recipe is dark-only until it becomes a class.
+
 A checkbox supports checked, unchecked and partial selection states. Set `input.indeterminate = true` in JavaScript for a partial selection. This is a DOM property rather than an HTML attribute.
 
 ```html
@@ -646,6 +656,8 @@ A checkbox supports checked, unchecked and partial selection states. Set `input.
 
 ### 10.16 Radio
 
+This recipe is dark-only until it becomes a class.
+
 Use the checkbox structure with `type="radio"` and `rounded-orb` on the input. Replace the checkmark with this filled dot.
 
 ```html
@@ -653,6 +665,8 @@ Use the checkbox structure with `type="radio"` and `rounded-orb` on the input. R
 ```
 
 ### 10.17 Toggle
+
+This recipe is dark-only until it becomes a class.
 
 ```html
 <div class="group relative inline-flex w-11 sm:w-9 shrink-0 rounded-orb bg-white/5 p-0.5 inset-ring inset-ring-white/10 outline-persimmon-500 outline-offset-2 has-checked:bg-persimmon-500 has-focus-visible:outline-2 transition-colors">
@@ -666,8 +680,8 @@ Use the checkbox structure with `type="radio"` and `rounded-orb` on the input. R
 ```html
 <ul role="list" class="grid grid-cols-3">
   <li class="p-6"><!-- first item: no left border --></li>
-  <li class="p-6 [&:not(:nth-child(3n+1))]:border-l [&:not(:nth-child(3n+1))]:border-rambutan-100/10"></li>
-  <li class="p-6 [&:not(:nth-child(3n+1))]:border-l [&:not(:nth-child(3n+1))]:border-rambutan-100/10"></li>
+  <li class="p-6 [&:not(:nth-child(3n+1))]:border-l [&:not(:nth-child(3n+1))]:border-hairline"></li>
+  <li class="p-6 [&:not(:nth-child(3n+1))]:border-l [&:not(:nth-child(3n+1))]:border-hairline"></li>
 </ul>
 ```
 
@@ -749,7 +763,7 @@ Leave a gap between a field and its button, or place the button inside the field
 
 On a row that can be hovered or selected, use secondary text at most. The token check holds tertiary text to 4.5:1 on resting surfaces and in fields, not on highlighted rows.
 
-Say a state in words or a symbol as well as in colour or tone. Forced colours replace both. See Forced colours in section 3.
+Say a state in words or a symbol as well as in color or tone. Forced colors replace both. See Forced colors in section 3.
 
 ---
 
@@ -820,7 +834,7 @@ Use `tabular-nums` for numbers that change. Add thousands separators, as in `1,2
 
 ## 18. Native Mac apps
 
-Native apps keep the system's controls and use Bruhs for their surfaces and content. Window buttons, toolbar items, search fields, menus, alerts and form controls stay standard AppKit and SwiftUI, in the system font. Bruhs sets what they sit on and what they show: the canvas and panel tones, colours, data type, radii and motion. Pith, in `apps/storage/native`, is the reference app.
+Native apps keep the system's controls and use Bruhs for their surfaces and content. Window buttons, toolbar items, search fields, menus, alerts and form controls stay standard AppKit and SwiftUI, in the system font. Bruhs sets what they sit on and what they show: the canvas and panel tones, colors, data type, radii and motion. Pith, in `apps/storage/native`, is the reference app.
 
 ### Tokens
 
@@ -835,7 +849,7 @@ bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift --check
 |---|---|
 | `BruhsColor` | The semantic roles in `src/lib/semantic.ts`, resolved for dark, light and Increase Contrast. They include raised surfaces, fills and control states |
 | `BruhsNSColor` | The same roles as `NSColor`, for window backgrounds and AppKit drawing |
-| `BruhsPalette` | Every colour token as a Display P3 `NSColor` |
+| `BruhsPalette` | Every color token as a Display P3 `NSColor` |
 | `BruhsRadius` | The fruit radius scale in points |
 | `BruhsMotion` | The duration scale, with standard, entrance and exit animations |
 
@@ -847,15 +861,15 @@ Change a role in `semantic.ts`, not in Swift. `scripts/verify-tokens.mjs` checks
 
 Follow the system appearance. The roles already resolve for light, dark and Increase Contrast, so don't force dark mode.
 
-Paint windows and panels with `canvas`, under the toolbar too: set the window's `backgroundColor` to `BruhsNSColor.canvas`, set `titlebarAppearsTransparent` so macOS doesn't paint its grey band behind the toolbar, and keep content views transparent. Show a side panel of details only while something is selected. Make it a card on `surface`, with `lychee` corners and a hairline ring, inset 12 pt from the window's edges and from the toolbar so toolbar items never sit on it. Avoid SwiftUI's `.inspector`: macOS 26 draws it as a glass panel joined to the window's edge, with one rounded corner that shows as a notch against the canvas. Pith's `BruhsSidePanel` is a replacement that the user can resize and close. A menu bar popover takes the canvas edge to edge: turn on `hasFullSizeContent` so its arrow is part of the content, and size the popover to the panel plus the safe-area insets it reports.
+Paint windows and panels with `canvas`, under the toolbar too: set the window's `backgroundColor` to `BruhsNSColor.canvas`, set `titlebarAppearsTransparent` so macOS doesn't paint its gray band behind the toolbar, and keep content views transparent. Show a side panel of details only while something is selected. Make it a card on `surface`, with `lychee` corners and a hairline ring, inset 12 pt from the window's edges and from the toolbar so toolbar items never sit on it. Avoid SwiftUI's `.inspector`: macOS 26 draws it as a glass panel joined to the window's edge, with one rounded corner that shows as a notch against the canvas. Pith's `BruhsSidePanel` is a replacement that the user can resize and close. A menu bar popover takes the canvas edge to edge: turn on `hasFullSizeContent` so its arrow is part of the content, and size the popover to the panel plus the safe-area insets it reports.
 
-Tint SwiftUI controls with `.tint(BruhsColor.accent)` at each window's root. The user's accent colour still marks focus and menus.
+Tint SwiftUI controls with `.tint(BruhsColor.accent)` at each window's root. The user's accent color still marks focus and menus.
 
 Draw scroll bars as the web theme does: a thin, rounded thumb in the `scrollbar` role, on no track. Pith's `BruhsScroller` does this and keeps AppKit's overlay fading and paging. Install it on AppKit scroll views, and add `.bruhsScrollers()` inside SwiftUI scroll views.
 
 Set data in Monaspace: readouts, figures, sizes, paths and times. Keep labels, buttons and sentences in the system font. Register the bundled fonts at launch and check them in a smoke test.
 
-Use the Bruhs accent for selection, the primary action and highlights in content, not the system accent colour. Show status with `statusNormal`, `statusWarning` and `statusCritical`, always alongside a symbol or words.
+Use the Bruhs accent for selection, the primary action and highlights in content, not the system accent color. Show status with `statusNormal`, `statusWarning` and `statusCritical`, always alongside a symbol or words.
 
 Keep shadows out of content. The system draws window and popover shadows; content uses tone and hairlines, as on the web.
 
@@ -871,9 +885,9 @@ Count storage in decimal units, as Finder does (995 GB), and memory in binary un
 
 Keep text at 4.5:1 or more on every surface role, tertiary text included: the HIG asks it of text under 18 pt, which is nearly all of a Mac app's text.
 
-Use `BruhsPalette` hues for data only. The one exception is the disk map: its eight file kinds need eight hues that tell apart at a glance, so they use the whole fruit palette, the accent's and status colours' hues included. Where a kind shares the accent's hue, the selected block gets a ring of its label ink inside the accent.
+Use `BruhsPalette` hues for data only. The one exception is the disk map: its eight file kinds need eight hues that tell apart at a glance, so they use the whole fruit palette, the accent's and status colors' hues included. Where a kind shares the accent's hue, the selected block gets a ring of its label ink inside the accent.
 
-Pith's `scripts/lint-native.mjs` fails on the system accent, system colours, large titles and text outside `BruhsType` in its views, and on bullets, middle dots and dashes in UI text there, in PithCore's strings and in its disk map, whether written as characters or as escapes. Copy it into a new app with its paths changed.
+Pith's `scripts/lint-native.mjs` fails on the system accent, system colors, large titles and text outside `BruhsType` in its views, and on bullets, middle dots and dashes in UI text there, in PithCore's strings and in its disk map, whether written as characters or as escapes. Copy it into a new app with its paths changed.
 
 ---
 
@@ -935,7 +949,7 @@ Draw a Bruh static by default. A reveal or a face that follows the pointer is fo
 
 Remove dither motion for `prefers-reduced-motion`: draw the finished dots and navigate without a transition.
 
-Keep the mascot's own colours for a dot Bruh (`bruh-base` and `bruh-mouth`). Rules and unlit meter dots take the dot role, which the classes set: `longan-700` in dark and `longan-300` in light. Use the meter's fruit colours to tell its two inputs apart, and say what each column is in its label.
+Keep the mascot's own colors for a dot Bruh (`bruh-base` and `bruh-mouth`). Rules and unlit meter dots take the dot role, which the classes set: `longan-700` in dark and `longan-300` in light. Use the meter's fruit colors to tell its two inputs apart, and say what each column is in its label.
 
 Treat a dot Bruh as decoration. Hide its canvas from assistive technology, and keep the words that matter in text.
 

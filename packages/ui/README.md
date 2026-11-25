@@ -30,11 +30,11 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 
 ### What you get
 
-- **Tokens:** fruit-named OKLCH colours, the fruit radius scale, motion durations and easings, stacking layers.
-- **Roles:** what a colour is for (`bg-canvas`, `text-fg-secondary`, `border-hairline`), with a value for each appearance.
-- **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, increased contrast when the system asks for it, and forced colours.
+- **Tokens:** fruit-named OKLCH colors, the fruit radius scale, motion durations and easings, stacking layers.
+- **Roles:** what a color is for (`bg-canvas`, `text-fg-secondary`, `border-hairline`), with a value for each appearance.
+- **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, increased contrast when the system asks for it, and forced colors.
 - **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
-- **Document defaults:** canvas and text colours, Monaspace as the default family, and the focus ring, set in the base layer.
+- **Document defaults:** canvas and text colors, Monaspace as the default family, and the focus ring, set in the base layer.
 - **Component classes:** `btn`, `input`, `surface-*`, `dialog`, `popover`, `menu-item`, `tooltip`, `segmented`, `kbd`, `code-block`, `spinner`, `empty-state`.
 
 ### Tokens in other forms
@@ -45,7 +45,7 @@ The command runs the same from a checkout and from an installed package.
 
 ### Lint
 
-`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and colour literals. Put it in your `check` script. `--skip <rule,…>` turns rules off; a `bruhs-theme-ignore` comment exempts one line.
+`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. Put it in your `check` script. `--skip <rule,…>` turns rules off; a `bruhs-theme-ignore` comment exempts one line.
 
 ### Mascot geometry
 
