@@ -13,8 +13,9 @@ import { assertRolesExist } from "./lib/roles.ts";
 import { readTheme } from "./lib/theme.ts";
 import { writeOrCheck } from "./lib/write.ts";
 
-const [output, flag] = process.argv.slice(2);
-if (!output || (flag && flag !== "--check")) {
+const [output, flag, ...extra] = process.argv.slice(2);
+// A flag where the file belongs is a mistake, never the file's name.
+if (!output || output.startsWith("-") || (flag && flag !== "--check") || extra.length) {
   console.error("usage: bruhs-theme-swift <output.swift> [--check]");
   process.exit(2);
 }

@@ -35,10 +35,13 @@ const TARGETS = {
 
 const [target, ...rest] = process.argv.slice(2);
 const check = rest.includes("--check");
-const named = rest.find((arg) => arg !== "--check");
+// Anything else that starts with a dash is a flag this command doesn't have, never the file: a mistyped --check
+// would otherwise be written as a file and pass.
+const unknown = rest.some((arg) => arg.startsWith("-") && arg !== "--check");
+const named = rest.find((arg) => !arg.startsWith("-"));
 const spec = TARGETS[target];
 const file = named ?? spec?.file;
-if (!spec || !file || rest.length > (named ? 1 : 0) + (check ? 1 : 0)) {
+if (!spec || !file || unknown || rest.length > (named ? 1 : 0) + (check ? 1 : 0)) {
   console.error(
     [
       "usage: bruhs-theme-tokens <target> [file] [--check]",
