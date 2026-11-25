@@ -5,11 +5,13 @@
  */
 import { navigate } from "astro:transitions/client";
 import { chosenFormat } from "@/scripts/copy";
+import { onPage } from "@/scripts/page";
 import { copyMessage, FORMAT_LABELS, pick } from "@/site/formats";
 import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";
 
 const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", section: "Sections", page: "Pages" };
-const row = "group/row flex min-h-10 scroll-my-2 items-center gap-3 rounded-grape px-3 text-code text-fg pointer-coarse:min-h-11 aria-selected:bg-selection";
+// The chosen row is a fill, which forced colors drop, so there it also gets an outline.
+const row = "group/row flex min-h-10 scroll-my-2 items-center gap-3 rounded-grape px-3 text-code text-fg pointer-coarse:min-h-11 aria-selected:bg-selection forced-colors:aria-selected:outline forced-colors:aria-selected:-outline-offset-2";
 
 let index: Promise<SearchRecord[]> | undefined;
 let records: SearchRecord[] | undefined;
@@ -87,8 +89,17 @@ function select(next: number): void {
     option.setAttribute("aria-selected", String(at === active));
     const record = shown[at];
     const side = option.querySelector<HTMLElement>("[data-side]");
-    // The selected row says what Enter does; the others say where they lead.
-    if (side) side.textContent = at === active ? (record.c ? `Copy ${copies(record)}` : "Open") : record.h;
+    if (!side) return;
+    // Every row says where it leads. The chosen one also says what Enter does: for a token, the text it copies,
+    // which stands in for its page; for a page or a section, "Open" beside the page it is on.
+    if (at !== active) side.textContent = record.h;
+    else if (record.c) side.textContent = `Copy ${copies(record)}`;
+    else {
+      const does = document.createElement("span");
+      does.className = "ml-3 text-fg";
+      does.textContent = "Open";
+      side.replaceChildren(record.h, does);
+    }
   });
   options[active].scrollIntoView({ block: "nearest" });
   part("input")?.setAttribute("aria-activedescendant", options[active].id);
@@ -111,7 +122,8 @@ function render(groups: SearchGroup[], query: string): void {
     heading.setAttribute("role", "presentation");
     const count = document.createElement("span");
     count.className = "tabular-nums";
-    count.textContent = String(group.results.length);
+    // A group holds its best few. When more matched, the count says so.
+    count.textContent = group.total > group.results.length ? `${group.results.length} of ${group.total}` : String(group.total);
     heading.append(TITLES[group.kind], count);
     built.push(heading);
     for (const record of group.results) {
@@ -150,7 +162,11 @@ function render(groups: SearchGroup[], query: string): void {
     }
   }
   list.replaceChildren(...built);
+  // The field says whether it has a list open and which row is the chosen one. With no rows it names neither.
+  const field = part("input");
+  field?.setAttribute("aria-expanded", String(shown.length > 0));
   if (shown.length) select(0);
+  else field?.removeAttribute("aria-activedescendant");
 }
 
 function update(): void {
@@ -183,6 +199,9 @@ function open(): void {
   if (!dialog || !field || dialog.open) return;
   void load().catch(() => undefined);
   field.value = "";
+  // Emptied, so that copying the same thing again is said again.
+  const said = part("said");
+  if (said) said.textContent = "";
   dialog.showModal();
   update();
   field.focus();
@@ -202,8 +221,9 @@ async function act(record: SearchRecord, go: boolean): Promise<void> {
   } catch {
     ok = false;
   }
-  const announcer = document.getElementById("copy-status");
-  if (announcer) announcer.textContent = copyMessage(ok ? "copied" : "failed", text);
+  // Said inside the dialog: while it is open, the page behind it is inert and a status out there is not read.
+  const said = part("said");
+  if (said) said.textContent = ok ? copyMessage("copied", text) : "";
   const side = part("results")?.querySelector<HTMLElement>(`[data-at="${shown.indexOf(record)}"] [data-side]`);
   if (!ok) {
     // The value itself goes in the row, to be selected and copied by hand, and the list says why.
@@ -272,7 +292,7 @@ function land(): void {
   if (item?.matches("[data-copy]")) item.focus({ preventScroll: true });
 }
 
-document.addEventListener("astro:page-load", () => {
+onPage(() => {
   close();
   land();
 });

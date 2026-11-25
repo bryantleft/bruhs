@@ -22,8 +22,10 @@ test("cuts the guide into an opening and blocks", () => {
   for (const address of ["motion", "motion/durations", "component-patterns", "component-patterns/buttons", "when-in-doubt"]) assert.ok(addresses.includes(address), address);
   assert.equal(new Set(addresses).size, addresses.length, "addresses are unique");
   for (const block of guide.blocks) {
-    assert.doesNotMatch(block.markdown, /^#{1,3} /m, `${block.address} holds a heading of its own or a deeper section's`);
-    assert.doesNotMatch(block.markdown, /^---$/m, `${block.address} holds a rule between sections`);
+    // Outside its code: a snippet may hold a line that starts with a hash, such as a shell comment.
+    const prose = block.markdown.replace(/^```[\s\S]*?^```/gm, "");
+    assert.doesNotMatch(prose, /^#{1,3} /m, `${block.address} holds a heading of its own or a deeper section's`);
+    assert.doesNotMatch(prose, /^---$/m, `${block.address} holds a rule between sections`);
     assert.equal(block.markdown, block.markdown.trim(), `${block.address} is trimmed`);
   }
   const buttons = guide.blocks.find((block) => block.address === "component-patterns/buttons");

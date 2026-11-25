@@ -131,7 +131,7 @@ function groupOf(key: string): string {
   if (/^(canvas|surface|well|scrim)/.test(key)) return "Surfaces";
   if (/^text/.test(key)) return "Text";
   if (/^(hairline|fill)/.test(key)) return "Lines and fills";
-  if (/^(accent|onAccent|selection|chart)/.test(key)) return "Accent";
+  if (/^(accent|onAccent|selection|chart)/.test(key)) return "Accents";
   if (/^(danger|onDanger)/.test(key)) return "Danger";
   if (/^status/.test(key)) return "Status";
   if (/^scrollbar/.test(key)) return "Scroll bars";

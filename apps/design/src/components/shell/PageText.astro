@@ -1,0 +1,26 @@
+---
+/**
+ * A page's plain text, for an agent: a button that copies it and a link that opens it. It sits wherever the page's
+ * contents sit, which is the column at the right, the fold under the lead, or the sheet on a phone.
+ */
+import Icon from "@/components/Icon.astro";
+
+interface Props {
+  /** The address of this page's plain text. */
+  markdown: string;
+  /** How the two sit, and where they show: the layout is the caller's, such as `flex flex-col gap-2.5`. */
+  class?: string;
+}
+
+const { markdown, class: className } = Astro.props;
+---
+
+<div class:list={["text-body-sm text-fg-secondary", className]}>
+  <button type="button" data-copy-url={markdown} data-needs-script class="group/copy flex items-center gap-2 rounded-grape text-left transition-colors hover:text-fg pointer-coarse:min-h-11">
+    <Icon name="copy" class="group-data-copied/copy:hidden" />
+    <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+    <span class="group-data-copied/copy:hidden">Copy for an agent</span>
+    <span class="hidden group-data-copied/copy:inline">Copied</span>
+  </button>
+  <a href={markdown} class="flex items-center gap-2 rounded-grape transition-colors hover:text-fg pointer-coarse:min-h-11"><Icon name="file" />View as Markdown</a>
+</div>

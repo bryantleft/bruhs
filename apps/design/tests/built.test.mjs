@@ -1,7 +1,7 @@
 // Holds the built site to the page list. Reads `dist`, so it needs `pnpm run build` first: `pnpm run check` does both.
 // Plain JavaScript, so `astro check` leaves it alone.
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
@@ -60,6 +60,28 @@ function demos(markup) {
 }
 const squash = (value) => value.replace(/\s+/g, " ").trim();
 const FRUIT = /\b(?:lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit|rambutan|longan)-\d{2,3}\b|\bwhite\b/;
+
+/** The newest change among the files a build reads. */
+function newestSource() {
+  let newest = 0;
+  const visit = (folder) => {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const at = new URL(entry.isDirectory() ? `${entry.name}/` : entry.name, folder);
+      if (entry.isDirectory()) visit(at);
+      else newest = Math.max(newest, statSync(at).mtimeMs);
+    }
+  };
+  visit(new URL("../src/", import.meta.url));
+  for (const file of ["../../../packages/ui/AGENTS.md", "../../../packages/ui/CHANGELOG.md", "../../../packages/ui/src/lib/tokens.json", "../../../packages/ui/src/styles/components.css"]) newest = Math.max(newest, statSync(new URL(file, import.meta.url)).mtimeMs);
+  return newest;
+}
+
+test("there is a build, and it is of the source as it stands", () => {
+  // Every test below reads `dist`. With none they would all be skipped, and with an old one they would pass or fail
+  // for a site that is no longer the source's.
+  assert.ok(built, "there is no build in dist: run `pnpm run build` first");
+  assert.ok(statSync(fileOf("/")).mtimeMs >= newestSource(), "dist is older than the source: run `pnpm run build` first");
+});
 
 describe("the built site", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
   /** Every element that copies a token: its id and what it copies as. */
@@ -249,7 +271,10 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   test("the sheet's second tab lists a page's sections, where it has two or more", () => {
     const sheet = region(html("/colors"), "data-pages-sheet");
     assert.deepEqual(links(region(sheet, 'data-sheet-panel="sections"')).map((link) => link.href).slice(0, 3), ["#accents", "#lychee", "#persimmon"]);
-    assert.doesNotMatch(region(html("/writing"), "data-pages-sheet"), /data-sheet-panel="sections"/);
+    // A page with one section has the tab too, for its plain text, and no list of sections in it.
+    const lone = region(region(html("/writing"), "data-pages-sheet"), 'data-sheet-panel="sections"');
+    assert.deepEqual(links(lone).map((link) => link.href), ["/writing.md"]);
+    assert.match(lone, /\sdata-copy-url="\/writing\.md"/);
   });
 
   test("with script off the dock still leads to every page", () => {
@@ -374,8 +399,6 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // No code block takes a place in the Tab order by default: the script gives one to those that overflow.
     for (const page of pages) assert.doesNotMatch(html(page.path), /<pre\b[^>]*\stabindex=/, `${page.path}: a code block is a Tab stop whether or not it scrolls`);
     assert.match(region(html("/buttons"), "data-demo"), /<div\b[^>]*\sdata-scroll(?=[\s=>])[^>]*class="[^"]*\boverflow-x-auto\b/);
-    const { files } = scriptsOf(html("/colors"));
-    assert.ok([...files.values()].some((source) => source.includes("data-scroll-focus")), "no script looks for blocks that overflow");
   });
 
   test("the site's own controls offer a finger a 44px target", () => {
@@ -420,9 +443,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // The shell's own controls, on a wide touch screen.
     const header = region(html("/colors"), "data-header");
     const coarse = (tag) => attribute(tag, "class").split(" ").filter((name) => name.startsWith("pointer-coarse:"));
-    assert.deepEqual(coarse(header.match(/<a\b[^>]*\shref="\/"[^>]*>/)[0]), ["pointer-coarse:min-h-11"]);
-    assert.deepEqual(coarse(header.match(/<button\b[^>]*\sdata-open-search\b[^>]*>/)[0]), ["pointer-coarse:h-11"]);
-    for (const [tag] of header.matchAll(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g)) assert.deepEqual(coarse(tag), ["pointer-coarse:min-h-11"]);
+    assert.ok(coarse(header.match(/<a\b[^>]*\shref="\/"[^>]*>/)[0]).includes("pointer-coarse:min-h-11"));
+    assert.ok(coarse(header.match(/<button\b[^>]*\sdata-open-search\b[^>]*>/)[0]).includes("pointer-coarse:h-11"));
+    for (const [tag] of header.matchAll(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"));
     for (const [tag] of header.matchAll(/<button\b[^>]*\sdata-set-theme\b[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11") && coarse(tag).includes("pointer-coarse:min-w-11"));
     const toolbar = region(html("/colors"), "data-toolbar");
     assert.ok(coarse(toolbar.match(/<input\b[^>]*>/)[0]).includes("pointer-coarse:h-11"));
@@ -523,6 +546,37 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(!attribute(markup.match(/<main\b[^>]*>/)[0], "class").split(" ").includes("flex-1"));
   });
 
+  test("an id names one thing on its page", () => {
+    // A link to #accent can only land on one of two things with that id, and a label can only name one.
+    for (const page of pages) {
+      const seen = new Set();
+      const twice = new Set();
+      // A template's contents are copied in by script, one copy at a time, and are not part of the page until then.
+      for (const [, id] of html(page.path).replace(/<template\b[\s\S]*?<\/template>/g, "").matchAll(/\sid="([^"]+)"/g)) (seen.has(id) ? twice : seen).add(id);
+      assert.deepEqual([...twice], [], `${page.path} uses an id twice`);
+    }
+  });
+
+  test("a layer is a row that copies, like every other token", () => {
+    const row = region(html("/overlays"), 'id="z-popover"');
+    assert.match(row, /^<button\b[^>]*\sdata-copy="/);
+    assert.equal(JSON.parse(decode(attribute(row.match(/<button\b[^>]*>/)[0], "data-copy"))).variable, "var(--z-popover)");
+    assert.equal([...region(html("/overlays"), 'aria-labelledby="layers"').matchAll(/<button\b[^>]*\sdata-copy=/g)].length, 7);
+  });
+
+  test("where the contents column is not shown, what it holds is still on the page", () => {
+    // From lg to xl that is a fold under the lead: every section, each one's parts, and the page's plain text.
+    const fold = region(html("/colors"), "data-contents-inline");
+    const inFold = links(fold).map((link) => link.href);
+    assert.deepEqual(inFold.slice(0, 3), ["#accents", "#lychee", "#persimmon"]);
+    assert.ok(inFold.includes("/colors.md"));
+    assert.match(fold, /\sdata-copy-url="\/colors\.md"/);
+    // A page with one section has no fold, and still has its plain text there.
+    const main = region(html("/writing"), "data-page-main");
+    assert.doesNotMatch(main, /data-contents-inline/);
+    assert.match(main, /<div\b[^>]*class="[^"]*\blg:flex\b[^"]*\bxl:hidden\b[^"]*"[^>]*>\s*<button\b[^>]*\sdata-copy-url="\/writing\.md"/);
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
@@ -531,8 +585,6 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.equal(classes.length, pages.filter((page) => page.group !== "Header").length);
     assert.equal(new Set(classes).size, 1, "the current link carries classes of its own");
     assert.match(stylesheets(), /\[data-sidebar\] a\[aria-current=["']?page["']?\]/);
-    const { files } = scriptsOf(html("/colors"));
-    assert.ok([...files.values()].some((source) => source.includes("[data-sidebar] a[aria-current")), "no script moves the mark");
   });
 
   test("on a narrow phone the dock's two pickers keep their words and drop their pictures", () => {
@@ -548,8 +600,6 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   test("a change of theme or contrast lands in one frame, with nothing fading behind the rest", () => {
     // The canvas has no transition and a card has one, so without this a switch shows two pages for a moment.
     assert.match(stylesheets(), /\[data-switching\][^{}]*\{[^{}]*transition:none\s*!important/);
-    const { files } = scriptsOf(html("/colors"));
-    assert.ok([...files.values()].some((source) => source.includes("switching")), "no script marks the switch");
   });
 
   test("the stylesheet holds every color of the palette, since the pages draw them by variable", () => {

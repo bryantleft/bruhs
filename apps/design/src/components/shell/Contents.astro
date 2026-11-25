@@ -1,6 +1,6 @@
 ---
 /** The page's sections, in the column at its right. `contents.ts` marks the one in view. */
-import Icon from "@/components/Icon.astro";
+import PageText from "@/components/shell/PageText.astro";
 import type { SectionEntry } from "@/site/pages";
 
 interface Props {
@@ -36,12 +36,4 @@ const link =
   )
 }
 
-<div class:list={["flex flex-col gap-2.5 text-body-sm text-fg-secondary", sections.length >= 2 && "mt-6 border-t border-hairline pt-5"]}>
-  <button type="button" data-copy-url={markdown} data-needs-script class="group/copy flex items-center gap-2 rounded-grape text-left transition-colors hover:text-fg pointer-coarse:min-h-11">
-    <Icon name="copy" class="group-data-copied/copy:hidden" />
-    <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
-    <span class="group-data-copied/copy:hidden">Copy for an agent</span>
-    <span class="hidden group-data-copied/copy:inline">Copied</span>
-  </button>
-  <a href={markdown} class="flex items-center gap-2 rounded-grape transition-colors hover:text-fg pointer-coarse:min-h-11"><Icon name="file" />View as Markdown</a>
-</div>
+<PageText markdown={markdown} class:list={["flex flex-col gap-2.5", sections.length >= 2 && "mt-6 border-t border-hairline pt-5"]} />

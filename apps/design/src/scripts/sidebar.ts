@@ -3,6 +3,7 @@
  * the page, which keeps its scroll and the reader's place in it, so the mark does not arrive with the new page: the
  * page coming in says which link it is, and the mark is moved to that link.
  */
+import { onPage } from "@/scripts/page";
 import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 
 const CURRENT = '[data-sidebar] a[aria-current="page"]';
@@ -24,4 +25,4 @@ function reveal(): void {
   if (at.top < box.top || at.bottom > box.bottom) column.scrollTop += at.top - box.top - (box.height - at.height) / 2;
 }
 
-document.addEventListener("astro:page-load", reveal);
+onPage(reveal);

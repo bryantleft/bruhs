@@ -2,6 +2,7 @@
  * The phone's dock: its first part opens the sheet of pages, and its last a menu of the page's copy formats.
  * Listeners sit on `document`, so they survive the router swapping the page.
  */
+import { onPage } from "@/scripts/page";
 import { currentFormat, offeredFormats } from "@/scripts/copy";
 import { FORMAT_LABELS, type FormatId } from "@/site/formats";
 
@@ -81,4 +82,4 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("bruhs:format", showFormat);
-document.addEventListener("astro:page-load", showFormat);
+onPage(showFormat);

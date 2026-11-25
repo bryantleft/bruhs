@@ -2,8 +2,10 @@
 import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
+import TokenRows, { type Row } from "@/components/TokenRows.astro";
 import Shell from "@/layouts/Shell.astro";
 import { tokenFile } from "@/site/load";
+import { layerRows } from "@/site/tokens";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 
@@ -17,9 +19,10 @@ const uses: Record<string, string> = {
   toast: "Toasts and live notifications",
   tooltip: "Tooltips above other named layers",
 };
-const layers = Object.entries(tokenFile.layer).map(([key, value]) => {
-  if (!uses[key]) throw new Error(`The layer z-${key} has no use on the Overlays page.`);
-  return { name: `z-${key}`, value, use: uses[key] };
+const layers: Row[] = layerRows(tokenFile).map((layer) => {
+  const use = uses[layer.name.replace("z-", "")];
+  if (!use) throw new Error(`The layer ${layer.name} has no use on the Overlays page.`);
+  return { name: layer.name, copies: layer.copies, filter: `${layer.name} ${layer.hint} ${use}`, cells: [{ text: layer.hint }, { text: use, prose: true }] };
 });
 
 const link = `<svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true">
@@ -96,17 +99,10 @@ const link = `<svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-h
         Use a named layer when the browser's top layer isn't available.
         The values set the stacking order. Use variables such as <code class="code-inline">--z-popover</code> in plain CSS.
       </p>
-      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
-        {
-          layers.map((layer) => (
-            <li id={layer.name} class="grid scroll-mt-20 gap-x-6 gap-y-1 px-5 py-3 md:grid-cols-[10rem_3rem_minmax(0,1fr)] md:items-center">
-              <code class="text-code text-fg">{layer.name}</code>
-              <span class="text-code-sm tabular-nums text-fg-tertiary">{layer.value}</span>
-              <span class="text-body-sm text-fg-secondary">{layer.use}</span>
-            </li>
-          ))
-        }
-      </ul>
+      {/* Rows, like every other token: a press copies the layer's class, and search lands on its row. */}
+      <div data-rove>
+        <TokenRows columns={["Class", "Value", "Use for"]} rows={layers} template="md:grid-cols-[11rem_6rem_minmax(0,1fr)]" />
+      </div>
     </Section>
   </Page>
 </Shell>

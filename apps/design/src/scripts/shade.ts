@@ -1,6 +1,7 @@
 /**
  * Opens a shade under its band when it is copied: every format it copies as, how it reads as text, and the roles
- * that use it. One shade is open at a time. The panel is a copy of the page's template, filled from the shade.
+ * that use it. One shade is open at a time, and a second press closes it. The panel is a copy of the page's
+ * template, filled from the shade.
  */
 import type { Copies, FormatId } from "@/site/formats";
 import { currentFormat } from "@/scripts/copy";
@@ -90,7 +91,10 @@ function open(shade: HTMLElement, copied: boolean): void {
 
 document.addEventListener("bruhs:copied", (event) => {
   const shade = event.target instanceof HTMLElement && event.target.matches("[data-shade]") ? event.target : null;
-  if (shade) open(shade, (event as CustomEvent<{ ok: boolean }>).detail.ok);
+  if (!shade) return;
+  // A press on the open shade puts it away. Escape does too, but only a keyboard has one.
+  if (shade.getAttribute("aria-expanded") === "true") close();
+  else open(shade, (event as CustomEvent<{ ok: boolean }>).detail.ok);
 });
 
 document.addEventListener("keydown", (event) => {

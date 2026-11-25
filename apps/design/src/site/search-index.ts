@@ -29,7 +29,10 @@ export interface SearchRecord {
 
 export interface SearchGroup {
   readonly kind: RecordKind;
+  /** The best few. */
   readonly results: readonly SearchRecord[];
+  /** How many matched in all, which may be more than `results` holds. */
+  readonly total: number;
 }
 
 /** The page each kind of token is listed on. The mascot's colors sit on the logo's page, which has no row for them. */
@@ -73,11 +76,12 @@ export function buildIndex(input: {
 
 const ORDER: readonly RecordKind[] = ["token", "class", "section", "page"];
 
-/** The records that fit a query, grouped by kind. Groups come best first, each with its best few results. */
+/** The records that fit a query, grouped by kind. Groups come best first, each with its best few and its count. */
 export function search(records: readonly SearchRecord[], query: string, perGroup = 6): SearchGroup[] {
   const scored = new Map<RecordKind, { record: SearchRecord; fit: number }[]>();
   for (const record of records) {
-    const fit = score(query, record.n, record.a);
+    // A section also answers to its page: thirteen are called Rules, and "motion rules" is how one is asked for.
+    const fit = score(query, record.n, record.k === "section" ? [...(record.a ?? []), record.h] : record.a);
     if (fit <= 0) continue;
     if (!scored.has(record.k)) scored.set(record.k, []);
     scored.get(record.k)?.push({ record, fit });
@@ -85,8 +89,8 @@ export function search(records: readonly SearchRecord[], query: string, perGroup
   return ORDER.filter((kind) => scored.has(kind))
     .map((kind) => {
       const hits = (scored.get(kind) ?? []).sort((a, b) => b.fit - a.fit || a.record.n.length - b.record.n.length || a.record.n.localeCompare(b.record.n));
-      return { kind, best: hits[0].fit, results: hits.slice(0, perGroup).map((hit) => hit.record) };
+      return { kind, best: hits[0].fit, results: hits.slice(0, perGroup).map((hit) => hit.record), total: hits.length };
     })
     .sort((a, b) => b.best - a.best || ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind))
-    .map(({ kind, results }) => ({ kind, results }));
+    .map(({ kind, results, total }) => ({ kind, results, total }));
 }

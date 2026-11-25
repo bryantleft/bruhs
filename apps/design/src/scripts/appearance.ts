@@ -3,6 +3,7 @@
  * already applied the stored choice before first paint; this keeps the controls and the page in step after that.
  * Listeners sit on `document`, so they survive the router swapping the page.
  */
+import { onPage } from "@/scripts/page";
 import { type Contrast, CONTRAST_KEY, nextContrast, nextTheme, readContrast, readTheme, remember, type Theme, THEME_KEY } from "@/site/appearance";
 
 const root = document.documentElement;
@@ -74,4 +75,4 @@ systemContrast.addEventListener("change", () => {
   sync();
 });
 systemScheme.addEventListener("change", () => atOnce());
-document.addEventListener("astro:page-load", sync);
+onPage(sync);

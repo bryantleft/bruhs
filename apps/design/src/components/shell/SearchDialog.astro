@@ -14,7 +14,7 @@ import Icon from "@/components/Icon.astro";
         data-search-input
         type="text"
         role="combobox"
-        aria-expanded="true"
+        aria-expanded="false"
         aria-controls="search-results"
         aria-autocomplete="list"
         aria-label="Search pages, tokens and classes"
@@ -34,6 +34,7 @@ import Icon from "@/components/Icon.astro";
       </form>
     </div>
     <div id="search-results" data-search-results role="listbox" aria-label="Results" class="min-h-0 flex-1 overflow-y-auto p-2 empty:hidden"></div>
+    <div data-search-said role="status" class="sr-only"></div>
     <div data-search-status role="status" class="flex flex-wrap items-center gap-3 px-5 py-6 text-body-sm text-fg-secondary empty:hidden"></div>
     <div class="hidden h-10 shrink-0 items-center gap-5 border-t border-hairline px-4 text-label-sm whitespace-nowrap text-fg-secondary lg:pointer-fine:flex" aria-hidden="true">
       <span class="flex items-center gap-1.5"><span class="flex gap-0.5"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd></span>Move</span>

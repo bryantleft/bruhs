@@ -2,6 +2,7 @@
  * Marks the section in view in the contents column. The list is plain links without this, so it only adds the mark.
  * Bound on every page load, since the router swaps the page without a reload.
  */
+import { onPage } from "@/scripts/page";
 
 function bind(): void {
   const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-contents] a[href^='#']")];
@@ -23,7 +24,4 @@ function bind(): void {
   document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
 }
 
-document.addEventListener("astro:page-load", bind);
-
-// This file is a module, so its names are its own.
-export {};
+onPage(bind);

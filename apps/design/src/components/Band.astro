@@ -17,6 +17,9 @@ const { scale } = Astro.props;
  * is a token of the scale or, in the middle of a scale where neither end reads, black or white.
  */
 const colorOf = (ink: string) => (ink === "black" || ink === "white" ? ink : `var(--color-${ink})`);
+// A shade's focus ring is drawn inside it, in that same ink: the theme's accent ring is under 3:1 on most shades and
+// can't be seen at all on persimmon. A shade is never raised above its neighbours, so the band's name, use and link
+// stay on top of it when it is open or has focus.
 const inkOn = (step: number) => colorOf(scale.shades.find((shade) => shade.step === step)?.ink ?? "black");
 ---
 
@@ -55,11 +58,12 @@ const inkOn = (step: number) => colorOf(scale.shades.find((shade) => shade.step 
           data-filter={[shade.name, shade.copies.hex, ...shade.usedBy].join(" ").toLowerCase()}
           aria-label={`Copy ${shade.name}`}
           aria-expanded="false"
-          class="group/copy relative h-18 min-w-0 grow basis-1/6 scroll-mt-32 outline-offset-[-3px] focus-visible:z-raised sm:h-26 sm:basis-0 aria-expanded:z-raised"
+          class="group/copy relative h-18 min-w-0 grow basis-1/6 scroll-mt-32 outline-offset-[-3px] focus-visible:outline-current sm:h-26 sm:basis-0"
           style={`background: var(--color-${shade.name}); color: ${colorOf(shade.ink)}`}
         >
           <span class="absolute bottom-2 left-2.5 text-label-sm tabular-nums">{shade.step}</span>
-          <span class="absolute top-2 right-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block max-sm:top-auto max-sm:bottom-2"><Icon name="check" /></span>
+          {/* At the foot, beside the step: the top of a shade may sit under the band's name, its use or its link. */}
+          <span class="absolute right-2 bottom-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block"><Icon name="check" /></span>
           <span class="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-current group-aria-expanded/copy:block"></span>
         </button>
       ))

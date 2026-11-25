@@ -27,7 +27,9 @@ const caret = "-ml-1 size-3.5 text-fg-secondary";
     {/* The page's name gives way before the format does. Only very large text can ask for more room than both can
         give, and then the pill scrolls sideways instead of growing wider than the screen. */}
     <div data-dock-pill class="surface-floating flex items-center gap-0.5 overflow-x-auto rounded-orb p-1 [scrollbar-width:none]">
-      <a href="#pages" data-open-pages aria-haspopup="dialog" class:list={[picker, "shrink-[999]"]}>
+      {/* `data-astro-reload` keeps the router's hands off this link. It listens first, and would write #pages into
+          the address and the history before the dock's own script could open the sheet instead. */}
+      <a href="#pages" data-open-pages data-astro-reload aria-haspopup="dialog" class:list={[picker, "shrink-[999]"]}>
         <Icon name="list" class={picture} />
         <span class="truncate"><span class="sr-only">Page: </span>{page.name}</span>
         <Icon name="caret-up-down" class={caret} />

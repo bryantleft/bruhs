@@ -2,6 +2,7 @@
  * Typography's tester: what is typed replaces the sample in every family and every step of the scale, and is kept
  * for the visit. Empty, the page's own sample comes back.
  */
+import { onPage } from "@/scripts/page";
 
 const KEY = "bruhs-specimen";
 const originals = new WeakMap<Element, string>();
@@ -32,12 +33,9 @@ document.addEventListener("input", (event) => {
   }
 });
 
-document.addEventListener("astro:page-load", () => {
+onPage(() => {
   const field = document.querySelector<HTMLInputElement>("[data-type-tester]");
   if (!field) return;
   field.value = kept();
   if (field.value) show(field.value);
 });
-
-// This file is a module, so its names are its own.
-export {};

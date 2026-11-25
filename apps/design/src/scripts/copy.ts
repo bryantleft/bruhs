@@ -2,8 +2,11 @@
  * Copying, for the whole site, from one listener on `document`, so it survives the router swapping the page.
  *
  * `data-copy` holds what a token copies as in each format, as JSON, and the click copies it in the chosen format.
- * `data-copy-text` holds text to copy as it is. `data-set-format` chooses the format, which the browser keeps.
+ * `data-copy-text` holds text to copy as it is, and `data-copy-url` the address of a text too long to carry in the
+ * page. `data-set-format` chooses the format, which the browser keeps. A copy the browser refuses is said in the
+ * shell's `data-copy-failed` note, with the value to select.
  */
+import { onPage } from "@/scripts/page";
 import { FORMAT_KEY, remember, remembered } from "@/site/appearance";
 import { type Copies, copyMessage, type FormatId, FORMATS, pick, readFormat } from "@/site/formats";
 
@@ -42,6 +45,36 @@ function announce(message: string): void {
   requestAnimationFrame(() => {
     status.textContent = message;
   });
+}
+
+/**
+ * Says a copy failed, where it can be seen, and gives the way on: the value to select, or for a text too long to
+ * show, the address to open and copy from. It is an alert, so a screen reader hears it too.
+ */
+function failed(text: string, url?: string): void {
+  const note = document.querySelector<HTMLElement>("[data-copy-failed]");
+  if (!note) return announce(copyMessage("failed", text));
+  const value = note.querySelector<HTMLElement>("[data-copy-value]");
+  const link = note.querySelector<HTMLAnchorElement>("[data-copy-open]");
+  if (value) {
+    value.textContent = url ? "" : text;
+    value.hidden = Boolean(url);
+  }
+  if (link) {
+    link.hidden = !url;
+    if (url) link.href = url;
+  }
+  const words = note.querySelector<HTMLElement>("[data-copy-words]");
+  if (words) words.textContent = url ? "Copy failed. Open the text and copy it there." : copyMessage("failed", text);
+  note.hidden = false;
+}
+
+function succeeded(target: HTMLElement, text: string): void {
+  const note = document.querySelector<HTMLElement>("[data-copy-failed]");
+  if (note) note.hidden = true;
+  announce(copyMessage("copied", text));
+  target.dataset.copied = "";
+  setTimeout(() => delete target.dataset.copied, COPIED_MS);
 }
 
 function syncFormat(): void {
@@ -85,17 +118,30 @@ function textAt(url: string): Promise<string> {
   return fetched.get(url) as Promise<string>;
 }
 
-async function copy(target: HTMLElement): Promise<void> {
-  let text = copyOf(target);
-  if (text === null && target.dataset.copyUrl) {
-    try {
-      text = await textAt(target.dataset.copyUrl);
-    } catch {
-      announce(copyMessage("failed", ""));
-      return;
-    }
+/**
+ * Copies the text at an address. The write is made inside the press, with the text still on its way: Safari refuses
+ * a write that waited for anything, and a clipboard item may hold a promise. A browser without clipboard items
+ * waits for the text and then writes it, which works wherever a late write is allowed.
+ */
+async function copyFrom(target: HTMLElement, url: string): Promise<void> {
+  const text = textAt(url);
+  try {
+    if (!navigator.clipboard) throw new Error("no clipboard");
+    if (typeof ClipboardItem === "function" && navigator.clipboard.write) {
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((body) => new Blob([body], { type: "text/plain" })) })]);
+    } else await navigator.clipboard.writeText(await text);
+    succeeded(target, await text);
+  } catch {
+    failed("", url);
   }
-  if (text === null) return;
+}
+
+async function copy(target: HTMLElement): Promise<void> {
+  const text = copyOf(target);
+  if (text === null) {
+    if (target.dataset.copyUrl) await copyFrom(target, target.dataset.copyUrl);
+    return;
+  }
   let ok = true;
   try {
     // Missing on a page served without HTTPS, and refused when the browser says so.
@@ -104,16 +150,19 @@ async function copy(target: HTMLElement): Promise<void> {
   } catch {
     ok = false;
   }
-  announce(copyMessage(ok ? "copied" : "failed", text));
-  if (ok) {
-    target.dataset.copied = "";
-    setTimeout(() => delete target.dataset.copied, COPIED_MS);
-  }
+  // Search shows its own failure in its own list, beside the row.
+  if (ok) succeeded(target, text);
+  else failed(text);
   target.dispatchEvent(new CustomEvent("bruhs:copied", { bubbles: true, detail: { text, ok } }));
 }
 
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
+  const note = target?.closest("[data-copy-dismiss]")?.closest<HTMLElement>("[data-copy-failed]");
+  if (note) {
+    note.hidden = true;
+    return;
+  }
   const format = target?.closest<HTMLElement>("[data-set-format]");
   if (format) return setFormat(readFormat(format.dataset.setFormat));
   const copyable = target?.closest<HTMLElement>("[data-copy], [data-copy-text], [data-copy-url]");
@@ -133,4 +182,4 @@ for (const reach of ["pointerenter", "focusin", "touchstart"] as const) {
   );
 }
 
-document.addEventListener("astro:page-load", syncFormat);
+onPage(syncFormat);

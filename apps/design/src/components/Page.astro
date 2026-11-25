@@ -5,12 +5,14 @@
  */
 import Icon from "@/components/Icon.astro";
 import { outline } from "@/site/load";
-import { neighbours, pageAt } from "@/site/pages";
+import PageText from "@/components/shell/PageText.astro";
+import { neighbours, pageAt, plainTextOf } from "@/site/pages";
 
 const page = pageAt(Astro.url.pathname);
 const sections = outline(page);
 const { previous, next } = neighbours(page.path);
 const large = page.kind === "specimen" || page.kind === "home";
+const inline = "block py-1 text-fg-secondary hover:text-fg pointer-coarse:py-3";
 ---
 
 <div class="px-6 pt-9 pb-16 md:px-10">
@@ -18,18 +20,26 @@ const large = page.kind === "specimen" || page.kind === "home";
     {page.group !== "Header" && <p class="mb-2 text-label-sm text-fg-tertiary">{page.group}</p>}
     <h1 class:list={["text-balance wrap-anywhere text-fg", large ? "text-display-lg" : "text-display-sm"]}>{page.kind === "home" ? "Bruhs" : page.name}</h1>
     {Astro.slots.has("lead") && <div class="mt-3 max-w-[58ch] text-body-lg text-pretty text-fg-secondary"><slot name="lead" /></div>}
+    {/* From lg to xl the contents column is not shown, so what it holds sits here: the sections in a fold, and the
+        page's plain text. A page with one section has no fold. */}
     {
-      sections.length >= 2 && (
+      sections.length >= 2 ? (
         <details data-contents-inline class="mt-5 hidden rounded-grape bg-fill inset-ring inset-ring-hairline lg:block xl:hidden">
           <summary class="cursor-pointer rounded-grape px-3 py-2 text-label text-fg pointer-coarse:min-h-11 pointer-coarse:content-center">On this page</summary>
-          <ol role="list" class="px-3 pb-3 text-body-sm">
+          <ol role="list" class="px-3 text-body-sm">
             {sections.map((section) => (
-              <li>
-                <a href={`#${section.id}`} class="block py-1 text-fg-secondary hover:text-fg pointer-coarse:py-3">{section.title}</a>
-              </li>
+              <>
+                <li><a href={`#${section.id}`} class={inline}>{section.title}</a></li>
+                {(section.children ?? []).map((child) => (
+                  <li><a href={`#${child.id}`} class:list={[inline, "pl-4"]}>{child.title}</a></li>
+                ))}
+              </>
             ))}
           </ol>
+          <PageText markdown={plainTextOf(page)} class="mx-3 mt-2 flex flex-wrap gap-x-6 gap-y-2 border-t border-hairline py-3" />
         </details>
+      ) : (
+        <PageText markdown={plainTextOf(page)} class="mt-5 hidden flex-wrap gap-x-6 gap-y-2 lg:flex xl:hidden" />
       )
     }
   </header>

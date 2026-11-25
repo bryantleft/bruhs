@@ -54,7 +54,7 @@ export const pages: readonly PageEntry[] = [
     renders: ["color-vocabulary/utilities", "color-vocabulary/canvas-panel-card-tones", "opacity-conventions"],
     sections: [section("Accents", ["Lychee", "Persimmon", "Durian", "Pandan", "Blueberry", "Mangosteen", "Dragonfruit"]), section("Neutrals", ["Rambutan", "Longan"])],
   },
-  { path: "/roles", name: "Roles", group: "Foundations", kind: "specimen", line: "What each color is for, in dark and in light", guide: ["color-vocabulary/roles"], sections: sections("Surfaces", "Text", "Lines and fills", "Accent", "Danger", "Status", "Scroll bars") },
+  { path: "/roles", name: "Roles", group: "Foundations", kind: "specimen", line: "What each color is for, in dark and in light", guide: ["color-vocabulary/roles"], sections: sections("Surfaces", "Text", "Lines and fills", "Accents", "Danger", "Status", "Scroll bars") },
   { path: "/appearance", name: "Appearance", group: "Foundations", kind: "specimen", line: "Dark, light and increased contrast", guide: ["color-vocabulary/appearance", "color-vocabulary/paper", "color-vocabulary/forced-colors"], sections: sections("Every component", "Choosing an appearance", "Paper and forced colors") },
   { path: "/typography", name: "Typography", group: "Foundations", kind: "specimen", line: "A Monaspace family for each text role", guide: ["typography/*"], renders: ["typography/rules"], sections: sections("Families", "Scale") },
   { path: "/icons", name: "Icons", group: "Foundations", kind: "specimen", line: "Heroicons at their native sizes", guide: ["icons/*"], sections: sections("Sizing", "Rules") },
@@ -90,6 +90,11 @@ export const pages: readonly PageEntry[] = [
 const clean = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, "") : path) || "/";
 
 /** The page at an address. A trailing slash is ignored. */
+/** Where a page's plain text lives: its address plus `.md`, and `/index.md` for the first page. */
+export function plainTextOf(page: PageEntry): string {
+  return page.path === "/" ? "/index.md" : `${page.path}.md`;
+}
+
 export function pageAt(path: string): PageEntry {
   const found = pages.find((page) => page.path === clean(path));
   if (!found) throw new Error(`The page list has no page at ${path}.`);

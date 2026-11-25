@@ -6,6 +6,7 @@
 import { ClientRouter } from "astro:transitions";
 import "@/styles/global.css";
 import BruhLogo from "@/components/BruhLogo.astro";
+import Icon from "@/components/Icon.astro";
 import Contents from "@/components/shell/Contents.astro";
 import Dock from "@/components/shell/Dock.astro";
 import Header from "@/components/shell/Header.astro";
@@ -15,13 +16,13 @@ import PagesSheet from "@/components/shell/PagesSheet.astro";
 import SearchDialog from "@/components/shell/SearchDialog.astro";
 import Sidebar from "@/components/shell/Sidebar.astro";
 import { outline, tokenFile } from "@/site/load";
-import { pageAt, pages } from "@/site/pages";
+import { pageAt, pages, plainTextOf } from "@/site/pages";
 
 const page = pageAt(Astro.url.pathname);
 const sections = outline(page);
 const title = page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`;
 /** This page as plain text for an agent. */
-const markdown = page.path === "/" ? "/index.md" : `${page.path}.md`;
+const markdown = plainTextOf(page);
 const version = tokenFile.version.split(".").slice(0, 2).join(".");
 const description = `${page.line}.`;
 const canonical = new URL(page.path, Astro.site).href.replace(/\/$/, page.path === "/" ? "/" : "");
@@ -116,12 +117,24 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
         {pages.map((entry) => <li><a href={entry.path} class="flex min-h-11 items-center text-body-sm text-fg-secondary hover:text-fg">{entry.name}</a></li>)}
       </ul>
     </nav>
-    <PagesSheet current={page.path} sections={sections} />
+    <PagesSheet current={page.path} sections={sections} markdown={markdown} />
     <KeyBar />
     <KeysDialog />
     <SearchDialog />
     <div id="copy-status" class="sr-only" aria-live="polite"></div>
+    {/* What a failed copy shows: why, and the value to select or the text's address. Above the dock and the key bar. */}
+    <div data-copy-failed hidden role="alert" class="pointer-events-none fixed inset-x-0 bottom-24 z-toast flex justify-center px-3 lg:bottom-14">
+      <div class="surface-floating pointer-events-auto flex max-w-xl items-start gap-3 rounded-lychee py-3 pr-2 pl-4">
+        <div class="min-w-0 flex-1">
+          <p data-copy-words class="text-body-sm text-fg"></p>
+          <code data-copy-value class="mt-1.5 block wrap-anywhere text-code text-fg select-all"></code>
+          <a data-copy-open hidden href="/llms.txt" class="mt-1.5 inline-flex min-h-11 items-center text-label text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">Open the text</a>
+        </div>
+        <button type="button" data-copy-dismiss class="btn btn-ghost btn-sm btn-icon shrink-0" aria-label="Close"><Icon name="close" /></button>
+      </div>
+    </div>
     <script>
+      import "@/scripts/ready";
       import "@/scripts/copy";
       import "@/scripts/contents";
       import "@/scripts/appearance";

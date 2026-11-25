@@ -86,6 +86,24 @@ test("groups come best first and hold at most six", () => {
   assert.equal(groupOf(search(index, "persimmon", 3), "token").length, 3);
 });
 
+test("a section is found by its page's name and its own together", () => {
+  // Thirteen sections are called Rules. The page's name is what tells them apart, so it is what people type.
+  assert.deepEqual(groupOf(search(index, "motion rules"), "section").map((record) => [record.n, record.h])[0], ["Rules", "Motion"]);
+  assert.deepEqual(groupOf(search(index, "buttons tones"), "section").map((record) => record.u), ["/buttons#tones"]);
+  assert.deepEqual(groupOf(search(index, "colors utilities"), "section").map((record) => record.u), ["/colors#utilities"]);
+});
+
+test("a group says how many matched, beyond the few it holds", () => {
+  const sections = search(index, "rules").find((group) => group.kind === "section");
+  assert.equal(sections.results.length, 6);
+  assert.ok(sections.total >= 13, `${sections.total} sections match "rules"`);
+  const shades = search(index, "persimmon").find((group) => group.kind === "token");
+  assert.equal(shades.results.length, 6);
+  assert.equal(shades.total, 11);
+  const one = search(index, "motion rules").find((group) => group.kind === "section");
+  assert.equal(one.total, one.results.length);
+});
+
 test("a hex finds its color", () => {
   assert.equal(groupOf(search(index, "#da7825"), "token")[0].n, "persimmon-500");
 });

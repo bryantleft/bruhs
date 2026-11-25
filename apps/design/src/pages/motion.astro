@@ -51,7 +51,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
           {
             durations.map((token) => (
-              <li data-motion data-duration={Number.parseFloat(token.hint)} data-easing={standard} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
+              <li data-motion data-filter-row data-duration={Number.parseFloat(token.hint)} data-easing={standard} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
                 <span class="flex flex-col gap-0.5">
                   <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
                     {token.name}
@@ -72,7 +72,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
           {
             easings.map((token) => (
-              <li data-motion data-duration={EASING_MS} data-easing={token.hint} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_4rem_minmax(0,1fr)_auto]">
+              <li data-motion data-filter-row data-duration={EASING_MS} data-easing={token.hint} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_4rem_minmax(0,1fr)_auto]">
                 <span class="flex flex-col gap-0.5">
                   <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
                     {token.name}

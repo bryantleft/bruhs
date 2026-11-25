@@ -4,6 +4,7 @@
  * goes are decided in `src/site/keys.ts`.
  */
 import { currentFormat, copyOf, offeredFormats, setFormat } from "@/scripts/copy";
+import { onPage } from "@/scripts/page";
 import { KEYS_KEY, remember, remembered } from "@/site/appearance";
 import { nextFormat } from "@/site/formats";
 import { actionFor, neighbour } from "@/site/keys";
@@ -21,7 +22,8 @@ const TEXT = "input:not([type=checkbox], [type=radio], [type=range], [type=butto
 
 function targetOf(element: Element | null): "text" | "demo" | "other" {
   if (element?.closest(TEXT)) return "text";
-  return element?.closest("[data-demo-preview], dialog[open]") ? "demo" : "other";
+  // An open dialog owns the keyboard wherever focus sits: a press on its words leaves focus on the page behind it.
+  return element?.closest("[data-demo-preview]") || document.querySelector("dialog[open]") ? "demo" : "other";
 }
 
 /** The items of a group an arrow can land on: on the page, not filtered out. */
@@ -83,7 +85,8 @@ document.addEventListener("keydown", (event) => {
     }
     case "format-next":
     case "format-previous":
-      setFormat(nextFormat(currentFormat(), offeredFormats(), action === "format-next" ? 1 : -1));
+      // A page with one format has nothing to step through, and the choice made elsewhere is left alone.
+      if (offeredFormats().length > 1) setFormat(nextFormat(currentFormat(), offeredFormats(), action === "format-next" ? 1 : -1));
       break;
     case "theme":
       document.dispatchEvent(new CustomEvent("bruhs:next-theme"));
@@ -98,15 +101,23 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-/** One tab stop for a group: its first item, or the one last focused. */
+/**
+ * One tab stop for a group: the item that held it, if it can still be reached, or the first that can. A filter that
+ * hides the item holding the stop would otherwise leave Tab with no way into the rows it left.
+ */
 function tabStops(): void {
   for (const group of document.querySelectorAll("[data-page-main] [data-rove]")) {
     const items = [...group.querySelectorAll<HTMLElement>("[data-copy]")];
-    items.forEach((item, index) => {
-      item.tabIndex = index === 0 ? 0 : -1;
-    });
+    const open = reachable(group);
+    const held = items.find((item) => item.hasAttribute("data-tab-stop") && open.includes(item)) ?? open[0];
+    for (const item of items) {
+      item.tabIndex = item === held ? 0 : -1;
+      item.toggleAttribute("data-tab-stop", item === held);
+    }
   }
 }
+
+document.addEventListener("bruhs:filtered", tabStops);
 
 const title = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 const bar = (name: string): HTMLElement | null => document.querySelector<HTMLElement>(`[data-bar-${name}]`);
@@ -122,7 +133,10 @@ document.addEventListener("focusin", (event) => {
   const slot = bar("copy");
   if (slot) slot.textContent = item ? (copyOf(item) ?? "") : "";
   if (!item) return;
-  for (const other of item.closest("[data-rove]")?.querySelectorAll<HTMLElement>("[data-copy]") ?? []) other.tabIndex = other === item ? 0 : -1;
+  for (const other of item.closest("[data-rove]")?.querySelectorAll<HTMLElement>("[data-copy]") ?? []) {
+    other.tabIndex = other === item ? 0 : -1;
+    other.toggleAttribute("data-tab-stop", other === item);
+  }
 });
 
 document.addEventListener("bruhs:format", () => {
@@ -142,7 +156,7 @@ document.addEventListener("change", (event) => {
   if (box) remember(storage(), KEYS_KEY, box.checked ? null : "off");
 });
 
-document.addEventListener("astro:page-load", () => {
+onPage(() => {
   tabStops();
   showFormat();
   const box = document.querySelector<HTMLInputElement>("[data-single-keys]");

@@ -51,13 +51,23 @@ const ruleCode = `<hr class="dither-rule">`;
 
 <script>
   import { bruhDots, drawDots, meterDots, type BrailleBruh } from "@bruhs/theme/dither";
+  import { onPage } from "@/scripts/page";
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let meterTimer = 0;
+  /** Ends what one arrival started: its listeners and its observer. Without it each visit left its own behind. */
+  let leave: AbortController | undefined;
+  document.addEventListener("astro:before-swap", () => {
+    leave?.abort();
+    clearInterval(meterTimer);
+  });
 
   // Runs on every arrival, since the router swaps the page without loading this module again.
-  document.addEventListener("astro:page-load", () => {
+  onPage(() => {
   clearInterval(meterTimer);
+  leave?.abort();
+  leave = new AbortController();
+  const { signal } = leave;
   const canvas = document.querySelector<HTMLCanvasElement>("[data-dither-bruh]");
   const ctx = canvas?.getContext("2d");
   if (canvas && ctx) {
@@ -71,14 +81,16 @@ const ruleCode = `<hr class="dither-rule">`;
     const draw = () => {
       drawDots(ctx, size, size, bruhDots(size, size, face), colors);
     };
-    new ResizeObserver(() => {
+    const sized = new ResizeObserver(() => {
       size = canvas.clientWidth;
       const scale = Math.min(devicePixelRatio || 1, 2);
       canvas.width = canvas.height = Math.round(size * scale);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       face = { ...face, cx: size / 2, cy: size / 2, r: size * 0.42 };
       draw();
-    }).observe(canvas);
+    });
+    sized.observe(canvas);
+    signal.addEventListener("abort", () => sized.disconnect());
     // Ease toward where the pointer is, frame-rate independent: each frame
     // covers 1 - e^(-dt/70ms) of the remaining turn (about 200ms to settle).
     let target = { x: 0, y: 0 };
@@ -99,7 +111,9 @@ const ruleCode = `<hr class="dither-rule">`;
       draw();
       frame = requestAnimationFrame(turn);
     };
-    document.addEventListener("pointermove", (event) => {
+    document.addEventListener(
+      "pointermove",
+      (event) => {
       if (event.pointerType !== "mouse" || reduced) return;
       const rect = canvas.getBoundingClientRect();
       target = {
@@ -107,11 +121,17 @@ const ruleCode = `<hr class="dither-rule">`;
         y: Math.max(-1, Math.min(1, (event.clientY - rect.top - face.cy) / 360)) * 0.7,
       };
       frame ||= requestAnimationFrame(turn);
-    });
-    document.documentElement.addEventListener("mouseleave", () => {
-      target = { x: 0, y: 0 };
-      frame ||= requestAnimationFrame(turn);
-    });
+      },
+      { signal },
+    );
+    document.documentElement.addEventListener(
+      "mouseleave",
+      () => {
+        target = { x: 0, y: 0 };
+        frame ||= requestAnimationFrame(turn);
+      },
+      { signal },
+    );
   }
 
   // A sample level so the meter has something to show.

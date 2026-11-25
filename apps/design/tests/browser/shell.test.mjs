@@ -1,0 +1,325 @@
+// What only a browser can show, on the built site. Run with: pnpm run build && pnpm run test:browser
+// Needs Chrome. Without one every test here is skipped, and says so.
+import assert from "node:assert/strict";
+import { after, before, describe, test } from "node:test";
+import { findChrome, launch } from "./drive.mjs";
+
+const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH to run the browser tests";
+const visible = (selector) => `[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => e.checkVisibility({ visibilityProperty: true }))`;
+const filterFor = (text) => `(() => { const field = document.querySelector('[data-filter-input]'); field.focus(); field.value = ${JSON.stringify(text)}; field.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+
+describe("with a mouse and a keyboard", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  test("a change of theme starts no transition, and a hover still eases", async () => {
+    await desk.open("/elevation");
+    await desk.run(`window.__runs = 0; document.addEventListener('transitionrun', () => window.__runs++, true)`);
+    // Pressed without a pointer, whose own hover and press would start transitions of their own.
+    await desk.run(`document.querySelector('[data-header] [data-set-theme="light"]').click()`);
+    // Easing comes back two frames later, which on a busy machine is not a fixed wait.
+    await desk.until("!document.documentElement.hasAttribute('data-switching')");
+    await desk.sleep(200);
+    assert.equal(await desk.run("document.documentElement.dataset.theme"), "light");
+    assert.equal(await desk.run("window.__runs"), 0, "something faded behind the rest");
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 60, y: 240 });
+    await desk.until("window.__runs > 0");
+    await desk.run("localStorage.clear()");
+  });
+
+  test("the sidebar marks the page arrived at, forward and back", async () => {
+    await desk.open("/colors");
+    const marked = `[...document.querySelectorAll('[data-sidebar] [aria-current=page]')].map((a) => a.textContent.trim()).join()`;
+    await desk.run("window.__same = true");
+    await desk.click('[data-sidebar] a[href="/roles"]');
+    await desk.until("document.querySelector('h1').textContent.trim() === 'Roles'");
+    assert.equal(await desk.run("window.__same"), true, "the page was reloaded, so this proves nothing");
+    assert.equal(await desk.run(marked), "Roles");
+    // And the page arrived at has had its start: one tab stop for its rows.
+    assert.equal(await desk.run(`document.querySelectorAll('[data-rove] [data-copy][tabindex="0"]').length`), 1);
+    await desk.run("history.back()");
+    await desk.until("document.querySelector('h1').textContent.trim() === 'Colors'");
+    assert.equal(await desk.run(marked), "Colors");
+  });
+
+  test("a code block that fits adds no stop to the Tab order", async () => {
+    await desk.open("/start");
+    assert.equal(await desk.run("document.querySelectorAll('[data-page-main] :is(pre, [data-scroll])[tabindex]').length"), 0);
+  });
+
+  test("a filter leaves whole rows, never a row without its name", async () => {
+    await desk.open("/motion");
+    await desk.run(filterFor("fast"));
+    const rows = await desk.run(`${visible("[data-motion]")}.map((row) => ({ name: row.querySelector('[data-copy]').checkVisibility(), play: row.querySelector('[data-motion-play]').checkVisibility() }))`);
+    assert.ok(rows.length >= 1 && rows.length < 9, `${rows.length} rows are left`);
+    for (const row of rows) assert.ok(row.name && row.play, "a row is left without its name");
+    await desk.open("/typography");
+    await desk.run(filterFor("krypton"));
+    assert.equal(await desk.run(`${visible("[aria-labelledby=families] li")}.length`), 1, "the other families are still on the page");
+    // A group of the scale with nothing left is gone with its heading.
+    const groups = await desk.run(`${visible("[aria-labelledby=scale] h3")}.map((heading) => ({ title: heading.textContent, rows: [...heading.parentElement.querySelectorAll('[data-copy]')].filter((row) => row.checkVisibility()).length }))`);
+    assert.ok(groups.length >= 1 && groups.length < 7, `${groups.length} groups are left`);
+    for (const group of groups) assert.ok(group.rows > 0, `${group.title} is a heading over nothing`);
+  });
+
+  test("after a filter, Tab reaches the first row left", async () => {
+    /** Tabs on from the filter, past the toolbar's own controls, to the first row or shade that takes focus. */
+    const firstRow = async () => {
+      for (let presses = 0; presses < 12; presses++) {
+        await desk.key("Tab");
+        const at = await desk.run(`document.activeElement.matches('[data-rove] [data-copy]') && ({ id: document.activeElement.id, shown: document.activeElement.checkVisibility(), dimmed: document.activeElement.hasAttribute('data-dimmed'), text: document.activeElement.textContent })`);
+        if (at) return at;
+      }
+      return null;
+    };
+    await desk.open("/roles");
+    await desk.run(filterFor("hover"));
+    const role = await firstRow();
+    assert.ok(role?.shown, "Tab went on from the filter and found no row");
+    assert.match(role.text, /hover/);
+    await desk.open("/colors");
+    await desk.run(filterFor("700"));
+    const shade = await firstRow();
+    assert.deepEqual([shade?.id, shade?.dimmed], ["lychee-700", false]);
+  });
+
+  test("a shade's focus ring is drawn in the ink that reads on it", async () => {
+    await desk.open("/colors");
+    await desk.run(filterFor(""));
+    await desk.key("ArrowDown");
+    await desk.key("End");
+    await desk.key("ArrowLeft");
+    const ring = await desk.run(`(() => { const s = getComputedStyle(document.activeElement); return { id: document.activeElement.id, style: s.outlineStyle, ring: s.outlineColor, ink: s.color }; })()`);
+    assert.match(ring.id, /^[a-z]+-\d+$/);
+    assert.notEqual(ring.style, "none");
+    assert.equal(ring.ring, ring.ink, `${ring.id} has a ring in the accent, which is under 3:1 on most shades`);
+  });
+
+  test("a second press on an open shade closes it", async () => {
+    await desk.open("/colors");
+    await desk.click("#persimmon-500");
+    await desk.until(`document.getElementById('persimmon-500').getAttribute('aria-expanded') === 'true'`);
+    await desk.click("#persimmon-500");
+    await desk.until(`document.getElementById('persimmon-500').getAttribute('aria-expanded') === 'false'`);
+    assert.equal(await desk.run(`document.querySelector('#persimmon [data-shade-panel], [aria-labelledby=persimmon] [data-shade-panel]').hidden`), true);
+  });
+
+  test("an open shade doesn't cover its band's name", async () => {
+    await desk.open("/colors");
+    await desk.click("#lychee-50");
+    await desk.until(`document.getElementById('lychee-50').getAttribute('aria-expanded') === 'true'`);
+    // The name can't be hit, so it is asked to be for a moment: the top thing at its middle should be the name.
+    const top = await desk.run(`(() => { const name = document.getElementById('lychee'); name.style.pointerEvents = 'auto'; const r = name.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + 12, r.y + r.height / 2); name.style.pointerEvents = ''; return hit === name || name.contains(hit); })()`);
+    assert.ok(top, "the open shade is drawn over the band's name");
+  });
+
+  test("a browser that won't copy is told so where it can be seen, with the value to select", async () => {
+    await desk.open("/roles", { clipboard: "refuse" });
+    await desk.click("#canvas");
+    const notice = await desk.until(`(() => { const note = ${visible("[data-copy-failed]")}[0]; return note && { text: note.innerText.replace(/\\s+/g, ' ').trim(), onScreen: note.getBoundingClientRect().height > 0 }; })()`);
+    assert.match(notice.text, /Copy failed/);
+    assert.match(notice.text, /bg-canvas/);
+    // The value can be selected, which is the way on.
+    assert.equal(await desk.run(`getComputedStyle(document.querySelector('[data-copy-failed] [data-copy-value]')).userSelect`), "all");
+    // A text too long to show is not shown: the note leads to its address.
+    await desk.open("/agents", { clipboard: "refuse" });
+    await desk.click('[data-page-main] [data-copy-url="/llms.txt"]');
+    await desk.until(`${visible("[data-copy-failed]")}.length === 1`);
+    assert.match(await desk.run(`document.querySelector('[data-copy-failed]').innerText`), /Copy failed/);
+    assert.equal(await desk.run(`${visible("[data-copy-failed] a[data-copy-open]")}.map((link) => link.getAttribute('href')).join()`), "/llms.txt");
+  });
+
+  test("a copy from an address is handed to the clipboard inside the press, before the text has arrived", async () => {
+    // Safari refuses a write that waits for a fetch. A clipboard item that holds the promise is written at once.
+    await desk.open("/agents");
+    await desk.run(`window.__wrote = null; const write = navigator.clipboard.write; navigator.clipboard.write = (items) => { window.__wrote = { at: performance.now(), items: items.length }; return write(items); }; window.__pressed = null; document.addEventListener('click', () => { window.__pressed = performance.now(); }, true)`);
+    await desk.run(`document.querySelector('[data-page-main] [data-copy-url="/llms.txt"]').click()`);
+    const wrote = await desk.until("window.__wrote && { gap: window.__wrote.at - window.__pressed, items: window.__wrote.items }");
+    assert.equal(wrote.items, 1);
+    assert.ok(wrote.gap < 50, `the write came ${Math.round(wrote.gap)}ms after the press`);
+    assert.match(await desk.until("window.__copied[0]"), /^# Bruhs design system guide/);
+    await desk.until(`document.querySelector('[data-page-main] [data-copy-url="/llms.txt"]').hasAttribute('data-copied')`);
+  });
+
+  test("search says what it copied inside its own dialog, and marks nothing when it finds nothing", async () => {
+    await desk.open("/colors");
+    await desk.key("k", { meta: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    // A token's whole name, so the first row is the token, which Enter copies. A section's would be opened.
+    await desk.type("accent-soft-text");
+    await desk.until("document.querySelectorAll('[data-search-results] [role=option]').length > 0");
+    const input = (name) => `document.querySelector('[data-search-input]').getAttribute(${JSON.stringify(name)})`;
+    assert.equal(await desk.run(input("aria-expanded")), "true");
+    assert.ok(await desk.run(input("aria-activedescendant")));
+    await desk.key("Enter");
+    assert.match(await desk.until("document.querySelector('[data-search-dialog] [role=status]').textContent"), /Copied/);
+    await desk.until("!document.querySelector('[data-search-dialog]').open");
+    await desk.key("k", { meta: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    await desk.type("zzzzqq");
+    await desk.until("document.querySelectorAll('[data-search-results] [role=option]').length === 0 && document.querySelector('[data-search-status]').textContent");
+    assert.equal(await desk.run(input("aria-expanded")), "false");
+    assert.equal(await desk.run(input("aria-activedescendant")), null);
+    await desk.key("Escape");
+  });
+
+  test("a section is found by its page and its own name together, and a group says how many it holds", async () => {
+    await desk.open("/colors");
+    await desk.key("k", { meta: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    await desk.type("motion rules");
+    const found = await desk.until(`(() => { const rows = [...document.querySelectorAll('[data-search-results] [role=option]')].map((row) => row.innerText.replace(/\\s+/g, ' ').trim()); return rows.length && rows; })()`);
+    assert.match(found[0], /Rules.*Motion/);
+    await desk.run(`(() => { const field = document.querySelector('[data-search-input]'); field.value = 'rules'; field.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    // Thirteen sections are called Rules. Six show, and the heading says there are more.
+    const heading = await desk.until(`[...document.querySelectorAll('[data-search-results] > p')].map((p) => p.textContent.replace(/\\s+/g, ' ').trim()).find((text) => text.startsWith('Sections'))`);
+    assert.match(heading, /6 of 1[0-9]/);
+    await desk.key("Escape");
+  });
+
+  test("F on a page with no formats leaves the chosen format alone", async () => {
+    await desk.open("/buttons", { storage: { "bruhs-format": "hex" } });
+    await desk.key("f");
+    await desk.key("F", { shift: true });
+    assert.equal(await desk.run("localStorage.getItem('bruhs-format')"), "hex");
+    await desk.run("localStorage.clear(); sessionStorage.clear()");
+  });
+
+  test("a key does nothing behind an open dialog", async () => {
+    await desk.open("/colors");
+    await desk.key("?");
+    await desk.until("document.querySelector('[data-keys-dialog]').open");
+    // A press on the dialog's own words takes focus off its controls.
+    await desk.run("document.activeElement.blur()");
+    await desk.key("]");
+    await desk.key("t");
+    await desk.sleep(400);
+    assert.equal(await desk.run("location.pathname"), "/colors");
+    assert.equal(await desk.run("document.documentElement.dataset.theme ?? 'dark'"), "dark");
+    assert.equal(await desk.run("document.querySelector('[data-keys-dialog]').open"), true);
+    await desk.key("Escape");
+  });
+
+  test("arriving at a page again adds no listener", async () => {
+    await desk.open("/dither");
+    const count = async () => ({ move: await desk.listeners("document", "pointermove"), leave: await desk.listeners("document.documentElement", "mouseleave") });
+    const first = await count();
+    for (let visit = 0; visit < 3; visit++) {
+      await desk.run(`document.querySelector('[data-sidebar] a[href="/bruhs"]').click()`);
+      await desk.until("location.pathname === '/bruhs' && document.querySelector('h1').textContent.trim() === 'Logo'");
+      await desk.sleep(300);
+      await desk.run(`document.querySelector('[data-sidebar] a[href="/dither"]').click()`);
+      await desk.until("location.pathname === '/dither' && document.querySelector('h1').textContent.trim() === 'Dither'");
+      await desk.sleep(300);
+    }
+    assert.deepEqual(await count(), first);
+    // And the page still draws.
+    assert.ok(await desk.until(`(() => { const c = document.querySelector('[data-dither-bruh]'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 3; i < d.length; i += 4000) if (d[i]) lit++; return lit; })()`));
+  });
+
+  test("the page's state is set before its fonts have arrived", async () => {
+    // On a first visit the router's page-load event waits for the window's load, and so for every font.
+    await desk.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await desk.send("Network.emulateNetworkConditions", { offline: false, latency: 300, downloadThroughput: 40_000, uploadThroughput: 40_000 });
+    try {
+      await desk.send("Page.navigate", { url: "about:blank" });
+      await desk.sleep(200);
+      await desk.send("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.setItem('bruhs-theme', 'light'); localStorage.setItem('bruhs-format', 'hex'); } catch {}" });
+      desk.send("Page.navigate", { url: `${desk.origin}/colors` });
+      const early = await desk.until(`document.documentElement.hasAttribute('data-ready') && document.querySelector('[data-header] [data-set-theme="light"]') && ({ state: document.readyState, light: document.querySelector('[data-header] [data-set-theme="light"]').getAttribute('aria-pressed'), hex: document.querySelector('[data-toolbar] [data-set-format="hex"]')?.getAttribute('aria-pressed'), stops: document.querySelectorAll('[data-rove] [data-copy][tabindex="0"]').length })`, { timeout: 60_000 });
+      assert.notEqual(early.state, "complete", "the page had finished loading, so this proves nothing: slow the network further");
+      assert.equal(early.light, "true", "the theme switch showed Dark while the page was light");
+      assert.equal(early.hex, "true");
+      assert.equal(early.stops, 1);
+    } finally {
+      await desk.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await desk.send("Network.setCacheDisabled", { cacheDisabled: false });
+    }
+    await desk.open("/colors");
+    await desk.run("localStorage.clear(); sessionStorage.clear()");
+  });
+
+  test("with script off, nothing that needs it is on show", async () => {
+    await desk.open("/colors", { script: false });
+    const shown = await desk.run(`${visible("[data-header] [data-open-search], [data-toolbar] [data-filter-input], [data-toolbar] kbd, [data-toolbar] svg")}.length`);
+    assert.equal(shown, 0, "a control that does nothing without script is on show");
+    assert.equal(await desk.run("document.documentElement.dataset.theme ?? 'dark'"), "dark");
+  });
+
+  test("the Logo page's code can be scrolled from the keyboard", async () => {
+    await desk.open("/bruhs");
+    await desk.run(`[...document.querySelectorAll('[data-page-main] button')].find((button) => button.textContent.trim() === 'Code').click()`);
+    const box = await desk.until(`(() => { const pre = document.querySelector('[data-page-main] pre'); const box = pre?.closest('[tabindex]'); return box && { tab: box.tabIndex, name: box.getAttribute('aria-label'), scrolls: box.scrollHeight > box.clientHeight }; })()`);
+    assert.deepEqual(box, { tab: 0, name: "Code", scrolls: true });
+  });
+
+  test("no page throws", async () => {
+    assert.deepEqual(desk.logs, []);
+  });
+});
+
+describe("on a phone", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let phone;
+  const size = { width: 390, height: 844, touch: true };
+  before(async () => {
+    phone = await launch();
+  });
+  after(() => phone?.close());
+
+  test("opening the pages leaves the address and the history alone", async () => {
+    await phone.open("/colors", size);
+    const before = await phone.run("history.length");
+    await phone.click("[data-open-pages]", { touch: true });
+    await phone.until("document.querySelector('[data-pages-sheet]').open");
+    assert.equal(await phone.run("location.hash"), "");
+    assert.equal(await phone.run("history.length"), before, "the sheet cost a press of Back");
+    await phone.key("Escape");
+  });
+
+  test("the sheet's second tab holds the page's sections and its plain text", async () => {
+    await phone.open("/colors", size);
+    await phone.click("[data-open-pages]", { touch: true });
+    // The sheet rises into place, and a tap aimed at it on the way up would miss.
+    await phone.until("document.querySelector('[data-pages-sheet]').open && document.querySelector('[data-pages-sheet]').getAnimations().length === 0");
+    await phone.click('[data-sheet-tab="sections"]', { touch: true });
+    const panel = await phone.run(`(() => { const p = document.querySelector('[data-sheet-panel="sections"]'); return { shown: !p.hidden, copy: Boolean(p.querySelector('[data-copy-url="/colors.md"]')), link: Boolean(p.querySelector('a[href="/colors.md"]')) }; })()`);
+    assert.deepEqual(panel, { shown: true, copy: true, link: true });
+    await phone.key("Escape");
+    // A page with one section still has the tab, for its plain text.
+    await phone.open("/writing", size);
+    assert.equal(await phone.run(`Boolean(document.querySelector('[data-sheet-panel="sections"] [data-copy-url="/writing.md"]'))`), true);
+  });
+
+  test("when the page's script fails to load, the dock still leads to every page", async () => {
+    await phone.open("/colors", { ...size, block: ["*/_astro/*.js"] });
+    assert.equal(await phone.run("document.documentElement.hasAttribute('data-ready')"), false, "the script loaded, so this proves nothing");
+    assert.notEqual(await phone.run("getComputedStyle(document.getElementById('pages')).display"), "none", "the list the dock leads to is hidden");
+    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 27);
+    await phone.click("[data-open-pages]", { touch: true });
+    assert.equal(await phone.run("location.hash"), "#pages");
+  });
+
+  test("with script off, the dock is its one working part and leads to every page", async () => {
+    await phone.open("/start", { ...size, script: false });
+    assert.equal(await phone.run(`${visible("[data-dock-pill] > *")}.length`), 1);
+    assert.notEqual(await phone.run("getComputedStyle(document.getElementById('pages')).display"), "none");
+  });
+
+  test("a wide table takes focus and a name, and gives them back when it fits", async () => {
+    await phone.open("/colors", size);
+    const box = await phone.until(`(() => { const b = document.querySelector('[data-page-main] [data-scroll-focus]'); return b && { tab: b.tabIndex, role: b.getAttribute('role'), name: b.getAttribute('aria-label') }; })()`);
+    assert.deepEqual(box, { tab: 0, role: "group", name: "Table" });
+    await phone.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await phone.until("document.querySelectorAll('[data-page-main] [data-scroll-focus]').length === 0");
+    assert.equal(await phone.run("document.querySelectorAll('[data-page-main] [data-scroll][tabindex]').length"), 0);
+  });
+
+  test("no page throws", async () => {
+    assert.deepEqual(phone.logs.filter((line) => !line.includes("ERR_BLOCKED_BY_CLIENT")), []);
+  });
+});

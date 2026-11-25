@@ -4,6 +4,8 @@
  * Tab order would add dozens of stops to a page for the sake of the few that overflow, so only those get one, and
  * they give it up when the window grows wide enough to show them whole.
  */
+import { onPage } from "@/scripts/page";
+
 const CANDIDATES = "[data-page-main] :is(pre, [data-scroll])";
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 
@@ -40,7 +42,4 @@ function bind(): void {
   document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
 }
 
-document.addEventListener("astro:page-load", bind);
-
-// This file is a module, so its names are its own.
-export {};
+onPage(bind);

@@ -1,39 +1,35 @@
 ---
 /**
  * The phone's pages, as a sheet that rises from the foot: every page in two columns under its groups, a second
- * tab for this page's sections, and the theme at its foot. A native dialog, so focus stays in it and Escape closes it.
+ * tab for this page's sections and its plain text, and the theme at its foot. A native dialog, so focus stays in it and Escape closes it.
  */
 import Icon from "@/components/Icon.astro";
+import PageText from "@/components/shell/PageText.astro";
 import ThemeSwitch from "@/components/shell/ThemeSwitch.astro";
 import { GROUPS, pages, type SectionEntry } from "@/site/pages";
 
 interface Props {
   current: string;
   sections: readonly SectionEntry[];
+  /** The address of this page's plain text. */
+  markdown: string;
 }
 
-const { current, sections } = Astro.props;
+const { current, sections, markdown } = Astro.props;
 const groups = [...GROUPS.map((group) => ({ label: group as string, items: pages.filter((page) => page.group === group) })), { label: "More", items: pages.filter((page) => page.group === "Header") }];
 const link = "relative flex min-h-11 items-center rounded-grape px-3 text-body-sm text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg";
 /** The page being read: marked the way the sidebar marks it. */
 const here = "bg-fill-hover text-fg before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:rounded-orb before:bg-accent-fill";
-const tabbed = sections.length >= 2;
 ---
 
 <dialog data-pages-sheet aria-label="Pages" class="sheet">
   <div class="flex max-h-[85dvh] flex-col">
     <div class="flex justify-center pt-2.5" aria-hidden="true"><span class="h-1 w-9 rounded-orb bg-fill-hover"></span></div>
     <div class="flex shrink-0 items-center gap-1 pt-2 pr-1.5 pl-3">
-      {
-        tabbed ? (
-          <div class="segmented min-w-0 flex-1 gap-0.5 p-0.5" role="group" aria-label="Show">
-            <button type="button" data-sheet-tab="pages" aria-pressed="true" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">Pages</button>
-            <button type="button" data-sheet-tab="sections" aria-pressed="false" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">On this page</button>
-          </div>
-        ) : (
-          <p class="flex-1 px-1 text-label text-fg">Pages</p>
-        )
-      }
+      <div class="segmented min-w-0 flex-1 gap-0.5 p-0.5" role="group" aria-label="Show">
+        <button type="button" data-sheet-tab="pages" aria-pressed="true" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">Pages</button>
+        <button type="button" data-sheet-tab="sections" aria-pressed="false" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">This page</button>
+      </div>
       <form method="dialog"><button class="btn btn-ghost btn-icon" aria-label="Close"><Icon name="close" size={20} /></button></form>
     </div>
     <nav data-sheet-panel="pages" aria-label="Design system" class="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-3">
@@ -50,22 +46,27 @@ const tabbed = sections.length >= 2;
         ))
       }
     </nav>
-    {
-      tabbed && (
-        <nav data-sheet-panel="sections" hidden aria-label="On this page" class="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-3">
-          <ul role="list">
-            {sections.map((section) => (
-              <>
-                <li><a href={`#${section.id}`} data-sheet-jump class={link}>{section.title}</a></li>
-                {(section.children ?? []).map((child) => (
-                  <li><a href={`#${child.id}`} data-sheet-jump class:list={[link, "pl-7"]}>{child.title}</a></li>
-                ))}
-              </>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
+    {/* What the contents column holds on a wide window: the page's sections, where it has two or more, then its
+        plain text. */}
+    <div data-sheet-panel="sections" hidden class="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-3">
+      {
+        sections.length >= 2 && (
+          <nav aria-label="On this page">
+            <ul role="list">
+              {sections.map((section) => (
+                <>
+                  <li><a href={`#${section.id}`} data-sheet-jump class={link}>{section.title}</a></li>
+                  {(section.children ?? []).map((child) => (
+                    <li><a href={`#${child.id}`} data-sheet-jump class:list={[link, "pl-7"]}>{child.title}</a></li>
+                  ))}
+                </>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <PageText markdown={markdown} class:list={["flex flex-col px-3", sections.length >= 2 && "mt-2 border-t border-hairline pt-2"]} />
+    </div>
     <div class="shrink-0 border-t border-hairline py-2.5 pr-1.5 pl-3"><ThemeSwitch labels /></div>
   </div>
 </dialog>
