@@ -40,8 +40,12 @@ export function parseTheme(css: string): Theme {
     if (value.startsWith("var(")) continue;
     const [, scale, key] = name.match(/^(color|radius|duration|ease)-(.+)$/) ?? [];
     if (scale === "color") {
+      // `initial` unsets a token. Anything else must be a colour this can read, or it would go missing from every
+      // file written from the theme without a word.
+      if (value === "initial") continue;
       const literal = value.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
-      if (literal) colors.set(key, { value, oklch: { l: Number(literal[1]), c: Number(literal[2]), h: Number(literal[3]) } });
+      if (!literal) throw new Error(`--color-${key} is written as ${value}. Write it as oklch(L C H): three plain numbers, no percentage, unit or alpha.`);
+      colors.set(key, { value, oklch: { l: Number(literal[1]), c: Number(literal[2]), h: Number(literal[3]) } });
     } else if (scale) scales[scale as "radius" | "duration" | "ease"][key] = value;
   }
   return { colors, ...scales };

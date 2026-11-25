@@ -25,6 +25,19 @@ describe("readTheme", () => {
 });
 
 describe("parseTheme", () => {
+  test("stops at a colour it can't read, by name", () => {
+    // Skipped without a word, the token would be missing from every file written from the theme.
+    for (const value of ["oklch(50% 0.1 20)", "oklch(0.5 0.1 20 / 0.5)", "oklch(0.5 0.1 20deg)", "#ff8800", "rgb(255 136 0)"]) {
+      assert.throws(
+        () => parseTheme(`@theme { --color-a-500: oklch(0.5 0.1 20); --color-guava-500: ${value}; }`),
+        (error: Error) => error.message.includes("--color-guava-500") && error.message.includes(value) && error.message.includes("oklch(L C H)"),
+        value,
+      );
+    }
+  });
+  test("leaves out a colour the theme unsets", () => {
+    assert.deepEqual([...parseTheme("@theme { --color-a-500: oklch(0.5 0.1 20); --color-b-500: initial; }").colors.keys()], ["a-500"]);
+  });
   test("ignores a token outside @theme and one that isn't a literal", () => {
     const theme = parseTheme("@theme { --color-a-500: oklch(0.5 0.1 20); --color-a: var(--color-a-500); --duration-fast: 150ms; --transition-duration-fast: var(--duration-fast); }\n:root { --color-b-500: oklch(0.6 0.1 20); }");
     assert.deepEqual([...theme.colors.keys()], ["a-500"]);
