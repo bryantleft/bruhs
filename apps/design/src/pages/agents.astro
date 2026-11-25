@@ -16,26 +16,28 @@ const covered = GROUPS.flatMap((group) => pages.filter((page) => page.group === 
     </Fragment>
 
     <div class="mt-6 flex flex-wrap items-center gap-3">
-      <button type="button" data-copy-url="/llms.txt" data-needs-script class="group/copy btn btn-primary pl-2">
+      <button type="button" data-copy-url="/llms.txt" data-needs-script class="group/copy btn btn-primary pl-2 pointer-coarse:min-h-11">
         <Icon name="copy" class="group-data-copied/copy:hidden" />
         <Icon name="check" class="hidden group-data-copied/copy:block" />
         <span class="group-data-copied/copy:hidden">Copy the guide</span>
         <span class="hidden group-data-copied/copy:inline">Copied</span>
       </button>
-      <a href="/llms.txt" class="btn btn-outline pr-2">Read plain text<Icon name="external" /></a>
+      <a href="/llms.txt" class="btn btn-outline pr-2 pointer-coarse:min-h-11">Read plain text<Icon name="external" /></a>
     </div>
 
     <p class="mt-10 mb-4 max-w-[65ch] text-body text-pretty text-fg-secondary">
       The guide is one file. Each part of it is also a page here, and every page has its own plain text at its address plus
       <code class="code-inline">.md</code>, for an agent that needs one topic.
     </p>
+    {/* Below md a row's two links share its first line, a thumb's width apart, and the page's line sits under them.
+        From md the three sit in a row. */}
     <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
       {
         covered.map((page) => (
-          <li class="grid items-center gap-x-6 gap-y-1 px-5 py-3 md:grid-cols-[11rem_minmax(0,1fr)_auto]">
-            <a href={page.path} class="text-label text-fg underline decoration-hairline underline-offset-4 hover:decoration-accent">{page.name}</a>
-            <span class="text-body-sm text-fg-secondary">{page.line}</span>
-            <a href={`${page.path}.md`} class="text-code-sm text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">{page.path}.md</a>
+          <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 px-5 py-3 md:grid-cols-[11rem_minmax(0,1fr)_auto] pointer-coarse:py-1.5">
+            <a href={page.path} class="flex items-center justify-self-start text-label text-fg underline decoration-hairline underline-offset-4 hover:decoration-accent pointer-coarse:min-h-11 pointer-coarse:min-w-11">{page.name}</a>
+            <span class="order-last col-span-2 text-body-sm text-fg-secondary md:order-none md:col-span-1 pointer-coarse:pb-2 md:pointer-coarse:pb-0">{page.line}</span>
+            <a href={`${page.path}.md`} class="flex items-center text-code-sm text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent pointer-coarse:min-h-11">{page.path}.md</a>
           </li>
         ))
       }

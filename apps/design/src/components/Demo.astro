@@ -38,7 +38,7 @@ const html = await highlight(code, "html");
     {
       lines > 20 ? (
         <details class="group/code">
-          <summary class="cursor-pointer px-4 pb-3 text-label-sm text-fg-secondary hover:text-fg">
+          <summary class="cursor-pointer px-4 pb-3 text-label-sm text-fg-secondary hover:text-fg pointer-coarse:min-h-11 pointer-coarse:content-center pointer-coarse:pb-0">
             <span class="group-open/code:hidden">Show all {lines} lines</span>
             <span class="hidden group-open/code:inline">Hide the code</span>
           </summary>

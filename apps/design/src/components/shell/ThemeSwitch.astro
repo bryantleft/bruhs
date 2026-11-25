@@ -28,7 +28,7 @@ const themes = [
           aria-pressed={key === "dark" ? "true" : "false"}
           aria-label={labels ? undefined : label}
           title={labels ? undefined : label}
-          class:list={["segmented-item", labels ? "min-h-11 flex-1 justify-center px-2 text-button-sm" : "px-2 py-1.5 pointer-coarse:px-3 pointer-coarse:py-3"]}
+          class:list={["segmented-item", labels ? "min-h-11 flex-1 justify-center px-2 text-button-sm" : "px-2 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center"]}
         >
           <Icon name={icon} />
           {labels && label}

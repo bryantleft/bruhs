@@ -59,7 +59,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
               key={color.id}
               onClick={() => setActiveColor(color)}
               aria-pressed={activeColor.id === color.id}
-              className={`px-3 py-2 sm:px-4 sm:py-2 rounded-grape text-label transition-colors flex items-center gap-2 ${
+              className={`px-3 py-2 sm:px-4 sm:py-2 rounded-grape text-label transition-colors flex items-center justify-center gap-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
                 activeColor.id === color.id
                   ? "bg-surface-card text-fg ring-2 ring-accent"
                   : "bg-fill text-fg-secondary hover:bg-fill-hover"
@@ -84,7 +84,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 type="button"
                 aria-pressed={viewMode === "preview"}
                 onClick={() => setViewMode("preview")}
-                className="segmented-item pl-2"
+                className="segmented-item pl-2 pointer-coarse:min-h-11"
               >
                 <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -96,7 +96,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 type="button"
                 aria-pressed={viewMode === "code"}
                 onClick={() => setViewMode("code")}
-                className="segmented-item pl-2"
+                className="segmented-item pl-2 pointer-coarse:min-h-11"
               >
                 <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
@@ -132,7 +132,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 <button
                   type="button"
                   onClick={() => setActiveVariantIndex(prevIndex)}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 size-11 sm:size-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
                   aria-label={`Use ${variants[prevIndex].name} expression`}
                 >
                   <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +143,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 <button
                   type="button"
                   onClick={() => setActiveVariantIndex(nextIndex)}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 size-11 sm:size-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
                   aria-label={`Use ${variants[nextIndex].name} expression`}
                 >
                   <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -174,7 +174,8 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
             </p>
           </div>
           
-          {/* Navigation Dots */}
+          {/* Navigation Dots. The arrows beside the face are the 44px way to change it; a dot is a second way, with a
+              24px target around it. */}
           <div className="flex justify-center space-x-3">
             {variants.map((variant, index) => (
               <button
@@ -182,7 +183,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 key={variant.id}
                 onClick={() => setActiveVariantIndex(index)}
                 aria-current={index === activeVariantIndex ? "true" : undefined}
-                className={`w-3 h-3 rounded-orb transition-[background-color,scale] ${
+                className={`relative w-3 h-3 rounded-orb transition-[background-color,scale] after:absolute after:-inset-1.5 ${
                   index === activeVariantIndex
                     ? 'bg-accent-fill scale-125'
                     : 'bg-fill-hover hover:bg-fg-tertiary'

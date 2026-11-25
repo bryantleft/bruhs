@@ -49,7 +49,7 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
       <Section id="families">
         <div data-needs-script class="mb-6 max-w-md">
           <label for="type-tester" class="mb-2 block text-label text-fg">Try your own text</label>
-          <input id="type-tester" data-type-tester type="text" autocomplete="off" spellcheck="false" placeholder={SAMPLE} class="input" />
+          <input id="type-tester" data-type-tester type="text" autocomplete="off" spellcheck="false" placeholder={SAMPLE} class="input pointer-coarse:min-h-11" />
         </div>
         <ul role="list" class="-mx-6 border-b border-hairline md:-mx-10">
           {
@@ -64,7 +64,7 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
                       id={font.name}
                       data-copy={JSON.stringify(font.copies)}
                       data-filter={`${font.name} ${font.hint} ${font.copies.variable}`.toLowerCase()}
-                      class="group/copy -mx-2 flex min-h-11 scroll-mt-32 items-center gap-2 rounded-grape px-2 text-code text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg data-copied:bg-selection sm:min-h-8"
+                      class="group/copy -mx-2 flex min-h-8 scroll-mt-32 items-center gap-2 rounded-grape px-2 text-code text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg data-copied:bg-selection pointer-coarse:min-h-11"
                     >
                       {font.name}
                       <Icon name="copy" class="group-data-copied/copy:hidden" />

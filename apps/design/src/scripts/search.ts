@@ -9,7 +9,7 @@ import { copyMessage, FORMAT_LABELS, pick } from "@/site/formats";
 import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";
 
 const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", section: "Sections", page: "Pages" };
-const row = "group/row flex min-h-11 scroll-my-2 items-center gap-3 rounded-grape px-3 text-code text-fg sm:min-h-10 aria-selected:bg-selection";
+const row = "group/row flex min-h-10 scroll-my-2 items-center gap-3 rounded-grape px-3 text-code text-fg pointer-coarse:min-h-11 aria-selected:bg-selection";
 
 let index: Promise<SearchRecord[]> | undefined;
 let records: SearchRecord[] | undefined;
@@ -139,7 +139,7 @@ function render(groups: SearchGroup[], query: string): void {
         // A token or a class copies on a press. This goes to its page: the only way there by touch.
         const open = document.createElement("a");
         open.href = record.u;
-        open.className = "grid size-9 shrink-0 place-items-center rounded-grape pointer-fine:hidden";
+        open.className = "grid size-11 shrink-0 place-items-center rounded-grape pointer-fine:hidden";
         open.setAttribute("aria-label", `Open ${record.n} on ${record.h}`);
         open.dataset.searchGo = "";
         open.append(mark("open"));

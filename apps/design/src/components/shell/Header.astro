@@ -13,14 +13,14 @@ const links = pages.filter((page) => page.group === "Header");
 <header data-header class="sticky top-0 z-sticky hidden border-b border-hairline bg-canvas lg:block">
   <div class="mx-auto flex h-13 max-w-384 items-center">
     <div class="flex w-58 shrink-0 items-center gap-2.5 px-5">
-      <a href="/" class="flex items-center gap-2.5 rounded-grape">
+      <a href="/" class="flex items-center gap-2.5 rounded-grape pointer-coarse:min-h-11">
         <BruhLogo class="size-6 shrink-0" />
         <span class="font-krypton text-h4 font-semibold tracking-tight text-fg">Bruhs</span>
       </a>
       <a
         href="/changelog"
         aria-label={`Version ${version}, see what changed`}
-        class="rounded-seed px-1.5 py-0.5 text-label-sm tabular-nums text-fg-secondary inset-ring inset-ring-hairline transition-colors hover:text-fg"
+        class="relative rounded-seed px-1.5 py-0.5 text-label-sm tabular-nums text-fg-secondary inset-ring inset-ring-hairline transition-colors hover:text-fg pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1.5 pointer-coarse:after:-inset-y-3"
       >
         {version}
       </a>
@@ -29,15 +29,15 @@ const links = pages.filter((page) => page.group === "Header");
       <button
         type="button"
         data-open-search
-        class="flex h-8 w-96 max-w-full items-center gap-2 rounded-grape bg-fill pr-1.5 pl-2.5 text-body-sm text-fg-tertiary inset-ring inset-ring-hairline transition-colors hover:text-fg-secondary"
+        class="flex h-8 w-96 max-w-full items-center gap-2 rounded-grape bg-fill pr-1.5 pl-2.5 text-body-sm text-fg-tertiary inset-ring inset-ring-hairline transition-colors hover:text-fg-secondary pointer-coarse:h-11"
       >
         <Icon name="search" />
         <span>Search pages, tokens and classes</span>
-        <span class="ml-auto flex gap-1" aria-hidden="true"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">K</kbd></span>
+        <span class="ml-auto flex gap-1 pointer-coarse:hidden" aria-hidden="true"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">K</kbd></span>
       </button>
     </div>
     <div class="flex shrink-0 items-center gap-1 pr-4">
-      {links.map((page) => <a href={page.path} class="btn btn-ghost btn-sm" aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
+      {links.map((page) => <a href={page.path} class="btn btn-ghost btn-sm pointer-coarse:min-h-11" aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
       <span class="ml-2"><ThemeSwitch /></span>
     </div>
   </div>

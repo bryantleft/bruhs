@@ -378,6 +378,58 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok([...files.values()].some((source) => source.includes("data-scroll-focus")), "no script looks for blocks that overflow");
   });
 
+  test("the site's own controls offer a finger a 44px target", () => {
+    // Found small by measuring every control at 390px with touch. A specimen of the theme's component is not in
+    // this list: it is shown at the size it ships.
+    const tall = (tag) => attribute(tag, "class").split(" ").some((name) => /^(?:pointer-coarse:)?(?:min-h-11|h-11|size-11)$/.test(name));
+    const wide = (tag) => attribute(tag, "class").split(" ").some((name) => /^(?:pointer-coarse:)?(?:min-w-11|w-11|size-11|w-full|flex-1)$/.test(name));
+    const every = (path, pattern, least, check = tall) => {
+      // Within the page itself: the shell around it is checked apart.
+      const tags = [...region(html(path), "data-page-main").matchAll(pattern)].map(([tag]) => tag);
+      assert.ok(tags.length >= least, `${path}: ${tags.length} of ${pattern}`);
+      for (const tag of tags) assert.ok(check(tag), `${path}: ${tag.slice(0, 120)}`);
+    };
+    every("/typography", /<input\b[^>]*\sdata-type-tester\b[^>]*>/g, 1);
+    every("/motion", /<button\b[^>]*\sdata-motion-play\b[^>]*>/g, 9);
+    every("/motion", /<input\b[^>]*\sdata-motion-scrub\b[^>]*>/g, 4);
+    // The fold over a long demo's code, not a disclosure a demo shows.
+    every("/forms", /(?<=<details class="group\/code">\s*)<summary\b[^>]*>/g, 3);
+    every("/agents", /<(?:button|a)\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g, 2);
+    every("/agents", /<a\b[^>]*\shref="\/[a-z]+(?:\.md)?"[^>]*class="[^"]*\bunderline\b[^"]*"[^>]*>/g, 40);
+    every("/bruhs", /<button\b[^>]*aria-label="Use [A-Z][a-z]+ palette"[^>]*>/g, 8, (tag) => tall(tag) && wide(tag));
+    every("/bruhs", /<button\b[^>]*class="[^"]*\bsegmented-item\b[^"]*"[^>]*>/g, 2);
+    // The arrows are the 44px way to change the expression. The dots under them are a second way, at 24px.
+    every("/bruhs", /<button\b[^>]*class="(?:[^"]* )?absolute(?: [^"]*)?"[^>]*aria-label="Use [A-Z][a-z]+ expression"[^>]*>/g, 2, (tag) => /(?:^| )size-11(?: |$)/.test(attribute(tag, "class")));
+    const search = region(html("/colors"), "data-search-dialog");
+    // Its row is 52px tall, and the field fills it.
+    assert.ok(attribute(search.match(/<input\b[^>]*\sdata-search-input\b[^>]*>/)[0], "class").split(" ").includes("h-full"), "the search field is a thin strip of its row");
+    const close = search.match(/<button\b[^>]*aria-label="Close search"[^>]*>/)[0];
+    assert.ok(tall(close) && wide(close), "the search's close is under 44px");
+  });
+
+  test("a size for a finger is asked for by the pointer, never taken away by the window's width", () => {
+    // A tablet on its side is wide and touched. A control that is 44px tall until `lg` and 32px after is small there.
+    for (const page of pages) {
+      for (const [, names] of html(page.path).matchAll(/\sclass="([^"]*)"/g)) {
+        const list = names.split(" ");
+        if (!list.some((name) => /^(?:min-h|h|size)-1[12]$/.test(name))) continue;
+        const cut = list.find((name) => /^(?:sm|md|lg|xl|2xl):(?:min-h|h|size)-(?:\d|10)(?:\.5)?$/.test(name));
+        assert.equal(cut, undefined, `${page.path}: "${names.slice(0, 90)}" is cut to ${cut} on a wide window`);
+      }
+    }
+    // The shell's own controls, on a wide touch screen.
+    const header = region(html("/colors"), "data-header");
+    const coarse = (tag) => attribute(tag, "class").split(" ").filter((name) => name.startsWith("pointer-coarse:"));
+    assert.deepEqual(coarse(header.match(/<a\b[^>]*\shref="\/"[^>]*>/)[0]), ["pointer-coarse:min-h-11"]);
+    assert.deepEqual(coarse(header.match(/<button\b[^>]*\sdata-open-search\b[^>]*>/)[0]), ["pointer-coarse:h-11"]);
+    for (const [tag] of header.matchAll(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g)) assert.deepEqual(coarse(tag), ["pointer-coarse:min-h-11"]);
+    for (const [tag] of header.matchAll(/<button\b[^>]*\sdata-set-theme\b[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11") && coarse(tag).includes("pointer-coarse:min-w-11"));
+    const toolbar = region(html("/colors"), "data-toolbar");
+    assert.ok(coarse(toolbar.match(/<input\b[^>]*>/)[0]).includes("pointer-coarse:h-11"));
+    for (const [tag] of toolbar.matchAll(/<button\b[^>]*\sdata-set-format\b[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"));
+    for (const [tag] of region(html("/roles"), "data-page-main").matchAll(/<button\b[^>]*\sdata-copy=[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"), tag.slice(0, 80));
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
