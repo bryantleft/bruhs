@@ -7,6 +7,7 @@ import { type Contrast, CONTRAST_KEY, nextContrast, nextTheme, readContrast, rea
 
 const root = document.documentElement;
 const systemContrast = window.matchMedia("(prefers-contrast: more)");
+const systemScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
 function storage(): Storage | undefined {
   try {
@@ -27,18 +28,33 @@ function sync(): void {
   document.dispatchEvent(new CustomEvent("bruhs:theme", { detail: { theme: theme(), increased: increased() } }));
 }
 
+/**
+ * Holds every transition off while the page changes its colors, so the change lands in one frame. A card eases its
+ * color and the canvas doesn't: left alone, a switch shows the page in one theme with its cards still leaving the other.
+ */
+function atOnce(change: () => void = () => {}): void {
+  root.dataset.switching = "";
+  change();
+  // One frame for the page to draw with nothing easing, and one more before easing comes back.
+  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.switching));
+}
+
 function setTheme(next: Theme): void {
-  // Dark is the page with no attribute, as the package gives it to an app that asks for nothing.
-  if (next === "dark") delete root.dataset.theme;
-  else root.dataset.theme = next;
+  atOnce(() => {
+    // Dark is the page with no attribute, as the package gives it to an app that asks for nothing.
+    if (next === "dark") delete root.dataset.theme;
+    else root.dataset.theme = next;
+  });
   remember(storage(), THEME_KEY, next);
   sync();
 }
 
 function toggleContrast(): void {
   const next = nextContrast(contrast(), systemContrast.matches);
-  if (next) root.dataset.contrast = next;
-  else delete root.dataset.contrast;
+  atOnce(() => {
+    if (next) root.dataset.contrast = next;
+    else delete root.dataset.contrast;
+  });
   remember(storage(), CONTRAST_KEY, next);
   sync();
 }
@@ -52,5 +68,10 @@ document.addEventListener("click", (event) => {
 
 // The keyboard layer asks for the next theme without knowing how it is kept.
 document.addEventListener("bruhs:next-theme", () => setTheme(nextTheme(theme())));
-systemContrast.addEventListener("change", sync);
+// The system can change the colors too, when the page follows it.
+systemContrast.addEventListener("change", () => {
+  atOnce();
+  sync();
+});
+systemScheme.addEventListener("change", () => atOnce());
 document.addEventListener("astro:page-load", sync);

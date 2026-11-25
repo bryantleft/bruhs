@@ -68,6 +68,16 @@ body:has([data-toolbar]) [data-keys-for="pages"] {
   }
 }
 
+/*
+ * A change of theme or contrast lands in one frame. A card eases its color and the canvas doesn't, so without this
+ * a switch shows the page in one theme with its cards still leaving the other.
+ */
+html[data-switching] *,
+html[data-switching] *::before,
+html[data-switching] *::after {
+  transition: none !important;
+}
+
 /* The dock keeps out of the way of typing, and carries a copy format only on a page of tokens. */
 body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus) [data-dock],
 body:not(:has([data-toolbar])) [data-dock-format] {

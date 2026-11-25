@@ -271,10 +271,19 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(markup, /<nav\b[^>]*\sdata-dock\b[^>]*class="[^"]*\blg:hidden\b/);
   });
 
+  const stylesheets = () => readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
+
+  test("a change of theme or contrast lands in one frame, with nothing fading behind the rest", () => {
+    // The canvas has no transition and a card has one, so without this a switch shows two pages for a moment.
+    assert.match(stylesheets(), /\[data-switching\][^{}]*\{[^{}]*transition:none\s*!important/);
+    const { files } = scriptsOf(html("/colors"));
+    assert.ok([...files.values()].some((source) => source.includes("switching")), "no script marks the switch");
+  });
+
   test("the stylesheet holds every color of the palette, since the pages draw them by variable", () => {
     // Tailwind leaves out a theme variable no class uses. A shade drawn with var(--color-x) would then have no fill.
     const file = JSON.parse(read("../../../packages/ui/src/lib/tokens.json"));
-    const sheets = readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
+    const sheets = stylesheets();
     const missing = Object.keys(file.colors).filter((name) => !sheets.includes(`--color-${name}:`));
     assert.deepEqual(missing, []);
   });
