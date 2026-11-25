@@ -61,15 +61,27 @@ The package bundles Monaspace 1.101. The current release is 1.400, from 28 March
 | Height above and below the line | 1565 and 435 of 2000 | 1890 and 400 of 2000 |
 | Width of a character | 0.62em | 0.62em |
 
-1.400 holds everything 1.101 does. It adds Greek, Cyrillic, the rest of Vietnamese, arrows, math, box lines and blocks, and more options for the Latin letters.
+1.400 holds everything 1.101 does, bar one character in Krypton. It adds Greek, Cyrillic, the rest of Vietnamese, arrows, math, box lines and blocks, and more options for the Latin letters.
 
 The new heights are the catch. Swapped in whole, every label in every app sits 1px lower, and Safari has no way to correct that from CSS. Pith also looks its fonts up by names that changed.
 
 So the package keeps both. Today's five files stay as they are and stay first. The five 1.400 files go in `fonts/extended/`, declared after them under the same family names, each with a `unicode-range` of the characters 1.101 lacks. A browser fetches an extended file only when a page shows such a character in that family.
 
-This was rendered and compared pixel for pixel. Latin text is identical to today. A page with a file tree in Neon fetched Neon's extended file and no other.
+The range is in [extended-ranges.json](2026-11-25-fonts-and-icons/extended-ranges.json), one list for each family: 345 ranges and 3.8 KB of CSS. Four families share a list and Krypton's differs by one character. Two rules shape it.
 
-The range is the same for all five families: 113 ranges, about 1.3 KB of CSS. It is in [extended-ranges.json](2026-11-25-fonts-and-icons/extended-ranges.json).
+- **It is exact.** A range covers only characters the extended file has. An earlier draft joined ranges across small gaps to save CSS. That swept in the Command key sign, which neither release has and the site's header shows on every page, so every page would have fetched 540 KB for nothing.
+- **It leaves out the 44 characters that are emoji by default,** such as the star and the padlock. 1.400 has one-color drawings of them, and a browser would use those in place of the emoji. A character that is an emoji only with a variation selector stays in, since browsers still reach for the emoji font when the selector is there.
+
+This was rendered and compared, in Chrome, Firefox and Safari where it could differ.
+
+| Checked | Result |
+|---|---|
+| Latin text, the key sign and the arrows 1.101 has, today against the mix | Pixel for pixel the same, and no extended file fetched |
+| A file tree, Greek and Russian in Neon | Neon's extended file fetched, and no other |
+| Emoji, with the 44 left out | Each draws in color or in one color exactly as it does today, in all three engines |
+| Emoji, with nothing left out | The star and the padlock turn to one color, in all three engines |
+
+No app's own text shows a character in the range today. So no page fetches an extended file until its content calls for one: a chat answer, a file name, a sample.
 
 The files are the release's own, byte for byte. Their checksums are in [font-checksums.json](2026-11-25-fonts-and-icons/font-checksums.json), and a test holds the package to them. No file is cut down, merged or changed. Monaspace's license reserves the name for unmodified files, and cutting a font down counts as modifying it.
 
@@ -248,13 +260,15 @@ Whether that is better is Bryant's call, by eye.
 
 A drawing is a short function of a pen: lines, boxes, rings and arcs on the 16 grid. Run at 16, 20 and 24 it gives a filled outline at each size, with the stroke held at 1.5px. So one source gives all three sizes, a mask, and a path for a canvas, with no stroke to expand and no outside tool.
 
-The pen and the twelve trial drawings are in [draw.mjs](2026-11-25-fonts-and-icons/draw.mjs) and [trial-icons.mjs](2026-11-25-fonts-and-icons/trial-icons.mjs). They are the starting point for the build, not throwaway.
+The grid rule holds at all three sizes. Scaling the 16 grid by 1.25 or 1.5 moves most edges off the half pixel, so the pen snaps each coordinate to the nearest half pixel at the size it is drawing. Where snapping bends a picture, the drawing sets that size by hand. If a drawing can't be made to hold at 20 or 24, Phosphor keeps that size for that icon, since the table holds each size on its own.
+
+The pen and the twelve trial drawings are in [draw.mjs](2026-11-25-fonts-and-icons/draw.mjs) and [trial-icons.mjs](2026-11-25-fonts-and-icons/trial-icons.mjs). They are the starting point for the build, not throwaway. The trial was drawn and judged at 16. Its pen does not snap yet, and three of the twelve miss the grid at 16 in small ways: the arrow's head, and edges in the gear and the warning that sit under another part.
 
 ### If the answer is yes
 
 The build draws the rest of the core list by these rules. A drawing replaces Phosphor's of the same name by joining the table. No app changes.
 
-A drawing goes in when it holds up on four counts: it reads as the same thing at 16px, it is as clear on a standard screen as on a Retina one, it sits right beside a 14px Monaspace label, and it works on dark and on light. Claude judges each against the sheet. Bryant sees the whole set on one sheet before the project is called done, and any icon he turns down goes back to Phosphor by deleting its entry.
+A drawing goes in when it holds up on four counts: it reads as the same thing as Phosphor's, it is as clear on a standard screen as on a Retina one, it sits right beside a Monaspace label, and it works on dark and on light. That is judged at 16, 20 and 24. Claude judges each against the sheet. Bryant sees the whole set at all three sizes on one sheet before the project is called done, and any icon he turns down goes back to Phosphor by deleting its entry.
 
 A fill cut is drawn only for an icon an app shows selected.
 
@@ -295,8 +309,8 @@ Both pages follow the shell's rules from project 2: keys, copying, touch sizes, 
 - `AGENTS.md` section 5 gains italics, the sets, `prose` and the stand-in. Section 11 is rewritten for Phosphor and the classes. Section 18 gains the symbol table.
 - `bruhs-theme-fonts` copies the `extended` folder too.
 - The linter gains two rules. `icon-unknown`: a class `icon-<name>` whose name is not in the table, which would otherwise draw nothing and say nothing. `icon-set`: an import of `lucide-react` or `@heroicons`, or an Iconify class for Lucide or Heroicons.
-- Tests hold: the font files to their checksums, the table to its source, the plugin's output for each size and cut, the core list to the table and the bundle, every straight edge of a Bruhs drawing to the grid, and the guide to what the classes are called.
-- The site's browser tests gain: the lean of an `em` is 11 degrees, the fitted stand-in is as wide as Monaspace, an icon paints in forced colors.
+- Tests hold: the font files to their checksums, each range to what its two files hold, the table to its source, the plugin's output for each size and cut, the core list to the table and the bundle, and the guide to what the classes are called. For a Bruhs drawing, every straight edge that shows sits on the grid at 16, 20 and 24.
+- The site's browser tests gain: the lean of an `em` is 11 degrees, the fitted stand-in is as wide as Monaspace, an icon paints in forced colors, a page of Latin text and a key sign fetches no extended file, and an emoji keeps its color.
 
 ## Approaches
 
@@ -355,6 +369,8 @@ Claude made these. Each is open to a no.
 - **The core list is 47,** everything in use, rather than a chosen 30.
 - **A drawing is code,** a function of a pen, rather than an SVG file.
 - **One stroke, 1.5px, at all three sizes.** Phosphor's regular cut is 1.25px at 20.
+- **The grid holds at 20 and 24 too,** by a pen that snaps, with Phosphor as the way back for a size that won't hold.
+- **The extended range is exact and leaves default emoji to the system.**
 - **The faces are solids and there are seven.** The fruits are outlines.
 - **Claude judges each new drawing, and Bryant sees the set once at the end.**
 - **Pith gets no extended font files** in this project.
