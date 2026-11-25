@@ -3,6 +3,14 @@
 @import "./highlight.css";
 @import "./prose.css";
 
+/*
+ * This site draws every shade by its variable: the bands, a shade's sample, a search result's swatch. Tailwind leaves
+ * out a theme variable that no class uses, which would leave those shades with no fill. Naming a class for each
+ * color keeps every variable in. An app has no need of this: it only ships the colors it uses.
+ */
+@source inline("bg-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}-{50,{100..900..100},950}");
+@source inline("bg-bruh-{base,eye,mouth}");
+
 /* A control that only works with script keeps its place and stays out of sight until script has run. */
 html:not([data-js]) [data-needs-script] {
   visibility: hidden;
@@ -17,4 +25,56 @@ body:has([data-toolbar]) [data-keys-for="pages"] {
 /* A shade the filter left out: still part of its scale, but out of the way. */
 [data-dimmed] {
   opacity: 0.2;
+}
+
+/*
+ * The phone's sheet of pages: a dialog that sits at the foot of the screen and rises into place. The theme's dialog
+ * class centres a dialog, so this is the site's own.
+ */
+.sheet {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: auto 0 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border: 0;
+  border-radius: var(--radius-mango) var(--radius-mango) 0 0;
+  background-color: var(--role-surface-modal);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+  color: var(--role-text);
+}
+
+.sheet::backdrop {
+  background-color: var(--role-scrim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    transition-property: translate, display, overlay;
+    transition-duration: var(--duration-standard);
+    transition-timing-function: var(--ease-entrance);
+    transition-behavior: allow-discrete;
+  }
+
+  .sheet:not([open]) {
+    translate: 0 100%;
+    transition-timing-function: var(--ease-exit);
+  }
+
+  @starting-style {
+    .sheet[open] {
+      translate: 0 100%;
+    }
+  }
+}
+
+/* The dock keeps out of the way of typing, and carries a copy format only on a page of tokens. */
+body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus) [data-dock],
+body:not(:has([data-toolbar])) [data-dock-format] {
+  display: none;
+}
+
+/* The plain list of pages is for a visit without script. With script, the sheet lists them. */
+html[data-js] #pages {
+  display: none;
 }

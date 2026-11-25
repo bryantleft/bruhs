@@ -28,7 +28,7 @@ const html = await highlight(code, "html");
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">
       <span class="text-eyebrow text-fg-tertiary">HTML</span>
-      <button type="button" data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm">
+      <button type="button" data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm pointer-coarse:min-h-11">
         <Icon name="copy" class="group-data-copied/copy:hidden" />
         <Icon name="check" class="hidden group-data-copied/copy:block" />
         <span class="group-data-copied/copy:hidden">Copy HTML</span>

@@ -1,0 +1,33 @@
+---
+/**
+ * The phone's bar: a pill at the foot of the screen, under the thumb, holding the pages, search and, on a page of
+ * tokens, the copy format. It is the key bar's place and job below `lg`. Without script its first part is still a
+ * link to the list of pages at the foot of the page.
+ */
+import Icon from "@/components/Icon.astro";
+import { pageAt } from "@/site/pages";
+
+const page = pageAt(Astro.url.pathname);
+const part = "flex h-11 items-center gap-2 rounded-orb text-label text-fg transition-colors hover:bg-fill-hover";
+---
+
+<nav data-dock aria-label="Site" class="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-sticky flex justify-center px-3 lg:hidden">
+  <div class="surface-floating pointer-events-auto relative flex max-w-full items-center gap-0.5 rounded-orb p-1">
+    <a href="#pages" data-open-pages aria-haspopup="dialog" class:list={[part, "min-w-0 pr-3 pl-3.5"]}>
+      <Icon name="list" />
+      <span class="truncate">{page.name}</span>
+      <Icon name="caret-up-down" class="size-3.5 text-fg-secondary" />
+    </a>
+    <span data-needs-script class="h-5 w-px shrink-0 bg-hairline"></span>
+    <button type="button" data-open-search data-needs-script aria-label="Search" class:list={[part, "w-11 shrink-0 justify-center"]}><Icon name="search" size={20} /></button>
+    <span data-dock-format data-needs-script class="flex shrink-0 items-center gap-0.5">
+      <span class="h-5 w-px bg-hairline"></span>
+      <button type="button" data-open-formats aria-haspopup="menu" aria-expanded="false" aria-label="Copy format" class:list={[part, "pr-3 pl-3.5"]}>
+        <Icon name="copy" />
+        <span data-dock-format-label>Class</span>
+        <Icon name="caret-up-down" class="size-3.5 text-fg-secondary" />
+      </button>
+    </span>
+    <div data-format-menu hidden role="menu" aria-label="Copy format" class="popover absolute right-0 bottom-full mb-2 min-w-40"></div>
+  </div>
+</nav>

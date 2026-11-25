@@ -1,22 +1,24 @@
 ---
-/** Every page, in the list's groups. The same markup serves the sidebar and, below `lg`, the fallback list. */
+/** Every page of the sidebar, in the list's groups. */
 import { GROUPS, pages } from "@/site/pages";
 
 interface Props {
   current: string;
-  /** Keeps ids apart when the list is on a page twice. */
-  prefix?: string;
 }
 
-const { current, prefix = "group" } = Astro.props;
+const { current } = Astro.props;
+const link = "relative flex items-center rounded-grape px-3 py-1 text-body-sm transition-colors pointer-coarse:min-h-11";
+const idle = "text-fg-secondary hover:bg-fill-hover hover:text-fg";
+/** The page being read. Its classes go on that one link, not on all twenty-five. */
+const here = "bg-surface text-fg before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-orb before:bg-accent-fill";
 ---
 
 <nav aria-label="Design system" data-sidebar>
   {
     GROUPS.map((group) => (
       <div class="mb-5 last:mb-0">
-        <p id={`${prefix}-${group.toLowerCase()}`} class="mb-1 px-3 text-label-sm text-fg-tertiary">{group}</p>
-        <ul role="list" aria-labelledby={`${prefix}-${group.toLowerCase()}`}>
+        <p id={`group-${group.toLowerCase()}`} class="mb-1 px-3 text-label-sm text-fg-tertiary">{group}</p>
+        <ul role="list" aria-labelledby={`group-${group.toLowerCase()}`}>
           {pages
             .filter((page) => page.group === group)
             .map((page) => (
@@ -24,7 +26,7 @@ const { current, prefix = "group" } = Astro.props;
                 <a
                   href={page.path}
                   aria-current={page.path === current ? "page" : undefined}
-                  class="relative flex items-center rounded-grape px-3 py-1 text-body-sm text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg pointer-coarse:min-h-11 aria-[current=page]:bg-surface aria-[current=page]:text-fg aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-1.5 aria-[current=page]:before:left-0 aria-[current=page]:before:w-0.5 aria-[current=page]:before:rounded-orb aria-[current=page]:before:bg-accent-fill"
+                  class:list={[link, page.path === current ? here : idle]}
                 >
                   {page.name}
                 </a>

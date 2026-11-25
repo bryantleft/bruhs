@@ -5,20 +5,24 @@
  */
 import { ClientRouter } from "astro:transitions";
 import "@/styles/global.css";
+import BruhLogo from "@/components/BruhLogo.astro";
 import Contents from "@/components/shell/Contents.astro";
+import Dock from "@/components/shell/Dock.astro";
 import Header from "@/components/shell/Header.astro";
 import KeyBar from "@/components/shell/KeyBar.astro";
 import KeysDialog from "@/components/shell/KeysDialog.astro";
+import PagesSheet from "@/components/shell/PagesSheet.astro";
 import SearchDialog from "@/components/shell/SearchDialog.astro";
 import Sidebar from "@/components/shell/Sidebar.astro";
-import { outline } from "@/site/load";
-import { pageAt } from "@/site/pages";
+import { outline, tokenFile } from "@/site/load";
+import { pageAt, pages } from "@/site/pages";
 
 const page = pageAt(Astro.url.pathname);
 const sections = outline(page);
 const title = page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`;
 /** This page as plain text for an agent. */
 const markdown = page.path === "/" ? "/index.md" : `${page.path}.md`;
+const version = tokenFile.version.split(".").slice(0, 2).join(".");
 /** A column that stays put under the header while the page scrolls, and scrolls by itself when it is taller. */
 const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-auto lg:pointer-fine:pb-14";
 ---
@@ -52,7 +56,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     </script>
     <ClientRouter />
   </head>
-  <body data-shell class="bg-canvas font-neon text-fg lg:pointer-fine:pb-9">
+  <body data-shell class="bg-canvas font-neon text-fg max-lg:pb-24 lg:pointer-fine:pb-9">
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:rounded-grape focus:bg-surface-floating focus:px-3 focus:py-2 focus:text-label focus:text-fg"
@@ -60,11 +64,18 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
       Skip to content
     </a>
     <Header />
-    {/* Until the phone's dock arrives, a plain list stands in for the sidebar below lg. */}
-    <details class="border-b border-hairline lg:hidden">
-      <summary class="cursor-pointer px-5 py-3 text-label text-fg">Pages</summary>
-      <div class="px-2 pb-4"><Sidebar current={page.path} prefix="pages" /></div>
-    </details>
+    {/* Below lg nothing sticks to the top: the brand opens the page, and the dock at the foot steers. It comes
+        early in the document, so a screen reader meets it before the page. */}
+    <div class="flex h-14 items-center px-4 lg:hidden">
+      <a href="/" class="flex items-center gap-2.5 rounded-grape">
+        <BruhLogo class="size-6 shrink-0" />
+        <span class="font-krypton text-h4 font-semibold tracking-tight text-fg">Bruhs</span>
+      </a>
+      <a href="/changelog" aria-label={`Version ${version}, see what changed`} class="ml-auto flex min-h-11 items-center">
+        <span class="rounded-seed px-1.5 py-0.5 text-label-sm tabular-nums text-fg-secondary inset-ring inset-ring-hairline">{version}</span>
+      </a>
+    </div>
+    <Dock />
     <div class="mx-auto max-w-384 lg:flex">
       <aside class="hidden w-58 shrink-0 border-r border-hairline lg:block">
         <div class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
@@ -80,6 +91,14 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
         </div>
       </aside>
     </div>
+    {/* Where the dock's first part leads when script is off. With script, the sheet does this job. */}
+    <nav id="pages" aria-label="All pages" class="border-t border-hairline px-4 py-6 lg:hidden">
+      <p class="mb-2 text-label-sm text-fg-tertiary">Pages</p>
+      <ul role="list" class="grid grid-cols-2 gap-x-2">
+        {pages.map((entry) => <li><a href={entry.path} class="flex min-h-11 items-center text-body-sm text-fg-secondary hover:text-fg">{entry.name}</a></li>)}
+      </ul>
+    </nav>
+    <PagesSheet current={page.path} sections={sections} />
     <KeyBar />
     <KeysDialog />
     <SearchDialog />
@@ -92,6 +111,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
       import "@/scripts/filter";
       import "@/scripts/keys";
       import "@/scripts/search";
+      import "@/scripts/dock";
     </script>
   </body>
 </html>

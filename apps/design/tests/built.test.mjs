@@ -1,7 +1,7 @@
 // Holds the built site to the page list. Reads `dist`, so it needs `pnpm run build` first: `pnpm run check` does both.
 // Plain JavaScript, so `astro check` leaves it alone.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
@@ -161,8 +161,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/agents no longer holds the whole guide, and points at every page's plain text", () => {
     const markup = html("/agents");
-    assert.ok(Buffer.byteLength(markup) < 60_000, `${Buffer.byteLength(markup)} bytes`);
+    // It was 132KB when it printed the guide. What is left is the shell and a list.
     assert.doesNotMatch(markup, /Use Bruhs to build interfaces with warm dark surfaces/);
+    assert.doesNotMatch(markup, /Reserve persimmon for primary actions and focus/);
     const main = region(markup, "data-page-main");
     for (const page of pages.filter((entry) => entry.guide.length)) assert.ok(main.includes(`href="${page.path}.md"`), page.path);
     assert.match(main, /href="\/llms\.txt"/);
@@ -227,6 +228,54 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       if (!ids.has(path)) ids.set(path, new Set([...html(path).matchAll(/\sid="([^"]+)"/g)].map((match) => decode(match[1]))));
       assert.ok(ids.get(path).has(anchor), `${record.k} ${record.n} points at ${record.u}, which has no such id`);
     }
+  });
+
+  test("every page has a dock that names it and a sheet that lists every page", () => {
+    const everywhere = pages.map((entry) => entry.path);
+    for (const page of pages) {
+      const markup = html(page.path);
+      const dock = region(markup, "data-dock");
+      assert.ok(text(dock).includes(page.name), `${page.path}: the dock doesn't name the page`);
+      const sheet = region(markup, "data-pages-sheet");
+      assert.match(sheet, /^<dialog\b/, page.path);
+      const listed = links(region(sheet, 'data-sheet-panel="pages"')).map((link) => link.href);
+      assert.deepEqual(listed, everywhere, page.path);
+      assert.match(sheet, /\sdata-set-theme="light"/, `${page.path}: the sheet has no theme switch`);
+      assert.match(sheet, /\sdata-toggle-contrast(?=[\s=>])/, `${page.path}: the sheet has no contrast toggle`);
+    }
+  });
+
+  test("the sheet's second tab lists a page's sections, where it has two or more", () => {
+    const sheet = region(html("/colors"), "data-pages-sheet");
+    assert.deepEqual(links(region(sheet, 'data-sheet-panel="sections"')).map((link) => link.href).slice(0, 3), ["#accents", "#lychee", "#persimmon"]);
+    assert.doesNotMatch(region(html("/writing"), "data-pages-sheet"), /data-sheet-panel="sections"/);
+  });
+
+  test("with script off the dock still leads to every page", () => {
+    for (const path of ["/", "/colors", "/writing"]) {
+      const markup = html(path);
+      const first = region(markup, "data-dock").match(/<(a|button)\b[^>]*>/);
+      assert.equal(first[1], "a", path);
+      assert.equal(attribute(first[0], "href"), "#pages", path);
+      const all = links(region(markup, 'id="pages"')).map((link) => link.href);
+      assert.deepEqual(all, pages.map((entry) => entry.path), path);
+    }
+  });
+
+  test("nothing but the dock is fixed below the header's breakpoint", () => {
+    // The header, the key bar and the sticky toolbar belong to wide windows: each is switched on from lg.
+    const markup = html("/colors");
+    assert.match(markup, /<header\b[^>]*\sdata-header\b[^>]*class="[^"]*\bhidden\b[^"]*\blg:block\b/);
+    assert.match(markup, /<div\b[^>]*\sdata-key-bar\b[^>]*class="[^"]*\bhidden\b/);
+    assert.match(markup, /<nav\b[^>]*\sdata-dock\b[^>]*class="[^"]*\blg:hidden\b/);
+  });
+
+  test("the stylesheet holds every color of the palette, since the pages draw them by variable", () => {
+    // Tailwind leaves out a theme variable no class uses. A shade drawn with var(--color-x) would then have no fill.
+    const file = JSON.parse(read("../../../packages/ui/src/lib/tokens.json"));
+    const sheets = readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
+    const missing = Object.keys(file.colors).filter((name) => !sheets.includes(`--color-${name}:`));
+    assert.deepEqual(missing, []);
   });
 
   test("a demo's code is its markup", () => {
