@@ -31,9 +31,15 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 ### What you get
 
 - **Tokens:** fruit-named OKLCH colours, the fruit radius scale, motion durations and easings, stacking layers.
+- **Roles:** what a colour is for (`bg-canvas`, `text-fg-secondary`, `border-hairline`), with a value for each appearance.
+- **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, and increased contrast when the system asks for it.
 - **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
 - **Document defaults:** canvas and text colours, Monaspace as the default family, and the focus ring, set in the base layer.
 - **Component classes:** `btn`, `input`, `surface-*`, `dialog`, `popover`, `menu-item`, `tooltip`, `segmented`, `kbd`, `code-block`, `spinner`, `empty-state`.
+
+### Tokens in other forms
+
+`bruhs-theme-tokens <target> [file]` writes the tokens for whatever can't read the stylesheet: `swift` for native Mac apps, `palette-ts` for React Native, `json` for other tools. Add `--check` in CI to fail when a written file has drifted. The JSON is also exported as `@bruhs/theme/tokens.json`; its shape may change until 1.0.
 
 ### Lint
 

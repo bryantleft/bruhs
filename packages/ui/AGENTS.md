@@ -54,6 +54,8 @@ Use `longan` for the warm dark canvas. Keep gray and pure black out of the neutr
 
 Show depth with background tones and `inset-ring`. Bruhs omits `shadow-xs` through `shadow-2xl`.
 
+Dark is the default. The same classes render in light and with increased contrast. See Appearance in section 3.
+
 Reserve persimmon for primary actions and focus. Use it sparingly to draw attention.
 
 ---
@@ -89,16 +91,75 @@ Use these names with any Tailwind color utility.
 
 Use opacity for softer tints, as in `bg-persimmon-500/15`. Keep the existing shades.
 
+### Roles
+
+A role says what a colour is for. It holds a value for each appearance, so one class renders in dark, light and increased contrast. Add a role's name to any colour utility.
+
+```html
+<div class="bg-canvas text-fg">
+  <p class="text-fg-secondary">Checked a minute ago</p>
+  <hr class="border-hairline" />
+</div>
+```
+
+| Role | Dark | Light | Use for |
+|------|------|-------|---------|
+| `canvas` | `longan-950` | `longan-50` | The page |
+| `surface` | `longan-900` | `longan-100` | Panels, sidebars, code blocks |
+| `surface-card` | `longan-800` | `rambutan-50` | Cards |
+| `surface-floating` | Between `longan-800` and `longan-700` | `rambutan-50` | Menus, popovers, tooltips |
+| `surface-modal` | `longan-800` | `rambutan-50` | Dialogs |
+| `well` | `longan-900` at 60% | `longan-100` at 55% | Recessed areas |
+| `scrim` | `longan-950` at 70% | `longan-950` at 40% | Behind a dialog |
+| `fg` | `rambutan-100` | `longan-950` | Text |
+| `fg-secondary` | `rambutan-400` | `longan-800` | Supporting text |
+| `fg-tertiary` | `rambutan-500` | `longan-700` | Captions and placeholders |
+| `hairline` | `rambutan-100` at 10% | `longan-950` at 10% | Dividers and borders |
+| `fill` | `rambutan-100` at 5% | `longan-950` at 4% | Fields, tracks, inline code |
+| `fill-hover` | `rambutan-100` at 10% | `longan-950` at 10% | Hovered and highlighted rows |
+| `accent` | `persimmon-400` | `persimmon-700` | Focus, links, marks |
+| `accent-fill`, `on-accent-fill` | `persimmon-500`, `longan-950` | The same | Primary controls and their labels |
+| `accent-soft`, `accent-soft-text` | `persimmon-500` at 16%, `persimmon-200` | `persimmon-500` at 14%, `persimmon-800` | Soft fills and their text |
+| `selection` | `persimmon-500` at 24% | `persimmon-500` at 18% | Selected rows and ranges |
+| `chart-fill` | `persimmon-500` at 16% | `persimmon-500` at 14% | The area under a chart line |
+| `danger-fill`, `on-danger-fill` | `lychee-600`, `lychee-50` | The same | Destructive controls and their labels |
+| `danger-soft`, `danger-soft-text` | `lychee-500` at 16%, `lychee-200` | `lychee-500` at 12%, `lychee-800` | Soft destructive fills and their text |
+| `status-normal`, `status-warning`, `status-critical` | `pandan-400`, `durian-400`, `lychee-400` | `pandan-700`, `durian-800`, `lychee-700` | Status, beside a symbol or words |
+| `scrollbar`, `scrollbar-hover` | `longan-600`, `longan-500` | `longan-600`, `longan-700` | Scroll thumbs |
+
+Use role utilities in any app that supports light. Raw longan and rambutan utilities and white rings are dark-only. Fruit accents stay for data and decoration.
+
+Roles are defined in `src/lib/semantic.ts`. `bruhs-theme-tokens` writes them as CSS variables named `--role-*`, as Swift and as JSON. The component classes in section 10 use them already.
+
+### Appearance
+
+Dark is the default and needs nothing. Light is opt-in. Increased contrast follows the system setting.
+
+| Attribute | Result |
+|-----------|--------|
+| `data-theme="dark"`, or nothing | Dark |
+| `data-theme="light"` | Light |
+| `data-theme="system"` | Follows the system |
+| `data-contrast="more"` | Increased contrast, for previews and manual switches |
+
+Set the attribute on `<html>` for the whole page, or on any element for an island. Put `data-contrast` on `<html>` or beside `data-theme`.
+
+```html
+<html lang="en" data-theme="system">
+```
+
+The theme's classes and the role utilities follow the appearance. Raw fruit utilities stay as written.
+
 ### Canvas / panel / card tones
 
-| Surface | Class | Background | Ring |
-|---------|-------|------------|------|
-| Page canvas | Theme default on `<body>` | `bg-longan-950` | None |
-| Panel / sidebar / nav | `surface-panel` | `bg-longan-900` | `inset-ring inset-ring-white/5` |
-| Card | `surface-card` | `bg-longan-800` | `inset-ring inset-ring-white/10` |
-| Floating (popover, menu) | `surface-floating` | `bg-longan-700` | `inset-ring inset-ring-white/15` |
-| Modal | `surface-modal` | `bg-longan-800` on `bg-longan-950/70` scrim | `inset-ring inset-ring-white/20` |
-| Well (recessed) | `surface-well` | `bg-longan-900/60` | `inset-ring inset-ring-white/5` |
+| Surface | Class | Role | Ring |
+|---------|-------|------|------|
+| Page canvas | Theme default on `<body>` | `canvas` | None |
+| Panel / sidebar / nav | `surface-panel` | `surface` | 5% |
+| Card | `surface-card` | `surface-card` | 10% |
+| Floating (popover, menu) | `surface-floating` | `surface-floating` | 15% |
+| Modal | `surface-modal` | `surface-modal` on a `scrim` | 20% |
+| Well (recessed) | `surface-well` | `well` | 5% |
 
 ---
 
@@ -173,15 +234,19 @@ Let inline elements inherit their parent's text role. A color class such as `tex
 
 Use background tones and inset rings to show depth.
 
-| Step | Class | Background | Ring |
-|------|-------|------------|------|
-| Canvas | Theme default | `bg-longan-950` | None |
-| Panel | `surface-panel` | `bg-longan-900` | `inset-ring-white/5` |
-| Card | `surface-card` | `bg-longan-800` | `inset-ring-white/10` |
-| Floating | `surface-floating` | `bg-longan-700` | `inset-ring-white/15` |
-| Modal | `surface-modal` | `bg-longan-800` | `inset-ring-white/20` |
+| Step | Class | Dark | Light | Ring |
+|------|-------|------|-------|------|
+| Canvas | Theme default | `longan-950` | `longan-50` | None |
+| Panel | `surface-panel` | `longan-900` | `longan-100` | 5% |
+| Card | `surface-card` | `longan-800` | `rambutan-50` | 10% |
+| Floating | `surface-floating` | Between `longan-800` and `longan-700` | `rambutan-50` | 15% |
+| Modal | `surface-modal` | `longan-800` | `rambutan-50` | 20% |
+
+In dark each step is lighter than the last. In light the raised steps share the lightest tone, and the ring tells them apart.
 
 Each `surface-*` class sets the tone and ring with `rounded-lychee` corners. Override the radius with a fruit radius class. Add `surface-interactive` to strengthen a clickable surface's ring on hover.
+
+A ring is the ring ink at a strength: 5, 10, 15 or 20%. The ink is `rambutan-100` in dark and `longan-950` in light. Increased contrast multiplies each strength by 2.5. The strengths are `--ring-5` to `--ring-20`. Set a surface's own with `--surface-ring`, as in `hover:[--surface-ring:var(--ring-10)]`.
 
 ### Stacking layers
 
@@ -614,9 +679,9 @@ Use `btn btn-icon` with an `aria-label`. On touch screens, it adds an invisible 
 
 ## 12. Global document setup
 
-The theme sets dark mode and font smoothing on `<html>`. It sets `bg-longan-950` and `text-rambutan-100` on `<body>`.
+The theme sets font smoothing on `<html>`. It sets the `canvas` and `fg` roles on `<body>`. The roles set `color-scheme`: dark unless the page opts in to light. See Appearance in section 3.
 
-Monaspace Neon is the default `font-sans` and `font-mono` family. Every `:focus-visible` element gets a 2px persimmon outline at a 2px offset.
+Monaspace Neon is the default `font-sans` and `font-mono` family. Every `:focus-visible` element gets a 2px outline in the `accent` role at a 2px offset.
 
 Start with this document structure.
 
@@ -632,7 +697,7 @@ Start with this document structure.
 
 Use `isolate` on the main container to keep its stacking context separate from portalled elements. Use `min-h-dvh` for full viewport height.
 
-Keep the default body colors and focus ring. Override the focus color when it carries meaning, as `btn-danger` does with `lychee-400`.
+Keep the default body colors and focus ring. Override the focus color when it carries meaning, as `btn-danger` does with the critical status color.
 
 ---
 
@@ -650,6 +715,8 @@ Keep a visible focus ring. Replace it before removing the default outline. Use `
 
 Leave a gap between a field and its button, or place the button inside the field.
 
+On a row that can be hovered or selected, use secondary text at most. The token check holds tertiary text to 4.5:1 on resting surfaces and in fields, not on highlighted rows.
+
 ---
 
 ## 14. Required design rules
@@ -658,7 +725,7 @@ Use tone and `inset-ring` for depth. Bruhs omits Tailwind's drop shadows from `s
 
 Use fruit radius names. Default classes such as `rounded-sm` and `rounded-full` aren't part of Bruhs.
 
-Use `longan-950` for the canvas and rambutan for foreground details. Keep pure black and the gray, slate, zinc and neutral scales out of the palette.
+Use `longan-950` for the canvas and rambutan for foreground details. Keep pure black and the gray, slate, zinc and neutral scales out of the palette. In an app that supports light, reach them through roles.
 
 Let `.text-*` roles set their fonts. Use `font-semibold` or `font-medium` for emphasis instead of `font-bold`.
 
@@ -679,8 +746,9 @@ When you need a softer tint of a color, use opacity modifiers on the scale:
 | `-500/15` | Soft backgrounds (badges, tinted panels) |
 | `-400/20` | Soft ring pairing for `-500/15` backgrounds |
 | `-400/30` | Outline ring on a transparent background |
-| `white/5`, `white/10`, `white/15`, `white/20` | Elevation rings on dark surfaces |
-| `longan-950/70` | Modal / drawer scrim |
+| `--ring-5`, `--ring-10`, `--ring-15`, `--ring-20` | Ring strengths on surfaces, in any appearance |
+| `white/5`, `white/10`, `white/15`, `white/20` | Elevation rings in a dark-only app |
+| `bg-scrim` | Modal / drawer scrim |
 
 ---
 
@@ -690,7 +758,7 @@ Keep the theme's keyboard focus ring. Change its color or offset when needed, as
 
 The `input` class keeps focus inside the field. For a custom field, add `focus-visible:-outline-offset-1`.
 
-On hover, increase an elevated surface's ring opacity by five percentage points. For example, change `white/5` to `white/10`. Lighten the background if needed.
+On hover, strengthen an elevated surface's ring by one step. For example, change `--ring-5` to `--ring-10`. Lighten the background if needed.
 
 For a pressed state, use a darker fill such as `bg-persimmon-600`. Use `active:scale-[0.98]` for subtle size feedback.
 
@@ -731,7 +799,7 @@ bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift --check
 
 | Type | Holds |
 |---|---|
-| `BruhsColor` | The semantic roles in `src/lib/semantic.ts`, resolved for dark, light and Increase Contrast |
+| `BruhsColor` | The semantic roles in `src/lib/semantic.ts`, resolved for dark, light and Increase Contrast. They include raised surfaces, fills and control states |
 | `BruhsNSColor` | The same roles as `NSColor`, for window backgrounds and AppKit drawing |
 | `BruhsPalette` | Every colour token as a Display P3 `NSColor` |
 | `BruhsRadius` | The fruit radius scale in points |
@@ -739,7 +807,7 @@ bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift --check
 
 Use `BruhsColor` roles for surfaces, text, hairlines, wells, accents, selection and status. Use `BruhsPalette` only for data, such as chart series or file kinds.
 
-Change a role in `semantic.ts`, not in Swift. `scripts/verify-tokens.mjs` checks that every token fits Display P3 and that each readable role keeps its contrast on both background roles, `canvas` and `surface`, in all four appearances.
+Change a role in `semantic.ts`, not in Swift. `scripts/verify-tokens.mjs` checks that every token fits Display P3 and that every pair in `contrastChecks` keeps its contrast on every surface, in all four appearances.
 
 ### Rules
 
