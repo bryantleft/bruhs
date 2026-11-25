@@ -1,0 +1,25 @@
+---
+/**
+ * Blocks of the guide, each as a section of the page, in the guide's own words. A page built by hand ends with the
+ * blocks it covers and does not already present; a guide page is made of them.
+ */
+import Prose from "@/components/Prose.astro";
+import Section from "@/components/Section.astro";
+import { expand } from "@/site/guide";
+import { guide } from "@/site/load";
+
+interface Props {
+  addresses: readonly string[];
+}
+
+const blocks = expand(Astro.props.addresses, guide.blocks);
+const last = (address: string) => address.slice(address.lastIndexOf("/") + 1);
+---
+
+{
+  blocks.map((block) => (
+    <Section id={last(block.address)}>
+      <Prose markdown={block.markdown} />
+    </Section>
+  ))
+}

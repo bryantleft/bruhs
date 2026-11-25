@@ -1,0 +1,54 @@
+---
+/**
+ * One scale as a band: its eleven shades side by side, from rule to rule. Each shade is a button that copies it.
+ * Below `sm` the band folds into two rows, so a shade stays wide enough for a finger. The colors are the raw
+ * palette on purpose, since the palette is the subject, and they look the same in every theme.
+ */
+import Icon from "@/components/Icon.astro";
+import type { Scale } from "@/site/tokens";
+
+interface Props {
+  scale: Scale;
+}
+
+const { scale } = Astro.props;
+const ink = (name: string, strength: number) => `color: color-mix(in oklab, var(--color-${name}) ${strength}%, transparent)`;
+---
+
+<section data-band aria-labelledby={scale.key} class="relative -mx-6 md:-mx-10">
+  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised scroll-mt-20 text-display-sm sm:top-3 sm:left-4" style={ink(`${scale.key}-950`, 100)}>
+    {scale.name}
+  </h3>
+  <p class="pointer-events-none absolute top-4 right-11 z-raised hidden max-w-52 text-right text-body-sm sm:block" style={ink(`${scale.key}-100`, 80)}>{scale.use}</p>
+  <a
+    href={`#${scale.key}`}
+    aria-label={`Link to ${scale.name}`}
+    class="absolute top-2 right-2 z-raised grid size-7 place-items-center rounded-grape pointer-coarse:size-11"
+    style={ink(`${scale.key}-100`, 80)}
+  >
+    <Icon name="link" />
+  </a>
+  <div class="flex flex-wrap sm:flex-nowrap">
+    {
+      scale.shades.map((shade) => (
+        <button
+          type="button"
+          id={shade.name}
+          data-copy={JSON.stringify(shade.copies)}
+          data-shade={JSON.stringify({ onDark: Number(shade.onDark.toFixed(1)), onLight: Number(shade.onLight.toFixed(1)), usedBy: shade.usedBy })}
+          data-filter={[shade.name, shade.copies.hex, ...shade.usedBy].join(" ").toLowerCase()}
+          aria-label={`Copy ${shade.name}`}
+          aria-expanded="false"
+          class="group/copy relative h-18 min-w-0 grow basis-1/6 scroll-mt-32 outline-offset-[-3px] focus-visible:z-raised sm:h-26 sm:basis-0 aria-expanded:z-raised"
+          style={`background: var(--color-${shade.name}); ${ink(shade.light ? `${scale.key}-950` : `${scale.key}-50`, 100)}`}
+        >
+          <span class="absolute bottom-2 left-2.5 text-label-sm tabular-nums opacity-70">{shade.step}</span>
+          <span class="absolute top-2 right-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block max-sm:top-auto max-sm:bottom-2"><Icon name="check" /></span>
+          <span class="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-current group-aria-expanded/copy:block"></span>
+        </button>
+      ))
+    }
+  </div>
+  <p class="px-6 pt-2 pb-2 text-body-sm text-fg-secondary sm:hidden">{scale.use}</p>
+  <div data-shade-panel hidden class="px-6 pt-3 pb-5 md:px-10"></div>
+</section>

@@ -13,7 +13,7 @@ const changelog = read("../../../packages/ui/CHANGELOG.md");
 const outline = (page) => outlineOf(page, guide.blocks, changelog);
 
 /** Pages already in the new shell. It grows with each task that moves pages, until it is every page. */
-const MOVED = ["/", "/buttons", "/forms", "/badges", "/overlays", "/feedback", "/code"];
+const MOVED = ["/", "/buttons", "/forms", "/badges", "/overlays", "/feedback", "/code", "/colors", "/roles"];
 
 const fileOf = (path) => new URL(path === "/" ? "index.html" : `${path.slice(1)}/index.html`, OUT);
 const built = existsSync(fileOf("/"));
@@ -61,6 +61,33 @@ const squash = (value) => value.replace(/\s+/g, " ").trim();
 const FRUIT = /\b(?:lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit|rambutan|longan)-\d{2,3}\b|\bwhite\b/;
 
 describe("the built site", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+  /** Every element that copies a token: its id and what it copies as. */
+  const copyables = (markup) =>
+    [...markup.matchAll(/<button\b[^>]*\sdata-copy="([^"]*)"[^>]*>/g)].map(([tag, json]) => ({ id: attribute(tag, "id"), copies: JSON.parse(decode(json)), filter: attribute(tag, "data-filter") }));
+
+  test("/colors has nine bands of eleven shades, each with every format", () => {
+    const shades = copyables(html("/colors"));
+    assert.equal(shades.length, 99);
+    assert.equal(new Set(shades.map((shade) => shade.id)).size, 99);
+    for (const shade of shades) assert.deepEqual(Object.keys(shade.copies), ["class", "variable", "value", "hex", "swift"], shade.id);
+    assert.deepEqual(shades.find((shade) => shade.id === "persimmon-500").copies.hex, "#da7825");
+    assert.match(shades.find((shade) => shade.id === "persimmon-500").filter, /persimmon-500/);
+  });
+
+  test("/roles has a row per public role, with what it is for", () => {
+    const markup = html("/roles");
+    const rows = copyables(markup);
+    assert.equal(rows.length, 29);
+    assert.deepEqual(rows.find((row) => row.id === "accent-fill").copies, { class: "bg-accent-fill", variable: "var(--role-accent-fill)", swift: "BruhsColor.accentFill" });
+    assert.match(text(region(markup.slice(markup.indexOf('id="canvas"') - 400), 'id="canvas"')), /The page/);
+  });
+
+  test("the toolbar offers each page's formats, with Class pressed", () => {
+    const formats = (path) => [...html(path).matchAll(/<button\b[^>]*\sdata-set-format="([a-z]+)"[^>]*>([\s\S]*?)<\/button>/g)].map(([tag, id, label]) => [id, text(label), attribute(tag, "aria-pressed")]);
+    assert.deepEqual(formats("/colors"), [["class", "Class", "true"], ["variable", "Variable", "false"], ["value", "OKLCH", "false"], ["hex", "Hex", "false"], ["swift", "Swift", "false"]]);
+    assert.deepEqual(formats("/roles").map(([id]) => id), ["class", "variable", "swift"]);
+  });
+
   test("a demo's code is its markup", () => {
     let seen = 0;
     for (const path of MOVED) {

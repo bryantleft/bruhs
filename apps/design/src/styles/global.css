@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@bruhs/theme/styles/index.css";
 @import "./highlight.css";
+@import "./prose.css";
 
 /* A control that only works with script keeps its place and stays out of sight until script has run. */
 html:not([data-js]) [data-needs-script] {

@@ -17,6 +17,22 @@ export const tokenFile = tokens as unknown as TokenFile;
 export const componentsCss: string = components;
 export const changelog: string = changelogText;
 
+/**
+ * What each role is for, from the guide's own table of roles, keyed by utility. A row that names two roles gives
+ * both the same words.
+ */
+export const roleUses: Readonly<Record<string, string>> = (() => {
+  const block = guide.blocks.find((entry) => entry.address === "color-vocabulary/roles");
+  if (!block) throw new Error("The guide has no roles section to read each role's use from.");
+  const uses: Record<string, string> = {};
+  for (const line of block.markdown.split("\n")) {
+    const cells = line.split("|").map((cell) => cell.trim());
+    if (cells.length < 6 || !cells[1].startsWith("`")) continue;
+    for (const [, name] of cells[1].matchAll(/`([a-z-]+)`/g)) uses[name] = cells[4];
+  }
+  return uses;
+})();
+
 /** A page's sections, in order. */
 export const outline = (page: PageEntry): SectionEntry[] => outlineOf(page, guide.blocks, changelog);
 

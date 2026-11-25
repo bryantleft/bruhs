@@ -1,0 +1,55 @@
+---
+/**
+ * What opens under a band when a shade is chosen, once per page as a template. `shade.ts` copies it and fills it in:
+ * every format the shade copies as, how it reads as text on the dark and the light canvas, and the roles that use it.
+ */
+import Icon from "@/components/Icon.astro";
+import { FORMAT_LABELS, FORMATS } from "@/site/formats";
+
+interface Props {
+  labels?: Partial<Record<(typeof FORMATS)[number], string>>;
+}
+
+const { labels = {} } = Astro.props;
+---
+
+<template data-shade-template>
+  <div data-slot="group" role="group" class="surface-panel grid gap-x-6 gap-y-4 py-2.5 pr-3 pl-4 md:grid-cols-[minmax(0,1fr)_15rem] md:pr-5">
+    <dl>
+      {
+        FORMATS.map((format) => (
+          <div data-format={format} class="group/row flex min-h-11 items-center gap-3 border-b border-hairline py-1.5 last:border-0 md:min-h-9 md:py-0">
+            <div class="min-w-0 flex-1 md:flex md:items-center md:gap-3">
+              <dt class="shrink-0 text-label-sm text-fg-tertiary md:w-18">{labels[format] ?? FORMAT_LABELS[format]}</dt>
+              <dd data-slot="value" class="min-w-0 flex-1 text-code break-all text-fg select-all"></dd>
+            </div>
+            <button type="button" data-slot="copy" class="group/copy btn btn-ghost btn-sm btn-icon shrink-0">
+              <Icon name="copy" class="group-data-copied/copy:hidden" />
+              <span class="hidden items-center gap-1 text-label-sm text-status-normal group-data-copied/copy:flex"><Icon name="check" />Copied</span>
+            </button>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="flex flex-col gap-4 border-hairline py-2 max-md:border-t max-md:pt-4 md:border-l md:pl-6">
+      <div>
+        <p class="mb-2 text-label-sm text-fg-tertiary">As text on dark and light</p>
+        <div class="flex gap-2">
+          {
+            (["dark", "light"] as const).map((theme) => (
+              <span data-theme={theme} class="flex flex-1 items-baseline justify-center gap-1.5 rounded-grape bg-canvas py-1.5 inset-ring inset-ring-hairline">
+                <span data-slot="sample" class="text-label">Aa</span>
+                <span data-slot={`ratio-${theme}`} class="text-label-sm tabular-nums text-fg-secondary"></span>
+                <span data-slot={`grade-${theme}`} class="text-label-sm text-fg-tertiary data-[grade=aa]:text-status-normal data-[grade=large]:text-status-warning"></span>
+              </span>
+            ))
+          }
+        </div>
+      </div>
+      <div>
+        <p class="text-label-sm text-fg-tertiary">Used by</p>
+        <p data-slot="used" class="mt-1 text-body-sm text-fg"></p>
+      </div>
+    </div>
+  </div>
+</template>

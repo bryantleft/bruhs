@@ -26,3 +26,11 @@ export function nextFormat(current: FormatId, offered: readonly FormatId[], step
   if (index < 0) return step === 1 ? offered[0] : offered[offered.length - 1];
   return offered[(index + step + offered.length) % offered.length];
 }
+
+/** What a screen reader hears after a copy. A long copy is named by its size, so the announcement stays short. */
+export function copyMessage(result: "copied" | "failed", text: string): string {
+  if (result === "failed") return "Copy failed. Select the text and copy it yourself.";
+  const lines = text.split("\n").length;
+  if (lines > 1) return `Copied ${lines} lines`;
+  return text.length > 80 ? `Copied ${text.length} characters` : `Copied ${text}`;
+}

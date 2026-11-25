@@ -1,0 +1,39 @@
+---
+/**
+ * What sits under a page of tokens' lead: a filter for its rows, and the format a copy takes. The choice of format
+ * is the browser's, kept across pages. A page offers only the formats its tokens have.
+ */
+import Icon from "@/components/Icon.astro";
+import { FORMAT_LABELS, type FormatId } from "@/site/formats";
+
+interface Props {
+  /** The filter's placeholder, such as "Filter colors". */
+  filter: string;
+  formats: readonly FormatId[];
+  /** A page's own name for a format: a page of colors calls Value "OKLCH". */
+  labels?: Partial<Record<FormatId, string>>;
+}
+
+const { filter, formats, labels = {} } = Astro.props;
+---
+
+<div data-toolbar data-formats={formats.join(" ")} class="mt-7 flex flex-wrap items-center gap-3 bg-canvas lg:sticky lg:top-13 lg:z-sticky lg:-mx-10 lg:px-10 lg:py-3">
+  <div class="relative w-full sm:w-64">
+    <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-fg-tertiary"><Icon name="filter" /></span>
+    <input type="search" data-filter-input data-needs-script placeholder={filter} aria-label={filter} autocomplete="off" spellcheck="false" class="input h-11 py-0 pr-9 pl-8 text-body-sm lg:h-8 [&::-webkit-search-cancel-button]:hidden" />
+    <kbd class="kbd pointer-events-none absolute top-1/2 right-1.5 hidden -translate-y-1/2 lg:inline-flex" aria-hidden="true">/</kbd>
+  </div>
+  <span data-filter-count class="text-label-sm tabular-nums text-fg-tertiary" aria-live="polite"></span>
+  <div data-needs-script class="hidden items-center gap-3 lg:ml-auto lg:flex">
+    <span id="copy-as" class="text-label text-fg-secondary">Copy as</span>
+    <div class="segmented gap-0.5 p-0.5" role="group" aria-labelledby="copy-as">
+      {
+        formats.map((format, index) => (
+          <button type="button" data-set-format={format} aria-pressed={index === 0 ? "true" : "false"} class="segmented-item px-2.5 py-1 text-button-sm">
+            {labels[format] ?? FORMAT_LABELS[format]}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</div>

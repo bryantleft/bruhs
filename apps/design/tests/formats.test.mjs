@@ -1,7 +1,7 @@
 // Copy formats. Plain JavaScript, so `astro check` leaves it alone.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FORMAT_LABELS, FORMATS, nextFormat, pick, readFormat } from "../src/site/formats.ts";
+import { copyMessage, FORMAT_LABELS, FORMATS, nextFormat, pick, readFormat } from "../src/site/formats.ts";
 
 test("there are five formats, each with a label", () => {
   assert.deepEqual(FORMATS, ["class", "variable", "value", "hex", "swift"]);
@@ -28,4 +28,17 @@ test("nextFormat wraps and skips formats a page lacks", () => {
   // The stored choice is one this page doesn't offer: start from the first.
   assert.equal(nextFormat("hex", ["class", "variable"], 1), "class");
   assert.equal(nextFormat("hex", ["class", "variable"], -1), "variable");
+});
+
+test("the message names what was copied", () => {
+  assert.equal(copyMessage("copied", "bg-persimmon-500"), "Copied bg-persimmon-500");
+});
+
+test("a refused clipboard says how to go on", () => {
+  assert.equal(copyMessage("failed", "bg-persimmon-500"), "Copy failed. Select the text and copy it yourself.");
+});
+
+test("a long copy is named by its first line, so the announcement stays short", () => {
+  assert.equal(copyMessage("copied", '<button type="button" class="btn">Save</button>\n<button>Cancel</button>'), "Copied 2 lines");
+  assert.equal(copyMessage("copied", "x".repeat(200)), "Copied 200 characters");
 });

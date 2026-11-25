@@ -1,34 +1,47 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import ColorCard from "@/components/ColorCard.astro";
-import NeutralColorRow from "@/components/NeutralColorRow.astro";
-import { accentColors, neutralColors } from "@/data";
+import Band from "@/components/Band.astro";
+import GuideBlocks from "@/components/GuideBlocks.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import ShadeTemplate from "@/components/ShadeTemplate.astro";
+import Toolbar from "@/components/Toolbar.astro";
+import Shell from "@/layouts/Shell.astro";
+import { tokenFile } from "@/site/load";
+import { pageAt } from "@/site/pages";
+import { scales } from "@/site/tokens";
+
+const all = scales(tokenFile);
+const page = pageAt("/colors");
+/** The scales under each of the page's two sections, by the names the page list gives them. */
+const under = (id: string) => {
+  const names = page.sections?.find((section) => section.id === id)?.children?.map((child) => child.id) ?? [];
+  return names.map((name) => all.find((scale) => scale.key === name)).filter((scale) => scale !== undefined);
+};
+const labels = { value: "OKLCH" };
 ---
 
-<BaseLayout title="Colors">
-	<div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-		<section>
-			<h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Colors</h1>
-			<p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-				Seven accents and two warm neutrals. Each OKLCH scale has 11 shades.
-				Select a swatch to copy its CSS variable.
-			</p>
-		</section>
-		<section>
-			<h2 class="text-h1 font-semibold mb-6 tracking-tight">Accents</h2>
-			<div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
-				{accentColors.map(color => (
-					<ColorCard color={color} />
-				))}
-			</div>
-		</section>
-		<section>
-			<h2 class="text-h1 font-semibold mb-6 tracking-tight">Neutrals</h2>
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-				{neutralColors.map(color => (
-					<NeutralColorRow color={color} />
-				))}
-			</div>
-		</section>
-	</div>
-</BaseLayout>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Seven accents and two warm neutrals. Each OKLCH scale has 11 shades.
+      Select a shade to copy it.
+    </Fragment>
+    <Toolbar slot="toolbar" filter="Filter colors" formats={["class", "variable", "value", "hex", "swift"]} labels={labels} />
+
+    <div data-rove>
+      <Section id="accents">
+        <div class="flex flex-col gap-1">{under("accents").map((scale) => <Band scale={scale} />)}</div>
+      </Section>
+      <Section id="neutrals">
+        <div class="flex flex-col gap-1">{under("neutrals").map((scale) => <Band scale={scale} />)}</div>
+      </Section>
+    </div>
+    <ShadeTemplate labels={labels} />
+
+    <GuideBlocks addresses={page.renders ?? []} />
+  </Page>
+</Shell>
+
+<script>
+  import "@/scripts/shade";
+</script>

@@ -1,0 +1,51 @@
+---
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import TokenRows, { type Row } from "@/components/TokenRows.astro";
+import Toolbar from "@/components/Toolbar.astro";
+import Shell from "@/layouts/Shell.astro";
+import { roleUses, tokenFile } from "@/site/load";
+import { pageAt } from "@/site/pages";
+import { roleRows } from "@/site/tokens";
+
+const roles = roleRows(tokenFile);
+const sections = pageAt("/roles").sections ?? [];
+const rowsOf = (group: string): Row[] =>
+  roles
+    .filter((role) => role.group === group)
+    .map((role) => {
+      const use = roleUses[role.name];
+      if (!use) throw new Error(`The guide's table of roles has no line for ${role.name}, so the Roles page can't say what it is for.`);
+      return {
+        name: role.name,
+        copies: role.copies,
+        filter: [role.name, role.copies.class, role.dark, role.light, use].join(" "),
+        cells: [
+          { text: role.dark, swatch: role.copies.variable, theme: "dark" },
+          { text: role.light, swatch: role.copies.variable, theme: "light" },
+          { text: use, prose: true },
+        ],
+      };
+    });
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      A role says what a color is for, and holds a value for each appearance.
+      Add its name to any color utility, as in <code class="code-inline">bg-canvas</code> or <code class="code-inline">text-fg-secondary</code>.
+      Use roles instead of raw fruit colors in any app that supports light.
+    </Fragment>
+    <Toolbar slot="toolbar" filter="Filter roles" formats={["class", "variable", "swift"]} />
+
+    <div data-rove>
+      {
+        sections.map((section) => (
+          <Section id={section.id}>
+            <TokenRows columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
+          </Section>
+        ))
+      }
+    </div>
+  </Page>
+</Shell>

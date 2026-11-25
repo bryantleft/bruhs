@@ -1,0 +1,71 @@
+---
+/**
+ * A table of tokens as rows. Each row is a button that copies its token in the chosen format, and one type size
+ * keeps the columns in line. Below `md` a row stacks its cells.
+ */
+import Icon from "@/components/Icon.astro";
+import type { Copies } from "@/site/formats";
+
+export interface Cell {
+  readonly text: string;
+  /** A CSS color to draw as a chip before the text, on the canvas of `theme`. */
+  readonly swatch?: string;
+  readonly theme?: "dark" | "light";
+  /** Prose, not a value: set in the body face. */
+  readonly prose?: boolean;
+}
+
+export interface Row {
+  /** The token's name: the first cell, the row's id and what a link points at. */
+  readonly name: string;
+  readonly copies: Copies;
+  /** Everything a filter may match, in any case. */
+  readonly filter: string;
+  readonly cells: readonly Cell[];
+}
+
+interface Props {
+  /** A heading per column, the name's first. */
+  columns: readonly string[];
+  rows: readonly Row[];
+  /** The grid's columns from `md`, as a whole class the page writes out. */
+  template: string;
+}
+
+const { columns, rows, template } = Astro.props;
+---
+
+<div class="-mx-3">
+  <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", template]} aria-hidden="true">
+    {columns.map((column) => <span>{column}</span>)}
+  </div>
+  {
+    rows.map((row) => (
+      <button
+        type="button"
+        id={row.name}
+        data-copy={JSON.stringify(row.copies)}
+        data-filter={row.filter.toLowerCase()}
+        class:list={[
+          "group/copy grid w-full scroll-mt-32 items-center gap-x-4 gap-y-1 rounded-grape px-3 py-2 text-left text-code text-fg transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection md:min-h-10",
+          template,
+        ]}
+      >
+        <span class="flex min-w-0 items-center gap-2">
+          <span class="truncate">{row.name}</span>
+          <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+        </span>
+        {row.cells.map((cell) => (
+          <span class="flex min-w-0 items-center gap-2.5">
+            {cell.swatch && (
+              <span data-theme={cell.theme} class="block size-5 shrink-0 rounded-seed bg-canvas p-0.5 inset-ring inset-ring-hairline" aria-hidden="true">
+                <span class="block size-full rounded-seed" style={`background: ${cell.swatch}`} />
+              </span>
+            )}
+            <span class:list={["min-w-0 text-fg-secondary", cell.prose ? "text-body-sm" : "truncate"]}>{cell.text}</span>
+          </span>
+        ))}
+      </button>
+    ))
+  }
+</div>

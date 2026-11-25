@@ -1,0 +1,12 @@
+---
+/** Long text from Markdown, in the site's long-text style. */
+import { renderMarkdown } from "@/site/markdown";
+
+interface Props {
+  markdown: string;
+}
+
+const html = await renderMarkdown(Astro.props.markdown);
+---
+
+<div class="prose" set:html={html} />
