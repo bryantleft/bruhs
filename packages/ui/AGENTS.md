@@ -6,6 +6,8 @@ Bruhs works anywhere Tailwind CSS v4 runs. A compiled CSS bundle also works in p
 
 Use the tokens and classes in this guide. Keep custom values within the documented scales.
 
+This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each page there is plain text at its address plus `.md`, for when you need one topic.
+
 ---
 
 ## 1. Adoption
@@ -33,6 +35,8 @@ Add `bruhs-theme-lint` to your `check` script. It checks the rules in section 14
 ```
 
 Use `--skip type,weight` when a project deliberately uses different type rules. Mark a local exception with a `bruhs-theme-ignore` comment on that line or the line above. Explain why it is needed.
+
+In an app that supports light, add `--light`. It adds the `neutral` rule, which sends raw `longan`, `rambutan` and `white` to a role, since a raw neutral is one tone in every appearance and so is wrong in one of them. Use `--ignore` with part of a path to leave out files that are dark on purpose.
 
 ### Option B: Compiled CSS
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0 (2026-11-25)
+
+Tools and the guide. Nothing in the stylesheet changed, so an app looks the same on 0.6.0 as on 0.5.0.
+
+### Added
+
+- **`bruhs-theme-lint --light`.** For an app that supports light. It adds the `neutral` rule, which flags raw `longan`, `rambutan` and `white` in a class, in `var(--color-…)` and in CSS, and names a role to use. A raw neutral is one tone in every appearance, so it is wrong in one of them. Pair it with `--ignore` to leave out files that are dark on purpose.
+- **Type, fonts and layers in `@bruhs/theme/tokens.json`.** `type` holds the 21 text roles, each with its size, line height, weight, tracking and family. `font` holds the five families and `layer` the seven steps of the z-index scale. Each public role now says which property it is for: `bg`, `text` or `border`.
+- **`@bruhs/theme/CHANGELOG.md`.** This file is an export, so a site or a tool can read it from the package.
+
+### Changed
+
+- **The guide's snippets use roles.** Eight lines that set a raw neutral now set its role, as in `text-fg-secondary` where they had `text-rambutan-400`. Seven recipes in section 10 are tuned for dark alone and say so, until each becomes a class.
+- **One spelling.** The guide, the README and this file write "color" and "gray" throughout.
+- **The guide has a site.** [design.bruhs.dev](https://design.bruhs.dev) shows every token, class and rule in dark, light and increased contrast. Each page is also plain text at its address plus `.md`, for an agent that needs one topic.
+
 ## 0.5.0 (2026-11-24)
 
 Roles, light mode, increased contrast and forced colors. Dark apps keep their look apart from the changes listed under Changed, and they now follow the system's Increase Contrast setting.

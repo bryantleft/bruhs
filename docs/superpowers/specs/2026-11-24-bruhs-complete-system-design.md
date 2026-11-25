@@ -142,6 +142,17 @@ Its design settles: the merged page (with a mockup), how search is indexed, the 
 
 Designed in [The site's new shell](2026-11-25-site-shell-design.md), approved on 2026-11-25.
 
+Built on 2026-11-25, with the package at 0.6.0. Its pass covered seven widths in dark and light, touch at four device sizes, the keyboard, script off, a second page, a slow connection, forced colours and large text, and left twenty fixes, all built the same day.
+
+Left over:
+
+- The phone's bar is Claude's pick of three and waits for Bryant's word. It changed in the pass: under 390px its two pickers drop their pictures and keep their words.
+- 0.5.0 and 0.6.0 are not on npm yet, and `apps/ai` refreshes its vendored theme from the published package.
+- At 200% text on a phone, 4 of 27 pages scroll sideways at 390px and 15 at 320px. Every page fits at 150%.
+- Text may wrap again once when Monaspace arrives, until project 3 gives the fallback matching metrics.
+- A specimen of a component is shown at the size it ships, which for a button is under 44px on touch, until project 4 sizes the components for a finger.
+- The guide's own recipes size a checkbox and a toggle by the window's width, not by the pointer. The site stopped doing that in the pass; project 4 moves the recipes when they become classes.
+
 ### 3. Fonts and icons
 
 - **Fonts.** Upgrade Monaspace to the current release, checking metrics in every app. Give the fallback font matching metrics, so text stops rewrapping when Monaspace arrives. Pith picks the new files up on its next build and finds them by family name, so its font smoke test is part of this. Declare the slant axis so italics are real. Add utilities for the stylistic sets. Add a long-text style that replaces the site's and `apps/ai`'s own.
