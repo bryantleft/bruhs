@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cutGuide, expand, markdownOf, outlineOf, slug } from "../src/site/guide.ts";
+import { cutChangelog, cutGuide, expand, markdownOf, outlineOf, slug } from "../src/site/guide.ts";
 import { pageAt, pages } from "../src/site/pages.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -100,4 +100,13 @@ test("a page's plain text carries its blocks word for word", () => {
 
 test("a page with no block takes the text it is given", () => {
   assert.equal(markdownOf(pageAt("/bruhs"), guide, "The logo's code."), "# Logo\n\nThree expressions and eight palettes.\n\nThe logo's code.\n");
+});
+
+test("cuts the changelog at each version", () => {
+  const releases = cutChangelog("# Changelog\n\n## 0.6.0 (2026-11-25)\n\nNew.\n\n### Added\n\n- A thing.\n\n## 0.5.0 (2026-11-24)\n\nOlder.\n");
+  assert.deepEqual(releases, [
+    { version: "0.6.0", date: "2026-11-25", markdown: "New.\n\n### Added\n\n- A thing." },
+    { version: "0.5.0", date: "2026-11-24", markdown: "Older." },
+  ]);
+  assert.deepEqual(cutChangelog("# Changelog\n\nNothing yet.\n"), []);
 });

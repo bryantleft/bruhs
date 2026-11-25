@@ -1,0 +1,29 @@
+---
+/** The pages made of the guide's own words: one for each page of kind `guide` in the page list. */
+import GuideBlocks from "@/components/GuideBlocks.astro";
+import Page from "@/components/Page.astro";
+import Prose from "@/components/Prose.astro";
+import Shell from "@/layouts/Shell.astro";
+import { expand } from "@/site/guide";
+import { guide } from "@/site/load";
+import { pageAt, pages } from "@/site/pages";
+
+export function getStaticPaths() {
+  return pages.filter((page) => page.kind === "guide").map((page) => ({ params: { guide: page.path.slice(1) } }));
+}
+
+const page = pageAt(Astro.url.pathname);
+const blocks = expand(page.guide, guide.blocks);
+const sections = blocks.filter((block) => block.depth === 2);
+// A page on one section prints that section's own text first, with no heading: it would repeat the page's title.
+const alone = sections.length === 1 && blocks.every((block) => block === sections[0] || block.address.startsWith(`${sections[0].address}/`));
+const rest = alone ? blocks.filter((block) => block !== sections[0]) : blocks;
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead">{page.line}.</Fragment>
+    {alone && sections[0].markdown && <div class="mt-10"><Prose markdown={sections[0].markdown} /></div>}
+    <GuideBlocks addresses={rest.map((block) => block.address)} />
+  </Page>
+</Shell>

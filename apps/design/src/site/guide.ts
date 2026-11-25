@@ -67,9 +67,27 @@ export function expand(addresses: readonly string[], blocks: readonly GuideBlock
 const last = (address: string): string => address.slice(address.lastIndexOf("/") + 1);
 const entry = (block: GuideBlock): { id: string; title: string } => ({ id: last(block.address), title: block.title });
 
-/** The changelog's versions, newest first, as sections: `## 0.5.0 (2026-11-24)` is the section `0.5.0`. */
+export interface Release {
+  readonly version: string;
+  /** What follows the version in its heading, such as a date, without its brackets. */
+  readonly date: string;
+  readonly markdown: string;
+}
+
+/** The changelog cut at each `## x.y.z` heading, newest first as it is written. */
+export function cutChangelog(changelog: string): Release[] {
+  const releases: { version: string; date: string; lines: string[] }[] = [];
+  for (const line of changelog.split("\n")) {
+    const heading = line.match(/^## (\d+\.\d+\.\d+)\b\s*(.*)$/);
+    if (heading) releases.push({ version: heading[1], date: heading[2].replace(/^\(|\)$/g, ""), lines: [] });
+    else if (releases.length) releases[releases.length - 1].lines.push(line);
+  }
+  return releases.map(({ lines, ...release }) => ({ ...release, markdown: lines.join("\n").trim() }));
+}
+
+/** The changelog's versions as sections: `## 0.5.0 (2026-11-24)` is the section `0.5.0`. */
 export function versionsOf(changelog: string): SectionEntry[] {
-  return [...changelog.matchAll(/^## (\d+\.\d+\.\d+)\b/gm)].map(([, version]) => ({ id: version, title: version }));
+  return cutChangelog(changelog).map(({ version }) => ({ id: version, title: version }));
 }
 
 /**

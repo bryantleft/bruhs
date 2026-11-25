@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { cutGuide, outlineOf } from "../src/site/guide.ts";
+import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
 const OUT = new URL("../dist/", import.meta.url);
@@ -12,8 +12,8 @@ const guide = cutGuide(read("../../../packages/ui/AGENTS.md"));
 const changelog = read("../../../packages/ui/CHANGELOG.md");
 const outline = (page) => outlineOf(page, guide.blocks, changelog);
 
-/** Pages already in the new shell. It grows with each task that moves pages, until it is every page. */
-const MOVED = ["/", "/buttons", "/forms", "/badges", "/overlays", "/feedback", "/code", "/colors", "/roles", "/appearance", "/typography", "/icons", "/radius", "/spacing", "/elevation", "/surfaces", "/motion", "/bruhs", "/dither"];
+/** Every page: all of them are in the shell now. */
+const MOVED = pages.map((page) => page.path);
 
 const fileOf = (path) => new URL(path === "/" ? "index.html" : `${path.slice(1)}/index.html`, OUT);
 const built = existsSync(fileOf("/"));
@@ -117,6 +117,74 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(markup, /<input\b[^>]*\sdata-type-tester(?=[\s=>])/);
     assert.equal([...markup.matchAll(/\sdata-specimen(?=[\s=>])/g)].length, 5 + 21);
     for (const id of ["font-krypton", "text-display-lg", "text-eyebrow"]) assert.match(markup, new RegExp(`\\sid="${id}"`), id);
+  });
+
+  const mdOf = (page) => new URL(page.path === "/" ? "index.md" : `${page.path.slice(1)}.md`, OUT);
+  const firstSentence = (markdown) => {
+    // The first line of prose, without Markdown's marks, up to its first full stop.
+    const line = markdown.split("\n").find((candidate) => /^[A-Z`]/.test(candidate) && !candidate.startsWith("```")) ?? "";
+    return line.replace(/`/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").split(/(?<=\.)\s/)[0].trim();
+  };
+
+  test("every page has plain text at its address plus .md, and says so in its head", () => {
+    for (const page of pages) {
+      assert.ok(existsSync(mdOf(page)), `${page.path} has no .md`);
+      const markdown = readFileSync(mdOf(page), "utf8");
+      assert.ok(markdown.startsWith(`# ${page.name}\n\n${page.line}.\n`), page.path);
+      const href = page.path === "/" ? "/index.md" : `${page.path}.md`;
+      assert.match(html(page.path), new RegExp(`<link\\b[^>]*rel="alternate"[^>]*type="text/markdown"[^>]*href="${href.replace(/[.]/g, "\\.")}"`), page.path);
+    }
+  });
+
+  test("a page's plain text carries the guide word for word", () => {
+    const motion = readFileSync(mdOf(pageAt("/motion")), "utf8");
+    assert.ok(motion.includes("| `duration-fast` | 150ms | Hover, button press, small state changes (default) |"));
+    assert.ok(readFileSync(mdOf(pageAt("/changelog")), "utf8").includes(changelog.trim().split("\n").slice(2).join("\n").trim().slice(0, 200)));
+    assert.ok(readFileSync(mdOf(pageAt("/")), "utf8").includes("/colors.md"), "the overview lists every page's plain text");
+    assert.match(readFileSync(mdOf(pageAt("/bruhs")), "utf8"), /```tsx\n[\s\S]*BruhsSVG/);
+  });
+
+  test("every block a page renders from the guide can be read on it", () => {
+    let seen = 0;
+    for (const page of pages) {
+      const rendered = expand(page.kind === "guide" ? page.guide : (page.renders ?? []), guide.blocks);
+      const words = text(region(html(page.path), "data-page-main"));
+      for (const block of rendered) {
+        const sentence = firstSentence(block.markdown);
+        if (!sentence) continue;
+        assert.ok(words.includes(sentence), `${page.path} does not show "${sentence.slice(0, 70)}" from ${block.address}`);
+        seen += 1;
+      }
+    }
+    assert.ok(seen >= 20, `only ${seen} rendered blocks checked`);
+  });
+
+  test("/agents no longer holds the whole guide, and points at every page's plain text", () => {
+    const markup = html("/agents");
+    assert.ok(Buffer.byteLength(markup) < 60_000, `${Buffer.byteLength(markup)} bytes`);
+    assert.doesNotMatch(markup, /Use Bruhs to build interfaces with warm dark surfaces/);
+    const main = region(markup, "data-page-main");
+    for (const page of pages.filter((entry) => entry.guide.length)) assert.ok(main.includes(`href="${page.path}.md"`), page.path);
+    assert.match(main, /href="\/llms\.txt"/);
+    assert.match(main, /\sdata-copy-url="\/llms\.txt"/);
+  });
+
+  test("/changelog has a section for every version", () => {
+    const versions = [...changelog.matchAll(/^## (\d+\.\d+\.\d+)/gm)].map((match) => match[1]);
+    assert.ok(versions.includes("0.5.0"));
+    assert.deepEqual(headings(region(html("/changelog"), "data-page-main")).map((heading) => heading.id), versions);
+  });
+
+  test("the contents column offers a page's plain text", () => {
+    const markup = html("/colors");
+    assert.match(markup, /\sdata-copy-url="\/colors\.md"/);
+    assert.match(markup, /<a\b[^>]*href="\/colors\.md"/);
+  });
+
+  test("nothing of the old layout is left", () => {
+    for (const gone of ["layouts/BaseLayout.astro", "components/Sidebar.astro", "components/CopiedOverlay.astro", "components/ColorCard.astro", "components/NeutralColorRow.astro", "components/FontSample.astro", "components/TypographyScale.astro", "components/CopyLLMsButton.tsx", "data/colors.ts", "data/typography.ts", "data/fonts.ts", "data/index.ts", "utils/theme-tokens.ts"]) {
+      assert.equal(existsSync(new URL(`../src/${gone}`, import.meta.url)), false, gone);
+    }
   });
 
   test("a demo's code is its markup", () => {

@@ -55,7 +55,6 @@ export function copyOf(element: HTMLElement): string | null {
   if (element.dataset.copyText !== undefined) return element.dataset.copyText;
   const held = element.dataset.copy;
   if (held === undefined) return null;
-  // Pages not yet moved hold plain text here.
   if (!held.startsWith("{")) return held;
   try {
     return pick(JSON.parse(held) as Copies, currentFormat()).text;
@@ -64,8 +63,33 @@ export function copyOf(element: HTMLElement): string | null {
   }
 }
 
+/** Text at an address, fetched once: a page's plain text is too long to carry in the page. */
+const fetched = new Map<string, Promise<string>>();
+function textAt(url: string): Promise<string> {
+  if (!fetched.has(url)) {
+    fetched.set(
+      url,
+      fetch(url).then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.text();
+      }),
+    );
+    // A failed fetch is forgotten, so the next press tries again.
+    fetched.get(url)?.catch(() => fetched.delete(url));
+  }
+  return fetched.get(url) as Promise<string>;
+}
+
 async function copy(target: HTMLElement): Promise<void> {
-  const text = copyOf(target);
+  let text = copyOf(target);
+  if (text === null && target.dataset.copyUrl) {
+    try {
+      text = await textAt(target.dataset.copyUrl);
+    } catch {
+      announce(copyMessage("failed", ""));
+      return;
+    }
+  }
   if (text === null) return;
   let ok = true;
   try {
@@ -87,8 +111,21 @@ document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
   const format = target?.closest<HTMLElement>("[data-set-format]");
   if (format) return setFormat(readFormat(format.dataset.setFormat));
-  const copyable = target?.closest<HTMLElement>("[data-copy], [data-copy-text]");
+  const copyable = target?.closest<HTMLElement>("[data-copy], [data-copy-text], [data-copy-url]");
   if (copyable) void copy(copyable);
 });
+
+// Reaching for a button that copies from an address fetches it early, so the copy itself happens inside the press,
+// where every browser allows it.
+for (const reach of ["pointerenter", "focusin", "touchstart"] as const) {
+  document.addEventListener(
+    reach,
+    (event) => {
+      const url = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-copy-url]")?.dataset.copyUrl : undefined;
+      if (url) void textAt(url).catch(() => undefined);
+    },
+    { capture: true, passive: true },
+  );
+}
 
 document.addEventListener("astro:page-load", syncFormat);
