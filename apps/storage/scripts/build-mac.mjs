@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { archiveName, currentRelease, FEED_URL, PUBLIC_KEY } from "./pith-release.mjs";
 import { writeNotices } from "./third-party-notices.mjs";
-import { buildArchitecture, macTargets, verifyArchitectures, verifyDeploymentTarget } from "./mac-targets.mjs";
+import { buildArchitecture, inPithFonts, macTargets, verifyArchitectures, verifyDeploymentTarget } from "./mac-targets.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 function run(command, args, capture = false, environment = {}) {
@@ -73,7 +73,8 @@ try {
   else run("xcrun", ["lipo", "-create", ...scanners, "-output", path.join(macos, "storage-scanner")]);
   cpSync(path.join(build, "web"), path.join(resources, "web"), { recursive: true });
   cpSync(path.join(root, "native-web/index.html"), path.join(resources, "web/index.html"));
-  cpSync(path.join(root, "public/fonts"), path.join(resources, "web/fonts"), { recursive: true });
+  cpSync(path.join(root, "public/fonts"), path.join(resources, "web/fonts"), { recursive: true, filter: inPithFonts });
+  if (existsSync(path.join(resources, "web/fonts/extended"))) throw new Error("Pith's bundle holds fonts/extended, which this build leaves out. See inPithFonts in scripts/mac-targets.mjs.");
   // The app icon is an Icon Composer package, which only Xcode 26's actool understands.
   const actool = run("xcrun", ["actool", "--version"], true);
   const major = Number(actool.match(/<key>short-bundle-version<\/key>\s*<string>(\d+)/)?.[1]);

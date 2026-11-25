@@ -1,11 +1,51 @@
 import assert from "node:assert/strict";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, test } from "node:test";
 import {
   buildArchitecture,
+  inPithFonts,
   macTargets,
   verifyArchitectures,
   verifyDeploymentTarget,
 } from "../scripts/mac-targets.mjs";
+
+describe("the fonts Pith carries", () => {
+  test("are the ones in the top of the folder, which it registers by name", () => {
+    assert.equal(inPithFonts("/app/public/fonts"), true);
+    assert.equal(
+      inPithFonts("/app/public/fonts/MonaspaceNeonVariable.woff2"),
+      true,
+    );
+    assert.equal(inPithFonts("/app/public/fonts/extended"), false);
+  });
+  test("leave the extended folder out of a copy, whatever it holds", () => {
+    const from = mkdtempSync(path.join(tmpdir(), "pith-fonts-"));
+    const to = `${from}-copy`;
+    try {
+      mkdirSync(path.join(from, "extended"));
+      writeFileSync(path.join(from, "MonaspaceNeonVariable.woff2"), "a");
+      writeFileSync(
+        path.join(from, "extended/MonaspaceNeonVariable.woff2"),
+        "b",
+      );
+      cpSync(from, to, { recursive: true, filter: inPithFonts });
+      assert.ok(existsSync(path.join(to, "MonaspaceNeonVariable.woff2")));
+      assert.ok(!existsSync(path.join(to, "extended")));
+    } finally {
+      rmSync(from, { recursive: true, force: true });
+      rmSync(to, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("Mac build targets", () => {
   test("native builds follow the building process and universal builds compile both binaries", () => {

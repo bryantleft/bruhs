@@ -1,3 +1,14 @@
+import path from "node:path";
+
+/**
+ * Whether a file or folder of the web app's fonts goes into Pith. Pith carries the fonts in the top of the folder, which
+ * it registers by name. The `extended` folder holds the files a page fetches for characters those lack; it stays out
+ * until a Pith release decides otherwise, so nothing about Pith's type changes without one.
+ */
+export function inPithFonts(source) {
+  return path.basename(source) !== "extended";
+}
+
 /** Build targets shared by packaging and its architecture checks. */
 export function macTargets(requested = "native", host = process.arch) {
   const native = host === "arm64" ? "arm64" : host === "x64" || host === "x86_64" ? "x86_64" : null;
