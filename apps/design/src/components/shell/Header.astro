@@ -1,0 +1,43 @@
+---
+/** The bar across the top: the Bruh and the version, search, and the header's two pages. */
+import BruhLogo from "@/components/BruhLogo.astro";
+import Icon from "@/components/Icon.astro";
+import { tokenFile } from "@/site/load";
+import { pages } from "@/site/pages";
+
+const version = tokenFile.version.split(".").slice(0, 2).join(".");
+const links = pages.filter((page) => page.group === "Header");
+---
+
+<header data-header class="sticky top-0 z-sticky border-b border-hairline bg-canvas">
+  <div class="mx-auto flex h-13 max-w-384 items-center">
+    <div class="flex shrink-0 items-center gap-2.5 px-5 lg:w-58">
+      <a href="/" class="flex items-center gap-2.5 rounded-grape">
+        <BruhLogo class="size-6 shrink-0" />
+        <span class="font-krypton text-h4 font-semibold tracking-tight text-fg">Bruhs</span>
+      </a>
+      <a
+        href="/changelog"
+        aria-label={`Version ${version}, see what changed`}
+        class="rounded-seed px-1.5 py-0.5 text-label-sm tabular-nums text-fg-secondary inset-ring inset-ring-hairline transition-colors hover:text-fg"
+      >
+        {version}
+      </a>
+    </div>
+    <div class="flex min-w-0 flex-1 items-center justify-end px-2 lg:justify-start lg:px-10">
+      <button
+        type="button"
+        data-open-search
+        class="flex h-8 items-center gap-2 rounded-grape bg-fill pr-1.5 pl-2.5 text-body-sm text-fg-tertiary inset-ring inset-ring-hairline transition-colors hover:text-fg-secondary lg:w-96"
+      >
+        <Icon name="search" />
+        <span class="max-lg:sr-only">Search pages, tokens and classes</span>
+        <span class="ml-auto hidden gap-1 lg:flex" aria-hidden="true"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">K</kbd></span>
+      </button>
+    </div>
+    <div class="hidden shrink-0 items-center gap-1 pr-4 lg:flex">
+      {links.map((page) => <a href={page.path} class="btn btn-ghost btn-sm" aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
+      <slot />
+    </div>
+  </div>
+</header>

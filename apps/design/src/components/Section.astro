@@ -1,0 +1,35 @@
+---
+/**
+ * One section of a page, named by its id. The heading's words come from the page list, so the contents, search and
+ * the page agree. An id the list lacks stops the build.
+ */
+import Icon from "@/components/Icon.astro";
+import { outline } from "@/site/load";
+import { pageAt } from "@/site/pages";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const page = pageAt(Astro.url.pathname);
+const sections = outline(page);
+const top = sections.find((section) => section.id === id);
+const entry = top ?? sections.flatMap((section) => section.children ?? []).find((child) => child.id === id);
+if (!entry) throw new Error(`${page.path} renders a section "${id}" that the page list lacks. Add it to src/site/pages.ts.`);
+const Heading = top ? "h2" : "h3";
+---
+
+<section aria-labelledby={id} class={top ? "mt-12 first:mt-10 md:mt-16" : "mt-8"}>
+  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-20 items-center gap-2 text-fg", top ? "mb-5 text-h2" : "mb-3 text-h3"]}>
+    {entry.title}
+    <a
+      href={`#${id}`}
+      aria-label={`Link to ${entry.title}`}
+      class="rounded-seed text-fg-tertiary opacity-0 transition-opacity group-hover/heading:opacity-100 hover:text-fg focus-visible:opacity-100 pointer-coarse:opacity-100"
+    >
+      <Icon name="link" />
+    </a>
+  </Heading>
+  <slot />
+</section>

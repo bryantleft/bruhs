@@ -1,0 +1,65 @@
+---
+/**
+ * The document every page sits in: the header, the page list at the left, the page, and its contents at the right.
+ * Which page this is comes from the address, and everything about it from the page list.
+ */
+import { ClientRouter } from "astro:transitions";
+import "@/styles/global.css";
+import Contents from "@/components/shell/Contents.astro";
+import Header from "@/components/shell/Header.astro";
+import Sidebar from "@/components/shell/Sidebar.astro";
+import { outline } from "@/site/load";
+import { pageAt } from "@/site/pages";
+
+const page = pageAt(Astro.url.pathname);
+const sections = outline(page);
+const title = page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`;
+/** A column that stays put under the header while the page scrolls, and scrolls by itself when it is taller. */
+const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-auto";
+---
+
+<!doctype html>
+<html lang="en" class="scheme-only-dark antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body data-shell class="bg-canvas font-neon text-fg">
+    <a
+      href="#content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:rounded-grape focus:bg-surface-floating focus:px-3 focus:py-2 focus:text-label focus:text-fg"
+    >
+      Skip to content
+    </a>
+    <Header />
+    {/* Until the phone's dock arrives, a plain list stands in for the sidebar below lg. */}
+    <details class="border-b border-hairline lg:hidden">
+      <summary class="cursor-pointer px-5 py-3 text-label text-fg">Pages</summary>
+      <div class="px-2 pb-4"><Sidebar current={page.path} prefix="pages" /></div>
+    </details>
+    <div class="mx-auto max-w-384 lg:flex">
+      <aside class="hidden w-58 shrink-0 border-r border-hairline lg:block">
+        <div class:list={[column, "px-3 py-5"]} transition:persist="sidebar">
+          <Sidebar current={page.path} />
+        </div>
+      </aside>
+      <main id="content" data-page-main class="min-w-0 flex-1">
+        <slot />
+      </main>
+      <aside class="hidden w-56 shrink-0 border-l border-hairline xl:block">
+        <div class:list={[column, "px-5 pt-9 pb-6"]}>
+          <Contents sections={sections} />
+        </div>
+      </aside>
+    </div>
+    <div id="copy-status" class="sr-only" aria-live="polite"></div>
+    <script>
+      import "@/scripts/copy";
+      import "@/scripts/contents";
+    </script>
+  </body>
+</html>

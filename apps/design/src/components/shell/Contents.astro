@@ -1,0 +1,34 @@
+---
+/** The page's sections, in the column at its right. `contents.ts` marks the one in view. */
+import type { SectionEntry } from "@/site/pages";
+
+interface Props {
+  sections: readonly SectionEntry[];
+}
+
+const { sections } = Astro.props;
+const link =
+  "-ml-px block border-l border-transparent py-1 text-fg-secondary transition-colors hover:text-fg aria-[current]:border-accent aria-[current]:text-fg";
+---
+
+{
+  sections.length >= 2 && (
+    <nav aria-label="On this page" data-contents>
+      <p class="text-label-sm text-fg-tertiary">On this page</p>
+      <ul role="list" class="mt-2 border-l border-hairline text-body-sm">
+        {sections.map((section) => (
+          <>
+            <li>
+              <a href={`#${section.id}`} class:list={[link, "pl-3"]}>{section.title}</a>
+            </li>
+            {(section.children ?? []).map((child) => (
+              <li>
+                <a href={`#${child.id}`} class:list={[link, "pl-6"]}>{child.title}</a>
+              </li>
+            ))}
+          </>
+        ))}
+      </ul>
+    </nav>
+  )
+}
