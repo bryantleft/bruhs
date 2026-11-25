@@ -1,0 +1,98 @@
+---
+/**
+ * Every component class once, written with role utilities only, so it renders in whatever
+ * appearance its nearest `data-theme` ancestor sets. The Appearance page shows it four times.
+ */
+interface Props {
+  /** Names the appearance this copy sits in. */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="flex flex-col gap-5 bg-canvas p-5 text-fg">
+  <p class="text-label-sm text-fg-tertiary">{label}</p>
+
+  <header class="flex flex-col gap-1">
+    <p class="text-h4 font-semibold">Disk is almost full</p>
+    <p class="text-body-sm text-fg-secondary">12 GB free of 995 GB. Clear space to keep saving.</p>
+    <p class="text-label-sm text-fg-tertiary">Checked a minute ago</p>
+  </header>
+
+  <div class="surface-panel flex flex-col gap-3 p-3">
+    <p class="text-label text-fg-secondary">Panel</p>
+    <div class="surface-card flex flex-col gap-1.5 p-3">
+      <p class="text-label">Card</p>
+      <p class="text-body-sm text-fg-secondary">Secondary text on a card.</p>
+      <p class="text-label-sm text-fg-tertiary">Tertiary text on a card.</p>
+      <div class="flex flex-wrap gap-2 pt-1.5">
+        <button type="button" class="btn btn-primary btn-sm">Clear space</button>
+        <button type="button" class="btn btn-soft btn-sm">Review</button>
+        <button type="button" class="btn btn-outline btn-sm">Details</button>
+        <button type="button" class="btn btn-ghost btn-sm">Skip</button>
+      </div>
+    </div>
+    <div class="surface-well p-3 text-body-sm text-fg-secondary">A well, set into the panel.</div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="btn btn-danger btn-sm">Delete</button>
+    <button type="button" class="btn btn-soft-danger btn-sm">Remove</button>
+    <button type="button" class="btn btn-outline btn-sm" disabled>Disabled</button>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <input class="input" name="search" placeholder="Search files" aria-label={`Search files, ${label}`} />
+    <input class="input" name="email" value="not-an-email" aria-invalid="true" aria-label={`Email, ${label}`} />
+    <p class="text-body-sm text-status-critical">Enter an email address.</p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="segmented" role="group" aria-label={`View, ${label}`}>
+      <button type="button" class="segmented-item" aria-pressed="true">Map</button>
+      <button type="button" class="segmented-item" aria-pressed="false">List</button>
+    </div>
+    <span class="flex items-center gap-1"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
+    <code class="code-inline text-body-sm">pnpm check</code>
+  </div>
+
+  <div class="popover static w-full" role="menu" aria-label={`File, ${label}`}>
+    <button type="button" class="menu-item" role="menuitem">
+      Rename<span class="ml-auto text-label-sm text-fg-tertiary">F2</span>
+    </button>
+    <button type="button" class="menu-item" role="menuitem" data-highlighted>
+      Duplicate<span class="ml-auto text-label-sm text-fg-secondary">⌘D</span>
+    </button>
+    <button type="button" class="menu-item" role="menuitem">
+      Share<span class="ml-auto text-label-sm text-fg-tertiary">⌘S</span>
+    </button>
+    <div class="my-1 border-t border-hairline" role="separator"></div>
+    <button type="button" class="menu-item text-status-critical" role="menuitem">Move to Trash</button>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <span class="tooltip">Copy link</span>
+    <span class="tooltip flex gap-2">
+      <span>Photos</span><span class="text-fg-secondary">3.2 GB</span><span class="text-fg-tertiary">412 items</span>
+    </span>
+  </div>
+
+  <!-- Open and in the flow, so it shows without a click. `transition-none` stops its entrance on load. -->
+  <dialog open class="dialog static m-0 flex w-full flex-col gap-3 transition-none" aria-label={`Move to Trash, ${label}`}>
+    <p class="text-h4">Move to Trash?</p>
+    <p class="text-body-sm text-fg-secondary">You can restore the file until you empty the Trash.</p>
+    <div class="flex justify-end gap-2 pt-1">
+      <button type="button" class="btn btn-ghost btn-sm">Cancel</button>
+      <button type="button" class="btn btn-danger btn-sm">Move to Trash</button>
+    </div>
+  </dialog>
+
+  <pre class="code-block text-code-sm"><code>@import "@bruhs/theme/styles/index.css";</code></pre>
+
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-body-sm text-fg-secondary">
+    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-normal"></span>Normal</span>
+    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-warning"></span>Warning</span>
+    <span class="flex items-center gap-2"><span class="size-2 rounded-orb bg-status-critical"></span>Critical</span>
+  </div>
+</div>

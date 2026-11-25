@@ -1,0 +1,128 @@
+---
+import tokens from "@bruhs/theme/tokens.json";
+import KitchenSink from "@/components/KitchenSink.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+type Value = string | { token: string; alpha: number } | { mix: string[]; weight: number };
+
+const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
+
+/** A role's value in words: a token, a token at an alpha, or two tokens mixed. */
+function words(value: Value): string {
+  if (typeof value === "string") return value;
+  if ("mix" in value) return `${percent(1 - value.weight)} ${value.mix[0]}, ${percent(value.weight)} ${value.mix[1]}`;
+  return `${value.token} at ${percent(value.alpha)}`;
+}
+
+const islands = [
+  { label: "Dark", theme: "dark" },
+  { label: "Light", theme: "light" },
+  { label: "Dark, increased contrast", theme: "dark", contrast: "more" },
+  { label: "Light, increased contrast", theme: "light", contrast: "more" },
+];
+
+const choices = [
+  { attribute: 'data-theme="dark", or nothing', result: "Dark. This is the default." },
+  { attribute: 'data-theme="light"', result: "Light." },
+  { attribute: 'data-theme="system"', result: "Follows the system." },
+  {
+    attribute: 'data-contrast="more"',
+    result: "Increased contrast, for previews and manual switches. It also turns on by itself when the system asks for it.",
+  },
+];
+
+const roles = Object.entries(tokens.roles)
+  .filter(([, role]) => !role.internal)
+  .map(([name, role]) => ({
+    name,
+    utility: role.utility,
+    variable: role.variable,
+    dark: words(role.dark as Value),
+    light: words(role.light as Value),
+  }));
+---
+
+<BaseLayout title="Appearance">
+  <div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
+    <section>
+      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Appearance</h1>
+      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
+        One set of classes renders in dark, light and increased contrast.
+        Dark is the default. An app opts in to light with one attribute.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-h1 font-semibold tracking-tight mb-2">Every component</h2>
+      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+        The same markup four times. Each block is an island: an element with
+        <code class="code-inline">data-theme</code>, which sets the appearance for everything inside it.
+      </p>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {islands.map((island) => (
+          <div
+            data-theme={island.theme}
+            data-contrast={island.contrast}
+            class="min-w-0 overflow-hidden rounded-lychee border border-rambutan-100/10"
+          >
+            <KitchenSink label={island.label} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-h1 font-semibold tracking-tight mb-2">Choosing an appearance</h2>
+      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+        Set the attribute on <code class="code-inline">&lt;html&gt;</code> for the whole page, or on any element for an island.
+        Put <code class="code-inline">data-contrast</code> on <code class="code-inline">&lt;html&gt;</code> or beside
+        <code class="code-inline">data-theme</code>.
+      </p>
+      <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
+        {choices.map((choice) => (
+          <li class="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[18rem_minmax(0,1fr)] md:items-baseline">
+            <code class="text-code text-rambutan-100">{choice.attribute}</code>
+            <span class="text-body-sm text-rambutan-400 text-pretty">{choice.result}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-h1 font-semibold tracking-tight mb-2">Roles</h2>
+      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+        A role says what a colour is for, and holds a value for each appearance.
+        Add its name to any colour utility, as in <code class="code-inline">bg-canvas</code> or
+        <code class="code-inline">text-fg-secondary</code>. Use roles instead of raw fruit colours in any app that supports light.
+      </p>
+      <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
+        {roles.map((role) => (
+          <li class="grid gap-x-6 gap-y-2 px-5 py-3 md:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)] md:items-center">
+            <span class="flex min-w-0 flex-col gap-0.5">
+              <code class="text-code text-rambutan-100">{role.utility}</code>
+              <span class="text-body-sm text-rambutan-500">{role.name}</span>
+            </span>
+            {[
+              { theme: "dark", name: "Dark", value: role.dark },
+              { theme: "light", name: "Light", value: role.light },
+            ].map((side) => (
+              <span class="flex min-w-0 items-center gap-2.5">
+                <span
+                  data-theme={side.theme}
+                  class="block size-6 shrink-0 overflow-hidden rounded-seed border border-rambutan-100/15 bg-canvas"
+                  aria-hidden="true"
+                >
+                  <span class="block size-full" style={`background: var(${role.variable})`}></span>
+                </span>
+                <span class="flex min-w-0 flex-col">
+                  <span class="text-label-sm text-rambutan-500">{side.name}</span>
+                  <span class="text-body-sm text-rambutan-300">{side.value}</span>
+                </span>
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
