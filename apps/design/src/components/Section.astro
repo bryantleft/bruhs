@@ -21,7 +21,7 @@ const Heading = top ? "h2" : "h3";
 ---
 
 <section aria-labelledby={id} class={top ? "mt-12 first:mt-10 md:mt-16" : "mt-8"}>
-  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-20 items-center gap-2 text-fg", top ? "mb-5 text-h2" : "mb-3 text-h3"]}>
+  <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-20 flex-wrap items-center gap-x-2 wrap-anywhere text-fg", top ? "mb-5 text-h2" : "mb-3 text-h3"]}>
     {entry.title}
     <a
       href={`#${id}`}

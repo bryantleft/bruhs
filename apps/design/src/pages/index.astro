@@ -48,7 +48,7 @@ const previews: Record<string, string> = {
                 .map((page) => (
                   <li>
                     <a href={page.path} class="surface-panel surface-interactive flex h-full items-start justify-between gap-3 p-5">
-                      <span>
+                      <span class="min-w-0 wrap-anywhere">
                         <span class="block text-h4 text-fg">{page.name}</span>
                         <span class="mt-1 block text-body-sm text-fg-secondary">{page.line}</span>
                       </span>
@@ -62,7 +62,8 @@ const previews: Record<string, string> = {
               {inGroup(group).map((page) => (
                 <li>
                   <a href={page.path} class="group surface-panel surface-interactive block h-full p-5">
-                    <span class="mb-4 flex h-8 items-center" aria-hidden="true">
+                    {/* A drawing is cut at its tile's edge when the text is large enough to outgrow the tile. */}
+                    <span class="mb-4 flex h-8 items-center overflow-x-clip" aria-hidden="true">
                       {page.path === "/bruhs" ? <BruhLogo class="size-8" /> : page.path === "/icons" ? <span class="flex items-center gap-3 text-accent"><Icon name="search" /><Icon name="copy" size={20} /><Icon name="link" size={20} /></span> : <Fragment set:html={previews[page.path]} />}
                     </span>
                     <span class="block text-h3 text-fg">{page.name}</span>

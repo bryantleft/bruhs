@@ -464,6 +464,27 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(!value.includes("truncate"), "the value is shortened with an ellipsis where it doesn't fit");
   });
 
+  test("with very large text the page still fits its window's width", () => {
+    // The two links at a page's foot go one above the other when they can't sit side by side, and a name too long
+    // for its line, such as a path, breaks instead of widening the page.
+    const foot = region(html("/writing"), "data-neighbours").match(/<nav\b[^>]*>/)[0];
+    assert.ok(attribute(foot, "class").split(" ").includes("flex-wrap"));
+    assert.match(stylesheets(), /\.prose p,\.prose li\{[^}]*overflow-wrap:break-word/);
+    // A heading lets its link drop to the next line, and breaks a word that is wider than the window by itself.
+    const main = region(html("/colors"), "data-page-main");
+    for (const [tag] of main.matchAll(/<h[23]\b[^>]*\sdata-heading(?=[\s=>])[^>]*class="[^"]*\bgroup\/heading\b[^"]*"[^>]*>/g)) {
+      const names = attribute(tag, "class").split(" ");
+      assert.ok(names.includes("flex-wrap") && names.includes("wrap-anywhere"), tag.slice(0, 90));
+    }
+    assert.ok(attribute(main.match(/<h1\b[^>]*>/)[0], "class").split(" ").includes("wrap-anywhere"));
+    // A tile's drawing is cut at the tile's edge, and a tile's words give way to its arrow.
+    const home = region(html("/"), "data-page-main");
+    const drawings = [...home.matchAll(/<span\b[^>]*class="([^"]*)"[^>]*aria-hidden="true"[^>]*>/g)].map((match) => match[1].split(" ")).filter((names) => names.includes("h-8"));
+    assert.ok(drawings.length >= 15);
+    for (const names of drawings) assert.ok(names.includes("overflow-x-clip"), names.join(" "));
+    assert.match(home, /<a\b[^>]*\shref="\/start"[^>]*>\s*<span class="min-w-0 wrap-anywhere">/);
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.

@@ -31,6 +31,8 @@
   font-size: 1rem;
   line-height: 1.6;
   text-wrap: pretty;
+  /* A name too long for its line, such as a path, breaks instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 .prose p,

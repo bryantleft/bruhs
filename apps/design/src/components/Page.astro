@@ -16,7 +16,7 @@ const large = page.kind === "specimen" || page.kind === "home";
 <div class="px-6 pt-9 pb-16 md:px-10">
   <header>
     {page.group !== "Header" && <p class="mb-2 text-label-sm text-fg-tertiary">{page.group}</p>}
-    <h1 class:list={["text-balance text-fg", large ? "text-display-lg" : "text-display-sm"]}>{page.kind === "home" ? "Bruhs" : page.name}</h1>
+    <h1 class:list={["text-balance wrap-anywhere text-fg", large ? "text-display-lg" : "text-display-sm"]}>{page.kind === "home" ? "Bruhs" : page.name}</h1>
     {Astro.slots.has("lead") && <div class="mt-3 max-w-[58ch] text-body-lg text-pretty text-fg-secondary"><slot name="lead" /></div>}
     {
       sections.length >= 2 && (
@@ -38,7 +38,7 @@ const large = page.kind === "specimen" || page.kind === "home";
   <slot />
   {
     (previous || next) && (
-      <nav aria-label="More pages" data-neighbours class="mt-16 flex justify-between gap-4 border-t border-hairline pt-6">
+      <nav aria-label="More pages" data-neighbours class="mt-16 flex flex-wrap justify-between gap-4 border-t border-hairline pt-6">
         {previous && (
           <a href={previous.path} rel="prev" class="flex flex-col gap-1 rounded-grape">
             <span class="text-label-sm text-fg-tertiary">Previous</span>
