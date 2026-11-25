@@ -448,6 +448,22 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(bloom, /<div\b[^>]*\srole="img"[^>]*\saria-label="[^"]+"/);
   });
 
+  test("a row of tokens says which value is which, where its columns have no headings", () => {
+    // Below md a row stacks its cells and the headings are gone, which left a role's dark and light values as two
+    // unnamed lines. The headings were never part of a row's name either, so a screen reader had the same gap.
+    const row = region(html("/roles"), 'id="canvas"');
+    assert.equal(text(row), "canvas Dark longan-950 Light longan-50 The page");
+    const labels = [...row.matchAll(/<span\b[^>]*class="([^"]*)"[^>]*>(Dark|Light)<\/span>/g)];
+    assert.equal(labels.length, 2);
+    for (const [, names] of labels) assert.ok(names.split(" ").includes("md:sr-only"), "a label is shown beside its heading");
+    assert.equal(text(region(html("/radius"), 'id="rounded-grape"')).startsWith("rounded-grape Size "), true);
+    // A value is never cut short: a mix of two shades wraps onto a second line where its column is narrow.
+    const mixed = region(html("/roles"), 'id="surface-floating"');
+    assert.match(text(mixed), /longan-800 \+ longan-700/);
+    const value = mixed.match(/<span\b[^>]*class="([^"]*)"[^>]*>longan-800 \+ longan-700<\/span>/)[1].split(" ");
+    assert.ok(!value.includes("truncate"), "the value is shortened with an ellipsis where it doesn't fit");
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
