@@ -51,11 +51,14 @@ describe("the theme's own styles", () => {
     assert.ok(components.includes("color-mix(in oklab, var(--role-ring) var(--surface-ring), transparent)"));
     assert.ok(components.includes("--surface-ring: var(--ring-5);"));
   });
-  test("give the dialog backdrop a literal to fall back on", () => {
-    const fallback = components.match(/var\(--role-scrim, oklch\(([\d.]+) ([\d.]+) ([\d.]+) \/ 0\.7\)\)/);
+  test("give the dialog backdrop a literal to fall back on, the scrim's own dark value", () => {
+    // Where ::backdrop inherits no variables the literal is all there is, so it must not drift from the role.
+    const scrim = semanticColors.scrim.dark;
+    assert.ok(typeof scrim === "object" && "token" in scrim, "the scrim is no longer one colour at an alpha");
+    const fallback = components.match(/var\(--role-scrim, oklch\(([\d.]+) ([\d.]+) ([\d.]+) \/ ([\d.]+)\)\)/);
     assert.ok(fallback, "the backdrop has no literal fallback");
-    const canvas = readTheme().colors.get("longan-950")!.oklch;
-    assert.deepEqual(fallback.slice(1).map(Number), [canvas.l, canvas.c, canvas.h]);
+    const { l, c, h } = readTheme().colors.get(scrim.token)!.oklch;
+    assert.deepEqual(fallback.slice(1).map(Number), [l, c, h, scrim.alpha]);
   });
 });
 
