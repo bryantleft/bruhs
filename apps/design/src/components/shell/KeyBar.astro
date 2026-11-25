@@ -1,0 +1,45 @@
+---
+/**
+ * The bar along the foot of the window: the keys that work on this page, what Enter will copy, the copy format and
+ * the theme. It shows where there is a keyboard to use it: from `lg`, on a device with a fine pointer.
+ */
+const key = (...caps: string[]) => caps;
+const tokens = [
+  { caps: key("/"), label: "Filter" },
+  { caps: key("↑", "↓", "←", "→"), label: "Move" },
+  { caps: key("Enter"), label: "Copy", copies: true },
+  { caps: key("F"), label: "Format" },
+  { caps: key("T"), label: "Theme" },
+  { caps: key("?"), label: "Keys" },
+];
+const plain = [
+  { caps: key("⌘", "K"), label: "Search", mod: true },
+  { caps: key("T"), label: "Theme" },
+  { caps: key("["), label: "Previous page" },
+  { caps: key("]"), label: "Next page" },
+  { caps: key("?"), label: "Keys" },
+];
+---
+
+<div data-key-bar data-needs-script role="group" aria-label="Keys for this page" class="fixed inset-x-0 bottom-0 z-sticky hidden h-9 items-center gap-5 border-t border-hairline bg-canvas px-4 text-label-sm whitespace-nowrap text-fg-secondary lg:pointer-fine:flex">
+  {
+    [
+      { on: "tokens", keys: tokens },
+      { on: "pages", keys: plain },
+    ].map((set) => (
+      <span data-keys-for={set.on} class="flex items-center gap-5">
+        {set.keys.map((entry) => (
+          <span class="flex items-center gap-1.5">
+            <span class="flex gap-0.5">{entry.caps.map((cap, index) => <kbd class="kbd" data-mod-key={"mod" in entry && index === 0 ? "" : undefined}>{cap}</kbd>)}</span>
+            {entry.label}
+            {"copies" in entry && <span data-bar-copy class="max-w-72 truncate text-fg" />}
+          </span>
+        ))}
+      </span>
+    ))
+  }
+  <span class="ml-auto flex items-center gap-5">
+    <span data-keys-for="tokens">Copies as <span data-bar-format class="text-fg">Class</span></span>
+    <span>Theme <span data-bar-theme class="text-fg">Dark</span></span>
+  </span>
+</div>

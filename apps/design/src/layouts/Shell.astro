@@ -7,6 +7,8 @@ import { ClientRouter } from "astro:transitions";
 import "@/styles/global.css";
 import Contents from "@/components/shell/Contents.astro";
 import Header from "@/components/shell/Header.astro";
+import KeyBar from "@/components/shell/KeyBar.astro";
+import KeysDialog from "@/components/shell/KeysDialog.astro";
 import Sidebar from "@/components/shell/Sidebar.astro";
 import { outline } from "@/site/load";
 import { pageAt } from "@/site/pages";
@@ -17,7 +19,7 @@ const title = page.kind === "home" ? "Bruhs" : `${page.name} | Bruhs`;
 /** This page as plain text for an agent. */
 const markdown = page.path === "/" ? "/index.md" : `${page.path}.md`;
 /** A column that stays put under the header while the page scrolls, and scrolls by itself when it is taller. */
-const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-auto";
+const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-auto lg:pointer-fine:pb-14";
 ---
 
 <!doctype html>
@@ -49,7 +51,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
     </script>
     <ClientRouter />
   </head>
-  <body data-shell class="bg-canvas font-neon text-fg">
+  <body data-shell class="bg-canvas font-neon text-fg lg:pointer-fine:pb-9">
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-tooltip focus:rounded-grape focus:bg-surface-floating focus:px-3 focus:py-2 focus:text-label focus:text-fg"
@@ -77,12 +79,16 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
         </div>
       </aside>
     </div>
+    <KeyBar />
+    <KeysDialog />
     <div id="copy-status" class="sr-only" aria-live="polite"></div>
     <script>
       import "@/scripts/copy";
       import "@/scripts/contents";
       import "@/scripts/appearance";
       import "@/scripts/demos";
+      import "@/scripts/filter";
+      import "@/scripts/keys";
     </script>
   </body>
 </html>

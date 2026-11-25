@@ -7,3 +7,14 @@
 html:not([data-js]) [data-needs-script] {
   visibility: hidden;
 }
+
+/* The bar shows the keys for a page of tokens or for any other page, by whether the page has a toolbar. */
+body:not(:has([data-toolbar])) [data-keys-for="tokens"],
+body:has([data-toolbar]) [data-keys-for="pages"] {
+  display: none;
+}
+
+/* A shade the filter left out: still part of its scale, but out of the way. */
+[data-dimmed] {
+  opacity: 0.2;
+}

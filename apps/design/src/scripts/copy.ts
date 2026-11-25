@@ -18,7 +18,7 @@ function storage(): Storage | undefined {
 }
 
 /** The formats this page offers, from its toolbar. A page with no toolbar copies as a class. */
-function offered(): readonly FormatId[] {
+export function offeredFormats(): readonly FormatId[] {
   const listed = document.querySelector<HTMLElement>("[data-toolbar]")?.dataset.formats?.split(" ").filter((format): format is FormatId => FORMATS.includes(format as FormatId));
   return listed?.length ? listed : ["class"];
 }
@@ -26,7 +26,7 @@ function offered(): readonly FormatId[] {
 /** The chosen format, or Class on a page that doesn't offer it. The choice itself is left alone. */
 export function currentFormat(): FormatId {
   const chosen = readFormat(remembered(storage(), FORMAT_KEY));
-  return offered().includes(chosen) ? chosen : "class";
+  return offeredFormats().includes(chosen) ? chosen : "class";
 }
 
 function announce(message: string): void {

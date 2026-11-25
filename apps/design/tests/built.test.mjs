@@ -187,6 +187,26 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
+  test("every page has the bar of keys, the list of keys and marked neighbours", () => {
+    for (const page of pages) {
+      const markup = html(page.path);
+      assert.equal([...markup.matchAll(/\sdata-key-bar(?=[\s=>])/g)].length, 1, page.path);
+      assert.equal([...markup.matchAll(/<dialog\b[^>]*\sdata-keys-dialog(?=[\s=>])/g)].length, 1, page.path);
+      const { previous, next } = neighbours(page.path);
+      if (previous) assert.match(markup, new RegExp(`<a\\b[^>]*href="${previous.path}"[^>]*rel="prev"`), page.path);
+      if (next) assert.match(markup, new RegExp(`<a\\b[^>]*href="${next.path}"[^>]*rel="next"`), page.path);
+    }
+  });
+
+  test("a page with a filter has something to filter, in a group arrows can move through", () => {
+    for (const page of pages) {
+      const markup = html(page.path);
+      if (!/\sdata-filter-input(?=[\s=>])/.test(markup)) continue;
+      assert.match(markup, /\sdata-rove(?=[\s=>])/, page.path);
+      assert.ok([...markup.matchAll(/\sdata-filter="[^"]+"/g)].length >= 5, page.path);
+    }
+  });
+
   test("a demo's code is its markup", () => {
     let seen = 0;
     for (const path of MOVED) {
