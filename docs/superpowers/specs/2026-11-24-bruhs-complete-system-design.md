@@ -112,7 +112,7 @@ Two goals collide. Dark apps should not change, and the token check should cover
 | Full-width scale bands and large Krypton titles | Specimen | They show a scale better than a thin strip. Foundation pages only, where the content is visual. Component pages stay quiet. |
 | Type to filter, arrow to a row, Enter to copy, visible key hints | Console | It costs nothing on screen and makes lookup fastest with hands on the keys. |
 
-The merged page gets its own mockup before it is built.
+The merged page has its own mockup: [site-merged.html](2026-11-24-bruhs-complete-system/site-merged.html).
 
 ## Projects
 
@@ -140,9 +140,11 @@ Done when the five statements under The site hold on every page, and a pass at w
 
 Its design settles: the merged page (with a mockup), how search is indexed, the key map.
 
+Designed in [The site's new shell](2026-11-25-site-shell-design.md), which waits for sign-off.
+
 ### 3. Fonts and icons
 
-- **Fonts.** Upgrade Monaspace to the current release, checking metrics in every app. Pith picks the new files up on its next build and finds them by family name, so its font smoke test is part of this. Declare the slant axis so italics are real. Add utilities for the stylistic sets. Add a long-text style that replaces the site's and `apps/ai`'s own.
+- **Fonts.** Upgrade Monaspace to the current release, checking metrics in every app. Give the fallback font matching metrics, so text stops rewrapping when Monaspace arrives. Pith picks the new files up on its next build and finds them by family name, so its font smoke test is part of this. Declare the slant axis so italics are real. Add utilities for the stylistic sets. Add a long-text style that replaces the site's and `apps/ai`'s own.
 - **Icons.** Ship Phosphor as classes, so plain HTML gets icons, and as path data, since Pith's disk map draws its file-kind glyphs on a canvas. Move the apps off Lucide, the site off pasted paths and the disk map off its copied Heroicons, updating Pith's third-party notices. Give the Mac a table from each core icon to its SF Symbol.
 - **Own icons.** Draw a Bruhs core set: the icons the apps actually use, about 30, fitted to the 16px grid. Each replaces Phosphor's icon of the same name once it holds up beside it, with no change in the apps. Draw the icons no library has: the Bruh's expressions and the nine fruits. It starts with a trial sheet of twelve. If they don't beat Phosphor next to Monaspace, the own set stops at the Bruh and the fruits.
 
