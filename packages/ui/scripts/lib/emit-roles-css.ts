@@ -1,7 +1,7 @@
 /**
  * The roles as CSS variables: dark on the root, light and follow-the-system by attribute, and increased contrast by
- * the system setting or by attribute. Written as plain blocks per appearance, because `light-dark()` is newer than
- * the oldest engine the theme supports.
+ * the system setting, or turned on or off by attribute. Written as plain blocks per appearance, because `light-dark()`
+ * is newer than the oldest engine the theme supports.
  */
 import { type Appearance, ringStrengths, type Role, semanticColors } from "../../src/lib/semantic.ts";
 import { cssValue, kebab, utilityOf, valueOf } from "./roles.ts";
@@ -27,23 +27,43 @@ export function emitRolesCss(table: Record<string, Role> = semanticColors): stri
   const light = [...rings(1), ...declare(roles, "light")];
   const darkMore = [...rings(ringStrengths.highContrast), ...declare(contrasted, "darkHighContrast")];
   const lightMore = [...rings(ringStrengths.highContrast), ...declare(contrasted, "lightHighContrast")];
+  // What turns increased contrast off again: the plain value of every role a variant touches.
+  const darkStandard = [...rings(1), ...declare(contrasted, "dark")];
+  const lightStandard = [...rings(1), ...declare(contrasted, "light")];
 
   // Dark is the default, on the document's root and on the host of a shadow root that loads the theme. An island that
   // follows the system starts from dark too, so it never depends on what surrounds it.
   const darkByDefault = ':root, :host, [data-theme="dark"], [data-theme="system"]';
-  const more = '[data-contrast="more"]';
+  // An element that follows the system is light where the system is, and on paper. Browsers disagree on the scheme
+  // they report while printing, so print is named.
+  const systemIsLight = "(prefers-color-scheme: light), print";
+
+  /**
+   * data-contrast, for previews and manual switches: on the root, where it reaches every island, or beside
+   * data-theme. The root's reach sits in :where(), which counts for nothing, so an island's own attribute wins.
+   */
+  const byAttribute = (value: string, darkValues: readonly string[], lightValues: readonly string[]): string[] => {
+    const own = `[data-contrast="${value}"]`;
+    const fromRoot = `:where(:root${own})`;
+    return [
+      rule(`:root${own}, [data-theme="dark"]${own}, [data-theme="system"]${own}, ${fromRoot} [data-theme="dark"], ${fromRoot} [data-theme="system"]`, darkValues, 1),
+      rule(`[data-theme="light"]${own}, ${fromRoot} [data-theme="light"]`, lightValues, 1),
+      media(systemIsLight, [rule(`[data-theme="system"]${own}, ${fromRoot} [data-theme="system"]`, lightValues, 2)]),
+    ];
+  };
+
   const blocks = [
     rule(darkByDefault, ["color-scheme: dark;", ...dark], 1),
     rule('[data-theme="light"]', ["color-scheme: light;", ...light], 1),
     '  [data-theme="system"] { color-scheme: light dark; }',
-    media("(prefers-color-scheme: light)", [rule('[data-theme="system"]', light, 2)]),
+    media(systemIsLight, [rule('[data-theme="system"]', light, 2)]),
+    media("print", ['    [data-theme="system"] { color-scheme: light; }']),
     // The system setting. The default block also matches a light root, so the light block follows it.
     media("(prefers-contrast: more)", [rule(darkByDefault, darkMore, 2), rule('[data-theme="light"]', lightMore, 2)]),
-    media("(prefers-contrast: more) and (prefers-color-scheme: light)", [rule('[data-theme="system"]', lightMore, 2)]),
-    // The attribute, for previews and manual switches: on the root, where it reaches every island, or beside data-theme.
-    rule(`:root${more}, [data-theme="dark"]${more}, [data-theme="system"]${more}, :root${more} [data-theme="dark"], :root${more} [data-theme="system"]`, darkMore, 1),
-    rule(`[data-theme="light"]${more}, :root${more} [data-theme="light"]`, lightMore, 1),
-    media("(prefers-color-scheme: light)", [rule(`[data-theme="system"]${more}, :root${more} [data-theme="system"]`, lightMore, 2)]),
+    media("(prefers-contrast: more) and (prefers-color-scheme: light), print and (prefers-contrast: more)", [rule('[data-theme="system"]', lightMore, 2)]),
+    // The attribute comes after the system setting, so either value overrides it.
+    ...byAttribute("more", darkMore, lightMore),
+    ...byAttribute("standard", darkStandard, lightStandard),
   ];
 
   const utilities = roles.flatMap((role) => {
