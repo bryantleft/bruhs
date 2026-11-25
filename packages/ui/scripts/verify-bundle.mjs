@@ -38,6 +38,9 @@ const promised = {
   "the forced-colours rules": "@media (forced-colors:active){.btn-primary",
   'data-contrast="standard"': ":root[data-contrast=standard]",
   "light on paper for a page that follows the system": "@media (prefers-color-scheme:light),print{[data-theme=system]",
+  "the outline utility for forced colours": ".forced-colors\\:outline{",
+  "the outline offset utility for forced colours": ".forced-colors\\:-outline-offset-1{",
+  "the system colour utility for a mark in forced colours": ".forced-colors\\:bg-\\[CanvasText\\]{",
 };
 const dropped = Object.entries(promised).filter(([, needle]) => !css.includes(needle)).map(([name]) => name);
 if (dropped.length) {

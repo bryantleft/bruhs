@@ -179,8 +179,6 @@ A mark drawn with a background alone, such as a status dot, takes the canvas col
 <span class="size-2 rounded-orb bg-status-critical forced-colors:bg-[CanvasText]"></span>
 ```
 
-With the compiled bundle, write both in a `@media (forced-colors: active)` rule of your own.
-
 ### Canvas / panel / card tones
 
 | Surface | Class | Role | Ring |

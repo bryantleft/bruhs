@@ -95,6 +95,10 @@
 @source inline("{hover:,focus-visible:,active:,disabled:}{bg,text,border,ring,inset-ring,outline}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}");
 @source inline("{bg,text,border,ring,inset-ring}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}/{5,10,15,20,25,30,40,50}");
 
+/* Forced colours — the two things the guide asks of an app there: outline a surface built from utilities, and give
+ * a mark drawn with a background a system colour. */
+@source inline("forced-colors:{outline,-outline-offset-1,bg-[CanvasText]}");
+
 /* White + black opacity helpers (elevation rings, scrims) */
 @source inline("{bg,text,border,ring,inset-ring,outline,divide,fill,stroke}-{white,black}/{2,5,10,15,20,25,30,40,50,60,70,75,80,90,95}");
 @source inline("{hover:,focus-visible:}{bg,ring,inset-ring}-{white,black}/{5,10,15,20,25,30,40}");
