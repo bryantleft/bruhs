@@ -73,3 +73,19 @@ test("soft text loses no contrast on its hover fill when contrast is increased",
     }
   }
 });
+
+test("a soft button stays readable inside a highlighted row", () => {
+  // Two see-through fills stack there: the button's over the row's. The pairs in contrastChecks paint one fill on a
+  // surface, so this stack is held here, at rest and hovered, in every appearance.
+  for (const appearance of APPEARANCES) {
+    const canvas = resolve(valueFor("canvas", appearance), theme);
+    for (const [text, fills] of [["accentSoftText", ["accentSoft", "accentSoftHover"]], ["dangerSoftText", ["dangerSoft", "dangerSoftHover"]]] as const) {
+      for (const fill of fills) for (const row of ["fillHover", "selection", "dangerSoftHover"] as const) for (const name of surfaceRoles) {
+        const under = resolve(valueFor(row, appearance), theme, resolve(valueFor(name, appearance), theme, canvas));
+        const ground = resolve(valueFor(fill, appearance), theme, under);
+        const ratio = contrast(resolve(valueFor(text, appearance), theme, ground), ground);
+        assert.ok(ratio >= 4.5, `${text} on ${fill} over ${row} over ${name} (${appearance}) is ${ratio.toFixed(2)}:1`);
+      }
+    }
+  }
+});

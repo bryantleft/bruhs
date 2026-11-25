@@ -134,7 +134,7 @@ enum BruhsNSColor {
     static let onAccentFill = appearanceColor(dark: BruhsPalette.longan950, light: BruhsPalette.longan950)
     static let accentSoft = appearanceColor(dark: BruhsPalette.persimmon500.withAlphaComponent(0.16), light: BruhsPalette.persimmon500.withAlphaComponent(0.14))
     static let accentSoftHover = appearanceColor(dark: BruhsPalette.persimmon500.withAlphaComponent(0.25), light: BruhsPalette.persimmon500.withAlphaComponent(0.22), darkHighContrast: BruhsPalette.persimmon500.withAlphaComponent(0.34), lightHighContrast: BruhsPalette.persimmon500.withAlphaComponent(0.34))
-    static let accentSoftText = appearanceColor(dark: BruhsPalette.persimmon200, light: BruhsPalette.persimmon800, darkHighContrast: BruhsPalette.persimmon100, lightHighContrast: BruhsPalette.persimmon900)
+    static let accentSoftText = appearanceColor(dark: BruhsPalette.persimmon200, light: BruhsPalette.persimmon800, darkHighContrast: BruhsPalette.persimmon100, lightHighContrast: BruhsPalette.persimmon950)
     static let selection = appearanceColor(dark: BruhsPalette.persimmon500.withAlphaComponent(0.24), light: BruhsPalette.persimmon500.withAlphaComponent(0.18), darkHighContrast: BruhsPalette.persimmon500.withAlphaComponent(0.4), lightHighContrast: BruhsPalette.persimmon500.withAlphaComponent(0.34))
     static let chartFill = appearanceColor(dark: BruhsPalette.persimmon500.withAlphaComponent(0.16), light: BruhsPalette.persimmon500.withAlphaComponent(0.14))
     static let dangerFill = appearanceColor(dark: BruhsPalette.lychee600, light: BruhsPalette.lychee600)

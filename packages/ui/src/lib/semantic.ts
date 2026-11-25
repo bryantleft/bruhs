@@ -88,8 +88,11 @@ export const semanticColors = {
     lightHighContrast: { token: "persimmon-500", alpha: 0.34 },
     internal: true,
   },
-  /** A step further from its fill with increased contrast, where the hover fill is stronger. */
-  accentSoftText: { dark: "persimmon-200", light: "persimmon-800", darkHighContrast: "persimmon-100", lightHighContrast: "persimmon-900" },
+  /**
+   * Further from its fill with increased contrast, where the hover fill is stronger. In light it goes to the end of
+   * the scale: a step short, a hovered soft button inside a hovered row is 4.38:1.
+   */
+  accentSoftText: { dark: "persimmon-200", light: "persimmon-800", darkHighContrast: "persimmon-100", lightHighContrast: "persimmon-950" },
   selection: {
     dark: { token: "persimmon-500", alpha: 0.24 },
     light: { token: "persimmon-500", alpha: 0.18 },

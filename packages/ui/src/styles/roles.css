@@ -189,7 +189,7 @@
       --role-fill-hover: color-mix(in oklab, var(--color-longan-950) 25%, transparent);
       --role-accent: var(--color-persimmon-800);
       --role-accent-soft-hover: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
-      --role-accent-soft-text: var(--color-persimmon-900);
+      --role-accent-soft-text: var(--color-persimmon-950);
       --role-selection: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
       --role-danger-soft-hover: color-mix(in oklab, var(--color-lychee-500) 34%, transparent);
       --role-danger-soft-text: var(--color-lychee-900);
@@ -215,7 +215,7 @@
       --role-fill-hover: color-mix(in oklab, var(--color-longan-950) 25%, transparent);
       --role-accent: var(--color-persimmon-800);
       --role-accent-soft-hover: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
-      --role-accent-soft-text: var(--color-persimmon-900);
+      --role-accent-soft-text: var(--color-persimmon-950);
       --role-selection: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
       --role-danger-soft-hover: color-mix(in oklab, var(--color-lychee-500) 34%, transparent);
       --role-danger-soft-text: var(--color-lychee-900);
@@ -264,7 +264,7 @@
     --role-fill-hover: color-mix(in oklab, var(--color-longan-950) 25%, transparent);
     --role-accent: var(--color-persimmon-800);
     --role-accent-soft-hover: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
-    --role-accent-soft-text: var(--color-persimmon-900);
+    --role-accent-soft-text: var(--color-persimmon-950);
     --role-selection: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
     --role-danger-soft-hover: color-mix(in oklab, var(--color-lychee-500) 34%, transparent);
     --role-danger-soft-text: var(--color-lychee-900);
@@ -289,7 +289,7 @@
       --role-fill-hover: color-mix(in oklab, var(--color-longan-950) 25%, transparent);
       --role-accent: var(--color-persimmon-800);
       --role-accent-soft-hover: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
-      --role-accent-soft-text: var(--color-persimmon-900);
+      --role-accent-soft-text: var(--color-persimmon-950);
       --role-selection: color-mix(in oklab, var(--color-persimmon-500) 34%, transparent);
       --role-danger-soft-hover: color-mix(in oklab, var(--color-lychee-500) 34%, transparent);
       --role-danger-soft-text: var(--color-lychee-900);
