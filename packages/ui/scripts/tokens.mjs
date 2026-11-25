@@ -6,12 +6,14 @@
  *   bruhs-theme-tokens roles-css [file]   the roles as CSS variables (default: src/styles/roles.css in the package)
  *   bruhs-theme-tokens json [file]        every token as JSON (default: src/lib/tokens.json in the package)
  *   bruhs-theme-tokens swift <file>       colours, roles, radii and motion for native Mac apps
+ *   bruhs-theme-tokens palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native
  *
  * Add --check to leave the file alone and fail if it differs from what the tokens produce.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitPaletteTs } from "./lib/emit-palette-ts.ts";
 import { emitRolesCss } from "./lib/emit-roles-css.ts";
 import { emitSwift } from "./lib/emit-swift.ts";
 import { emitTokensJson } from "./lib/emit-tokens-json.ts";
@@ -28,6 +30,7 @@ const TARGETS = {
   "roles-css": { emit: () => emitRolesCss(), file: inPackage("src/styles/roles.css") },
   json: { emit: (theme) => emitTokensJson(theme, version()), file: inPackage("src/lib/tokens.json") },
   swift: { emit: (theme) => emitSwift(theme) },
+  "palette-ts": { emit: (theme) => emitPaletteTs(theme) },
 };
 
 const [target, ...rest] = process.argv.slice(2);
@@ -42,6 +45,7 @@ if (!spec || !file || rest.length > (named ? 1 : 0) + (check ? 1 : 0)) {
       "  roles-css [file]   the roles as CSS variables (default: src/styles/roles.css in the package)",
       "  json [file]        every token as JSON (default: src/lib/tokens.json in the package)",
       "  swift <file>       colours, roles, radii and motion for native Mac apps",
+      "  palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native",
     ].join("\n"),
   );
   process.exit(2);

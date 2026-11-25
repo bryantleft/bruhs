@@ -53,10 +53,10 @@
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test src/game/*.test.ts src/pixel/*.test.ts src/health/*.test.ts src/explore/*.test.ts src/friends/*.test.ts src/friends/*.test.cjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && python3 scripts/sync-brand.py --check",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && node ../../packages/ui/scripts/tokens.mjs palette-ts src/theme/palette.ts --check",
     "balance": "node --experimental-strip-types --no-warnings scripts/balance.ts",
     "render:icon": "node --experimental-strip-types --no-warnings scripts/render-icon.ts",
-    "sync:brand": "python3 scripts/sync-brand.py",
+    "sync:brand": "node ../../packages/ui/scripts/tokens.mjs palette-ts src/theme/palette.ts",
     "sync:map": "node scripts/sync-map-assets.mjs",
     "postinstall": "node scripts/sync-map-assets.mjs"
   },
