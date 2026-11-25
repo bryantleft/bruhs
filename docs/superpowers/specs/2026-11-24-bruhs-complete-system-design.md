@@ -130,6 +130,18 @@ Done when a new Appearance page on the site shows every component class in light
 
 Designed in [Colour roles and light mode](2026-11-24-colour-roles-design.md).
 
+Built on 2026-11-24 as `@bruhs/theme` 0.5.0. A review of the whole change left these for later projects:
+
+| Left over | Goes to |
+|---|---|
+| A destructive menu row uses the critical status colour as text. In dark it is 4.66:1 at rest on a menu and 3.50:1 when hovered. It wants its own pairing | Project 4 |
+| An island inside a raised surface takes the plain scroll thumb again, 2.93:1 on a card in dark | Project 4 |
+| `forced-colors`, print, and a way to turn increased contrast off for a preview when the system asks for it | Project 2, with the theme switch |
+| The token commands run from a checkout only. Installed from the registry, Node won't run their TypeScript. A load hook over `stripTypeScriptTypes` lifts that, with an experimental-feature warning on every run | Project 6 |
+| `check:theme` never type-checks the generator's modules, and the theme parser skips a token written with a percentage, an alpha, `deg` or hex without saying so | Project 6 |
+| The hint printed when Outside's palette has drifted pairs a path from the app with a command from the repository root | Project 6 |
+| The storage web app's map canvas ignores the system's Increase Contrast setting while the lists beside it follow it | The storage app, outside this programme |
+
 ### 2. The site's new shell
 
 The layout, search, page contents and heading links, the shared copy-format control, the keyboard layer, the theme switch, examples generated from their demos, specimen bands on foundation pages, a phone layout, page descriptions and social cards, a changelog page, and plain text per page for agents. All current pages move into it and onto role utilities, with a lint rule that flags raw neutrals in an app that supports light.
