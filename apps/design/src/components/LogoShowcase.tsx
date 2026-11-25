@@ -61,13 +61,13 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
               aria-pressed={activeColor.id === color.id}
               className={`px-3 py-2 sm:px-4 sm:py-2 rounded-grape text-label transition-colors flex items-center gap-2 ${
                 activeColor.id === color.id
-                  ? "bg-longan-900 text-rambutan-100 ring-2 ring-rambutan-100/50"
-                  : "bg-longan-800/50 text-rambutan-300 hover:bg-longan-800"
+                  ? "bg-surface-card text-fg ring-2 ring-accent"
+                  : "bg-fill text-fg-secondary hover:bg-fill-hover"
               }`}
               aria-label={`Use ${color.name} palette`}
             >
               <span 
-                className="w-3 h-3 sm:w-4 sm:h-4 rounded-orb border border-rambutan-100/20" 
+                className="w-3 h-3 sm:w-4 sm:h-4 rounded-orb border border-hairline" 
                 style={{ backgroundColor: color.baseColor }}
               />
               <span className="hidden sm:inline">{color.name}</span>
@@ -132,7 +132,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 <button
                   type="button"
                   onClick={() => setActiveVariantIndex(prevIndex)}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-orb bg-longan-800/80 backdrop-blur-sm border border-rambutan-100/10 flex items-center justify-center text-rambutan-100/80 hover:text-rambutan-100 hover:bg-longan-700/90 transition-colors focus-visible:outline-2 focus-visible:outline-persimmon-400 cursor-pointer"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
                   aria-label={`Use ${variants[prevIndex].name} expression`}
                 >
                   <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +143,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 <button
                   type="button"
                   onClick={() => setActiveVariantIndex(nextIndex)}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-orb bg-longan-800/80 backdrop-blur-sm border border-rambutan-100/10 flex items-center justify-center text-rambutan-100/80 hover:text-rambutan-100 hover:bg-longan-700/90 transition-colors focus-visible:outline-2 focus-visible:outline-persimmon-400 cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
                   aria-label={`Use ${variants[nextIndex].name} expression`}
                 >
                   <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -166,9 +166,9 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
         {/* Variant Info and Navigation */}
         <div className="p-4 sm:p-6 md:p-8 text-center">
           <div className="mb-4">
-            <h3 className="text-h2 sm:text-h1 font-semibold text-rambutan-100 mb-2">{activeVariant.name}</h3>
-            <p className="text-body sm:text-body-lg text-rambutan-200">{activeVariant.description}</p>
-            <p className="text-label text-rambutan-300 mt-2">
+            <h3 className="text-h2 sm:text-h1 font-semibold text-fg mb-2">{activeVariant.name}</h3>
+            <p className="text-body sm:text-body-lg text-fg-secondary">{activeVariant.description}</p>
+            <p className="text-label text-fg-secondary mt-2">
               {activeColor.name} palette
             </p>
           </div>
@@ -183,8 +183,8 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 aria-current={index === activeVariantIndex ? "true" : undefined}
                 className={`w-3 h-3 rounded-orb transition-[background-color,scale] ${
                   index === activeVariantIndex
-                    ? 'bg-persimmon-500 scale-125'
-                    : 'bg-rambutan-100/30 hover:bg-rambutan-100/60'
+                    ? 'bg-accent-fill scale-125'
+                    : 'bg-fill-hover hover:bg-fg-tertiary'
                 }`}
                 aria-label={`Use ${variant.name} expression`}
               />

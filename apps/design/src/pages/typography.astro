@@ -1,44 +1,127 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import FontSample from "@/components/FontSample.astro";
-import TypographyScale from "@/components/TypographyScale.astro";
-import { fonts, typographyScale, typographyCategories } from "@/data";
+import GuideBlocks from "@/components/GuideBlocks.astro";
+import Icon from "@/components/Icon.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Toolbar from "@/components/Toolbar.astro";
+import Shell from "@/layouts/Shell.astro";
+import { tokenFile } from "@/site/load";
+import { pageAt } from "@/site/pages";
+import { fontRows, typeRows } from "@/site/tokens";
+
+const SAMPLE = "The quick brown fox jumps over the lazy dog";
+const families = fontRows(tokenFile);
+const roles = typeRows(tokenFile);
+
+/** What each text role is for, in the scale's groups. Sizes, weights and families come from the token file. */
+const groups: { title: string; note: string; uses: Record<string, string> }[] = [
+  { title: "Display", note: "Use for hero text and page titles.", uses: { "text-display-lg": "Hero headlines", "text-display-md": "Section titles", "text-display-sm": "Page titles" } },
+  { title: "Headings", note: "Use to organize sections and components.", uses: { "text-h1": "Primary page headings", "text-h2": "Section headings", "text-h3": "Subsection headings", "text-h4": "Component headings" } },
+  { title: "Body", note: "Use for paragraphs and longer reading.", uses: { "text-body-lg": "Lead paragraphs", "text-body": "Main content", "text-body-sm": "Secondary content" } },
+  { title: "Labels", note: "Use for short labels and metadata.", uses: { "text-label-lg": "Form labels", "text-label": "Labels and metadata", "text-label-sm": "Captions and annotations", "text-eyebrow": "Uppercase label above a heading or group" } },
+  { title: "Code", note: "Use the body font for code too.", uses: { "text-code-lg": "Code blocks", "text-code": "Code snippets", "text-code-sm": "Code annotations" } },
+  { title: "Interactive", note: "Use for buttons and action labels.", uses: { "text-button-lg": "Primary action buttons", "text-button": "Standard buttons", "text-button-sm": "Compact buttons" } },
+  { title: "Callout", note: "Use for pull quotes and asides.", uses: { "text-callout": "Pull quotes and asides" } },
+];
+const listed = new Set(groups.flatMap((group) => Object.keys(group.uses)));
+for (const role of roles) if (!listed.has(role.name)) throw new Error(`The text role ${role.name} has no use on the Typography page.`);
+
+const points = (rem: string) => Number((Number.parseFloat(rem) * 16).toFixed(2));
+/** A size as people read it: a fixed size in pixels, or the two ends of one that grows with the window. */
+function size(value: string): string {
+  const range = value.match(/^clamp\(([\d.]+)rem,.*,\s*([\d.]+)rem\)$/);
+  if (range) return `${points(range[1])} to ${points(range[2])}px`;
+  return value.endsWith("rem") ? `${points(value)}px` : value;
+}
+const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 ---
 
-<BaseLayout title="Typography">
-	<div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-		<section>
-			<h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Typography</h1>
-			<p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-				Bruhs uses
-				<a href="https://monaspace.githubnext.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-rambutan-100 hover:text-rambutan-50 underline decoration-rambutan-100/20 hover:decoration-rambutan-100/40 transition-colors">Monaspace</a>
-				for every text role. Each family has one job. Select a row to copy its class.
-			</p>
-		</section>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Bruhs uses
+      <a href="https://monaspace.githubnext.com/" target="_blank" rel="noopener noreferrer" class="text-fg underline decoration-hairline underline-offset-4 transition-colors hover:decoration-accent">Monaspace</a>
+      for every text role. Each family has one job. Select a row to copy its class.
+    </Fragment>
+    <Toolbar slot="toolbar" filter="Filter type" formats={["class", "variable"]} />
 
-		<section>
-			<h2 class="text-h1 font-semibold mb-6 tracking-tight">Families</h2>
-			<ul role="list" class="divide-y divide-rambutan-100/5 overflow-hidden rounded-lychee bg-longan-900 inset-ring inset-ring-rambutan-100/5">
-				{fonts.map(font => (
-					<li><FontSample name={font.name} variable={font.var} /></li>
-				))}
-			</ul>
-		</section>
+    <div data-rove>
+      <Section id="families">
+        <div data-needs-script class="mb-6 max-w-md">
+          <label for="type-tester" class="mb-2 block text-label text-fg">Try your own text</label>
+          <input id="type-tester" data-type-tester type="text" autocomplete="off" spellcheck="false" placeholder={SAMPLE} class="input" />
+        </div>
+        <ul role="list" class="-mx-6 border-b border-hairline md:-mx-10">
+          {
+            families.map((font) => {
+              const key = font.name.replace("font-", "");
+              return (
+                <li class="border-t border-hairline px-6 py-6 md:px-10">
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                    <p class="text-display-lg text-fg" style={`font-family: var(--font-${key}), ui-monospace, Menlo, monospace`}>{family(key)}</p>
+                    <button
+                      type="button"
+                      id={font.name}
+                      data-copy={JSON.stringify(font.copies)}
+                      data-filter={`${font.name} ${font.hint} ${font.copies.variable}`.toLowerCase()}
+                      class="group/copy -mx-2 flex min-h-11 scroll-mt-32 items-center gap-2 rounded-grape px-2 text-code text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg data-copied:bg-selection sm:min-h-8"
+                    >
+                      {font.name}
+                      <Icon name="copy" class="group-data-copied/copy:hidden" />
+                      <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                    </button>
+                  </div>
+                  <p data-specimen class="mt-3 truncate text-h2 text-fg-secondary" style={`font-family: var(--font-${key}), ui-monospace, Menlo, monospace`}>{SAMPLE}</p>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </Section>
 
-		<section>
-			<h2 class="text-h1 font-semibold mb-2 tracking-tight">Scale</h2>
-			<p class="text-body text-rambutan-400 mb-8 max-w-[65ch] text-pretty">
-				Choose the class that matches the text's role. The class sets its font and size.
-			</p>
-			<div class="flex flex-col gap-10">
-				{typographyCategories.map(category => (
-					<TypographyScale
-						items={typographyScale[category.key]}
-						title={category.title}
-						description={category.description}
-					/>
-				))}
-			</div>
-		</section>
-	</div>
-</BaseLayout>
+      <Section id="scale">
+        <p class="mb-2 max-w-[65ch] text-body text-pretty text-fg-secondary">Choose the class that matches the text's role. The class sets its font and size.</p>
+        {
+          groups.map((group) => (
+            <div class="mt-8">
+              <h3 class="text-h4 text-fg">{group.title}</h3>
+              <p class="mt-1 mb-3 text-body-sm text-fg-secondary">{group.note}</p>
+              <div class="surface-panel divide-y divide-hairline overflow-hidden">
+                {Object.entries(group.uses).map(([name, use]) => {
+                  const role = roles.find((row) => row.name === name);
+                  if (!role) throw new Error(`The Typography page lists ${name}, which the token file lacks.`);
+                  const spec = tokenFile.type[name.replace("text-", "")];
+                  return (
+                    <button
+                      type="button"
+                      id={name}
+                      data-copy={JSON.stringify(role.copies)}
+                      data-filter={`${name} ${use} ${spec.family}`.toLowerCase()}
+                      class="group/copy grid w-full scroll-mt-32 gap-x-6 gap-y-2 px-5 py-4 text-left transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection md:grid-cols-[13rem_minmax(0,1fr)] md:items-center"
+                    >
+                      <span class="flex flex-col gap-0.5">
+                        <span class="flex items-center gap-2 text-code text-fg">
+                          {name}
+                          <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                        </span>
+                        <span class="text-body-sm tabular-nums text-fg-secondary">{size(spec.size)}, weight {spec.weight}, {family(spec.family)}</span>
+                        <span class="text-body-sm text-fg-secondary">{use}</span>
+                      </span>
+                      <span data-specimen class:list={["block truncate text-fg", name]}>{SAMPLE}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        }
+      </Section>
+    </div>
+
+    <GuideBlocks addresses={pageAt("/typography").renders ?? []} />
+  </Page>
+</Shell>
+
+<script>
+  import "@/scripts/type-tester";
+</script>

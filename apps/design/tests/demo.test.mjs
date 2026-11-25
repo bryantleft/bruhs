@@ -28,7 +28,7 @@ function tagAt(text, start) {
 }
 
 /** Pages still waiting to move onto Demo. Empty once every page has moved, and then the old component must be gone. */
-const STILL_ON_EXAMPLE = ["dither.astro"];
+const STILL_ON_EXAMPLE = [];
 
 test("nothing but the pages still to move asks for the old example component", () => {
   for (const file of files) {

@@ -1,70 +1,89 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import TokenRows, { type Row } from "@/components/TokenRows.astro";
+import Toolbar from "@/components/Toolbar.astro";
+import Shell from "@/layouts/Shell.astro";
+import { tokenFile } from "@/site/load";
+import { radiusRows } from "@/site/tokens";
 
-const radii = [
-  { name: "seed", className: "rounded-seed", size: "0.25rem (4px)", usage: "Tags and compact controls" },
-  { name: "grape", className: "rounded-grape", size: "0.5rem (8px)", usage: "Buttons and form controls" },
-  { name: "lychee", className: "rounded-lychee", size: "0.875rem (14px)", usage: "Cards and panels" },
-  { name: "mango", className: "rounded-mango", size: "1.375rem (22px)", usage: "Hero tiles and media" },
-  { name: "pomelo", className: "rounded-pomelo", size: "2.25rem (36px)", usage: "Marketing blocks and pull quotes" },
-  { name: "orb", className: "rounded-orb", size: "9999px", usage: "Circular and pill shapes" },
-];
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+const rule = "text-body text-pretty text-fg-secondary";
+
+/** What each radius is for, and its class written out so the stylesheet holds it. Sizes come from the token file. */
+const radii: Record<string, { shape: string; use: string }> = {
+  "rounded-seed": { shape: "rounded-seed", use: "Tags and compact controls" },
+  "rounded-grape": { shape: "rounded-grape", use: "Buttons and form controls" },
+  "rounded-lychee": { shape: "rounded-lychee", use: "Cards and panels" },
+  "rounded-mango": { shape: "rounded-mango", use: "Hero tiles and media" },
+  "rounded-pomelo": { shape: "rounded-pomelo", use: "Marketing blocks and pull quotes" },
+  "rounded-orb": { shape: "rounded-orb", use: "Circular and pill shapes" },
+};
+const pixels = (value: string) => (value.endsWith("rem") ? `${value} (${Number.parseFloat(value) * 16}px)` : value);
+const tokens = radiusRows(tokenFile).map((token) => {
+  const known = radii[token.name];
+  if (!known) throw new Error(`The radius ${token.name} has no use on the Radius page.`);
+  return { ...token, ...known };
+});
+const rows: Row[] = tokens.map((token) => ({
+  name: token.name,
+  copies: token.copies,
+  filter: `${token.name} ${token.hint} ${token.use}`,
+  cells: [{ text: pixels(token.hint) }, { text: token.use, prose: true }],
+}));
 ---
 
-<BaseLayout title="Radius">
-  <div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-    <section>
-      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Radius</h1>
-      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-        Choose from six corner sizes named after fruit.
-        Use the same scale for controls and containers.
-      </p>
-    </section>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Choose from six corner sizes named after fruit.
+      Use the same scale for controls and containers.
+    </Fragment>
+    <Toolbar slot="toolbar" filter="Filter radii" formats={["class", "variable", "value", "swift"]} />
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Scale</h2>
-      <ul role="list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {radii.map(r => (
-          <li class="flex items-center gap-5 p-5 rounded-grape inset-ring inset-ring-rambutan-100/5 bg-longan-900">
-            <div class={`${r.className} size-16 shrink-0 bg-persimmon-500/20 inset-ring inset-ring-persimmon-400/30`} />
-            <div class="min-w-0">
-              <p class="text-label text-rambutan-100">{r.className}</p>
-              <p class="text-body-sm text-rambutan-400">{r.size}</p>
-              <p class="text-body-sm text-rambutan-500">{r.usage}</p>
+    <Section id="scale">
+      <div class="-mx-6 mb-8 grid grid-cols-3 border-y border-hairline sm:grid-cols-6 md:-mx-10" aria-hidden="true">
+        {
+          tokens.map((token) => (
+            <div class="border-hairline p-3 not-last:border-r max-sm:nth-[3n]:border-r-0 max-sm:nth-[-n+3]:border-b sm:p-4">
+              <div class:list={["grid aspect-square place-items-center bg-accent-soft p-2 inset-ring inset-ring-accent/40", token.shape]}>
+                <span class="text-label-sm text-accent-soft-text">{token.name.replace("rounded-", "")}</span>
+              </div>
             </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+          ))
+        }
+      </div>
+      <div data-rove>
+        <TokenRows columns={["Class", "Size", "Use for"]} rows={rows} template="md:grid-cols-[11rem_11rem_minmax(0,1fr)]" />
+      </div>
+    </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Concentric nesting</h2>
-      <p class="text-body-sm text-rambutan-400 mb-4 max-w-[65ch] text-pretty">
+    <Section id="concentric-nesting">
+      <p class={p}>
         Subtract the padding from the outer radius to get the inner radius.
         This keeps nested corners parallel.
       </p>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="rounded-mango p-4 bg-longan-900 inset-ring inset-ring-rambutan-100/5 [--radius:var(--radius-mango)] [--padding:--spacing(4)]">
-          <div class="rounded-[calc(var(--radius)-var(--padding))] bg-persimmon-500/15 inset-ring inset-ring-persimmon-400/20 p-4">
-            <p class="text-body-sm text-rambutan-200">Inner radius follows the outer curve</p>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="surface-panel rounded-mango p-4 [--padding:--spacing(4)] [--radius:var(--radius-mango)]">
+          <div class="rounded-[calc(var(--radius)-var(--padding))] bg-accent-soft p-4 inset-ring inset-ring-accent/30">
+            <p class="text-body-sm text-fg">Inner radius follows the outer curve</p>
           </div>
         </div>
-        <div class="rounded-mango p-4 bg-longan-900 inset-ring inset-ring-rambutan-100/5">
-          <div class="rounded-mango bg-lychee-500/15 inset-ring inset-ring-lychee-400/20 p-4">
-            <p class="text-body-sm text-rambutan-200">Inner radius is too large</p>
+        <div class="surface-panel rounded-mango p-4">
+          <div class="rounded-mango bg-danger-soft p-4 inset-ring inset-ring-status-critical/30">
+            <p class="text-body-sm text-fg">Inner radius is too large</p>
           </div>
         </div>
       </div>
-    </section>
+    </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Rules</h2>
-      <div class="flex flex-col gap-3 max-w-[72ch]">
-        <!-- bruhs-theme-ignore: this rule names the banned radius classes -->
-        <p class="text-body text-rambutan-300 text-pretty">Use the fruit radius classes. Tailwind defaults such as <code class="code-inline">rounded-md</code> and <code class="code-inline">rounded-xl</code> aren't part of Bruhs.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Use CSS variables to calculate nested corners, as shown above.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Use <code class="code-inline">rounded-orb</code> for circular shapes and pills.</p>
+    <Section id="rules">
+      <div class="flex max-w-[72ch] flex-col gap-3">
+        {/* bruhs-theme-ignore: this rule names the banned radius classes */}
+        <p class={rule}>Use the fruit radius classes. Tailwind defaults such as <code class="code-inline">rounded-md</code> and <code class="code-inline">rounded-xl</code> aren't part of Bruhs.</p>
+        <p class={rule}>Use CSS variables to calculate nested corners, as shown above.</p>
+        <p class={rule}>Use <code class="code-inline">rounded-orb</code> for circular shapes and pills.</p>
       </div>
-    </section>
-  </div>
-</BaseLayout>
+    </Section>
+  </Page>
+</Shell>

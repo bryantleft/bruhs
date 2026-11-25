@@ -1,6 +1,12 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
 
+const rule = "text-body text-pretty text-fg-secondary";
+
+// Patterns of Tailwind's own steps: the theme adds no spacing tokens.
 const patterns = [
   { context: "Icon to text", cls: "gap-1.5", px: 6 },
   { context: "Form label to field", cls: "gap-2", px: 8 },
@@ -12,42 +18,47 @@ const patterns = [
 ];
 ---
 
-<BaseLayout title="Spacing">
-  <div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-    <section>
-      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Spacing</h1>
-      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-        Use Tailwind's spacing scale for a consistent rhythm.
-        Start with the values below for each layout.
-      </p>
-    </section>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Use Tailwind's spacing scale for a consistent rhythm.
+      Start with the values below for each layout.
+    </Fragment>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Common values</h2>
-      <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
-        {patterns.map((p) => (
-          <li class="grid gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[18rem_minmax(0,1fr)] md:items-center">
-            <span class="flex flex-col gap-0.5">
-              <span class="text-body-sm text-rambutan-200">{p.context}</span>
-              <code class="text-code-sm text-rambutan-400">{p.cls}</code>
-            </span>
-            <span class="flex items-center gap-3">
-              <span class="h-4 rounded-seed bg-persimmon-500/30 inset-ring inset-ring-persimmon-400/40" style={`width: ${p.px}px`}></span>
-              <span class="text-code-sm text-rambutan-500 tabular-nums">{p.px}px</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Rules</h2>
-      <div class="flex flex-col gap-3 max-w-[72ch]">
-        <p class="text-body text-rambutan-300 text-pretty">Set <code class="code-inline">gap-*</code> on the parent to space flex or grid children.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Use shorthand such as <code class="code-inline">p-4</code>. Split the axes when a breakpoint changes only one.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Use <code class="code-inline">--spacing(3)</code> for custom spacing values to stay on the scale.</p>
-        <p class="text-body text-rambutan-300 text-pretty">If more space doesn't clarify the grouping, use a divider or a surface.</p>
+    <Section id="common-values">
+      <div data-rove class="surface-panel divide-y divide-hairline overflow-hidden">
+        {
+          patterns.map((pattern) => (
+            <button
+              type="button"
+              data-copy={JSON.stringify({ class: pattern.cls })}
+              data-filter={`${pattern.context} ${pattern.cls}`.toLowerCase()}
+              class="group/copy grid w-full gap-x-6 gap-y-3 px-5 py-4 text-left transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection md:grid-cols-[18rem_minmax(0,1fr)] md:items-center"
+            >
+              <span class="flex flex-col gap-0.5">
+                <span class="text-body-sm text-fg">{pattern.context}</span>
+                <span class="flex items-center gap-2 text-code-sm text-fg-secondary">
+                  {pattern.cls}
+                  <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                </span>
+              </span>
+              <span class="flex items-center gap-3">
+                <span class="h-4 rounded-seed bg-accent-soft inset-ring inset-ring-accent/40" style={`width: ${pattern.px}px`}></span>
+                <span class="text-code-sm tabular-nums text-fg-secondary">{pattern.px}px</span>
+              </span>
+            </button>
+          ))
+        }
       </div>
-    </section>
-  </div>
-</BaseLayout>
+    </Section>
+
+    <Section id="rules">
+      <div class="flex max-w-[72ch] flex-col gap-3">
+        <p class={rule}>Set <code class="code-inline">gap-*</code> on the parent to space flex or grid children.</p>
+        <p class={rule}>Use shorthand such as <code class="code-inline">p-4</code>. Split the axes when a breakpoint changes only one.</p>
+        <p class={rule}>Use <code class="code-inline">--spacing(3)</code> for custom spacing values to stay on the scale.</p>
+        <p class={rule}>If more space doesn't clarify the grouping, use a divider or a surface.</p>
+      </div>
+    </Section>
+  </Page>
+</Shell>

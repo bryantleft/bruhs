@@ -1,13 +1,21 @@
 ---
-import { codeToHtml } from "shiki";
 import LogoShowcase from "@/components/LogoShowcase";
-import { colorVariations, logoVariants, type ResolvedColorVariation } from "@/data";
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import Page from "@/components/Page.astro";
+import { colorVariations, logoVariants, type ResolvedColorVariation } from "@/data/branding";
+import Shell from "@/layouts/Shell.astro";
+import { highlight } from "@/site/highlight";
+import { tokenFile } from "@/site/load";
 import { buildLogoCode, LOGO_CODE_PLACEHOLDERS } from "@/utils/logo-code";
-import { colorToken } from "@/utils/theme-tokens";
 
-// Resolve colour tokens and highlight the code sample here, at build time, so the
-// island ships neither the theme stylesheet nor shiki.
+/** A color token's literal value, for a code sample that must work without the theme. */
+function colorToken(name: string): string {
+  const value = tokenFile.colors[name]?.value;
+  if (!value) throw new Error(`The token file has no color named ${name}.`);
+  return value;
+}
+
+// Resolve color tokens and highlight the code sample here, at build time, so the
+// island ships neither the theme stylesheet nor the highlighter.
 const colors: ResolvedColorVariation[] = colorVariations.map((c) => ({
   id: c.id,
   name: c.name,
@@ -16,18 +24,17 @@ const colors: ResolvedColorVariation[] = colorVariations.map((c) => ({
   mouthColor: colorToken(c.mouth),
 }));
 const code = buildLogoCode(LOGO_CODE_PLACEHOLDERS);
-const html = await codeToHtml(code, { lang: "tsx", theme: "github-dark" });
+const html = await highlight(code, "tsx");
 ---
 
-<BaseLayout title="Logo">
-  <div class="flex flex-col gap-8 p-6 md:p-8">
-    <section>
-      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Logo</h1>
-      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-        Choose an expression and a palette for the Bruhs face.
-        Open Code to copy a React component with no extra dependencies.
-      </p>
-    </section>
-    <LogoShowcase client:visible variants={logoVariants} colors={colors} codeTemplate={{ code, html }} />
-  </div>
-</BaseLayout>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Choose an expression and a palette for the Bruhs face.
+      Open Code to copy a React component with no extra dependencies.
+    </Fragment>
+    <div class="mt-10">
+      <LogoShowcase client:visible variants={logoVariants} colors={colors} codeTemplate={{ code, html }} />
+    </div>
+  </Page>
+</Shell>

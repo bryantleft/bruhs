@@ -23,8 +23,8 @@ export default function CodeViewer({ code, html, title }: CodeViewerProps) {
 
   return (
     <div className="surface-panel overflow-hidden">
-      <div className="flex items-center justify-between border-b border-rambutan-100/10 px-4 py-3">
-        {title && <span className="text-code text-rambutan-300">{title}</span>}
+      <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
+        {title && <span className="text-code text-fg-secondary">{title}</span>}
         <button
           type="button"
           onClick={copyToClipboard}

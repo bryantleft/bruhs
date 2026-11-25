@@ -1,18 +1,10 @@
 ---
-import tokens from "@bruhs/theme/tokens.json";
 import KitchenSink from "@/components/KitchenSink.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
 
-type Value = string | { token: string; alpha: number } | { mix: string[]; weight: number };
-
-const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
-
-/** A role's value in words: a token, a token at an alpha, or two tokens mixed. */
-function words(value: Value): string {
-  if (typeof value === "string") return value;
-  if ("mix" in value) return `${percent(1 - value.weight)} ${value.mix[0]}, ${percent(value.weight)} ${value.mix[1]}`;
-  return `${value.token} at ${percent(value.alpha)}`;
-}
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 
 // The first two hold standard contrast, so the page shows all four appearances whatever the system asks for.
 const islands = [
@@ -32,120 +24,67 @@ const choices = [
   },
   { attribute: 'data-contrast="standard"', result: "Standard contrast, even when the system asks for more." },
 ];
-
-const roles = Object.entries(tokens.roles)
-  .filter(([, role]) => !role.internal)
-  .map(([name, role]) => ({
-    name,
-    utility: role.utility,
-    variable: role.variable,
-    dark: words(role.dark as Value),
-    light: words(role.light as Value),
-  }));
 ---
 
-<BaseLayout title="Appearance">
-  <div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-    <section>
-      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Appearance</h1>
-      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-        One set of classes renders in dark, light and increased contrast.
-        Dark is the default. An app opts in to light with one attribute.
-      </p>
-    </section>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      One set of classes renders in dark, light and increased contrast.
+      Dark is the default. An app opts in to light with one attribute.
+    </Fragment>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Every component</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="every-component">
+      <p class={p}>
         The same markup four times. Each block is an island: an element with
-        <code class="code-inline">data-theme</code>. Every role and the text colour inside it follow that appearance.
+        <code class="code-inline">data-theme</code>. Every role and the text color inside it follow that appearance.
         An island paints no background, so give it one, such as <code class="code-inline">bg-canvas</code>.
       </p>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {islands.map((island) => (
-          <div
-            data-theme={island.theme}
-            data-contrast={island.contrast}
-            class="min-w-0 overflow-hidden rounded-lychee border border-rambutan-100/10"
-          >
-            <KitchenSink label={island.label} />
-          </div>
-        ))}
+        {
+          islands.map((island) => (
+            <div data-theme={island.theme} data-contrast={island.contrast} class="min-w-0 overflow-hidden rounded-lychee border border-hairline">
+              <KitchenSink label={island.label} />
+            </div>
+          ))
+        }
       </div>
-    </section>
+    </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Choosing an appearance</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
+    <Section id="choosing-an-appearance">
+      <p class={p}>
         Set the attribute on <code class="code-inline">&lt;html&gt;</code> for the whole page, or on any element for an island.
         Put <code class="code-inline">data-contrast</code> on <code class="code-inline">&lt;html&gt;</code> or beside
         <code class="code-inline">data-theme</code>. Islands nest, and the nearest one decides.
         For contrast, the attribute beside <code class="code-inline">data-theme</code> comes first,
         then the one on <code class="code-inline">&lt;html&gt;</code>, then the system.
       </p>
-      <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
-        {choices.map((choice) => (
-          <li class="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[18rem_minmax(0,1fr)] md:items-baseline">
-            <code class="text-code text-rambutan-100">{choice.attribute}</code>
-            <span class="text-body-sm text-rambutan-400 text-pretty">{choice.result}</span>
-          </li>
-        ))}
+      <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+        {
+          choices.map((choice) => (
+            <li class="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[18rem_minmax(0,1fr)] md:items-baseline">
+              <code class="text-code text-fg">{choice.attribute}</code>
+              <span class="text-body-sm text-pretty text-fg-secondary">{choice.result}</span>
+            </li>
+          ))
+        }
       </ul>
-    </section>
+    </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Paper and forced colours</h2>
-      <p class="text-body text-rambutan-400 mb-4 max-w-[65ch] text-pretty">
+    <Section id="paper-and-forced-colors">
+      <p class="mb-4 max-w-[65ch] text-body text-pretty text-fg-secondary">
         A page or an island that follows the system prints in light. A page that is dark by default or by choice
         prints as it is.
       </p>
-      <p class="text-body text-rambutan-400 mb-4 max-w-[65ch] text-pretty">
-        In forced colours, such as a Windows contrast theme, the browser paints its own palette and drops every
+      <p class="mb-4 max-w-[65ch] text-body text-pretty text-fg-secondary">
+        In forced colors, such as a Windows contrast theme, the browser paints its own palette and drops every
         box shadow. The component classes handle it. An outline stands in for each ring, a highlighted row and the
-        selected segment get a frame in the system's highlight colour, and disabled controls are greyed.
+        selected segment get a frame in the system's highlight color, and disabled controls are grayed.
       </p>
-      <p class="text-body text-rambutan-400 max-w-[65ch] text-pretty">
+      <p class="max-w-[65ch] text-body text-pretty text-fg-secondary">
         A surface built from utilities needs its own outline there, as in
         <code class="code-inline">forced-colors:outline</code>. A mark drawn with a background alone, such as a
-        status dot, needs a system colour, as in <code class="code-inline">forced-colors:bg-[CanvasText]</code>.
+        status dot, needs a system color, as in <code class="code-inline">forced-colors:bg-[CanvasText]</code>.
       </p>
-    </section>
-
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-2">Roles</h2>
-      <p class="text-body text-rambutan-400 mb-6 max-w-[65ch] text-pretty">
-        A role says what a colour is for, and holds a value for each appearance.
-        Add its name to any colour utility, as in <code class="code-inline">bg-canvas</code> or
-        <code class="code-inline">text-fg-secondary</code>. Use roles instead of raw fruit colours in any app that supports light.
-      </p>
-      <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
-        {roles.map((role) => (
-          <li class="grid gap-x-6 gap-y-2 px-5 py-3 md:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)] md:items-center">
-            <span class="flex min-w-0 flex-col gap-0.5">
-              <code class="text-code text-rambutan-100">{role.utility}</code>
-              <span class="text-body-sm text-rambutan-500">{role.name}</span>
-            </span>
-            {[
-              { theme: "dark", name: "Dark", value: role.dark },
-              { theme: "light", name: "Light", value: role.light },
-            ].map((side) => (
-              <span class="flex min-w-0 items-center gap-2.5">
-                <span
-                  data-theme={side.theme}
-                  class="block size-6 shrink-0 overflow-hidden rounded-seed border border-rambutan-100/15 bg-canvas"
-                  aria-hidden="true"
-                >
-                  <span class="block size-full" style={`background: var(${role.variable})`}></span>
-                </span>
-                <span class="flex min-w-0 flex-col">
-                  <span class="text-label-sm text-rambutan-500">{side.name}</span>
-                  <span class="text-body-sm text-rambutan-300">{side.value}</span>
-                </span>
-              </span>
-            ))}
-          </li>
-        ))}
-      </ul>
-    </section>
-  </div>
-</BaseLayout>
+    </Section>
+  </Page>
+</Shell>

@@ -13,7 +13,7 @@ const changelog = read("../../../packages/ui/CHANGELOG.md");
 const outline = (page) => outlineOf(page, guide.blocks, changelog);
 
 /** Pages already in the new shell. It grows with each task that moves pages, until it is every page. */
-const MOVED = ["/", "/buttons", "/forms", "/badges", "/overlays", "/feedback", "/code", "/colors", "/roles"];
+const MOVED = ["/", "/buttons", "/forms", "/badges", "/overlays", "/feedback", "/code", "/colors", "/roles", "/appearance", "/typography", "/icons", "/radius", "/spacing", "/elevation", "/surfaces", "/motion", "/bruhs", "/dither"];
 
 const fileOf = (path) => new URL(path === "/" ? "index.html" : `${path.slice(1)}/index.html`, OUT);
 const built = existsSync(fileOf("/"));
@@ -86,6 +86,37 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const formats = (path) => [...html(path).matchAll(/<button\b[^>]*\sdata-set-format="([a-z]+)"[^>]*>([\s\S]*?)<\/button>/g)].map(([tag, id, label]) => [id, text(label), attribute(tag, "aria-pressed")]);
     assert.deepEqual(formats("/colors"), [["class", "Class", "true"], ["variable", "Variable", "false"], ["value", "OKLCH", "false"], ["hex", "Hex", "false"], ["swift", "Swift", "false"]]);
     assert.deepEqual(formats("/roles").map(([id]) => id), ["class", "variable", "swift"]);
+  });
+
+  test("no page types a value the token file holds", () => {
+    // A duration, an easing or a radius written by hand in a page would drift from the theme.
+    const file = JSON.parse(read("../../../packages/ui/src/lib/tokens.json"));
+    const values = [...Object.values(file.duration), ...Object.values(file.ease), ...Object.values(file.radius)].filter((value) => value !== "9999px");
+    for (const name of ["motion", "radius", "spacing", "elevation", "surfaces", "typography", "overlays"]) {
+      const source = read(`../src/pages/${name}.astro`);
+      for (const value of values) assert.ok(!source.includes(value), `src/pages/${name}.astro types ${value}`);
+    }
+  });
+
+  test("/motion plays on a press, never on hover alone", () => {
+    const markup = html("/motion");
+    const rows = [...markup.matchAll(/<li\b[^>]*\sdata-motion(?=[\s=>])[^>]*>/g)];
+    const plays = [...markup.matchAll(/<button\b[^>]*\sdata-motion-play(?=[\s=>])/g)];
+    assert.equal(rows.length, 9);
+    assert.equal(plays.length, 9);
+    assert.equal([...markup.matchAll(/<input\b[^>]*\sdata-motion-scrub(?=[\s=>])/g)].length, 4);
+    assert.doesNotMatch(region(markup, "data-page-main"), /group-hover:left|hover:left/);
+    for (const [tag] of rows) {
+      assert.match(attribute(tag, "data-duration"), /^\d+$/, tag);
+      assert.match(attribute(tag, "data-easing"), /^cubic-bezier\(/, tag);
+    }
+  });
+
+  test("/typography has a tester, and a specimen for every family and text role", () => {
+    const markup = html("/typography");
+    assert.match(markup, /<input\b[^>]*\sdata-type-tester(?=[\s=>])/);
+    assert.equal([...markup.matchAll(/\sdata-specimen(?=[\s=>])/g)].length, 5 + 21);
+    for (const id of ["font-krypton", "text-display-lg", "text-eyebrow"]) assert.match(markup, new RegExp(`\\sid="${id}"`), id);
   });
 
   test("a demo's code is its markup", () => {

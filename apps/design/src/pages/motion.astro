@@ -1,79 +1,117 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import Icon from "@/components/Icon.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Toolbar from "@/components/Toolbar.astro";
+import Shell from "@/layouts/Shell.astro";
+import { curvePath, parseCurve } from "@/site/curve";
+import { tokenFile } from "@/site/load";
+import { durationRows, easeRows } from "@/site/tokens";
 
-const durations = [
-  { name: "duration-blink", ms: "80ms", cls: "duration-blink", use: "Brief selection feedback" },
-  { name: "duration-fast", ms: "150ms", cls: "duration-fast", use: "Hover and press feedback. The default duration." },
-  { name: "duration-standard", ms: "250ms", cls: "duration-standard", use: "Content entering or changing size" },
-  { name: "duration-slow", ms: "400ms", cls: "duration-slow", use: "Page transitions and large panels" },
-  { name: "duration-bloom", ms: "600ms", cls: "duration-bloom", use: "Deliberate brand accents" },
-];
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+const rule = "text-body text-pretty text-fg-secondary";
 
-const easings = [
-  { name: "ease-standard", curve: "cubic-bezier(0.2, 0, 0, 1)", cls: "ease-standard", use: "Most UI transitions" },
-  { name: "ease-entrance", curve: "cubic-bezier(0, 0, 0, 1)", cls: "ease-entrance", use: "Content entering view" },
-  { name: "ease-exit", curve: "cubic-bezier(0.23, 1, 0.32, 1)", cls: "ease-exit", use: "Content leaving view" },
-  { name: "ease-bloom", curve: "cubic-bezier(0.34, 1.56, 0.64, 1)", cls: "ease-bloom", use: "Playful overshoot for brand accents" },
-];
+/** What each token is for. The values come from the token file. */
+const uses: Record<string, string> = {
+  "duration-blink": "Brief selection feedback",
+  "duration-fast": "Hover and press feedback. The default duration.",
+  "duration-standard": "Content entering or changing size",
+  "duration-slow": "Page transitions and large panels",
+  "duration-bloom": "Deliberate brand accents",
+  "ease-standard": "Most UI transitions",
+  "ease-entrance": "Content entering view",
+  "ease-exit": "Content leaving view",
+  "ease-bloom": "Playful overshoot for brand accents",
+};
+const withUse = <Row extends { name: string }>(row: Row) => {
+  if (!uses[row.name]) throw new Error(`${row.name} has no use on the Motion page.`);
+  return { ...row, use: uses[row.name] };
+};
+const durations = durationRows(tokenFile).map(withUse);
+const easings = easeRows(tokenFile).map(withUse);
+const standard = tokenFile.ease.standard;
+/** An easing has no length of its own. A second is long enough to see its shape. */
+const EASING_MS = 1000;
+/** The curve is drawn in a square this size, with room above it for an overshoot. */
+const BOX = 48;
+const name = "group/copy -mx-1 flex min-h-11 scroll-mt-32 items-center gap-2 self-start rounded-seed px-1 text-code text-fg transition-colors hover:bg-fill-hover data-copied:bg-selection sm:min-h-0";
 ---
 
-<BaseLayout title="Motion">
-  <div class="p-6 md:p-8 flex flex-col gap-12 md:gap-16">
-    <section>
-      <h1 class="text-display-sm font-semibold tracking-tight mb-2 text-balance">Motion</h1>
-      <p class="text-body-lg text-rambutan-400 max-w-[65ch] text-pretty">
-        Use the motion tokens to keep transitions consistent.
-        The default <code class="code-inline">transition</code> uses <code class="code-inline">duration-fast</code> with
-        <code class="code-inline">ease-standard</code>. Hover over a row to preview its motion.
-      </p>
-    </section>
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Use the motion tokens to keep transitions consistent.
+      The default <code class="code-inline">transition</code> uses <code class="code-inline">duration-fast</code> with
+      <code class="code-inline">ease-standard</code>. Press Play on a row to see its motion.
+    </Fragment>
+    <Toolbar slot="toolbar" filter="Filter motion" formats={["class", "variable", "value", "swift"]} />
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Durations</h2>
-      <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
-        {durations.map((d) => (
-          <li class="group grid gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)] md:items-center">
-            <span class="flex flex-col gap-0.5">
-              <code class="text-code text-rambutan-100">{d.name}</code>
-              <span class="text-body-sm text-rambutan-400 tabular-nums">{d.ms}. {d.use}</span>
-            </span>
-            <span class="relative h-2 rounded-orb bg-white/5">
-              <span class:list={["absolute inset-y-0 left-0 w-3 rounded-orb bg-persimmon-500 transition-[left] ease-standard motion-safe:group-hover:left-[calc(100%-0.75rem)]", d.cls]}></span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div data-rove>
+      <Section id="durations">
+        <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+          {
+            durations.map((token) => (
+              <li data-motion data-duration={Number.parseFloat(token.hint)} data-easing={standard} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
+                <span class="flex flex-col gap-0.5">
+                  <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
+                    {token.name}
+                    <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                  </button>
+                  <span class="text-body-sm tabular-nums text-fg-secondary">{token.hint}. {token.use}</span>
+                </span>
+                <span class="relative h-2 rounded-orb bg-fill"><span data-motion-dot class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill"></span></span>
+                <button type="button" data-motion-play data-needs-script aria-label={`Play ${token.name}`} class="btn btn-outline btn-sm justify-self-start"><Icon name="play" />Play</button>
+              </li>
+            ))
+          }
+        </ul>
+      </Section>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Easings</h2>
-      <ul role="list" class="surface-panel divide-y divide-rambutan-100/5 overflow-hidden">
-        {easings.map((e) => (
-          <li class="group grid gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)] md:items-center">
-            <span class="flex flex-col gap-0.5">
-              <code class="text-code text-rambutan-100">{e.name}</code>
-              <span class="text-body-sm text-rambutan-400">{e.use}</span>
-              <code class="text-code-sm text-rambutan-500">{e.curve}</code>
-            </span>
-            <span class="relative h-2 rounded-orb bg-white/5">
-              <span class:list={["absolute inset-y-0 left-0 w-3 rounded-orb bg-blueberry-400 transition-[left] duration-slow motion-safe:group-hover:left-[calc(100%-0.75rem)]", e.cls]}></span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+      <Section id="easings">
+        <p class={p}>Each curve plays over one second, so its shape is easy to see. Drag the slider to move through it by hand.</p>
+        <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+          {
+            easings.map((token) => (
+              <li data-motion data-duration={EASING_MS} data-easing={token.hint} class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_4rem_minmax(0,1fr)_auto]">
+                <span class="flex flex-col gap-0.5">
+                  <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
+                    {token.name}
+                    <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                  </button>
+                  <span class="text-body-sm text-fg-secondary">{token.use}</span>
+                  <span class="text-code-sm text-fg-tertiary">{token.hint}</span>
+                </span>
+                <svg viewBox={`-8 -32 ${BOX + 16} ${BOX + 40}`} class="h-22 w-16 overflow-visible" fill="none" aria-hidden="true">
+                  <rect width={BOX} height={BOX} class="stroke-hairline" />
+                  <path d={curvePath(parseCurve(token.hint), BOX)} class="stroke-accent" stroke-width="2" stroke-linecap="round" />
+                  <g data-motion-across><circle data-motion-up cx="0" cy={BOX} r="3.5" class="fill-fg" /></g>
+                </svg>
+                <span class="flex flex-col gap-3">
+                  <span class="relative h-2 rounded-orb bg-fill"><span data-motion-dot class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill"></span></span>
+                  <input type="range" min="0" max="100" value="0" data-motion-scrub data-needs-script aria-label={`Move through ${token.name}`} class="h-6 w-full accent-accent-fill" />
+                </span>
+                <button type="button" data-motion-play data-needs-script aria-label={`Play ${token.name}`} class="btn btn-outline btn-sm justify-self-start"><Icon name="play" />Play</button>
+              </li>
+            ))
+          }
+        </ul>
+      </Section>
+    </div>
 
-    <section>
-      <h2 class="text-h1 font-semibold tracking-tight mb-6">Rules</h2>
-      <div class="flex flex-col gap-3 max-w-[72ch]">
-        <!-- bruhs-theme-ignore: names the classes this rule bans -->
-        <p class="text-body text-rambutan-300 text-pretty">Name the property with <code class="code-inline">transition-colors</code> or <code class="code-inline">transition-[translate]</code>. Avoid <code class="code-inline">transition-all</code>.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Use <code class="code-inline">ease-entrance</code> when opening and <code class="code-inline">ease-exit</code> when closing. Both start fast and settle, so motion answers at once.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Wrap decorative motion in <code class="code-inline">motion-safe:</code>. A spinner may keep moving at a slower speed.</p>
-        <p class="text-body text-rambutan-300 text-pretty">Keep frequent and keyboard actions immediate. Keep routine transitions under 300ms.</p>
-        <!-- bruhs-theme-ignore: names the classes this rule bans -->
-        <p class="text-body text-rambutan-300 text-pretty">Use named motion tokens. The theme checker rejects raw values such as <code class="code-inline">duration-300</code> and <code class="code-inline">ease-in-out</code>.</p>
+    <Section id="rules">
+      <div class="flex max-w-[72ch] flex-col gap-3">
+        {/* bruhs-theme-ignore: names the classes this rule bans */}
+        <p class={rule}>Name the property with <code class="code-inline">transition-colors</code> or <code class="code-inline">transition-[translate]</code>. Avoid <code class="code-inline">transition-all</code>.</p>
+        <p class={rule}>Use <code class="code-inline">ease-entrance</code> when opening and <code class="code-inline">ease-exit</code> when closing. Both start fast and settle, so motion answers at once.</p>
+        <p class={rule}>Wrap decorative motion in <code class="code-inline">motion-safe:</code>. A spinner may keep moving at a slower speed.</p>
+        <p class={rule}>Keep frequent and keyboard actions immediate. Keep routine transitions under 300ms.</p>
+        {/* bruhs-theme-ignore: names the classes this rule bans */}
+        <p class={rule}>Use named motion tokens. The theme checker rejects raw values such as <code class="code-inline">duration-300</code> and <code class="code-inline">ease-in-out</code>.</p>
       </div>
-    </section>
-  </div>
-</BaseLayout>
+    </Section>
+  </Page>
+</Shell>
+
+<script>
+  import "@/scripts/motion";
+</script>
