@@ -7,7 +7,8 @@ import Shell from "@/layouts/Shell.astro";
 import { pageAt } from "@/site/pages";
 
 const after = "mt-4 max-w-[65ch] text-body-sm text-fg-secondary";
-const meterCode = `<span class="braille-meter" role="meter" aria-label="Microphone and system audio">
+// A meter states its value. One cell shows two levels, so the number is the louder one and the words give both.
+const meterCode = `<span class="braille-meter" role="meter" aria-label="Microphone and system audio" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2" aria-valuetext="Microphone 2 of 4, system audio 1 of 4">
   <i></i><i></i><i data-lit></i><i data-lit></i>
   <i></i><i></i><i></i><i data-lit></i>
 </span>`;
@@ -120,10 +121,13 @@ const ruleCode = `<hr class="dither-rule">`;
     meterTimer = window.setInterval(() => {
       const t = performance.now() / 1000;
       const levels = [Math.abs(Math.sin(t * 2.3)) * 0.8, Math.abs(Math.sin(t * 1.1 + 1)) * 0.5];
-      levels.forEach((level, column) => {
-        const lit = meterDots(level);
-        for (let i = 0; i < 4; i++) dots[column * 4 + i]?.toggleAttribute("data-lit", 3 - i < lit);
+      const lit = levels.map((level) => meterDots(level));
+      lit.forEach((count, column) => {
+        for (let i = 0; i < 4; i++) dots[column * 4 + i]?.toggleAttribute("data-lit", 3 - i < count);
       });
+      // What the dots show is also what the meter says.
+      meter.setAttribute("aria-valuenow", String(Math.max(...lit)));
+      meter.setAttribute("aria-valuetext", `Microphone ${lit[0]} of 4, system audio ${lit[1]} of 4`);
     }, 120);
   }
   });

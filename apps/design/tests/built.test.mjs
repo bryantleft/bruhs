@@ -332,6 +332,21 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(attribute(use, "class"), /max-w-\[min\(13rem,calc\(400%\/11_-_3\.25rem\)\)\]/);
   });
 
+  test("a meter says its value and the range it is in", () => {
+    // A meter with no value is announced as nothing at all.
+    let meters = 0;
+    for (const page of pages) {
+      for (const [tag] of html(page.path).matchAll(/<[a-z]+\b[^>]*\srole="meter"[^>]*>/g)) {
+        meters += 1;
+        for (const name of ["aria-valuenow", "aria-valuemin", "aria-valuemax"]) assert.ok(attribute(tag, name) !== undefined, `${page.path}: a meter has no ${name}`);
+        assert.ok(attribute(tag, "aria-label"), `${page.path}: a meter has no name`);
+      }
+    }
+    assert.ok(meters >= 1, "the Dither page shows a meter");
+    // The snippet a reader copies says the same.
+    assert.match(decode(html("/dither")), /class="braille-meter" role="meter" aria-label="[^"]+" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2"/);
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.
