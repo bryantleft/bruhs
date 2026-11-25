@@ -430,6 +430,17 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     for (const [tag] of region(html("/roles"), "data-page-main").matchAll(/<button\b[^>]*\sdata-copy=[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"), tag.slice(0, 80));
   });
 
+  test("the toolbar has the whole page to stick to", () => {
+    // A sticky box stays inside its parent. Inside the title's block it left the window with the title.
+    for (const page of pages) {
+      const main = region(html(page.path), "data-page-main");
+      const at = main.search(/<div\b[^>]*\sdata-toolbar\b/);
+      if (at < 0) continue;
+      assert.ok(at > main.indexOf("</header>"), `${page.path}: the toolbar sits inside the page's title block`);
+      assert.match(main.slice(at).match(/<div\b[^>]*>/)[0], /class="[^"]*\blg:sticky\b[^"]*\blg:top-13\b/, page.path);
+    }
+  });
+
   test("the sidebar marks its page by aria-current alone, and a script moves the mark", () => {
     // The router keeps the sidebar in place between pages, which keeps its scroll. A mark made of classes on one
     // link would stay on the page just left.

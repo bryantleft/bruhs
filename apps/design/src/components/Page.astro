@@ -32,8 +32,9 @@ const large = page.kind === "specimen" || page.kind === "home";
         </details>
       )
     }
-    <slot name="toolbar" />
   </header>
+  {/* Outside the title's block: a sticky box stays inside its parent, and this one sticks for the whole page. */}
+  <slot name="toolbar" />
   <slot />
   {
     (previous || next) && (

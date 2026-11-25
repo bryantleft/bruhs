@@ -17,7 +17,7 @@ interface Props {
 const { filter, formats, labels = {} } = Astro.props;
 ---
 
-<div data-toolbar data-formats={formats.join(" ")} class="mt-7 flex flex-wrap items-center gap-3 bg-canvas lg:sticky lg:top-13 lg:z-sticky lg:-mx-10 lg:px-10 lg:py-3">
+<div data-toolbar data-formats={formats.join(" ")} class="mt-7 flex flex-wrap items-center gap-3 bg-canvas lg:sticky lg:top-13 lg:z-sticky lg:-mx-10 lg:border-b lg:border-hairline lg:px-10 lg:py-3">
   <div class="relative w-full sm:w-64">
     <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-fg-tertiary"><Icon name="filter" /></span>
     <input type="search" data-filter-input data-needs-script placeholder={filter} aria-label={filter} autocomplete="off" spellcheck="false" class="input h-8 py-0 pr-9 pl-8 text-body-sm pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden" />
