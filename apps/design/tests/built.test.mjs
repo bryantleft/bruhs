@@ -273,6 +273,16 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   const stylesheets = () => readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
 
+  test("on a narrow phone the dock's two pickers keep their words and drop their pictures", () => {
+    // Under 390px a long page name and a long format don't both fit beside two icons. Words say more than pictures.
+    const dock = region(html("/typography"), "data-dock");
+    const narrow = [...dock.matchAll(/<svg\b[^>]*\sclass="([^"]*)"/g)].map((match) => match[1]).filter((names) => names.split(" ").includes("max-[24.375rem]:hidden"));
+    assert.equal(narrow.length, 2, "the list icon and the copy icon each give way");
+    assert.match(stylesheets(), /@media[^{]*24\.375rem[^{]*\{[^{}]*\.max-\\\[24\\\.375rem\\\]\\:hidden\{display:none/);
+    // The search button is only a picture, so it keeps it.
+    assert.doesNotMatch(dock.match(/<button\b[^>]*\sdata-open-search\b[\s\S]*?<\/button>/)[0], /24\.375rem/);
+  });
+
   test("a change of theme or contrast lands in one frame, with nothing fading behind the rest", () => {
     // The canvas has no transition and a card has one, so without this a switch shows two pages for a moment.
     assert.match(stylesheets(), /\[data-switching\][^{}]*\{[^{}]*transition:none\s*!important/);

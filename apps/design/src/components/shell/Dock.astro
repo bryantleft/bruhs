@@ -8,26 +8,38 @@ import Icon from "@/components/Icon.astro";
 import { pageAt } from "@/site/pages";
 
 const page = pageAt(Astro.url.pathname);
-const part = "flex h-11 items-center gap-2 rounded-orb text-label text-fg transition-colors hover:bg-fill-hover";
+const part = "h-11 items-center gap-2 rounded-orb text-label text-fg transition-colors hover:bg-fill-hover";
+/**
+ * A picker: a picture, its word and a caret. The word's column is the only one that gives, so a long word shortens
+ * with an ellipsis and the picture never runs into the caret. Under 390px a long page name and a long format don't
+ * both fit beside two pictures, so the pictures go and the words stay.
+ */
+const picker = [part, "grid grid-cols-[auto_minmax(0,1fr)_auto] pr-3 pl-3.5 max-[24.375rem]:grid-cols-[minmax(0,1fr)_auto]"];
+const picture = "max-[24.375rem]:hidden";
+const caret = "-ml-1 size-3.5 text-fg-secondary";
 ---
 
 <nav data-dock aria-label="Site" class="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-sticky flex justify-center px-3 lg:hidden">
-  <div class="surface-floating pointer-events-auto relative flex max-w-full items-center gap-0.5 rounded-orb p-1">
-    <a href="#pages" data-open-pages aria-haspopup="dialog" class:list={[part, "min-w-0 pr-3 pl-3.5"]}>
-      <Icon name="list" />
-      <span class="truncate">{page.name}</span>
-      <Icon name="caret-up-down" class="size-3.5 text-fg-secondary" />
-    </a>
-    <span data-needs-script class="h-5 w-px shrink-0 bg-hairline"></span>
-    <button type="button" data-open-search data-needs-script aria-label="Search" class:list={[part, "w-11 shrink-0 justify-center"]}><Icon name="search" size={20} /></button>
-    <span data-dock-format data-needs-script class="flex shrink-0 items-center gap-0.5">
-      <span class="h-5 w-px bg-hairline"></span>
-      <button type="button" data-open-formats aria-haspopup="menu" aria-expanded="false" aria-label="Copy format" class:list={[part, "pr-3 pl-3.5"]}>
-        <Icon name="copy" />
-        <span data-dock-format-label>Class</span>
-        <Icon name="caret-up-down" class="size-3.5 text-fg-secondary" />
-      </button>
-    </span>
+  <div class="pointer-events-auto relative max-w-full min-w-0">
+    {/* The page's name gives way before the format does. Only very large text can ask for more room than both can
+        give, and then the pill scrolls sideways instead of growing wider than the screen. */}
+    <div data-dock-pill class="surface-floating flex items-center gap-0.5 overflow-x-auto rounded-orb p-1 [scrollbar-width:none]">
+      <a href="#pages" data-open-pages aria-haspopup="dialog" class:list={[picker, "shrink-[999]"]}>
+        <Icon name="list" class={picture} />
+        <span class="truncate">{page.name}</span>
+        <Icon name="caret-up-down" class={caret} />
+      </a>
+      <span data-needs-script class="h-5 w-px shrink-0 bg-hairline"></span>
+      <button type="button" data-open-search data-needs-script aria-label="Search" class:list={[part, "flex w-11 shrink-0 justify-center"]}><Icon name="search" size={20} /></button>
+      <span data-dock-format data-needs-script class="flex min-w-0 items-center gap-0.5">
+        <span class="h-5 w-px shrink-0 bg-hairline"></span>
+        <button type="button" data-open-formats aria-haspopup="menu" aria-expanded="false" aria-label="Copy format" class:list={picker}>
+          <Icon name="copy" class={picture} />
+          <span data-dock-format-label class="truncate">Class</span>
+          <Icon name="caret-up-down" class={caret} />
+        </button>
+      </span>
+    </div>
     <div data-format-menu hidden role="menu" aria-label="Copy format" class="popover absolute right-0 bottom-full mb-2 min-w-40"></div>
   </div>
 </nav>
