@@ -140,7 +140,7 @@ Done when the five statements under The site hold on every page, and a pass at w
 
 Its design settles: the merged page (with a mockup), how search is indexed, the key map.
 
-Designed in [The site's new shell](2026-11-25-site-shell-design.md), which waits for sign-off.
+Designed in [The site's new shell](2026-11-25-site-shell-design.md), approved on 2026-11-25.
 
 ### 3. Fonts and icons
 

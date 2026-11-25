@@ -1,6 +1,6 @@
 # The site's new shell
 
-**Status:** Draft, waiting for Bryant's sign-off · **Updated:** 2026-11-25 · Project 2 of [Bruhs: a complete design system](2026-11-24-bruhs-complete-system-design.md)
+**Status:** Approved by Bryant on 2026-11-25. The phone's dock is Claude's pick of three and waits for his word · **Updated:** 2026-11-25 · Project 2 of [Bruhs: a complete design system](2026-11-24-bruhs-complete-system-design.md)
 
 Rebuild `apps/design` around one shell, so that anything in Bruhs can be found in one keystroke and copied in the format you need, in dark and in light. Every current page moves into it. No page's subject changes.
 
@@ -14,7 +14,7 @@ The merged page is drawn in [site-merged.html](2026-11-24-bruhs-complete-system/
 | Someone copying a token | One format control: class, variable, value, hex or Swift. A click copies in that format and shows the others. |
 | Someone on a keyboard | A filter on every page of tokens, arrows between rows, Enter to copy, and a bar that always shows the keys. |
 | Someone who wants light | A theme switch. The whole site renders in dark, light and increased contrast. |
-| Someone on a phone | The same pages, with every target at least 44px. |
+| Someone on a phone | The same pages, steered from a dock under the thumb, with every target at least 44px. |
 | A coding agent | Plain text for each page, at the page's address plus `.md`. `/llms.txt` stays the whole guide. |
 | Someone sharing a link | A description and a card for every page. |
 
@@ -41,15 +41,27 @@ Three columns from `xl`, under a header, over a bar of keys.
 
 | Part | Holds | Width | Shows from |
 |---|---|---|---|
-| Header | The Bruh and version, search, Agents, Changelog, the theme switch | Full | Always. Below `lg` it is a top bar with a menu button, the page name and a search button |
-| Sidebar | The page list, in groups | 232px | `lg`. Below that it is a sheet opened from the menu button, with the theme switch at its foot |
+| Header | The Bruh and version, search, Agents, Changelog, the theme switch | Full | `lg`. Below that, see [On a phone](#on-a-phone) |
+| Sidebar | The page list, in groups | 232px | `lg`. Below that the pages are in the dock's sheet |
 | Page | The page | The rest | Always |
-| Contents | The page's sections, then Copy for an agent and View as Markdown | 224px | `xl`. Below that it is a closed disclosure under the page's lead |
+| Contents | The page's sections, then Copy for an agent and View as Markdown | 224px | `xl`. From `lg` to `xl` it is a closed disclosure under the page's lead. Below `lg` it is the second tab of the dock's sheet |
 | Key bar | The keys that work here, what Enter will copy, the copy format and the theme | Full, 36px | `lg`, on a device with a fine pointer |
 
 The shell is capped at 96rem and centred. The sidebar and contents scroll by themselves and stay put while the page scrolls. The sidebar and contents each have a hairline on their inner edge, so the page sits between two rules.
 
-The menu sheet, search and the list of keys are native `<dialog>` elements, which trap focus and close on Escape without script of their own.
+The pages sheet, search and the list of keys are native `<dialog>` elements, which trap focus and close on Escape without script of their own.
+
+### On a phone
+
+Below `lg` nothing sticks to the top. A page opens with the Bruh and the version, then its title.
+
+A dock floats at the foot of the screen. It is one pill with three parts: the page's name, which opens the pages; search; and, on a page of tokens, the copy format, which opens a short menu. It is the key bar's place and job on a phone.
+
+The pages open as a sheet from the foot. It lists every page in two columns under its groups, so the whole site fits with little scrolling, and it ends with Agents and Changelog. A second tab lists this page's sections. The theme switch and the contrast toggle sit at the sheet's foot.
+
+The dock keeps clear of the home indicator and hides while a text field has focus. The page leaves room for it at its end. With script off, the page's name in the dock is a link to the same list of pages at the foot of the page.
+
+Three versions were compared on 2026-11-25 and are kept in [phone-bar.html](2026-11-24-bruhs-complete-system/phone-bar.html). The other two were a search field as the top bar, and a header of two rows with the page's contents in the second.
 
 ### Page kinds
 
@@ -127,7 +139,7 @@ An open shade sits under its band. It lists every format with a copy button each
 
 Swift is offered only where the generated Swift file has one name for the token. It has none for the `orb` radius or for an easing. This project adds no variables and no Swift names.
 
-The format control sits in a toolbar under the page's lead, beside the filter. The toolbar sticks under the header from `lg`. The choice is kept in the browser. OKLCH and Value are one choice under two names.
+The format control sits in a toolbar under the page's lead, beside the filter. The toolbar sticks under the header from `lg`. On a phone the format is in the dock, and the toolbar holds the filter alone. The choice is kept in the browser. OKLCH and Value are one choice under two names.
 
 A page that lacks the chosen format copies as Class and leaves the choice alone.
 
@@ -173,7 +185,7 @@ Search covers names: pages, sections, tokens and classes. Icons join in project 
 
 ## Appearance
 
-The header holds two controls. A segmented control picks the theme: dark, light or system. A toggle beside it turns increased contrast on or off. The toggle flips what is in effect now. When that matches the system again, the override is removed, so no stale setting is left behind.
+The header holds two controls. On a phone they sit at the foot of the pages sheet. A segmented control picks the theme: dark, light or system. A toggle beside it turns increased contrast on or off. The toggle flips what is in effect now. When that matches the system again, the override is removed, so no stale setting is left behind.
 
 The site opens dark. Dark is what an app gets from the package untouched, and it is the brand's look. The choice is kept in the browser and applied before first paint.
 
@@ -246,6 +258,7 @@ Today most pages are 3 to 7KB of HTML, 17KB of CSS and 6KB of script, compressed
 | Where a shade's detail goes | Under its band | Console's side panel, or a popover | The contents column is too narrow for a variable name. A popover covers its neighbours |
 | Demo and code | The demo is rendered from the code | Code read back from the demo. Two copies, as today | What gets copied is what the author wrote. No formatter |
 | Theme control | A theme control and a contrast toggle | One control for both, as in Reference's mockup | They are two settings |
+| Steering on a phone | A dock at the foot | A search field as the top bar. A header of two rows | Pages, search and the copy format sit in reach of a thumb, where the key bar sits on a desktop. Nothing sticks to the top, so the title leads |
 | Guide-only topics | Pages rendered from the guide | New pages written by hand. Leaving them in the one long Agents page | Findable, with one copy of the words |
 | Plain text per page | The guide's sections | Turning each page's HTML into Markdown | The guide is the canonical text |
 | Icons in the shell | Phosphor paths in one component | Heroicons until project 3 | It is the chosen set. Project 3 swaps the inside of one file |
@@ -269,6 +282,8 @@ File layout. How the page list is written. The matcher. The card renderer and th
 | Call | Who |
 |---|---|
 | Reference's layout, Specimen's bands and titles on foundation pages, Console's keys | Bryant, on 2026-11-24 |
+| The design as a whole | Bryant, on 2026-11-25 |
+| The dock on a phone | Claude's pick of three. Bryant asked for the phone's bar to be rethought |
 | Phosphor as the icon set | Bryant, on 2026-11-24 |
 | Titles stay inside the type roles | Claude |
 | A hairline on the contents column, so bands run between two rules | Claude |
