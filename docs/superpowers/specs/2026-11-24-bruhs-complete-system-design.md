@@ -164,6 +164,8 @@ Left over:
 
 Its design settles: how icons are delivered (mask classes or a sprite), the drawing rules, the core list.
 
+Designed on 2026-11-25 in [Fonts and icons](2026-11-25-fonts-and-icons-design.md), which waits for sign-off. Measuring changed three things said above. Monaspace is not swapped for the current release: today's files stay and the new ones are added only for the characters they lack, since a whole swap costs four times the bytes and moves every label 1px. The slant is set on the elements that ask for italics, not declared on the font, since Safari ignores a declared slant and Chrome doubles it. The core list is 47 icons, everything the apps use, not about 30.
+
 ### 4. Motion and components
 
 - **Motion.** Named enter and exit animations as utilities, used by the components.
