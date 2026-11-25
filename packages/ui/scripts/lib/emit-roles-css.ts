@@ -22,25 +22,28 @@ export function emitRolesCss(table: Record<string, Role> = semanticColors): stri
   const contrasted = roles.filter((role) => table[role].darkHighContrast !== undefined || table[role].lightHighContrast !== undefined);
   const declare = (list: readonly string[], appearance: Appearance): string[] => list.map((role) => `--role-${kebab(role)}: ${cssValue(valueOf(table[role], appearance))};`);
 
-  const dark = declare(roles, "dark");
-  const light = declare(roles, "light");
+  // Every block restates the ring strengths, so an island never keeps the strengths of the island around it.
+  const dark = [...rings(1), ...declare(roles, "dark")];
+  const light = [...rings(1), ...declare(roles, "light")];
   const darkMore = [...rings(ringStrengths.highContrast), ...declare(contrasted, "darkHighContrast")];
-  const lightMore = declare(contrasted, "lightHighContrast");
-  const lightMoreWithRings = [...rings(ringStrengths.highContrast), ...lightMore];
+  const lightMore = [...rings(ringStrengths.highContrast), ...declare(contrasted, "lightHighContrast")];
 
+  // Dark is the default, on the document's root and on the host of a shadow root that loads the theme. An island that
+  // follows the system starts from dark too, so it never depends on what surrounds it.
+  const darkByDefault = ':root, :host, [data-theme="dark"], [data-theme="system"]';
+  const more = '[data-contrast="more"]';
   const blocks = [
-    rule(':root, [data-theme="dark"]', ["color-scheme: dark;", ...rings(1), ...dark], 1),
+    rule(darkByDefault, ["color-scheme: dark;", ...dark], 1),
     rule('[data-theme="light"]', ["color-scheme: light;", ...light], 1),
     '  [data-theme="system"] { color-scheme: light dark; }',
     media("(prefers-color-scheme: light)", [rule('[data-theme="system"]', light, 2)]),
-    // The system setting. The root's block also matches a light root, so the light block follows it.
-    media("(prefers-contrast: more)", [rule(':root, [data-theme="dark"]', darkMore, 2), rule('[data-theme="light"]', lightMore, 2)]),
+    // The system setting. The default block also matches a light root, so the light block follows it.
+    media("(prefers-contrast: more)", [rule(darkByDefault, darkMore, 2), rule('[data-theme="light"]', lightMore, 2)]),
     media("(prefers-contrast: more) and (prefers-color-scheme: light)", [rule('[data-theme="system"]', lightMore, 2)]),
-    // The attribute, on the root or beside data-theme, for previews and manual switches.
-    rule(':root[data-contrast="more"], [data-theme="dark"][data-contrast="more"], :root[data-contrast="more"] [data-theme="dark"]', darkMore, 1),
-    rule('[data-theme="system"][data-contrast="more"]', darkMore, 1),
-    rule('[data-theme="light"][data-contrast="more"], :root[data-contrast="more"] [data-theme="light"]', lightMoreWithRings, 1),
-    media("(prefers-color-scheme: light)", [rule('[data-theme="system"][data-contrast="more"], :root[data-contrast="more"] [data-theme="system"]', lightMore, 2)]),
+    // The attribute, for previews and manual switches: on the root, where it reaches every island, or beside data-theme.
+    rule(`:root${more}, [data-theme="dark"]${more}, [data-theme="system"]${more}, :root${more} [data-theme="dark"], :root${more} [data-theme="system"]`, darkMore, 1),
+    rule(`[data-theme="light"]${more}, :root${more} [data-theme="light"]`, lightMore, 1),
+    media("(prefers-color-scheme: light)", [rule(`[data-theme="system"]${more}, :root${more} [data-theme="system"]`, lightMore, 2)]),
   ];
 
   const utilities = roles.flatMap((role) => {
