@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
+import { gzipSync } from "node:zlib";
 import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
@@ -307,6 +308,43 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1200, 630], page.path);
       assert.ok(bytes.length < 150_000, `${page.path}: ${bytes.length} bytes`);
       assert.ok(bytes.length > 4_000, `${page.path}: ${bytes.length} bytes is too small to hold a drawn card`);
+    }
+  });
+
+  /** Every script a page loads without being asked: the ones its HTML names, and what those import, once each. */
+  function scriptsOf(markup) {
+    const seen = new Map();
+    const follow = (address) => {
+      if (seen.has(address)) return;
+      const source = readFileSync(new URL(address.replace(/^\//, ""), OUT), "utf8");
+      seen.set(address, source);
+      // Static imports only: a dynamic import() is fetched when its code runs, which is the point of one.
+      for (const [, relative] of source.matchAll(/(?:from|import)\s*"(\.{1,2}\/[^"]+\.js)"/g)) follow(new URL(relative, `file://${address}`).pathname);
+    };
+    for (const [, address] of markup.matchAll(/<script\b[^>]*\ssrc="(\/_astro\/[^"]+)"/g)) follow(address);
+    const inline = [...markup.matchAll(/<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((match) => match[1]).join("\n");
+    return { files: seen, inline };
+  }
+
+  test("a page that is not a tool ships under 30KB of script, compressed", () => {
+    const sizes = [];
+    for (const page of pages) {
+      if (page.path === "/bruhs") continue;
+      const { files, inline } = scriptsOf(html(page.path));
+      const total = [...files.values(), inline].reduce((sum, source) => sum + gzipSync(source).length, 0);
+      sizes.push(`${page.path} ${total}`);
+      assert.ok(total < 30_000, `${page.path} ships ${total} bytes of script, compressed`);
+    }
+    assert.ok(sizes.length >= 26);
+  });
+
+  test("only the logo page loads a framework", () => {
+    for (const page of pages) {
+      const islands = [...html(page.path).matchAll(/<astro-island\b/g)].length;
+      if (page.path === "/bruhs") assert.ok(islands >= 1, "the logo's showcase is an island");
+      else assert.equal(islands, 0, `${page.path} has ${islands} islands`);
+      if (page.path === "/bruhs") continue;
+      for (const [address, source] of scriptsOf(html(page.path)).files) assert.doesNotMatch(source, /react-dom|__SECRET_INTERNALS|createRoot/, `${page.path} loads React through ${address}`);
     }
   });
 

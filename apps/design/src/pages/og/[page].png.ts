@@ -48,5 +48,6 @@ export const GET: APIRoute = async ({ props }) => {
     },
     await loadFonts(),
   );
-  return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
+  // A copy on a plain buffer: a response body may not sit on one that could be shared between threads.
+  return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
 };
