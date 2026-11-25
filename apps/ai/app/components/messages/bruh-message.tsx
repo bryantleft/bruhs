@@ -76,7 +76,7 @@ function BruhMessage({ content, error, selected = false }: BruhMessageProps) {
             aria-label={isCopied ? "Copied" : "Copy message"}
             className={cn(
               "rounded-seed flex cursor-pointer items-center justify-center",
-              "group/copy hover:bg-longan-800 px-1 py-[2px]",
+              "group/copy hover:bg-fill-hover px-1 py-[2px]",
             )}
           >
             <span
