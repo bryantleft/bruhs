@@ -1,19 +1,21 @@
 # Fonts and icons
 
-**Status:** Waiting for Bryant's sign-off, with two choices of his marked below · **Updated:** 2026-11-25 · Project 3 of [Bruhs: a complete design system](2026-11-24-bruhs-complete-system-design.md)
+**Status:** Approved by Bryant on 2026-11-25. He took the pick on both choices below · **Updated:** 2026-11-25 · Project 3 of [Bruhs: a complete design system](2026-11-24-bruhs-complete-system-design.md)
 
 Finish the type and give Bruhs icons. Text keeps its place while Monaspace loads, italics are the font's own, and long text has one style. An icon becomes one class in any app, one path for a canvas, and one symbol name on the Mac.
 
 Two sheets show it, built with the real theme: [type.html](2026-11-25-fonts-and-icons/type.html) and [icons.html](2026-11-25-fonts-and-icons/icons.html). Open them from a checkout, since they load the package's own fonts.
 
-## The two choices that are Bryant's
+## The two choices that were Bryant's
 
 | Choice | The pick | The other way |
 |---|---|---|
 | Which Monaspace | Keep today's files for what they cover, and add the new release only for the characters they lack | Swap the new release in whole: four times the bytes on every page, and every label 1px lower |
 | Bruhs' own icons | Go on from the trial sheet to the whole core list, one icon at a time | Stop at the Bruh's faces and the nine fruits, and use Phosphor for everything else |
 
-Everything else below is settled unless he says otherwise. The calls Claude made are listed at the end.
+He answered "go?" to an offer of "go" for the pick on both, so the build keeps today's Monaspace files and adds the new release for the rest, and it draws the whole core list. The sections "If the answer is no" and the other way in each row stay here as the record of what was turned down.
+
+The calls Claude made are listed at the end.
 
 ## What changes, and for whom
 
