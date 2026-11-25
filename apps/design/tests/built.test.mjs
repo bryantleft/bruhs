@@ -267,7 +267,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // The header, the key bar and the sticky toolbar belong to wide windows: each is switched on from lg.
     const markup = html("/colors");
     assert.match(markup, /<header\b[^>]*\sdata-header\b[^>]*class="[^"]*\bhidden\b[^"]*\blg:block\b/);
-    assert.match(markup, /<div\b[^>]*\sdata-key-bar\b[^>]*class="[^"]*\bhidden\b/);
+    assert.match(markup, /<aside\b[^>]*\sdata-key-bar\b[^>]*class="[^"]*\bhidden\b/);
     assert.match(markup, /<nav\b[^>]*\sdata-dock\b[^>]*class="[^"]*\blg:hidden\b/);
   });
 
@@ -286,11 +286,13 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
-  test("a page has one complementary region, and it has a name", () => {
-    // Two unnamed asides read as the same region twice. The sidebar is a navigation already.
+  test("a page's complementary regions are told apart by name, and nothing on show sits outside a region", () => {
+    // Two unnamed asides read as the same region twice. The sidebar is a navigation already. The key bar is fixed
+    // to the foot of the window, outside the page's main region, so it is a region of its own.
     for (const path of ["/", "/colors", "/agents"]) {
       const asides = [...html(path).matchAll(/<aside\b[^>]*>/g)].map(([tag]) => attribute(tag, "aria-label"));
-      assert.deepEqual(asides, ["This page"], path);
+      assert.deepEqual(asides, ["This page", "Keys for this page"], path);
+      assert.match(html(path), /<aside\b[^>]*\sdata-key-bar\b/, path);
     }
   });
 
