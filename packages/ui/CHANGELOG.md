@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0 (2026-11-25)
+
+Type. Text that Monaspace already drew renders exactly as it did on 0.6.0. An app that runs `bruhs-theme-fonts` has nothing to do. An app that hosts the fonts itself adds the `extended` folder beside them.
+
+### Added
+
+- **More characters in Monaspace.** Greek, Cyrillic, the rest of Vietnamese, arrows, math signs, box lines and blocks. They come from Monaspace 1.400, in `fonts/extended/`. A page fetches one of those files only when it shows such a character, so a page that doesn't is no heavier. Emoji stay with the system. The 1.101 files are unchanged and still draw everything they have.
+- **A fitted stand-in.** Until Monaspace loads, text shows in a system font resized to Monaspace's width and line height, so a paragraph keeps its line breaks when the font arrives. `--font-fallback` holds the list, and every stack in the theme ends in it. Safari fits the width and not the height, so text there shifts by a pixel.
+- **Italics of the font's own.** `<em>`, `<i>`, `<cite>`, `<dfn>`, `<var>`, `<address>` and `italic` take Monaspace's 11 degree slant, with the letter shapes drawn for it. `not-italic` stands text upright again.
+- **`font-ss01` to `font-ss09`, `font-ligatures` and `font-ligatures-none`.** A class for each of the font's nine sets of joined symbols for code, one for all nine and one for none. All are off by default. They add up on an element and down the tree.
+- **`prose` and `prose-sm`.** One style for long text written as plain HTML: headings, paragraphs, lists, links, emphasis, code, quotes, rules, tables and pictures. `prose-sm` is the same in the small size, for chat and dense panels.
+- **`bruhs-theme-tokens fonts-css` and `fonts-bundle-css`.** They write every `@font-face` rule from the font files, each with `--check`.
+- **`fonts/SOURCES.json`.** Which release each font file is from, with its checksum. Every file is the release's own, byte for byte.
+
+### Changed
+
+- **The browser no longer fakes a slant.** `font-synthesis-style` is `none` on `<html>`. In an app that sets a font of its own with no italic, text that was leaned over now stays upright.
+- **`bruhs-theme-fonts` copies folders.** It copies `fonts/extended/` along with the files it copied before.
+- **A character Monaspace lacks is drawn at Monaspace's width.** A key sign such as ⌘ comes from the stand-in, 3% larger than the system font alone drew it.
+- **`font-variation-settings` and `font-feature-settings` are the theme's.** It sets the slant and the joined symbols there. A value of your own on the same element replaces them.
+- **The `@font-face` rules moved** from `index.css` to `fonts.css`, which it imports, and from `bundle.css` to `fonts-bundle.css`. An app that imports `index.css` or loads the bundle sees no difference.
+
 ## 0.6.0 (2026-11-25)
 
 Tools and the guide. Nothing in the stylesheet changed, so an app looks the same on 0.6.0 as on 0.5.0.
