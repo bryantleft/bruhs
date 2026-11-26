@@ -1046,8 +1046,8 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-arrow-elbow-left-up` | `arrow.turn.left.up` |
 | `icon-arrow-left` | `arrow.left` |
 | `icon-arrow-right` | `arrow.right` |
-| `icon-arrow-square-out` | `arrow.up.right.square` |
 | `icon-arrow-up` | `arrow.up` |
+| `icon-arrow-up-right` | `arrow.up.right` |
 | `icon-binary` | `memorychip` |
 | `icon-caret-down` | `chevron.down` |
 | `icon-caret-right` | `chevron.right` |
@@ -1058,9 +1058,9 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-code` | `chevron.left.forwardslash.chevron.right` |
 | `icon-copy` | `square.on.square` |
 | `icon-dots-three` | `ellipsis` |
-| `icon-file` | `doc` |
+| `icon-file-text` | `doc.text` |
 | `icon-film-strip` | `film` |
-| `icon-funnel` | `line.3.horizontal.decrease` |
+| `icon-funnel-simple` | `line.3.horizontal.decrease` |
 | `icon-gear` | `gearshape` |
 | `icon-hard-drive` | `internaldrive` |
 | `icon-hash` | `number` |
@@ -1069,7 +1069,7 @@ Image(systemName: BruhsSymbol.magnifyingGlass)
 | `icon-key` | `key` |
 | `icon-keyboard` | `keyboard` |
 | `icon-leaf` | `leaf` |
-| `icon-link` | `link` |
+| `icon-link-simple` | `link` |
 | `icon-list` | `list.bullet` |
 | `icon-lock` | `lock` |
 | `icon-lock-open` | `lock.open` |
