@@ -43,6 +43,7 @@
     "./oklch": "./src/lib/oklch.ts",
     "./semantic": "./src/lib/semantic.ts",
     "./tokens.json": "./src/lib/tokens.json",
+    "./icons": "./src/lib/icons/index.ts",
     "./icons/*": "./src/lib/icons/*",
     "./fonts/*": "./fonts/*",
     "./dist/bruhs.css": "./dist/bruhs.css",
@@ -57,7 +58,7 @@
     "prepublishOnly": "pnpm run build",
     "test": "node --test 'tests/*.test.ts'",
     "typecheck": "tsc -p tsconfig.json",
-    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && node scripts/tokens.mjs roles-css --check && node scripts/tokens.mjs json --check && node scripts/tokens.mjs fonts-css --check && node scripts/tokens.mjs fonts-bundle-css --check && node scripts/tokens.mjs icons --check && pnpm run typecheck && pnpm run test"
+    "check": "pnpm run build && node scripts/verify-bundle.mjs && node scripts/verify-tokens.mjs && node scripts/tokens.mjs roles-css --check && node scripts/tokens.mjs json --check && node scripts/tokens.mjs fonts-css --check && node scripts/tokens.mjs fonts-bundle-css --check && node scripts/tokens.mjs icons --check && node scripts/tokens.mjs icons-module --check && pnpm run typecheck && pnpm run test"
   },
   "devDependencies": {
     "@phosphor-icons/core": "2.1.1",

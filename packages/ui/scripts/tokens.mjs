@@ -9,6 +9,7 @@
  *   bruhs-theme-tokens fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css)
  *   bruhs-theme-tokens icons [file]       every Phosphor icon's drawing (default: src/lib/icons/phosphor.json). In a
  *                                         checkout only: it reads the @phosphor-icons/core development dependency
+ *   bruhs-theme-tokens icons-module [file]  the core icons as a module, for a canvas (default: src/lib/icons/index.ts)
  *   bruhs-theme-tokens swift <file>       colours, roles, radii and motion for native Mac apps
  *   bruhs-theme-tokens palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native
  *
@@ -17,6 +18,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadTables } from "../src/lib/icons/table.mjs";
+import { emitIconsModule } from "./lib/emit-icons-module.mjs";
 import { load } from "./load.mjs";
 
 const { emitFontFaces } = await load("scripts/lib/emit-font-faces");
@@ -43,6 +46,7 @@ const TARGETS = {
   "fonts-css": { emit: () => emitFontFaces("/fonts/"), file: inPackage("src/styles/fonts.css") },
   "fonts-bundle-css": { emit: () => emitFontFaces("./fonts/"), file: inPackage("src/styles/fonts-bundle.css") },
   icons: { emit: () => emitIcons(phosphorDir()), file: inPackage("src/lib/icons/phosphor.json") },
+  "icons-module": { emit: () => emitIconsModule(loadTables()), file: inPackage("src/lib/icons/index.ts") },
   swift: { emit: (theme) => emitSwift(theme) },
   "palette-ts": { emit: (theme) => emitPaletteTs(theme) },
 };
@@ -64,6 +68,7 @@ if (!spec || !file || unknown || rest.length > (named ? 1 : 0) + (check ? 1 : 0)
       "  fonts-css [file]   every @font-face rule, loading from /fonts/ (default: src/styles/fonts.css in the package)",
       "  fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css in the package)",
       "  icons [file]       every Phosphor icon's drawing (default: src/lib/icons/phosphor.json in the package), in a checkout only",
+      "  icons-module [file]  the core icons as a module, for a canvas (default: src/lib/icons/index.ts in the package)",
       "  swift <file>       colours, roles, radii and motion for native Mac apps",
       "  palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native",
     ].join("\n"),

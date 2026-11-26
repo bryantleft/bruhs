@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { emitIcons, phosphorDir } from "../scripts/lib/emit-icons.ts";
+import { emitIconsModule } from "../scripts/lib/emit-icons-module.mjs";
 import iconsPlugin, { iconPlugin } from "../src/lib/icons/plugin.mjs";
 import { dataUrl, drawingOf, loadTables, namesOf, svgOf } from "../src/lib/icons/table.mjs";
 import { compile } from "./compile.ts";
@@ -180,5 +181,51 @@ describe("a class for an icon", () => {
 
   test("the theme loads the plugin itself, so an app adds no line for icons", () => {
     assert.match(readFileSync(new URL("../src/styles/index.css", import.meta.url), "utf8"), /^@plugin "\.\.\/lib\/icons\/plugin\.mjs";$/m);
+  });
+});
+
+describe("the core icons, for a canvas", () => {
+  const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+  const source = () => readFileSync(file("index.ts"), "utf8");
+
+  test("the module has one export for each core icon, and nothing else from the table", async () => {
+    const module: Record<string, unknown> = await import("../src/lib/icons/index.ts");
+    assert.deepEqual(Object.keys(module).filter((key) => key !== "icon" && key !== "CORE_ICONS").toSorted(), Object.keys(core).map(camel).toSorted());
+    assert.deepEqual(module.CORE_ICONS, Object.keys(core));
+  });
+
+  test("icon() gives a drawing for a size and a cut", async () => {
+    const { icon, lock, x } = await import("../src/lib/icons/index.ts");
+    assert.deepEqual(icon(lock), drawingOf(tables, "lock"));
+    assert.deepEqual(icon(lock, { size: 20 }), drawingOf(tables, "lock", 20));
+    assert.deepEqual(icon(lock, { size: 24 }), drawingOf(tables, "lock", 24));
+    assert.deepEqual(icon(lock, { fill: true }), drawingOf(tables, "lock", 16, true));
+    assert.deepEqual(icon(lock, { size: 24, fill: true }), drawingOf(tables, "lock", 24, true));
+    assert.deepEqual(icon(x), drawingOf(tables, "x"));
+  });
+
+  test("the module on disk is what the tables give", () => {
+    assert.equal(source(), emitIconsModule(tables));
+  });
+
+  test("a drawing shared by two sizes is written once", () => {
+    // Phosphor's regular cut serves 20 and 24, and its fill cut all three sizes. Written out for each, an importer would
+    // carry the same path data three times over.
+    for (const cut of [1, 2] as const) assert.equal(source().split(JSON.stringify(tables.phosphor.copy[cut][0])).length - 1, 1, `copy's cut ${cut} is written more than once`);
+  });
+
+  test("each icon is a constant of its own, so a bundler can drop the ones an app doesn't import", () => {
+    // No table object, no lookup by name: an import of one icon must not reach the others.
+    assert.equal(source().match(/^export const [a-zA-Z0-9]+: Icon = /gm)?.length, Object.keys(core).length);
+    assert.doesNotMatch(source(), /Record<string, Icon>|\[name\]/);
+    assert.ok(source().length < 120_000, `the module is ${source().length} bytes`);
+  });
+
+  test("a Bruhs drawing of a core icon is what the module carries at the sizes it has", () => {
+    const mixed = { ...tables, bruhs: { lock: { "16": ["M3 7h10v7H3z"] } } };
+    const text = emitIconsModule(mixed);
+    assert.match(text, /\{ box: 16, paths: \["M3 7h10v7H3z"\] \}/);
+    assert.ok(text.includes(JSON.stringify(tables.phosphor.lock[1][0])), "Phosphor does not keep lock at 20 and 24");
+    assert.ok(!text.includes(JSON.stringify(tables.phosphor.lock[0][0])), "Phosphor's bold lock is still carried, though nothing draws it");
   });
 });
