@@ -34,8 +34,7 @@ const pair = (regular: [string, string], bold: [string, string]): LocalFace[] =>
 
 /**
  * In the order a stack tries them: each system's own monospace first, and Courier New last, since it is on nearly
- * every Windows and Mac. Each was read from the font's own file. Consolas is absent because its file can't be had to
- * confirm its numbers, so Windows 10 gets Courier New fitted, which keeps its line breaks.
+ * every Windows and Mac. Each was read from the font's own file.
  */
 export const LOCAL_FONTS: readonly LocalFont[] = [
   {
@@ -55,6 +54,18 @@ export const LOCAL_FONTS: readonly LocalFont[] = [
     advance: 1200,
     source: "Windows 11, microsoft/cascadia-code v2407.24, ttf/CascadiaMono.ttf",
     faces: pair(["Cascadia Mono Regular", "CascadiaMono-Regular"], ["Cascadia Mono Bold", "CascadiaMono-Bold"]),
+  },
+  {
+    name: "Consolas",
+    unitsPerEm: 2048,
+    advance: 1126,
+    source: "Windows, Consolas 5.32 as Microsoft Office installs it, Consola.ttf",
+    faces: [
+      // The regular face's full name and PostScript name are the same word.
+      ...pair(["Consolas", "Consolas"], ["Consolas Bold", "Consolas-Bold"]),
+      { local: ["Consolas Italic", "Consolas-Italic"], weight: 400, style: "italic" },
+      { local: ["Consolas Bold Italic", "Consolas-BoldItalic"], weight: 700, style: "italic" },
+    ],
   },
   {
     name: "DejaVu Sans Mono",

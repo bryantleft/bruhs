@@ -50,6 +50,20 @@ describe("the stand-in font", () => {
     assert.deepEqual(fitted(menlo), { sizeAdjust: "102.98%", ascentOverride: "75.99%", descentOverride: "21.12%", lineGapOverride: "19.42%" });
   });
 
+  test("gives Consolas, the font every Windows has, Monaspace's width and height", () => {
+    const consolas = LOCAL_FONTS.find((local) => local.name === "Consolas");
+    assert.ok(consolas, "Consolas has no stand-in, so Windows 10 shows Courier New where a plain monospace stack showed Consolas");
+    // 2048 units to the em and 1126 to a character, read from Consola.ttf. 0.62 / (1126 / 2048) is 1.1277.
+    assert.deepEqual(fitted(consolas), { sizeAdjust: "112.77%", ascentOverride: "69.39%", descentOverride: "19.29%", lineGapOverride: "17.74%" });
+    // After the newer font Windows 11 carries, and before the last resort.
+    const names = LOCAL_FONTS.map((local) => local.name);
+    assert.ok(names.indexOf("Cascadia Mono") < names.indexOf("Consolas") && names.indexOf("Consolas") < names.indexOf("Courier New"), names.join(", "));
+    assert.deepEqual(consolas.faces.map((face) => `${face.weight} ${face.style}`), ["400 normal", "700 normal", "400 italic", "700 italic"]);
+    // Its regular face has one name for both, and the rule writes it once.
+    assert.match(emitFontFaces("/fonts/"), /font-family: "Monaspace Fallback Consolas";\s+font-style: normal;\s+font-weight: 400;\s+src: local\("Consolas"\);\s+size-adjust: 112\.77%;/);
+    assert.match(emitFontFaces("/fonts/"), /font-family: "Monaspace Fallback Consolas";\s+font-style: italic;\s+font-weight: 700;\s+src: local\("Consolas Bold Italic"\), local\("Consolas-BoldItalic"\);/);
+  });
+
   test("sets every stand-in a character 0.62em wide and a line as tall as Monaspace's", () => {
     for (const local of LOCAL_FONTS) {
       const fit = fitted(local);

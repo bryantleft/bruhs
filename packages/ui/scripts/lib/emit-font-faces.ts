@@ -42,7 +42,7 @@ function standIns(): string[] {
         `  font-family: "${fallbackFamily(font)}";`,
         `  font-style: ${local.style};`,
         `  font-weight: ${local.weight};`,
-        `  src: ${local.local.map((name) => `local("${name}")`).join(", ")};`,
+        `  src: ${[...new Set(local.local)].map((name) => `local("${name}")`).join(", ")};`,
         `  size-adjust: ${fit.sizeAdjust};`,
         `  ascent-override: ${fit.ascentOverride};`,
         `  descent-override: ${fit.descentOverride};`,

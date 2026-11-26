@@ -195,7 +195,7 @@
      * height so text keeps its line breaks when Monaspace arrives, then the system's own monospace. It is a plain
      * variable, not a theme token: an app never picks it.
      */
-    --font-fallback: "Monaspace Fallback Menlo", "Monaspace Fallback Cascadia Mono", "Monaspace Fallback DejaVu Sans Mono", "Monaspace Fallback Liberation Mono", "Monaspace Fallback Droid Sans Mono", "Monaspace Fallback Courier New", ui-monospace, monospace;
+    --font-fallback: "Monaspace Fallback Menlo", "Monaspace Fallback Cascadia Mono", "Monaspace Fallback Consolas", "Monaspace Fallback DejaVu Sans Mono", "Monaspace Fallback Liberation Mono", "Monaspace Fallback Droid Sans Mono", "Monaspace Fallback Courier New", ui-monospace, monospace;
     --z-raised: 10;
     --z-sticky: 20;
     --z-overlay: 40;

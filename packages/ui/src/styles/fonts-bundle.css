@@ -185,6 +185,50 @@
 }
 
 @font-face {
+  font-family: "Monaspace Fallback Consolas";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Consolas");
+  size-adjust: 112.77%;
+  ascent-override: 69.39%;
+  descent-override: 19.29%;
+  line-gap-override: 17.74%;
+}
+
+@font-face {
+  font-family: "Monaspace Fallback Consolas";
+  font-style: normal;
+  font-weight: 700;
+  src: local("Consolas Bold"), local("Consolas-Bold");
+  size-adjust: 112.77%;
+  ascent-override: 69.39%;
+  descent-override: 19.29%;
+  line-gap-override: 17.74%;
+}
+
+@font-face {
+  font-family: "Monaspace Fallback Consolas";
+  font-style: italic;
+  font-weight: 400;
+  src: local("Consolas Italic"), local("Consolas-Italic");
+  size-adjust: 112.77%;
+  ascent-override: 69.39%;
+  descent-override: 19.29%;
+  line-gap-override: 17.74%;
+}
+
+@font-face {
+  font-family: "Monaspace Fallback Consolas";
+  font-style: italic;
+  font-weight: 700;
+  src: local("Consolas Bold Italic"), local("Consolas-BoldItalic");
+  size-adjust: 112.77%;
+  ascent-override: 69.39%;
+  descent-override: 19.29%;
+  line-gap-override: 17.74%;
+}
+
+@font-face {
   font-family: "Monaspace Fallback DejaVu Sans Mono";
   font-style: normal;
   font-weight: 400;
