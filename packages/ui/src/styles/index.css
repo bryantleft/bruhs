@@ -223,6 +223,20 @@
     font-variation-settings: "slnt" -11;
   }
 
+  /*
+   * Code takes the slant and the joined symbols of the text it sits in. Tailwind's reset sets both properties to
+   * normal on these four elements, which cuts them off from a class on anything above them: symbols asked for on a
+   * block never reached the code inside it, and code inside emphasis stood upright. This has to come after the
+   * reset, which it does when Tailwind is imported before the theme.
+   */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+  }
+
   body {
     background-color: var(--role-canvas);
     color: var(--role-text);

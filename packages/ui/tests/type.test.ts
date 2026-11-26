@@ -163,9 +163,24 @@ describe("the joined-symbol classes", () => {
   });
 
   test("leave every set off until a class asks", () => {
-    // Nothing in the theme's own rules turns one on.
+    // Nothing in the theme's own rules turns one on. Code handing on what it inherits is not turning one on.
     const own = strip(style("index.css")) + strip(style("components.css"));
-    assert.equal(own.replace(/@utility font-(?:ss\d\d|ligatures(?:-none)?) \{[^}]*\}/g, "").match(/font-feature-settings|--font-ss\d\d:/g), null);
+    assert.equal(own.replace(/@utility font-(?:ss\d\d|ligatures(?:-none)?) \{[^}]*\}/g, "").match(/font-feature-settings:(?!\s*inherit;)|--font-ss\d\d:/g), null);
+  });
+});
+
+describe("code inside text", () => {
+  /** Every rule for the four elements Tailwind's reset names together, in the order a browser reads them. */
+  const rules = [...compiled.matchAll(/(?<![\w-])code,\s*kbd,\s*samp,\s*pre\s*\{([^}]*)\}/g)].map((match) => match[1]);
+
+  test("takes the joined symbols and the slant of the text around it", () => {
+    // Tailwind's reset sets both properties to normal on code, kbd, samp and pre, which cuts them off from a class on
+    // anything above them: <pre class="font-ss01"><code> drew nothing joined, and code inside an em stood upright.
+    for (const property of ["font-feature-settings", "font-variation-settings"]) {
+      const said = rules.filter((body) => body.includes(`${property}:`));
+      assert.ok(said.length > 0 && said[0].includes("normal"), `the reset no longer sets ${property} to normal, so this proves nothing`);
+      assert.match(said[said.length - 1], new RegExp(`${property}:\\s*inherit`), `the last rule for code leaves ${property} as the reset set it`);
+    }
   });
 });
 

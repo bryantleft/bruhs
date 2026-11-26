@@ -23,6 +23,21 @@ const featuresIn = (computed) =>
         }),
   );
 
+/** The features a computed font-feature-settings turns on, in order. */
+const on = (computed) =>
+  Object.entries(featuresIn(computed))
+    .filter(([, value]) => value)
+    .map(([tag]) => tag)
+    .sort();
+
+/** How many pixels two pictures of one size differ in by more than a little. */
+function differenceOf(a, b) {
+  assert.deepEqual([a.width, a.height], [b.width, b.height], "the two pictures are not one size");
+  let count = 0;
+  for (let i = 0; i < a.data.length; i += a.channels) if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 150) count += 1;
+  return count;
+}
+
 describe("type, in a browser", { skip }, () => {
   /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
   let desk;
@@ -142,10 +157,44 @@ describe("type, in a browser", { skip }, () => {
       parent.remove();
       return out;
     })()`);
-    const on = (computed) => Object.entries(featuresIn(computed)).filter(([, value]) => value).map(([tag]) => tag).sort();
     assert.deepEqual(on(child), ["ss01", "ss03"]);
     assert.deepEqual(on(both), ["ss01", "ss02", "ss09"]);
     assert.deepEqual(on(none), []);
+  });
+
+  test("code takes the joined symbols of the block it is in", async () => {
+    await desk.open("/typography");
+    // Tailwind's reset sets the property on code, kbd, samp and pre, so nothing reached them from above.
+    const [inBlock, inAll, alone, off] = await desk.run(`(() => {
+      const make = (tag, className, inside) => { const element = document.createElement(tag); element.className = className; if (inside) element.append(inside); return element; };
+      const code = make('code', ''), kbd = make('kbd', ''), plain = make('code', ''), samp = make('samp', '');
+      const parts = [make('pre', 'font-ss01', code), make('div', 'font-ligatures', make('pre', '', kbd)), plain, make('div', 'font-ligatures', make('pre', 'font-ligatures-none', samp))];
+      document.body.append(...parts);
+      const out = [code, kbd, plain, samp].map((element) => getComputedStyle(element).fontFeatureSettings);
+      for (const part of parts) part.remove();
+      return out;
+    })()`);
+    assert.deepEqual(on(inBlock), ["ss01"]);
+    assert.deepEqual(on(inAll), SETS);
+    assert.deepEqual(on(alone), []);
+    assert.deepEqual(on(off), []);
+  });
+
+  test("the guide's own code block draws its symbols joined", async () => {
+    await desk.open("/typography");
+    const block = (className) => pictureOf(`<pre class="${className}" style="font-size:80px"><code data-probe style="display:inline-block">a !== b => c</code></pre>`);
+    const joined = differenceOf(await block("code-block font-ligatures"), await block("code-block"));
+    assert.ok(joined > 500, `the joined block differs from the plain one in ${joined} pixels`);
+  });
+
+  test("code inside an em leans with it, and stands up again under not-italic", async () => {
+    await desk.open("/typography");
+    for (const tag of ["code", "kbd"]) {
+      const lean = leanOf(await pictureOf(stem(`<em><${tag}>`, `</${tag}></em>`)));
+      assert.ok(Math.abs(lean - 11) < 1, `${tag} in an em leans ${lean.toFixed(1)} degrees`);
+    }
+    const upright = leanOf(await pictureOf(stem('<em><code class="not-italic">', "</code></em>")));
+    assert.ok(Math.abs(upright) < 0.5, `not-italic code in an em leans ${upright.toFixed(1)} degrees`);
   });
 
   test("a switch turns its set on in the samples above it, and off again", async () => {
