@@ -2,10 +2,11 @@
 /**
  * shots.mjs: pictures of a mockup page, one for each of its sections, at true pixels.
  *
- *   node shots.mjs <page.html> <out-dir> [--width 728] [--touch] [--whole] [--scale 1]
+ *   node shots.mjs <page.html> <out-dir> [--width 728] [--touch] [--whole] [--scale 1] [--join a+b,c+d]
  *
  * It drives headless Chrome through the design site's own test driver. `--touch` makes the pointer coarse, which is
- * how the page is seen on a phone. `--whole` takes the page as one picture instead of one a section.
+ * how the page is seen on a phone. `--whole` takes the page as one picture instead of one a section. `--join` takes
+ * sections that follow one another as one picture: `badges+links` runs from the top of the first to the foot of the last.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -16,7 +17,8 @@ const { launch } = await import(path.resolve(HERE, "../../../../apps/design/test
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? (args[args.indexOf(name) + 1] ?? true) : fallback);
-const [file, out] = args.filter((arg, at) => !arg.startsWith("--") && !(args[at - 1] ?? "").match(/^--(width|scale)$/));
+const [file, out] = args.filter((arg, at) => !arg.startsWith("--") && !(args[at - 1] ?? "").match(/^--(width|scale|join)$/));
+const join = String(flag("--join", "")).split(",").filter(Boolean).map((group) => group.split("+"));
 const width = Number(flag("--width", 728));
 const scale = Number(flag("--scale", 1));
 const touch = args.includes("--touch");
@@ -39,7 +41,13 @@ try {
         : "JSON.stringify([...document.querySelectorAll('section[id]')].map((part) => { const box = part.getBoundingClientRect(); return [part.id, 0, Math.round(box.top + scrollY), document.documentElement.clientWidth, Math.round(box.height) + 8]; }))",
     ),
   );
-  for (const [id, x, y, w, h] of boxes) {
+  for (const group of join) {
+    const parts = group.map((id) => boxes.find((box) => box[0] === id) ?? (() => { throw new Error(`No section ${id}`); })());
+    const top = Math.min(...parts.map((box) => box[2]));
+    const foot = Math.max(...parts.map((box) => box[2] + box[4]));
+    boxes.push([group.join("+"), 0, top, parts[0][3], foot - top]);
+  }
+  for (const [id, x, y, w, h] of join.length ? boxes.filter((box) => box[0].includes("+")) : boxes) {
     const { data } = await browser.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x, y, width: w, height: h, scale: 1 } });
     const to = path.join(out, `${name}-${id}.png`);
     writeFileSync(to, Buffer.from(data, "base64"));

@@ -63,6 +63,16 @@ try {
   assert.equal(Math.round(Number.parseFloat(markAt.width)) + "px", markAt.tabWidth);
   said.push(`tabs: press and arrows work; the mark was at ${sliding} on its way and came to rest at ${markAt.left}, ${markAt.width} wide, under the tab`);
 
+  // The menu: it opens under its button, focus lands on the chosen row, arrows move, a choice closes it.
+  await browser.click('[popovertarget="live-menu"]');
+  const placed = JSON.parse(await browser.run(`JSON.stringify((() => { const menu = document.getElementById("live-menu").getBoundingClientRect(); const button = document.querySelector('[popovertarget="live-menu"]').getBoundingClientRect(); return { open: document.getElementById("live-menu").matches(":popover-open"), below: Math.round(menu.top - button.bottom), left: Math.round(menu.left - button.left), focus: document.activeElement.textContent }; })())`));
+  assert.equal(placed.open, true);
+  assert.equal(placed.focus, "Size");
+  await browser.key("ArrowDown");
+  await browser.key("Enter");
+  assert.equal(await browser.run(`document.querySelector("[data-menu-label]").textContent + " / " + document.getElementById("live-menu").matches(":popover-open")`), "Sort by name / false");
+  said.push(`menu: opened ${placed.below}px under its button and ${placed.left}px from its left edge; down then Enter chose Name and closed it`);
+
   // The palette: open with the key, filter, move, run.
   await browser.key("k", { meta: true });
   assert.equal(await browser.run(`document.querySelector("[data-palette]").open`), true);

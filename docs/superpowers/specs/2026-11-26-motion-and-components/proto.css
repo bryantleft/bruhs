@@ -368,8 +368,9 @@
   }
 
   /*
-   * Toggle. One class on a native checkbox, with role="switch". Off, its knob is light on a quiet track. On, the
-   * track takes the accent and the knob the color of a primary button's label, as the check mark does.
+   * Toggle. One class on a native checkbox, with role="switch". Off, its knob is a quiet mark on a quiet track. On,
+   * the track takes the accent and the knob the color of a primary button's label, as the check mark does. A light
+   * knob from the palette is 2.9:1 on the accent, under the 3:1 a mark needs.
    */
   .toggle {
     position: relative;
@@ -396,8 +397,7 @@
     width: 1rem;
     height: 1rem;
     border-radius: var(--radius-orb);
-    background-color: var(--bruhs-knob);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    background-color: var(--role-text-tertiary);
     transition-property: translate, background-color;
     transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-standard);
@@ -409,7 +409,6 @@
   .toggle:checked::before {
     translate: 1rem 0;
     background-color: var(--role-on-accent-fill);
-    box-shadow: none;
   }
 
   /* A choice with its words: the control, then a label that a press anywhere on the row reaches. */
@@ -695,11 +694,17 @@
   .alert:has(> [class*="icon-"]:first-child) > :not(:first-child) {
     grid-column: 2;
   }
+  /* The icon is a mark, so it takes the ink: 3:1 or more on the soft fill. */
   .alert > [class*="icon-"]:first-child {
     margin-top: 0.15625rem;
+    color: var(--tone-ink, currentColor);
   }
   .alert > :is(button, a, .btn) {
     justify-self: start;
+  }
+  /* Words on a soft fill are the soft text. A link there keeps the alert's color and its line. */
+  .alert .link {
+    color: inherit;
   }
   .alert-title {
     color: var(--tone-soft-text, var(--role-text));
@@ -775,7 +780,7 @@
   .meter {
     display: block;
     width: 100%;
-    height: 0.5rem;
+    height: 0.375rem;
     overflow: hidden;
     appearance: none;
     border: 0;
@@ -785,7 +790,7 @@
   }
   .progress::-webkit-progress-bar,
   .meter::-webkit-meter-bar {
-    height: 0.5rem;
+    height: 0.375rem;
     border: 0;
     border-radius: var(--radius-orb);
     background: transparent;
@@ -966,16 +971,16 @@
   /*
    * What changes in classes the theme already has.
    *
-   * A row that is the choice made, by `aria-selected`, `aria-pressed`, `aria-checked` or `aria-current`, takes the
-   * selection tint. A row the pointer or the arrow keys are on keeps the plain fill. Until now both took the fill,
+   * A row that is the choice made, by `aria-selected`, `aria-pressed`, `aria-checked`, `aria-current` or
+   * `data-selected`, takes the selection tint. A row the pointer or the arrow keys are on keeps the plain fill. Until now both took the fill,
    * and three apps wrote the tint themselves.
    */
-  .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
+  .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [data-selected]) {
     background-color: var(--role-selection);
     color: var(--role-text);
   }
   @media (hover: hover) {
-    .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])):hover:not([aria-disabled="true"]) {
+    .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [data-selected]):hover:not([aria-disabled="true"]) {
       background-color: var(--role-selection);
     }
   }
@@ -1020,6 +1025,7 @@
       line-height: 1.6;
     }
     .menu-item,
+    .palette-list .menu-item,
     .tab,
     .disclosure > summary {
       min-height: 2.75rem;
@@ -1125,6 +1131,19 @@
         transition-duration: var(--duration-standard);
         transition-timing-function: var(--ease-standard);
       }
+    }
+  }
+
+  /*
+   * A popover opens under the button that opened it, where the browser can anchor one thing to another. The button
+   * is its anchor without being named. Near an edge it flips to the side with room. Elsewhere the script places it.
+   */
+  @supports (position-area: block-end) {
+    .popover:popover-open {
+      inset: auto;
+      margin: --spacing(1) 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     }
   }
 

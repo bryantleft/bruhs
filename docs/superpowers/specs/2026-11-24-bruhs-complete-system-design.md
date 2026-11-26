@@ -181,6 +181,8 @@ Each component ships with its states, all three appearances, keyboard and screen
 
 Its design settles: the final list and each component's markup.
 
+Designed on 2026-11-26 in [Motion and components](2026-11-26-motion-and-components-design.md). It waits for Bryant's sign-off, and for a pick on three looks: tabs, alert and breadcrumb.
+
 ### 5. Brand assets
 
 One generator for favicons, app icons and social cards from the Bruh's geometry and the tokens, shared by the sites and Pith. Pith's lemon-slice art stays Pith's: `scripts/brand.mjs` builds on the shared generator and stays under `check:mac`. Outside's icon comes from its pixel sprite and stays its own. A page of logo rules.

@@ -30,8 +30,6 @@ const tables = loadTables();
 const MASKS = ["check", "caret-down", "caret-right", "caret-up-down", "arrow-up", "arrow-down"];
 const masksCss = `:root{${MASKS.map((name) => `--bruhs-mask-${name}:${dataUrl(svgOf(drawingOf(tables, name, 16)))}`).join(";")}}`;
 const tonesCss = execFileSync(process.execPath, [path.join(HERE, "tones.mjs"), "--css"], { encoding: "utf8" });
-/** A toggle's knob: light in both appearances. In the build it is a role, `control-knob`. */
-const knobCss = `:root{--bruhs-knob:var(--color-rambutan-100)}[data-theme="light"]{--bruhs-knob:var(--color-rambutan-50)}`;
 
 /* ---------------------------------------------------------------- pieces of a page */
 
@@ -454,7 +452,7 @@ const motionCard = (name, enters, words) => `<div class="flex min-w-0 flex-col g
   <button type="button" data-motion-play="${name}" class="btn btn-outline btn-sm self-start pl-2"><span class="icon-play"></span>Play</button>
 </div>`;
 const stage = (inner, more = "") => `<div class="${`surface-well relative overflow-hidden ${more}`.trim()}">${inner}</div>`;
-const livePage = `<main class="mx-auto flex w-[44.5rem] max-w-full flex-col gap-10 px-1 pt-2 pb-10">
+const livePage = `<main class="flex flex-col gap-10 bg-canvas p-4 pb-8 text-fg" style="border-radius:var(--radius,0.875rem)">
   <header class="flex flex-wrap items-center gap-x-5 gap-y-3">
     <p class="mr-auto text-label text-fg">The parts that move. Press them.</p>
     <div class="segmented gap-0.5 p-0.5" role="group" aria-label="Theme">
@@ -497,8 +495,8 @@ const livePage = `<main class="mx-auto flex w-[44.5rem] max-w-full flex-col gap-
 
   <section class="flex flex-col gap-4">
     <div>
-      <h2 class="text-h4 text-fg">Tabs and a segmented control</h2>
-      <p class="mt-1 max-w-[66ch] text-body-sm text-pretty text-fg-secondary">Press a tab, or put focus on one and use the arrow keys. In a browser that can, the mark slides to the tab you choose. In one that can't, it moves at once.</p>
+      <h2 class="text-h4 text-fg">Tabs, a segmented control and a menu</h2>
+      <p class="mt-1 max-w-[66ch] text-body-sm text-pretty text-fg-secondary">Press a tab, or put focus on one and use the arrow keys. In a browser that can, the mark slides to the tab you choose. In one that can't, it moves at once. The menu opens under its button and takes the arrow keys too.</p>
     </div>
     <div class="surface-panel flex flex-col gap-5 p-5">
       <div>
@@ -518,6 +516,13 @@ const livePage = `<main class="mx-auto flex w-[44.5rem] max-w-full flex-col gap-
           <button type="button" class="segmented-item" aria-pressed="true">Map</button>
           <button type="button" class="segmented-item" aria-pressed="false">List</button>
           <button type="button" class="segmented-item" aria-pressed="false">Columns</button>
+        </div>
+        <button type="button" class="btn btn-outline pr-2" popovertarget="live-menu"><span data-menu-label>Sort by size</span><span class="icon-caret-down"></span></button>
+        <div id="live-menu" popover class="popover w-52" role="menu" aria-label="Sort by">
+          <button type="button" class="menu-item" role="menuitemradio" aria-checked="true">Size</button>
+          <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Name</button>
+          <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Kind</button>
+          <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Date changed</button>
         </div>
         <label class="choice items-center"><input type="checkbox" class="checkbox" checked /><span>Show sizes</span></label>
         <label class="choice items-center"><input type="checkbox" role="switch" class="toggle" checked /><span>Scan in the background</span></label>
@@ -709,6 +714,27 @@ document.addEventListener("keydown", (event) => {
   choose(to);
 });
 
+// A menu: focus goes to the chosen row when it opens, the arrow keys move, and a choice closes it.
+const sortMenu = document.getElementById("live-menu");
+sortMenu.addEventListener("toggle", (event) => {
+  if (event.newState === "open") (sortMenu.querySelector('[aria-checked="true"]') ?? sortMenu.querySelector(".menu-item")).focus();
+});
+sortMenu.addEventListener("keydown", (event) => {
+  const items = [...sortMenu.querySelectorAll(".menu-item")];
+  const at = items.indexOf(document.activeElement);
+  const to = { ArrowDown: items[(at + 1) % items.length], ArrowUp: items[(at - 1 + items.length) % items.length], Home: items[0], End: items[items.length - 1] }[event.key];
+  if (!to) return;
+  event.preventDefault();
+  to.focus();
+});
+sortMenu.addEventListener("click", (event) => {
+  const item = event.target.closest(".menu-item");
+  if (!item) return;
+  for (const other of sortMenu.querySelectorAll(".menu-item")) other.setAttribute("aria-checked", String(other === item));
+  document.querySelector("[data-menu-label]").textContent = "Sort by " + item.textContent.toLowerCase();
+  sortMenu.hidePopover();
+});
+
 // The palette: filter, move, run.
 const palette = document.querySelector("[data-palette]");
 const field = palette.querySelector("input");
@@ -819,7 +845,7 @@ const folder = mkdtempSync(path.join(UI, "dist", ".proto-"));
 let compiled;
 try {
   for (const [name, page] of Object.entries(PAGES)) writeFileSync(path.join(folder, `${name}.html`), page.body + (page.script ?? ""));
-  writeFileSync(path.join(folder, "extra.css"), `${tonesCss}\n${masksCss}\n${knobCss}\n`);
+  writeFileSync(path.join(folder, "extra.css"), `${tonesCss}\n${masksCss}\n`);
   writeFileSync(
     path.join(folder, "in.css"),
     `@import "tailwindcss" source(none);\n@import "../../src/styles/index.css";\n@import "./extra.css";\n@import "${path.join(HERE, "proto.css")}";\n@source "./*.html";\n@source inline("duration-bloom ease-bloom");\n`,
@@ -853,7 +879,9 @@ const boot = `for (const box of document.querySelectorAll("input[data-indetermin
 for (const [name, page] of Object.entries(PAGES)) {
   const css = (page.inline ? selfContained(compiled) : fromCheckout) + (page.css ?? "");
   const script = page.script ?? boot;
-  const html = `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${page.title}</title><style>${css}</style></head><body class="bg-canvas text-fg">${page.body}<script type="module">${script}</script></body></html>\n`;
+  // A page shown inside a reply sits on the reply's own background, and draws its canvas as a box of its own.
+  const frame = page.inline ? "html,body{background:transparent!important}" : "";
+  const html = `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${page.title}</title><style>${css}${frame}</style></head><body class="${page.inline ? "" : "bg-canvas text-fg"}">${page.body}<script type="module">${script}</script></body></html>\n`;
   writeFileSync(path.join(HERE, `${name}.html`), html);
   console.log(`${name}.html ${(html.length / 1024).toFixed(0)} KB`);
 }
