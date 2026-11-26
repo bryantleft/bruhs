@@ -6,10 +6,13 @@ Motion and components. An app that imports `index.css` renders as it did on 0.7.
 
 ### Added
 
+- **Four named ways to enter and leave.** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in`, each with an `-out` that is the same motion in reverse. Entering takes `duration-standard` on `ease-entrance` and leaving `duration-fast` on `ease-exit`. A `duration-*` or an `ease-*` beside one is taken, as a transition takes it: `animate-fade-in duration-bloom`. With reduced motion none of them runs. `--motion-distance` and `--motion-pop` hold how far a rise travels and the size a pop starts from, and the dialog reads the second.
+- **`animation` in `bruhs-theme-lint`.** It reports `animate-spin`, `animate-ping`, `animate-pulse`, `animate-bounce` and a bracketed `animate-[…]`, and names what to write. None of those stands still for reduced motion. A stylesheet's own `@keyframes` are not read.
 - **`styles/base.css`.** The theme without its component classes: the tokens, the roles, the fonts, the utilities and the icons. A site that shares only the tokens imports it in place of `index.css`, and its stylesheet carries no class it didn't ask for. `index.css` is that file and then `components.css`, so an app that imports `index.css` gets what it always got.
 
 ### Changed
 
+- **`animate-fade-in` and the other seven are the theme's names.** A class of your own by one of them now takes the theme's animation as well: rename it, or delete it and use the theme's.
 - **The tokens are in `styles/base.css`.** The `@theme` block moved there from `index.css`. Nothing changes for a stylesheet that imports `index.css`. A script that read the palette out of `index.css` as text finds none there now: read `@bruhs/theme/tokens.json`, or `base.css`.
 
 ## 0.7.0 (2026-11-25)

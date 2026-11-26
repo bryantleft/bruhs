@@ -409,7 +409,7 @@ Keep glows in persimmon.
 
 ## 7. Motion
 
-Use the motion tokens to keep transitions consistent. Five durations and four easing curves are available as CSS variables and Tailwind utilities.
+Use the motion tokens to keep transitions consistent. Five durations and four easing curves are available as CSS variables and Tailwind utilities. Four named pairs enter and leave.
 
 ### Durations
 
@@ -432,6 +432,31 @@ The default `transition` uses `duration-fast` at 150ms.
 | `ease-exit` | `cubic-bezier(0.23, 1, 0.32, 1)` | Content leaving view |
 | `ease-bloom` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Playful overshoot for brand accents |
 
+### Enter and leave
+
+A named animation is one class. Each way of entering has a way of leaving, and leaving is entering in reverse, sooner.
+
+| Pair | What moves | Use for |
+|------|------------|---------|
+| `animate-fade-in`, `animate-fade-out` | Opacity alone | Something that appears in place: a tooltip, a row that has loaded, a page |
+| `animate-rise-in`, `animate-rise-out` | Opacity, and 8px up from below | Something that comes from the bottom edge: a toast |
+| `animate-drop-in`, `animate-drop-out` | Opacity, and 8px down from above | Something that opens under its button: a menu, a banner |
+| `animate-pop-in`, `animate-pop-out` | Opacity, and a scale from 0.96 | Something that opens over the page: a dialog |
+
+Entering takes `duration-standard` on `ease-entrance`. Leaving takes `duration-fast` on `ease-exit`. Both keep their last frame, so something that has left stays out of sight until it is removed.
+
+```html
+<div class="surface-floating animate-rise-in px-3 py-2">Saved</div>
+```
+
+A named animation takes `duration-*` and `ease-*` as a transition does. `animate-fade-in duration-bloom` fades in over 600ms. An element has one duration, so a transition on the same element takes it too. Give the leaving its own with a variant, as in `data-leaving:duration-fast`.
+
+Entering needs nothing more: the class is on the element when it appears. Leaving needs the element to stay until its animation ends. A native `<dialog>` does that itself, with the transition its class has. For an element your code removes, write `data-leaving:animate-fade-out` on it, set `data-leaving`, and remove it when the animation ends.
+
+With reduced motion no named animation runs. The new state lands at once, as the dialog's does, and nothing needs wrapping.
+
+`--motion-distance` is how far a rise or a drop travels. `--motion-pop` is the size a pop starts from. Set either on an element to change it there.
+
 ### Rules
 
 Use `transition` for the default duration. Name the changing property when possible, as in `transition-colors`.
@@ -440,7 +465,9 @@ Use an ease-out curve for anything entering or leaving view, `ease-entrance` or 
 
 Pair each duration with a suitable easing. Use `duration-standard ease-standard` for expanding content. Reserve `duration-bloom ease-bloom` for brand accents.
 
-Respect `prefers-reduced-motion`. Wrap decorative motion in `motion-safe:` variants.
+Respect `prefers-reduced-motion`. A named animation already does. Wrap a transition of your own that travels in `motion-safe:`.
+
+Use a named animation for anything that enters or leaves. `bruhs-theme-lint` reports Tailwind's stock animations and a bracketed one.
 
 Keep routine transitions at 400ms or less. Durations over 1000ms are reserved for splash screens or onboarding.
 

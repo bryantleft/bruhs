@@ -35,7 +35,7 @@ test("cuts the guide into an opening and blocks", () => {
 
 test("expand follows guide order and reads a star", () => {
   assert.deepEqual(expand(["motion/rules", "motion"], guide.blocks).map((block) => block.address), ["motion", "motion/rules"]);
-  assert.deepEqual(expand(["motion/*"], guide.blocks).map((block) => block.address), ["motion", "motion/durations", "motion/easings", "motion/rules"]);
+  assert.deepEqual(expand(["motion/*"], guide.blocks).map((block) => block.address), ["motion", "motion/durations", "motion/easings", "motion/enter-and-leave", "motion/rules"]);
 });
 
 test("expand names an unknown address", () => {
@@ -94,7 +94,7 @@ test("the changelog's outline is its versions", () => {
 
 test("a page's plain text carries its blocks word for word", () => {
   const text = markdownOf(pageAt("/motion"), guide);
-  assert.match(text, /^# Motion\n\nFive durations and four easing curves\.\n\n## 7\. Motion\n/);
+  assert.match(text, /^# Motion\n\nDurations, easing curves, and four ways to enter and leave\.\n\n## 7\. Motion\n/);
   assert.ok(text.includes("| `duration-fast` | 150ms | Hover, button press, small state changes (default) |"));
   assert.ok(text.includes("### Rules"));
   assert.ok(text.endsWith("\n") && !text.endsWith("\n\n"));

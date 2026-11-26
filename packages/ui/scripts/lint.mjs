@@ -115,6 +115,14 @@ function iconFault([whole, name, size, late], where) {
   return `"${whole}": no such icon. ${hint ? `Did you mean icon-${near[0]}?` : "icon- is the theme's prefix for icons: find one at design.bruhs.dev/icons, or give a class of your own another name"}`;
 }
 
+/** What to write in place of an animation that is not the theme's. */
+const NAMED_ANIMATION = "use a named animation: animate-fade-in, animate-rise-in, animate-drop-in or animate-pop-in, each with an -out";
+const ANIMATION_FIX = {
+  spin: "use the spinner class, which slows for reduced motion",
+  pulse: `use the skeleton class for something that is loading, or ${NAMED_ANIMATION.slice(4)}`,
+  other: NAMED_ANIMATION,
+};
+
 const RULES = [
   {
     id: "shadow",
@@ -146,6 +154,14 @@ const RULES = [
     id: "motion",
     pattern: /\bduration-\d+\b|\bease-(?:in-out|linear|in|out)(?![\w-])|\btransition-all\b/g,
     fix: "use duration-blink/fast/standard/slow/bloom, ease-standard/entrance/exit, and name the transitioned properties",
+  },
+  {
+    id: "animation",
+    // Tailwind's stock animations run on values of their own, and a bracketed one on whatever is written in it. Neither
+    // stands still for reduced motion. A stylesheet's own keyframes are an app's own business and are not read.
+    // A bracketed one is brackets that close and end the class: `animate-[a-z]+` in a regular expression is neither.
+    pattern: /(?<![\w-])animate-(?:(spin|ping|pulse|bounce)(?![\w-])|\[(?=[^\]\s]*\](?![\w+*?{-])))/g,
+    check: ([whole, stock]) => `"${whole}": ${ANIMATION_FIX[stock] ?? ANIMATION_FIX.other}`,
   },
   {
     id: "z-index",

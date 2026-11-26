@@ -32,6 +32,47 @@ describe("the stylesheet without the components", () => {
   });
 });
 
+describe("the named animations", () => {
+  const PAIRS = ["fade", "rise", "drop", "pop"] as const;
+  const css = compile(PAIRS.flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]).join(" "));
+  /** A utility's rule as Tailwind writes it, down to the brace that closes it. */
+  const ruleOf = (name: string): string => css.match(new RegExp(`\\n  \\.${name} \\{\\n([\\s\\S]*?)\\n  \\}`))?.[1] ?? "";
+
+  test("an entrance runs for the standard duration and a leaving for the fast one, unless a duration or an easing is beside it", () => {
+    for (const name of PAIRS) {
+      assert.ok(ruleOf(`animate-${name}-in`).includes("animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;"), `animate-${name}-in`);
+      assert.ok(ruleOf(`animate-${name}-out`).includes("animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;"), `animate-${name}-out`);
+    }
+  });
+  test("each pair says how far it travels and what size it starts from, and nothing more", () => {
+    const moves = { fade: ["0", "1"], rise: ["var(--motion-distance)", "1"], drop: ["calc(var(--motion-distance) * -1)", "1"], pop: ["0", "var(--motion-pop)"] } as const;
+    for (const name of PAIRS) {
+      for (const way of ["in", "out"]) {
+        const rule = ruleOf(`animate-${name}-${way}`);
+        assert.ok(rule.includes(`--motion-y: ${moves[name][0]};`), `animate-${name}-${way} travels ${rule.match(/--motion-y: [^;]+/)?.[0]}`);
+        assert.ok(rule.includes(`--motion-scale: ${moves[name][1]};`), `animate-${name}-${way} starts at ${rule.match(/--motion-scale: [^;]+/)?.[0]}`);
+      }
+    }
+  });
+  test("none of them runs with reduced motion", () => {
+    for (const name of PAIRS) for (const way of ["in", "out"]) assert.match(ruleOf(`animate-${name}-${way}`), /@media \(prefers-reduced-motion: reduce\) \{\s+animation: none;\s+\}/, `animate-${name}-${way}`);
+  });
+  test("the two keyframes move opacity, place and size, from the pair's own values", () => {
+    const frame = (name: string): string => css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
+    for (const [name, end] of [["bruhs-in", "from"], ["bruhs-out", "to"]] as const) {
+      const body = frame(name);
+      assert.match(body, new RegExp(`${end} \\{`), `${name} has no ${end}`);
+      for (const line of ["opacity: 0;", "translate: 0 var(--motion-y, 0);", "scale: var(--motion-scale, 1);"]) assert.ok(body.includes(line), `${name} lacks ${line}`);
+    }
+  });
+  test("the distance and the starting size are two variables, which the dialog reads too", () => {
+    assert.match(baseLayers, /--motion-distance: 0\.5rem;/);
+    assert.match(baseLayers, /--motion-pop: 0\.96;/);
+    assert.equal(components.match(/scale: var\(--motion-pop\);/g)?.length, 2, "the dialog opens and closes from the pop size");
+    assert.equal(components.match(/scale: 0\.96/g), null);
+  });
+});
+
 describe("the theme's own styles", () => {
   test("take every colour from a role", () => {
     // No --color- variable at all: an app may define one with a role's utility name, and components must not follow it.

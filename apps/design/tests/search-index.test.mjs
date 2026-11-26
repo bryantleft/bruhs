@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { CLASS_PAGES, classesIn } from "../src/site/classes.ts";
+import { CLASS_PAGES, classesIn, UTILITY_PAGES, utilitiesIn } from "../src/site/classes.ts";
 import { cutGuide, outlineOf } from "../src/site/guide.ts";
 import { pages } from "../src/site/pages.ts";
 import { buildIndex, search } from "../src/site/search-index.ts";
@@ -17,7 +17,8 @@ const changelog = read("../../../packages/ui/CHANGELOG.md");
 const classes = classesIn(read("../../../packages/ui/src/styles/components.css"));
 const core = JSON.parse(read("../../../packages/ui/src/lib/icons/core.json"));
 const icons = [...Object.entries(core).map(([name, symbol]) => ({ name, symbol })), ...[...FACE_ICONS, ...FRUIT_ICONS].map((name) => ({ name }))];
-const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTokens(file), classes, icons });
+const utilities = utilitiesIn(read("../../../packages/ui/src/styles/base.css"));
+const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTokens(file), classes, utilities, icons });
 const of = (kind) => index.filter((record) => record.k === kind);
 const groupOf = (results, kind) => results.find((group) => group.kind === kind)?.results ?? [];
 
@@ -42,7 +43,7 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("page").length, pages.length);
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
-  assert.equal(of("class").length, 32);
+  assert.equal(of("class").length, 32 + utilities.length);
   // The 47 core icons, the seven faces and the nine fruits.
   assert.equal(of("icon").length, 63);
 });
@@ -151,4 +152,16 @@ test("an empty or odd query returns nothing and throws nothing", () => {
 test("the index is under 30KB compressed", () => {
   const size = gzipSync(JSON.stringify(index)).length;
   assert.ok(size < 30_000, `${size} bytes`);
+});
+
+test("the eight named animations are read from the theme, and each has a place on the Motion page", () => {
+  assert.deepEqual([...utilities].sort(), ["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]).sort());
+  assert.deepEqual(Object.keys(UTILITY_PAGES).sort(), [...utilities].sort());
+  for (const [name, address] of Object.entries(UTILITY_PAGES)) assert.equal(address, `/motion#${name}`);
+});
+
+test("a named animation is found by its name, and copies as its class", () => {
+  const found = groupOf(search(index, "rise"), "class").map((record) => record.n);
+  assert.ok(found.includes("animate-rise-in") && found.includes("animate-rise-out"), found.join(", "));
+  assert.deepEqual(index.find((record) => record.n === "animate-pop-in"), { k: "class", n: "animate-pop-in", h: "Motion", u: "/motion#animate-pop-in", c: { class: "animate-pop-in" } });
 });

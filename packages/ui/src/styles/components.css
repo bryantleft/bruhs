@@ -249,7 +249,7 @@
       transition-timing-function: var(--ease-exit);
     }
     .dialog:not([open]) {
-      scale: 0.96;
+      scale: var(--motion-pop);
     }
     @starting-style {
       .dialog[open],
@@ -257,7 +257,7 @@
         opacity: 0;
       }
       .dialog[open] {
-        scale: 0.96;
+        scale: var(--motion-pop);
       }
     }
   }

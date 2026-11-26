@@ -123,6 +123,23 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
+  test("/motion shows the four ways to enter and leave, each with both classes to copy and a sample to play", () => {
+    const markup = html("/motion");
+    assert.ok(headings(markup).some((heading) => heading.id === "enter-and-leave"), "no Enter and leave section");
+    const rows = [...markup.matchAll(/<li\b[^>]*\sdata-enter="([^"]+)"[^>]*>/g)];
+    assert.deepEqual(rows.map((row) => row[1]), ["animate-fade-in", "animate-rise-in", "animate-drop-in", "animate-pop-in"]);
+    assert.deepEqual(rows.map(([tag]) => attribute(tag, "data-leave")), ["animate-fade-out", "animate-rise-out", "animate-drop-out", "animate-pop-out"]);
+    for (const name of ["fade", "rise", "drop", "pop"]) {
+      for (const way of ["in", "out"]) {
+        const button = markup.match(new RegExp(`<button\\b[^>]*\\sid="animate-${name}-${way}"[^>]*>`))?.[0];
+        assert.ok(button, `animate-${name}-${way} has no button`);
+        assert.equal(JSON.parse(decode(attribute(button, "data-copy"))).class, `animate-${name}-${way}`);
+      }
+    }
+    assert.equal([...markup.matchAll(/<button\b[^>]*\sdata-enter-play(?=[\s=>])/g)].length, 4);
+    assert.equal([...markup.matchAll(/<[a-z]+\b[^>]*\sdata-enter-sample(?=[\s=>])/g)].length, 4);
+  });
+
   test("/motion plays on a press, never on hover alone", () => {
     const markup = html("/motion");
     const rows = [...markup.matchAll(/<li\b[^>]*\sdata-motion(?=[\s=>])[^>]*>/g)];
@@ -417,6 +434,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     every("/typography", /<input\b[^>]*\sdata-type-tester\b[^>]*>/g, 1);
     every("/motion", /<button\b[^>]*\sdata-motion-play\b[^>]*>/g, 9);
     every("/motion", /<input\b[^>]*\sdata-motion-scrub\b[^>]*>/g, 4);
+    every("/motion", /<button\b[^>]*\sdata-enter-play\b[^>]*>/g, 4);
     // The fold over a long demo's code, not a disclosure a demo shows.
     every("/forms", /(?<=<details class="group\/code">\s*)<summary\b[^>]*>/g, 3);
     every("/agents", /<(?:button|a)\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g, 2);

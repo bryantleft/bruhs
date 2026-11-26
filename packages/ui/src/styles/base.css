@@ -209,6 +209,9 @@
     --z-popover: 60;
     --z-toast: 70;
     --z-tooltip: 80;
+    /* How far a rise or a drop travels, and the size a pop starts from. The dialog opens from the same size. */
+    --motion-distance: 0.5rem;
+    --motion-pop: 0.96;
   }
 
   html {
@@ -628,3 +631,88 @@
 @utility z-popover { z-index: var(--z-popover); }
 @utility z-toast { z-index: var(--z-toast); }
 @utility z-tooltip { z-index: var(--z-tooltip); }
+
+/*
+ * Enter and leave. Four named pairs, each one class to enter and one to leave. Leaving is entering in reverse, sooner.
+ * A named animation takes duration-* and ease-* as a transition does: it reads the two variables those utilities set.
+ * With reduced motion none of them runs, and the new state lands at once, as the dialog's does.
+ */
+@utility animate-fade-in {
+  --motion-y: 0;
+  --motion-scale: 1;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-fade-out {
+  --motion-y: 0;
+  --motion-scale: 1;
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-rise-in {
+  --motion-y: var(--motion-distance);
+  --motion-scale: 1;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-rise-out {
+  --motion-y: var(--motion-distance);
+  --motion-scale: 1;
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-drop-in {
+  --motion-y: calc(var(--motion-distance) * -1);
+  --motion-scale: 1;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-drop-out {
+  --motion-y: calc(var(--motion-distance) * -1);
+  --motion-scale: 1;
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-pop-in {
+  --motion-y: 0;
+  --motion-scale: var(--motion-pop);
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-pop-out {
+  --motion-y: 0;
+  --motion-scale: var(--motion-pop);
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes bruhs-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-y, 0);
+    scale: var(--motion-scale, 1);
+  }
+}
+@keyframes bruhs-out {
+  to {
+    opacity: 0;
+    translate: 0 var(--motion-y, 0);
+    scale: var(--motion-scale, 1);
+  }
+}

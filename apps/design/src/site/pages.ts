@@ -62,7 +62,7 @@ export const pages: readonly PageEntry[] = [
   { path: "/spacing", name: "Spacing", group: "Foundations", kind: "specimen", line: "Spacing for each layout", guide: ["spacing/*"], sections: sections("Common values", "Rules") },
   { path: "/elevation", name: "Elevation", group: "Foundations", kind: "specimen", line: "Depth through background tones and inset rings", guide: ["elevation", "elevation/bloom"], sections: sections("Surface levels", "Bloom", "Rules") },
   { path: "/surfaces", name: "Surfaces", group: "Foundations", kind: "specimen", line: "Separate content with space or surfaces", guide: parts("surfaces", "divided-grid"), sections: sections("Hierarchy", "Divided grid", "Rules") },
-  { path: "/motion", name: "Motion", group: "Foundations", kind: "specimen", line: "Five durations and four easing curves", guide: ["motion/*"], sections: sections("Durations", "Easings", "Rules") },
+  { path: "/motion", name: "Motion", group: "Foundations", kind: "specimen", line: "Durations, easing curves, and four ways to enter and leave", guide: ["motion/*"], sections: sections("Durations", "Easings", "Enter and leave", "Rules") },
 
   // Components
   { path: "/buttons", name: "Buttons", group: "Components", kind: "component", line: "Styles for primary and secondary actions", guide: ["component-patterns", ...parts("buttons")], sections: sections("Tones", "Sizes and states", "With icons", "Rules") },

@@ -1,19 +1,2 @@
 @import "tailwindcss";
 @import "@bruhs/theme/styles/index.css";
-
-/* Pure CSS, so the page is visible without JS. `both` holds the start frame until the
-   animation runs; users who prefer reduced motion get no animation at all. */
-@media (prefers-reduced-motion: no-preference) {
-  .animate-fade-in {
-    animation: fadeIn var(--duration-bloom) var(--ease-entrance) both;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}

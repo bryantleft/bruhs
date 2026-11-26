@@ -33,6 +33,13 @@ const standard = tokenFile.ease.standard;
 const EASING_MS = 1000;
 /** The curve is drawn in a square this size, with room above it for an overshoot. */
 const BOX = 48;
+/** The four named ways to enter and leave. Each class is written whole: Tailwind reads this file as text. */
+const pairs = [
+  { enter: "animate-fade-in", leave: "animate-fade-out", moves: "Opacity alone", use: "Something that appears in place: a tooltip, a row that has loaded, a page" },
+  { enter: "animate-rise-in", leave: "animate-rise-out", moves: "Opacity, and 8px up from below", use: "Something that comes from the bottom edge: a toast" },
+  { enter: "animate-drop-in", leave: "animate-drop-out", moves: "Opacity, and 8px down from above", use: "Something that opens under its button: a menu, a banner" },
+  { enter: "animate-pop-in", leave: "animate-pop-out", moves: "Opacity, and a scale from 0.96", use: "Something that opens over the page: a dialog" },
+] as const;
 const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start rounded-seed px-1 text-code text-fg transition-colors hover:bg-fill-hover data-copied:bg-selection pointer-coarse:min-h-11";
 ---
 
@@ -41,7 +48,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
     <Fragment slot="lead">
       Use the motion tokens to keep transitions consistent.
       The default <code class="code-inline">transition</code> uses <code class="code-inline">duration-fast</code> with
-      <code class="code-inline">ease-standard</code>. Press Play on a row to see its motion.
+      <code class="code-inline">ease-standard</code>. Four named pairs enter and leave. Press Play on a row to see its motion.
     </Fragment>
     <Toolbar slot="toolbar" filter="Filter motion" formats={["class", "variable", "value", "swift"]} />
 
@@ -95,6 +102,46 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
           }
         </ul>
       </Section>
+
+      <Section id="enter-and-leave">
+        <p class={p}>
+          Four named pairs. Each is one class to enter and one to leave, and leaving is entering in reverse, sooner:
+          {tokenFile.duration.standard} in on <code class="code-inline">ease-entrance</code> and {tokenFile.duration.fast} out on <code class="code-inline">ease-exit</code>.
+          A duration beside one is taken as a transition takes it: <code class="code-inline">animate-fade-in duration-bloom</code> fades in over {tokenFile.duration.bloom}.
+        </p>
+        <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+          {
+            pairs.map((pair) => (
+              <li data-enter={pair.enter} data-leave={pair.leave} data-filter-row class="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
+                <span class="flex flex-col gap-0.5">
+                  {[pair.enter, pair.leave].map((written) => (
+                    // Both names carry the words of the pair, so a filter keeps the row or hides it as one.
+                    <button type="button" id={written} data-copy={JSON.stringify({ class: written })} data-filter={`${pair.enter} ${pair.leave} ${pair.moves} ${pair.use}`.toLowerCase()} class={name}>
+                      {written}
+                      <span class="icon-check hidden text-status-normal group-data-copied/copy:block" />
+                    </button>
+                  ))}
+                  <span class="text-body-sm text-pretty text-fg-secondary">
+                    {pair.moves}. {pair.use}.
+                  </span>
+                </span>
+                <span class="surface-well grid h-20 place-items-center overflow-hidden">
+                  <span data-enter-sample class="surface-floating px-4 py-2 text-label text-fg">
+                    Saved
+                  </span>
+                </span>
+                <button type="button" data-enter-play data-needs-script aria-label={`Play ${pair.enter}, then ${pair.leave}`} class="btn btn-outline btn-sm justify-self-start pointer-coarse:min-h-11">
+                  <span class="icon-play" />
+                  Play
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-3 hidden max-w-[65ch] text-body-sm text-pretty text-fg-secondary motion-reduce:block">
+          Your system asks for reduced motion, so none of these runs here. Play shows the sample stand still.
+        </p>
+      </Section>
     </div>
 
     <Section id="rules">
@@ -102,7 +149,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         {/* bruhs-theme-ignore: names the classes this rule bans */}
         <p class={rule}>Name the property with <code class="code-inline">transition-colors</code> or <code class="code-inline">transition-[translate]</code>. Avoid <code class="code-inline">transition-all</code>.</p>
         <p class={rule}>Use <code class="code-inline">ease-entrance</code> when opening and <code class="code-inline">ease-exit</code> when closing. Both start fast and settle, so motion answers at once.</p>
-        <p class={rule}>Wrap decorative motion in <code class="code-inline">motion-safe:</code>. A spinner may keep moving at a slower speed.</p>
+        <p class={rule}>A named animation already stands still for reduced motion. Wrap a transition of your own that travels in <code class="code-inline">motion-safe:</code>. A spinner may keep moving at a slower speed.</p>
         <p class={rule}>Keep frequent and keyboard actions immediate. Keep routine transitions under 300ms.</p>
         {/* bruhs-theme-ignore: names the classes this rule bans */}
         <p class={rule}>Use named motion tokens. The theme checker rejects raw values such as <code class="code-inline">duration-300</code> and <code class="code-inline">ease-in-out</code>.</p>

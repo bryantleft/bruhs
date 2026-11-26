@@ -2,7 +2,7 @@
  * What search knows: one record per page, section, token, class and icon of Bruhs' own. Built once at build time from the page list, the
  * guide and the token file, and searched in the page. Keys are one letter, since the file travels to every visitor.
  */
-import { CLASS_PAGES } from "./classes.ts";
+import { CLASS_PAGES, UTILITY_PAGES } from "./classes.ts";
 import type { Copies } from "./formats.ts";
 import { type GuideBlock, outlineOf } from "./guide.ts";
 import { score } from "./match.ts";
@@ -46,6 +46,8 @@ export function buildIndex(input: {
   readonly changelog: string;
   readonly tokens: readonly TokenRow[];
   readonly classes: readonly string[];
+  /** Utilities a page lists by name: the named animations. */
+  readonly utilities?: readonly string[];
   /** The icons the Icons page draws itself: the core ones, each with its SF Symbol, and the faces and fruits, which have none. */
   readonly icons: readonly { readonly name: string; readonly symbol?: string }[];
 }): SearchRecord[] {
@@ -65,6 +67,11 @@ export function buildIndex(input: {
   for (const name of input.classes) {
     const address = CLASS_PAGES[name];
     if (!address) throw new Error(`The class ${name} has no page. Give it one in classes.ts.`);
+    records.push({ k: "class", n: name, h: named(address.split("#")[0]), u: address, c: { class: name } });
+  }
+  for (const name of input.utilities ?? []) {
+    const address = UTILITY_PAGES[name];
+    if (!address) throw new Error(`The utility ${name} has no page. Give it one in classes.ts.`);
     records.push({ k: "class", n: name, h: named(address.split("#")[0]), u: address, c: { class: name } });
   }
   // A fruit is named for its color, and the plain face for the Bruh. Someone who types such a name is looking for

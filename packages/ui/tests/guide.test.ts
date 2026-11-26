@@ -275,3 +275,14 @@ test("the 0.7.0 entry says which icons are Bruhs' own drawings", () => {
   for (const name of alone) assert.ok(added.includes(`\`icon-${name}\``), `the entry doesn't name icon-${name}`);
   assert.ok(added.includes("1.5px") && added.includes("no fill cut"));
 });
+
+test("the guide names the four pairs, how each takes a duration, and that they stand still with reduced motion", () => {
+  const motion = guide.slice(guide.indexOf("## 7. Motion"), guide.indexOf("## 8. Spacing"));
+  assert.match(motion, /^### Enter and leave$/m);
+  for (const name of ["fade", "rise", "drop", "pop"]) for (const way of ["in", "out"]) assert.ok(motion.includes("`animate-" + name + "-" + way + "`"), `animate-${name}-${way}`);
+  assert.ok(motion.includes("`animate-fade-in duration-bloom`"), "no example of a duration beside an animation");
+  assert.ok(motion.includes("`data-leaving:animate-fade-out`"), "no word on something an app removes");
+  assert.match(motion, /With reduced motion,? no named animation runs/);
+  // The old rule told an author to wrap motion by hand. A named animation needs no wrapping.
+  assert.doesNotMatch(motion, /Wrap decorative motion in `motion-safe:` variants\.$/m);
+});

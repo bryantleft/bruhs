@@ -272,3 +272,31 @@ test("the icon rules can be skipped by name", () => {
   assert.equal(lint(files).status, 1);
   assert.equal(lint(files, ["--skip", "icon-unknown,icon-set"]).status, 0);
 });
+
+const animationFindings = (stderr: string) => stderr.split("\n").filter((line) => /\s{2}animation\s{2}/.test(line));
+
+test("animation: Tailwind's stock animations and a bracketed one fail, and each fix names what to use", () => {
+  const out = lint({ "page.html": `<p class="animate-pulse">a</p>\n<p class="animate-[wiggle_1s]">b</p>\n<p class="animate-spin">c</p>\n<p class="animate-bounce animate-ping">d</p>\n` });
+  assert.equal(out.status, 1);
+  const found = animationFindings(out.stderr);
+  assert.equal(found.length, 5, out.stderr);
+  assert.match(found[0], /"animate-pulse".*\bskeleton\b/);
+  assert.match(found[1], /"animate-\[".*animate-fade-in/);
+  assert.match(found[2], /"animate-spin".*\bspinner\b/);
+  assert.match(found[3], /animate-fade-in/);
+});
+
+test("animation: a named animation, a variant of one and a stylesheet's own keyframes pass", () => {
+  const out = lint({
+    "page.html": `<p class="animate-fade-in duration-bloom data-leaving:animate-rise-out motion-safe:animate-pop-in">a</p>\n`,
+    "a.css": `@keyframes hop { to { opacity: 0; } }\n.hop { animation: hop 0.76s infinite; }\n`,
+  });
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /animation/, "the rule ran");
+});
+
+test("animation: a pattern in a script that only looks like a bracketed animation passes", () => {
+  // `animate-[a-z]+` is a character class in a regular expression, not a class with a value in brackets.
+  const out = lint({ "a.ts": "export const names = (css: string) => [...css.matchAll(/@utility (animate-[a-z]+-(?:in|out)) \\{/g)];\n" });
+  assert.equal(out.status, 0, out.stderr);
+});

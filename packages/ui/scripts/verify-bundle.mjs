@@ -11,6 +11,7 @@ const css = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
 const expected = [
   ...["blink", "fast", "standard", "slow", "bloom"].map((d) => `duration-${d}`),
   ...["standard", "entrance", "exit", "bloom"].map((e) => `ease-${e}`),
+  ...["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]),
   ...["raised", "sticky", "overlay", "modal", "popover", "toast", "tooltip"].map((z) => `z-${z}`),
   ...["seed", "grape", "lychee", "mango", "pomelo", "orb"].map((r) => `rounded-${r}`),
   ...["display-lg", "h1", "body", "body-sm", "label", "label-sm", "code", "button", "callout", "eyebrow"].map(

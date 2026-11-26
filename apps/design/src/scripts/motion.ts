@@ -1,6 +1,7 @@
 /**
  * Motion's rows: Play runs a token's own duration or curve, and an easing's slider moves through its curve by hand.
- * Nothing moves until it is asked to, so reduced motion needs no special case: pressing Play is the ask.
+ * Nothing moves until it is asked to, so reduced motion needs no special case: pressing Play is the ask. The named
+ * animations are the exception: they are the theme's own classes, and those stand still for reduced motion.
  */
 
 interface Run {
@@ -54,6 +55,28 @@ document.addEventListener("input", (event) => {
     animation.pause();
     animation.currentTime = (Number(scrub.value) / 100) * run.duration;
   }
+});
+
+const ended = (element: Element): Promise<unknown> => Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
+const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+
+// Enter and leave: the sample takes the entering class, rests, takes the leaving one, and is put back. The classes
+// are the theme's own, so with reduced motion they stand still and so does the sample.
+document.addEventListener("click", async (event) => {
+  const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-enter-play]") : null;
+  const row = button?.closest<HTMLElement>("[data-enter]");
+  const sample = row?.querySelector<HTMLElement>("[data-enter-sample]");
+  const [enter, leave] = [row?.dataset.enter, row?.dataset.leave];
+  if (!button || button.disabled || !sample || !enter || !leave) return;
+  button.disabled = true;
+  sample.classList.add(enter);
+  await ended(sample);
+  await wait(700);
+  sample.classList.replace(enter, leave);
+  await ended(sample);
+  await wait(350);
+  sample.classList.remove(leave);
+  button.disabled = false;
 });
 
 // This file is a module, so its names are its own.

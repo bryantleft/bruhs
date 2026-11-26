@@ -29,3 +29,14 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/dither#level-meter", "braille-meter"),
   ...at("/typography#long-text", "prose", "prose-sm"),
 ]);
+
+/**
+ * The utilities a page lists by name that are no component and no token: the named animations. They are read from
+ * the theme's stylesheet, so a new one that has no page stops the build.
+ */
+export function utilitiesIn(css: string): string[] {
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/@utility (animate-[a-z]+-(?:in|out)) \{/g)].map((match) => match[1]);
+}
+
+/** Where each of those is shown. Each has a button of its own name on its page. */
+export const UTILITY_PAGES: Readonly<Record<string, string>> = Object.fromEntries(["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]).map((name) => [name, `/motion#${name}`]));
