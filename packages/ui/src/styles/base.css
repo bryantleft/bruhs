@@ -636,19 +636,19 @@
  * Enter and leave. Four named pairs, each one class to enter and one to leave. Leaving is entering in reverse, sooner.
  * A named animation takes duration-* and ease-* as a transition does: it reads the two variables those utilities set.
  * With reduced motion none of them runs, and the new state lands at once, as the dialog's does.
+ *
+ * An entrance holds its first frame until it starts and leaves nothing behind once it has ended. Filled forwards, it
+ * would stay in effect for good, and the element would go on being the box its fixed descendants are placed against.
+ * A leaving holds its last frame, until whoever started it takes the element away.
  */
 @utility animate-fade-in {
-  --motion-y: 0;
-  --motion-scale: 1;
-  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  animation: bruhs-fade-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) backwards;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 }
 @utility animate-fade-out {
-  --motion-y: 0;
-  --motion-scale: 1;
-  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  animation: bruhs-fade-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -656,7 +656,7 @@
 @utility animate-rise-in {
   --motion-y: var(--motion-distance);
   --motion-scale: 1;
-  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) backwards;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -672,7 +672,7 @@
 @utility animate-drop-in {
   --motion-y: calc(var(--motion-distance) * -1);
   --motion-scale: 1;
-  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) backwards;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -688,7 +688,7 @@
 @utility animate-pop-in {
   --motion-y: 0;
   --motion-scale: var(--motion-pop);
-  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) backwards;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -702,6 +702,18 @@
   }
 }
 
+/* A fade moves nothing, so its keyframes name no place and no size. One written at all, even the one an element rests
+ * at, makes the element the box its fixed descendants are placed against. */
+@keyframes bruhs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bruhs-fade-out {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes bruhs-in {
   from {
     opacity: 0;

@@ -47,7 +47,7 @@ export function utilitiesIn(css: string): string[] {
 }
 
 const ANIMATIONS = ["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]);
-const TONES = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"].map((name) => `tone-${name}`);
+const TONES = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical", "none"].map((name) => `tone-${name}`);
 
 /** Where each of those is shown. Each has a button of its own name on its page. */
 export const UTILITY_PAGES: Readonly<Record<string, string>> = Object.fromEntries([...ANIMATIONS.map((name) => [name, `/motion#${name}`]), ...TONES.map((name) => [name, `/roles#${name}`])]);

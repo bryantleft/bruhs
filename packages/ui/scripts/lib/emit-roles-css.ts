@@ -34,21 +34,57 @@ export function byAppearance(values: Record<Appearance, string>): string {
   return light === dark ? dark : `color-mix(in oklab, ${light} var(--appearance-light), ${dark})`;
 }
 
+/** A tone's three parts as the stylesheet names them, and the four appearances as its values are named. */
+const TONE_PARTS = [["soft", "soft"], ["soft-text", "softText"], ["ink", "ink"]] as const;
+const TONE_ENDS = [["d", "dark"], ["l", "light"], ["dm", "darkHighContrast"], ["lm", "lightHighContrast"]] as const;
+
 /**
- * A tone as a utility: its three colors and a ring that is its ink at a ring strength. A part with the values of one
- * of the roles, in every appearance, is written as that role's variable, which already follows the appearance. The
- * first role in the table's order is taken: the accent's soft fill, not the chart's, which has the same values.
+ * The appearances a part has a value for. All four, or dark and light alone where increased contrast changes that part
+ * in no tone, as with the soft fill. It is asked of the whole table, so every tone has the same parts to mix.
  */
-function toneUtility(name: string, tone: Tone, table: Record<string, Role>): string {
-  const picked = (part: Role): string => {
-    const role = Object.keys(table).find((key) => APPEARANCES.every((appearance) => cssValue(valueOf(table[key], appearance)) === cssValue(valueOf(part, appearance))));
-    if (role) return `var(--role-${kebab(role)})`;
-    return byAppearance(Object.fromEntries(APPEARANCES.map((appearance) => [appearance, cssValue(valueOf(part, appearance))])) as Record<Appearance, string>);
+function endsOf(table: Record<string, Tone>, key: "soft" | "softText" | "ink"): readonly (readonly [string, Appearance])[] {
+  const plain = Object.values(table).every((tone) => cssValue(valueOf(tone[key], "darkHighContrast")) === cssValue(valueOf(tone[key], "dark")) && cssValue(valueOf(tone[key], "lightHighContrast")) === cssValue(valueOf(tone[key], "light")));
+  return plain ? TONE_ENDS.slice(0, 2) : TONE_ENDS;
+}
+
+/** The four colors a component reads, each mixed from a part's values by the switches. The same text in every tone. */
+function toneMixed(table: Record<string, Tone>): string[] {
+  const picked = (part: string, key: "soft" | "softText" | "ink"): string => {
+    const all = endsOf(table, key).length === 4;
+    return byAppearance({ dark: `var(--tone-${part}-d)`, light: `var(--tone-${part}-l)`, darkHighContrast: `var(--tone-${part}-${all ? "dm" : "d"})`, lightHighContrast: `var(--tone-${part}-${all ? "lm" : "l"})` });
   };
-  const lines = [`--tone-soft: ${picked(tone.soft)};`, `--tone-soft-text: ${picked(tone.softText)};`, `--tone-ink: ${picked(tone.ink)};`, "--tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);"];
+  return [...TONE_PARTS.map(([part, key]) => `--tone-${part}: ${picked(part, key)};`), "--tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);"];
+}
+
+/**
+ * A tone as a utility. It holds values of its own: three parts, each for the appearances it differs in. They are plain
+ * palette values, so they hand down unchanged. The four colors a component reads are mixed from them by the two
+ * switches, on the toned element and again on every island inside it: a custom property is worked out where it is
+ * declared, and one mixed on the toned element alone would carry the appearance around it into an island.
+ *
+ * The rule for islands is the same text in every tone and counts for nothing, so under two tones it takes the values
+ * of the nearer one, which are the ones handed down to it. No part names a role: a fruit stays that fruit when an app
+ * gives a role another color.
+ */
+function toneUtility(name: string, tone: Tone, table: Record<string, Tone>): string {
+  const values = TONE_PARTS.flatMap(([part, key]) => endsOf(table, key).map(([end, appearance]) => `--tone-${part}-${end}: ${cssValue(valueOf(tone[key], appearance))};`));
   // All of it inside one query for color-mix(). Written bare, Tailwind doubles each line with a guess at a fallback,
   // and its guess is the light value. A browser without color-mix() gets no tone, and a component its neutral look.
-  return `@utility tone-${name} {\n  @supports (color: color-mix(in lab, red, red)) {\n${lines.map((line) => `    ${line}`).join("\n")}\n  }\n}`;
+  return `@utility tone-${name} {
+  @supports (color: color-mix(in lab, red, red)) {
+${values.map((line) => `    ${line}`).join("\n")}
+    &,
+    :where(& [data-theme]) {
+${toneMixed(table).map((line) => `      ${line}`).join("\n")}
+    }
+  }
+}`;
+}
+
+/** Takes a tone away: every value and every color back to unset, so a component inside a toned thing is neutral again. */
+function noTone(table: Record<string, Tone>): string {
+  const names = [...TONE_PARTS.map(([part]) => `--tone-${part}`), "--tone-ring", ...TONE_PARTS.flatMap(([part, key]) => endsOf(table, key).map(([end]) => `--tone-${part}-${end}`))];
+  return `@utility tone-none {\n${names.map((name) => `  ${name}: initial;`).join("\n")}\n}`;
 }
 
 export function emitRolesCss(table: Record<string, Role> = semanticColors, toneTable: Record<string, Tone> = tones): string {
@@ -121,7 +157,9 @@ ${utilities.join("\n")}
 /*
  * Tones: a fruit as four colors. A class sets them and a component reads them: \`badge tone-pandan\`. Each is a
  * utility, so a stylesheet carries only the tones its pages name. A tone named for a meaning is its fruit's.
+ * Everything inside a toned element takes its tone. \`tone-none\` takes it away again.
  */
-${[...Object.entries(toneTable), ...Object.entries(TONE_MEANINGS).flatMap(([meaning, fruit]) => (toneTable[fruit] ? [[meaning, toneTable[fruit]] as const] : []))].map(([name, tone]) => toneUtility(name, tone, table)).join("\n")}
+${[...Object.entries(toneTable), ...Object.entries(TONE_MEANINGS).flatMap(([meaning, fruit]) => (toneTable[fruit] ? [[meaning, toneTable[fruit]] as const] : []))].map(([name, tone]) => toneUtility(name, tone, toneTable)).join("\n")}
+${noTone(toneTable)}
 `;
 }

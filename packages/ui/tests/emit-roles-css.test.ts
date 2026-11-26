@@ -138,9 +138,20 @@ describe("emitRolesCss", () => {
 });
 
 describe("the tones in the role stylesheet", () => {
-  /** What a tone declares. It sits inside a query for color-mix(), so a browser without it gets no tone at all. */
-  const utility = (name: string): string => css.match(new RegExp(`@utility tone-${name} \\{\\n  @supports \\(color: color-mix\\(in lab, red, red\\)\\) \\{\\n([^}]*)  \\}\\n\\}`))?.[1] ?? "";
-  const declared = (body: string, property: string): string | undefined => body.match(new RegExp(`${property}: (.*);`))?.[1];
+  /** A tone's utility, whole. */
+  const utility = (name: string): string => css.match(new RegExp(`@utility tone-${name} \\{\\n[\\s\\S]*?\\n\\}\\n`))?.[0] ?? "";
+  const declared = (body: string, property: string): string | undefined => body.match(new RegExp(`\\n\\s*${property}: (.*);`))?.[1];
+  const PARTS = [["soft", "soft"], ["soft-text", "softText"], ["ink", "ink"]] as const;
+  const ENDS = [["d", "dark"], ["l", "light"], ["dm", "darkHighContrast"], ["lm", "lightHighContrast"]] as const;
+  /** The appearances a part has a value for: dark and light alone where increased contrast changes it in no tone. */
+  const endsOf = (part: "soft" | "softText" | "ink") =>
+    Object.values(tones).every((tone) => cssValue(valueOf(tone[part], "darkHighContrast")) === cssValue(valueOf(tone[part], "dark")) && cssValue(valueOf(tone[part], "lightHighContrast")) === cssValue(valueOf(tone[part], "light"))) ? ENDS.slice(0, 2) : ENDS;
+  /** A part's values, picked by the two switches. */
+  const mixed = (name: string, part: "soft" | "softText" | "ink"): string =>
+    endsOf(part).length === 2
+      ? `color-mix(in oklab, var(--tone-${name}-l) var(--appearance-light), var(--tone-${name}-d))`
+      : `color-mix(in oklab, color-mix(in oklab, var(--tone-${name}-lm) var(--appearance-more), var(--tone-${name}-l)) var(--appearance-light), color-mix(in oklab, var(--tone-${name}-dm) var(--appearance-more), var(--tone-${name}-d)))`;
+  const VALUES = PARTS.reduce((sum, [, part]) => sum + endsOf(part).length, 0);
 
   test("a value for each appearance is picked by two switches, light and more, each at 100% or 0%", () => {
     // A color-mix takes its first color whole at 100% and its second at 0%.
@@ -149,34 +160,44 @@ describe("the tones in the role stylesheet", () => {
       "color-mix(in oklab, color-mix(in oklab, D var(--appearance-more), B) var(--appearance-light), color-mix(in oklab, C var(--appearance-more), A))",
     );
   });
-  test("a value that increased contrast leaves alone asks only whether it is light, and one that never changes asks nothing", () => {
-    assert.equal(byAppearance({ dark: "A", light: "B", darkHighContrast: "A", lightHighContrast: "B" }), "color-mix(in oklab, B var(--appearance-light), A)");
-    assert.equal(byAppearance({ dark: "A", light: "A", darkHighContrast: "A", lightHighContrast: "A" }), "A");
-    assert.equal(byAppearance({ dark: "A", light: "A", darkHighContrast: "C", lightHighContrast: "C" }), "color-mix(in oklab, C var(--appearance-more), A)");
-  });
-  test("each tone is a utility that sets its three colors by the appearance, and its ring from its ink", () => {
+  test("each tone holds its own values: three parts, each for the appearances that part differs in", () => {
+    // They are plain palette values, so they hand down unchanged to whatever is inside, island or not.
+    // A soft fill is the same with increased contrast in every tone, so it has two values. The text and the ink have four.
+    assert.deepEqual(PARTS.map(([, part]) => endsOf(part).length), [2, 4, 4]);
     for (const fruit of TONE_FRUITS) {
       const body = utility(fruit);
       assert.ok(body, `no tone-${fruit}`);
-      for (const [property, part] of [["--tone-soft", "soft"], ["--tone-soft-text", "softText"], ["--tone-ink", "ink"]] as const) {
-        // A part with a role's values in every appearance is that role's variable, which already follows the appearance.
-        const values = Object.fromEntries(APPEARANCES.map((appearance) => [appearance, cssValue(valueOf(tones[fruit][part], appearance))])) as Record<Appearance, string>;
-        const role = Object.entries(semanticColors).find(([, spec]) => APPEARANCES.every((appearance) => cssValue(valueOf(spec, appearance)) === values[appearance]))?.[0];
-        assert.equal(declared(body, property), role ? `var(--role-${kebab(role)})` : byAppearance(values), `tone-${fruit} ${property}`);
-      }
-      assert.equal(declared(body, "--tone-ring"), "color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent)");
+      for (const [name, part] of PARTS) for (const [end, appearance] of endsOf(part)) assert.equal(declared(body, `--tone-${name}-${end}`), cssValue(valueOf(tones[fruit][part], appearance)), `tone-${fruit} --tone-${name}-${end}`);
+      assert.equal(body.match(/\n    --tone-[a-z-]+: /g)?.length, VALUES, `tone-${fruit} holds a value it has no use for`);
     }
   });
-  test("a tone that is a role reads the role, so the two can't drift", () => {
-    assert.equal(utility("persimmon"), "    --tone-soft: var(--role-accent-soft);\n    --tone-soft-text: var(--role-accent-soft-text);\n    --tone-ink: var(--role-accent);\n    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);\n");
-    assert.equal(declared(utility("lychee"), "--tone-soft"), "var(--role-danger-soft)");
-    assert.equal(declared(utility("pandan"), "--tone-ink"), "var(--role-status-normal)");
-    assert.equal(declared(utility("durian"), "--tone-ink"), "var(--role-status-warning)");
-    assert.equal(declared(utility("blueberry"), "--tone-soft"), "color-mix(in oklab, color-mix(in oklab, var(--color-blueberry-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-blueberry-500) 16%, transparent))");
+  test("the four colors a component reads are mixed from those by the switches, on the element and on every island inside it", () => {
+    // A custom property is worked out where it is declared. Declared on the toned element alone, an island inside it
+    // would keep the colors of the appearance around it: light words on a light surface.
+    for (const name of [...TONE_FRUITS, ...Object.keys(TONE_MEANINGS)]) {
+      const body = utility(name);
+      const at = body.indexOf("\n    &,\n    :where(& [data-theme]) {\n");
+      assert.ok(at > 0, `tone-${name} does not restate itself on the islands inside it`);
+      const mixing = body.slice(at);
+      for (const [part, key] of PARTS) assert.equal(declared(mixing, `--tone-${part}`), mixed(part, key), `tone-${name} --tone-${part}`);
+      assert.equal(declared(mixing, "--tone-ring"), "color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent)");
+      // The values come first, outside that rule, so they are the element's own before they are read.
+      assert.ok(body.indexOf("--tone-ink-lm:") < at);
+    }
+  });
+  test("no tone names a role: a fruit stays that fruit when an app gives a role another color", () => {
+    for (const name of [...TONE_FRUITS, ...Object.keys(TONE_MEANINGS)]) assert.doesNotMatch(utility(name), /var\(--role-/, `tone-${name}`);
   });
   test("a tone named for a meaning is its fruit's tone under another name", () => {
-    for (const [meaning, fruit] of Object.entries(TONE_MEANINGS)) assert.equal(utility(meaning), utility(fruit), `tone-${meaning}`);
-    assert.equal(css.match(/@utility tone-/g)?.length, 11);
+    for (const [meaning, fruit] of Object.entries(TONE_MEANINGS)) assert.equal(utility(meaning).replace(`tone-${meaning}`, ""), utility(fruit).replace(`tone-${fruit}`, ""), `tone-${meaning}`);
+  });
+  test("tone-none takes every one of them away, so a part of a toned thing can be neutral again", () => {
+    const body = utility("none");
+    assert.ok(body, "no tone-none");
+    const names = ["--tone-soft", "--tone-soft-text", "--tone-ink", "--tone-ring", ...PARTS.flatMap(([name, part]) => endsOf(part).map(([end]) => `--tone-${name}-${end}`))];
+    for (const name of names) assert.equal(declared(body, name), "initial", name);
+    assert.equal(body.match(/: initial;/g)?.length, 4 + VALUES);
+    assert.equal(css.match(/@utility tone-/g)?.length, 12);
   });
   test("the tones come after the roles' own block, and add nothing to it", () => {
     assert.ok(css.indexOf("@utility tone-lychee") > css.indexOf("@theme inline {"));
@@ -186,8 +207,8 @@ describe("the tones in the role stylesheet", () => {
   test("a tone is all or nothing: every line of it sits in one query for color-mix()", () => {
     // Written bare, each line would be doubled with a guess at a fallback, and that guess is the light value in dark.
     // With none of a tone's variables set, a badge or an alert falls back to its neutral look.
-    const blocks = css.match(/@utility tone-[a-z]+ \{[\s\S]*?\n\}/g) ?? [];
-    assert.equal(blocks.length, 11);
-    for (const block of blocks) assert.match(block, /^@utility tone-[a-z]+ \{\n  @supports \(color: color-mix\(in lab, red, red\)\) \{\n(?:    --tone-[a-z-]+: .*;\n){4}  \}\n\}$/, block.slice(0, 80));
+    for (const name of [...TONE_FRUITS, ...Object.keys(TONE_MEANINGS)]) {
+      assert.match(utility(name), /^@utility tone-[a-z]+ \{\n  @supports \(color: color-mix\(in lab, red, red\)\) \{\n(?:    --tone-[a-z-]+: .*;\n){10}    &,\n    :where\(& \[data-theme\]\) \{\n(?:      --tone-[a-z-]+: .*;\n){4}    \}\n  \}\n\}\n$/, name);
+    }
   });
 });

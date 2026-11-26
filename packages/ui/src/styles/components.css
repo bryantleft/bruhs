@@ -261,7 +261,6 @@
    */
   .checkbox,
   .radio {
-    position: relative;
     display: inline-grid;
     flex-shrink: 0;
     width: 1rem;
@@ -324,12 +323,17 @@
     opacity: 1;
     scale: 1;
   }
+  /* To a browser a radio in a group with none chosen is :indeterminate. Only a checkbox rules that state out. */
   @media (hover: hover) {
-    :is(.checkbox, .radio, .toggle):hover:not(:disabled, :checked, :indeterminate) {
+    .checkbox:hover:not(:disabled, :checked, :indeterminate),
+    :is(.radio, .toggle):hover:not(:disabled, :checked) {
       background-color: var(--role-fill-hover);
     }
   }
-  :is(.checkbox, .radio)[aria-invalid="true"]:not(:checked, :indeterminate) {
+  /* A radio is wrong as a group: mark the group, which is where ARIA puts it. A radio's own mark is read too. */
+  .checkbox[aria-invalid="true"]:not(:checked, :indeterminate),
+  .radio[aria-invalid="true"]:not(:checked),
+  [role="radiogroup"][aria-invalid="true"] .radio:not(:checked) {
     box-shadow: inset 0 0 0 1px var(--role-status-critical);
   }
   :is(.checkbox, .radio, .toggle):disabled {
@@ -797,7 +801,16 @@
     color: var(--tone-ink, var(--role-text));
   }
 
-  /* Link: a text link outside long text, where `prose` draws the same one. A tone class gives it a fruit. */
+  /*
+   * In a row that can be highlighted or chosen, a badge takes the stronger of its two colors. On the row's fill the
+   * secondary text of a neutral one is 4.17:1 and the ink of an outline one 3.27:1. The token check holds these.
+   */
+  .menu-item .badge {
+    color: var(--tone-soft-text, var(--role-text));
+  }
+
+  /* Link: a text link outside long text, where `prose` draws the same one. A tone class gives it a fruit. An icon
+   * inside it takes `ml-1` after the words or `mr-1` before them. */
   .link {
     border-radius: var(--radius-seed);
     color: var(--tone-ink, var(--role-accent));
@@ -808,9 +821,6 @@
     transition-property: color, text-decoration-color;
     transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-standard);
-  }
-  .link > [class*="icon-"] {
-    margin-left: 0.25em;
   }
   @media (hover: hover) {
     .link:hover {
@@ -1047,9 +1057,9 @@
   }
 
   /*
-   * Under a finger. A control that stands alone keeps its look and takes room around it, 44px tall, that draws
-   * nothing. A row in a stack grows to 44px instead: room that reached over the next row would send a press to the
-   * wrong one. A field is 44px tall, and a small one is set in type a phone does not zoom the page for.
+   * Under a finger. A button keeps its look and takes room around it, 44px tall, that draws nothing. A row in a
+   * stack grows to 44px instead: room that reached over the next row would send a press to the wrong one. A field
+   * is 44px tall, and a small one is set in type a phone does not zoom the page for.
    * Keep this block below every rule it changes: at equal specificity its sizes must win.
    */
   @media (pointer: coarse) {
@@ -1102,20 +1112,13 @@
     .toggle:checked::before {
       translate: 1.25rem 0;
     }
-    /* One that stands alone takes room as a button does. */
-    .checkbox::after,
-    .radio::after,
-    .toggle::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, 2.75rem);
-      height: max(100%, 2.75rem);
-      translate: -50% -50%;
-    }
-    /* A choice is a row, with its control still on the first line of its words. The row is the room. */
+    /*
+     * A choice is a row, with its control still on the first line of its words. The row is the room, and under a
+     * finger it is as wide as the column it sits in. A control takes none of its own: around a 20px box it would
+     * reach 12px past it, over the box above in a stack of them.
+     */
     .choice {
+      width: auto;
       padding-block: calc((2.75rem - 1lh) / 2);
     }
     .choice > :is(.checkbox, .radio) {
@@ -1123,9 +1126,6 @@
     }
     .choice > .toggle {
       margin-top: calc((1lh - 1.5rem) / 2);
-    }
-    .choice > :is(.checkbox, .radio, .toggle)::after {
-      content: none;
     }
   }
 

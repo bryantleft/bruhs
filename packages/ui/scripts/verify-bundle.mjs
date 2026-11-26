@@ -12,7 +12,7 @@ const expected = [
   ...["blink", "fast", "standard", "slow", "bloom"].map((d) => `duration-${d}`),
   ...["standard", "entrance", "exit", "bloom"].map((e) => `ease-${e}`),
   ...["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]),
-  ...["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"].map((tone) => `tone-${tone}`),
+  ...["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical", "none"].map((tone) => `tone-${tone}`),
   ...["raised", "sticky", "overlay", "modal", "popover", "toast", "tooltip"].map((z) => `z-${z}`),
   ...["seed", "grape", "lychee", "mango", "pomelo", "orb"].map((r) => `rounded-${r}`),
   ...["display-lg", "h1", "body", "body-sm", "label", "label-sm", "code", "button", "callout", "eyebrow"].map(

@@ -93,6 +93,51 @@ describe("badge and link, in a browser", { skip }, () => {
   });
 });
 
+describe("a badge in a row and an icon in a link, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+    await desk.open("/overlays");
+  });
+  after(() => desk?.close());
+
+  const read = (markup, expression) =>
+    desk
+      .run(`(() => {
+        const host = document.createElement("div");
+        host.innerHTML = ${JSON.stringify(markup)};
+        document.querySelector("[data-page-main]").append(host);
+        const out = (${expression});
+        host.remove();
+        return JSON.stringify(out);
+      })()`)
+      .then(JSON.parse);
+
+  test("a neutral badge inside a row takes the row's own text color, and a toned one its soft text", async () => {
+    const got = await read(
+      `<span class="badge" id="rest">Draft</span><span class="badge tone-pandan" id="toned">Live</span><span class="badge badge-outline tone-pandan" id="outline">Beta</span><button type="button" class="menu-item" data-highlighted>Row<span class="badge">Draft</span><span class="badge tone-pandan">Live</span><span class="badge badge-outline tone-pandan">Beta</span><span class="badge badge-outline">v1</span></button><span class="text-fg" id="text">a</span><span class="text-fg-secondary" id="secondary">a</span>`,
+      `(() => { const color = (item) => getComputedStyle(item).color; const inRow = [...host.querySelectorAll(".menu-item .badge")].map(color); return { rest: color(host.querySelector("#rest")), toned: color(host.querySelector("#toned")), outline: color(host.querySelector("#outline")), inRow, text: color(host.querySelector("#text")), secondary: color(host.querySelector("#secondary")) }; })()`,
+    );
+    // At rest a neutral badge is secondary text, as Pith's is.
+    assert.equal(got.rest, got.secondary);
+    assert.equal(got.inRow[0], got.text, "a neutral badge in a row is still secondary text");
+    // A toned badge's words are its soft text in a row as out of one. An outline one trades its ink for it there.
+    assert.equal(got.inRow[1], got.toned);
+    assert.equal(got.inRow[2], got.toned, "an outline badge in a row still takes the ink");
+    assert.notEqual(got.outline, got.toned);
+    assert.equal(got.inRow[3], got.text);
+  });
+
+  test("a link gives an icon inside it no margin of its own, so one before the words sits right too", async () => {
+    const got = await read(
+      `<a href="#" class="link"><span class="icon-arrow-left mr-1"></span>Back</a><a href="#" class="link">Phosphor<span class="icon-arrow-up-right ml-1"></span></a>`,
+      `[...host.querySelectorAll(".link > span")].map((icon) => [getComputedStyle(icon).marginLeft, getComputedStyle(icon).marginRight])`,
+    );
+    assert.deepEqual(got, [["0px", "4px"], ["4px", "0px"]]);
+  });
+});
+
 describe("the form classes, in a browser", { skip }, () => {
   /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
   let desk;
@@ -252,6 +297,36 @@ describe("the form classes, in a browser", { skip }, () => {
       assert.deepEqual(await read(), ["opacity", "background-color"]);
     } finally {
       await desk.send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    }
+  });
+
+  test("a radio that must be chosen and is not takes the critical edge, marked on itself or on its group", async () => {
+    // None of a group chosen is the state a group is invalid in, and the one a browser calls :indeterminate.
+    const got = await inPage(
+      `<input type="radio" name="plain" class="radio transition-none" /><input type="radio" name="own" class="radio transition-none" aria-invalid="true" /><div role="radiogroup" aria-invalid="true"><input type="radio" name="group" class="radio transition-none" /><input type="radio" name="group" class="radio transition-none" /></div><input type="radio" name="chosen" class="radio transition-none" aria-invalid="true" checked /><input type="checkbox" class="checkbox transition-none" aria-invalid="true" /><span class="text-status-critical">a</span>`,
+      `(() => { const shadow = (item) => getComputedStyle(item).boxShadow; const radios = [...host.querySelectorAll("input")]; return { plain: shadow(radios[0]), own: shadow(radios[1]), inGroup: [shadow(radios[2]), shadow(radios[3])], chosen: shadow(radios[4]), box: shadow(radios[5]), critical: getComputedStyle(host.querySelector("span")).color, matches: radios[1].matches(":indeterminate") }; })()`,
+    );
+    assert.equal(got.matches, true, "the browser no longer calls an empty group's radio :indeterminate, so this case proves nothing");
+    assert.notEqual(got.own, got.plain, "a radio marked invalid has the plain edge");
+    assert.ok(got.own.startsWith(got.critical), `the edge is ${got.own}`);
+    assert.deepEqual(got.inGroup, [got.own, got.own]);
+    assert.equal(got.box, got.own);
+    // Once one is chosen it is no longer wrong.
+    assert.notEqual(got.chosen, got.own);
+  });
+
+  test("an empty radio group's radios take the plain fill under the pointer", async () => {
+    await desk.run(`(() => { const host = document.createElement("div"); host.id = "radio-probe"; host.innerHTML = '<input type="radio" name="hovered" class="radio transition-none" /><span class="menu-item transition-none" data-highlighted>a</span><input type="radio" name="rest" class="radio transition-none" />'; document.querySelector("[data-page-main]").prepend(host); })()`);
+    try {
+      const at = await desk.run(`(() => { const e = document.querySelector("#radio-probe input"); e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+      await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+      await desk.sleep(80);
+      const [hovered, fill, rest] = JSON.parse(await desk.run(`JSON.stringify([...document.querySelectorAll("#radio-probe > *")].map((item) => getComputedStyle(item).backgroundColor))`));
+      assert.equal(hovered, fill);
+      assert.notEqual(hovered, rest);
+    } finally {
+      await desk.run(`document.getElementById("radio-probe")?.remove()`);
+      await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
     }
   });
 

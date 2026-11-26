@@ -288,6 +288,12 @@ test("the guide names the tones, their four variables, and where the ink may be 
   for (const [meaning, fruit] of [["accent", "persimmon"], ["normal", "pandan"], ["warning", "durian"], ["critical", "lychee"]]) assert.match(tonesText, new RegExp("\\| `tone-" + meaning + "` \\| `tone-" + fruit + "` \\|"));
   assert.match(tonesText, /Put words on a soft fill in the soft text\./);
   assert.ok(tonesText.includes("bg-(--tone-soft)") && tonesText.includes("text-(--tone-soft-text)"), "no example of an app's own surface");
+  // What is inside a toned element takes its tone, and tone-none takes it away again.
+  assert.ok(tonesText.includes("`tone-none`"), "the guide does not name tone-none");
+  assert.match(tonesText, /inside/, "the guide does not say a tone reaches what is inside it");
+  // A tone follows the island it is drawn in, wherever its class sits, and reads no role.
+  assert.match(tonesText, /island/);
+  assert.match(tonesText, /does not move a tone|not a role/);
 });
 
 test("badge and link are classes in the guide, with no badge recipe left", () => {
@@ -372,4 +378,26 @@ test("the 0.8.0 entry reads as one entry: what was added, what changed, and what
   const lead = entry.slice(0, entry.indexOf("### Added"));
   assert.match(lead, /renders as it did on 0\.7\.0/);
   assert.match(lead, /\d+ KB/, "the entry doesn't say how much larger a stylesheet is");
+});
+
+test("the guide's sizes and promises are the ones the stylesheet keeps", () => {
+  const body = (title: string): string => sections(guide).find((section) => section.title === title)?.body ?? "";
+  // A button is 37px and a small one 30px: 14px and 12px type at 1.5, with 8px and 6px above and below.
+  assert.match(body("10.1 Buttons"), /about 37px tall\. `btn-sm` is about 30px\./);
+  // With a mouse a choice ends at its words. Under a finger it is the whole row.
+  assert.doesNotMatch(body("10.15 Checkbox"), /A press anywhere on the row/);
+  assert.match(body("10.15 Checkbox"), /Under a finger/);
+  // No script of the theme's sets a partly chosen box yet.
+  assert.doesNotMatch(body("10.15 Checkbox"), /so the script can find it/);
+  // A radio is wrong as a group, and the group is where the mark goes.
+  assert.ok(body("10.16 Radio").includes('role="radiogroup"') && body("10.16 Radio").includes('aria-invalid="true"'));
+  // An icon in a link takes its own margin.
+  assert.ok(body("10.12 Link").includes("`ml-1`") && body("10.12 Link").includes("`mr-1`"));
+  // A badge in a row that can be highlighted or chosen.
+  assert.match(body("10.11 Badge"), /row/);
+  // A choice control has no room of its own under a finger.
+  assert.doesNotMatch(body("Under a finger"), /takes room around it as a button does/);
+  assert.match(body("Under a finger"), /`choice`/);
+  // What an entrance leaves behind, and what moves with an element that moves.
+  assert.match(body("Enter and leave"), /fixed/);
 });

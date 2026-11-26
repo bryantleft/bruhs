@@ -69,6 +69,7 @@ const rowsOf = (group: string): Row[] =>
                   A tone is a fruit as four colors: a soft fill, the text on it, an ink for marks and links, and a ring.
                   Put its class beside a component that takes one, or read its variables yourself, as in
                   <code class="code-inline">bg-(--tone-soft) text-(--tone-soft-text)</code>. Four are named for what they mean.
+                  Everything inside a toned element takes its tone, in the appearance of the island it is drawn in.
                 </p>
                 <div class="-mx-3">
                   <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", tonesTemplate]} aria-hidden="true">
@@ -106,6 +107,34 @@ const rowsOf = (group: string): Row[] =>
                       </span>
                     </button>
                   ))}
+                  {/* No tone: a badge that takes the sample's tone, and one that gives it up. */}
+                  <button
+                    type="button"
+                    id="tone-none"
+                    data-copy={JSON.stringify({ class: "tone-none" })}
+                    data-filter="tone-none none neutral takes a tone away"
+                    class:list={[
+                      "group/copy grid min-h-10 w-full scroll-mt-32 items-center gap-x-4 gap-y-1 rounded-grape px-3 py-2 text-left text-code text-fg transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection pointer-coarse:min-h-11",
+                      tonesTemplate,
+                    ]}
+                  >
+                    <span class="flex min-w-0 items-center gap-2">
+                      <span class="truncate">tone-none</span>
+                      <span class="icon-check hidden text-status-normal group-data-copied/copy:block" />
+                    </span>
+                    {(["dark", "light"] as const).map((theme) => (
+                      <span class="flex min-w-0 items-center gap-2.5">
+                        <span class="w-10 shrink-0 text-label-sm text-fg-tertiary md:sr-only">{theme === "dark" ? "Dark" : "Light"}</span>
+                        <span data-theme={theme} class="tone-pandan flex items-center gap-1 rounded-grape bg-canvas p-1 inset-ring inset-ring-hairline forced-color-adjust-none" aria-hidden="true">
+                          <span class="badge">Aa</span>
+                          <span class="badge tone-none">Aa</span>
+                        </span>
+                      </span>
+                    ))}
+                    <span class="flex min-w-0 items-center gap-2.5">
+                      <span class="min-w-0 text-body-sm text-fg-secondary">No tone. It puts a part of a toned thing back to neutral, as the second badge here.</span>
+                    </span>
+                  </button>
                 </div>
               </>
             ) : (

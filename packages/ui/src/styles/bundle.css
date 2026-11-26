@@ -50,7 +50,7 @@
 @source inline("{bg,text,border,ring,inset-ring}-{canvas,surface,surface-card,surface-floating,surface-modal,well,scrim,fg,fg-secondary,fg-tertiary,hairline,fill,fill-hover,accent,accent-fill,on-accent-fill,accent-soft,accent-soft-text,selection,chart-fill,danger-fill,on-danger-fill,danger-soft,danger-soft-text,status-normal,status-warning,status-critical,scrollbar,scrollbar-hover}/{5,10,15,20,25,30,40,50}");
 
 /* Tones: a fruit as four colors, for a badge, an alert, a link or a meter. The seven fruits and the four meanings. */
-@source inline("tone-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,accent,normal,warning,critical}");
+@source inline("tone-{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,accent,normal,warning,critical,none}");
 
 /* Type: italics with the font's own slant, and a class for each of Monaspace's joined-symbol sets. */
 @source inline("{italic,not-italic}");

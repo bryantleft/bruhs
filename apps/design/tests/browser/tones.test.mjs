@@ -89,11 +89,81 @@ describe("tones, in a browser", { skip }, () => {
     }
   });
 
-  test("a tone that is a role paints as the role does, in dark and in light", async () => {
-    // Persimmon's ink is the accent role and lychee's the critical one.
+  test("a fruit's tone is that fruit, in dark and in light", async () => {
     assert.ok(near((await tonedIn("tone-persimmon", [])).ink, await token("persimmon-400")));
     assert.ok(near((await tonedIn("tone-persimmon", [{ "data-theme": "light" }])).ink, await token("persimmon-700")));
     assert.ok(near((await tonedIn("tone-lychee", [{ "data-theme": "light" }])).ink, await token("lychee-700")));
     assert.ok(near((await tonedIn("tone-lychee", [{ "data-theme": "light" }])).softText, await token("lychee-800")));
+  });
+
+  /**
+   * What a badge with no tone of its own is drawn in, at the end of a chain of elements, outermost first. Each link
+   * of the chain is its attributes, so a toned section, an island or both can sit around the badge.
+   */
+  const badgeIn = (chain) =>
+    desk
+      .run(`(() => {
+        const paint = ${PAINT};
+        const host = document.createElement("div");
+        let inner = host;
+        for (const link of ${JSON.stringify(chain)}) {
+          const next = document.createElement("div");
+          for (const [name, value] of Object.entries(link)) next.setAttribute(name, value);
+          inner.append(next);
+          inner = next;
+        }
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "Live";
+        inner.append(badge);
+        document.body.append(host);
+        const out = { words: paint(getComputedStyle(badge).color, badge), ink: paint("var(--tone-ink, transparent)", badge) };
+        host.remove();
+        return JSON.stringify(out);
+      })()`)
+      .then(JSON.parse);
+
+  test("a tone set outside an island takes the island's appearance inside it", async () => {
+    // A custom property is worked out where it is declared. Set on a section alone, the tone would carry the dark
+    // values into a light island: light words on a light surface.
+    const cases = [
+      [[{ class: "tone-pandan" }], "pandan-200", "pandan-400"],
+      [[{ class: "tone-pandan" }, { "data-theme": "light" }], "pandan-800", "pandan-700"],
+      [[{ class: "tone-pandan" }, { "data-theme": "light", "data-contrast": "more" }], "pandan-900", "pandan-800"],
+      [[{ class: "tone-pandan" }, { "data-theme": "light" }, { "data-theme": "dark" }], "pandan-200", "pandan-400"],
+      [[{ "data-theme": "light" }, { class: "tone-pandan" }, { "data-theme": "dark", "data-contrast": "more" }], "pandan-100", "pandan-300"],
+    ];
+    for (const [chain, words, ink] of cases) {
+      const got = await badgeIn(chain);
+      assert.ok(near(got.words, await token(words)), `words in ${JSON.stringify(chain)}: ${got.words} is not ${words}`);
+      assert.ok(near(got.ink, await token(ink)), `ink in ${JSON.stringify(chain)}: ${got.ink} is not ${ink}`);
+    }
+  });
+
+  test("under two tones an island takes the nearer one, whichever the stylesheet lists last", async () => {
+    for (const [outer, inner] of [["pandan", "lychee"], ["lychee", "pandan"]]) {
+      const got = await badgeIn([{ class: `tone-${outer}` }, { class: `tone-${inner}` }, { "data-theme": "light" }]);
+      assert.ok(near(got.words, await token(`${inner}-800`)), `inside ${outer} then ${inner}: ${got.words}`);
+    }
+  });
+
+  test("tone-none takes a tone away, for what is inside it and for an island inside that", async () => {
+    const neutral = await badgeIn([]);
+    const lightNeutral = await badgeIn([{ "data-theme": "light" }]);
+    assert.deepEqual(await badgeIn([{ class: "tone-pandan" }, { class: "tone-none" }]), neutral);
+    assert.deepEqual(await badgeIn([{ class: "tone-pandan" }, { class: "tone-none" }, { "data-theme": "light" }]), lightNeutral);
+    assert.deepEqual(await badgeIn([{ class: "tone-pandan" }, { "data-theme": "light", class: "tone-none" }]), lightNeutral);
+    // With no tone anywhere, the ink is unset and a component falls back to its own color.
+    assert.deepEqual(neutral.ink, [0, 0, 0, 0]);
+    assert.notDeepEqual((await badgeIn([{ class: "tone-pandan" }])).ink, [0, 0, 0, 0]);
+  });
+
+  test("a tone stays its fruit when an app gives a role another color", async () => {
+    // tone-persimmon is persimmon, and tone-accent is persimmon under another name. Neither reads the accent role.
+    for (const name of ["tone-persimmon", "tone-accent"]) {
+      const got = await badgeIn([{ style: "--role-accent: blue; --role-accent-soft-text: blue", class: name }]);
+      assert.ok(near(got.ink, await token("persimmon-400")), `${name}: ${got.ink}`);
+      assert.ok(near(got.words, await token("persimmon-200")), `${name}: ${got.words}`);
+    }
   });
 });

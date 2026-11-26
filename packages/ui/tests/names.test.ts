@@ -35,11 +35,42 @@ function filesOf(folder: string): string[] {
   });
 }
 
-/** The names a file writes a rule for: `.link {`, `.link:hover {`, `.map .link {`. Not `a.link`, and not a use in a class list. */
-function defined(text: string): string[] {
-  const plain = text.replace(/\/\*[\s\S]*?\*\//g, "");
+/**
+ * The names a file writes a rule for. In a stylesheet, and in a page's own style block, that is the class anywhere in
+ * a selector: `.link`, `a.link:hover`, `:is(.link)`, `&.link`. In a script it is the class at the start of a
+ * selector alone, as a stylesheet written out in a string has it: `item.link` there is a property of an object.
+ *
+ * A use in a class list is not looked for. An app that takes one of the theme's classes names it on purpose, and a
+ * use that came before the class can't be told from one that came after.
+ */
+function defined(text: string, extension: string): string[] {
+  const withoutComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
+  // A dot and the name, then nothing that ends a declaration before the brace that opens the rule.
+  const anywhere = (css: string): string[] => NEW_CLASSES.filter((name) => new RegExp(`\\.${name}(?![\\w-])[^{};]*\\{`).test(css));
+  if (extension === ".css") return anywhere(withoutComments(text));
+  if (extension === ".astro") return anywhere([...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => withoutComments(match[1])).join("\n"));
+  const plain = withoutComments(text);
   return NEW_CLASSES.filter((name) => new RegExp(`(?:^|[\\s,{}>+~])\\.${name}(?![\\w-])[^{};]*\\{`, "m").test(plain));
 }
+
+describe("how a rule of an app's own is found", () => {
+  test("a stylesheet's rule is found however its selector names the class", () => {
+    for (const css of [".link { color: red }", "a.link:hover { color: red }", ":is(.link, .more) { color: red }", ".card {\n  &.link { color: red }\n}", "nav :not(.link) > a { color: red }", ".map .link,\n.list .item { color: red }"]) {
+      assert.deepEqual(defined(css, ".css"), ["link"], css);
+    }
+  });
+  test("a longer name, a value and a comment are not a rule for it", () => {
+    for (const css of [".link-button { color: red }", ".linked { color: red }", ".a { background: url(img.link) }", "/* .link { } */ .a { color: red }", ".a { color: red }\n@import \"x.link\";"]) {
+      assert.deepEqual(defined(css, ".css"), [], css);
+    }
+  });
+  test("a page's own style block is read as a stylesheet, and its script is not", () => {
+    assert.deepEqual(defined('---\nconst go = (a) => { if (a.link) { return a.link; } };\n---\n<a class="x">y</a>\n<style>\n  a.toggle { color: red }\n</style>', ".astro"), ["toggle"]);
+    // A script file holds no rules unless it writes one out as a stylesheet would, at the start of a selector.
+    assert.deepEqual(defined("if (item.link) { open(item.link); }", ".ts"), []);
+    assert.deepEqual(defined("const css = `\n.badge { color: red }`;", ".ts"), ["badge"]);
+  });
+});
 
 describe("the names the theme takes", () => {
   // The site is the theme's own showcase and moves with it. It is held by its own tests.
@@ -52,7 +83,7 @@ describe("the names the theme takes", () => {
       const sheets = files.filter((file) => file.endsWith(".css")).map((file) => readFileSync(file, "utf8"));
       const withoutComponents = sheets.some((css) => css.includes("@bruhs/theme/styles/base.css")) && !sheets.some((css) => css.includes("@bruhs/theme/styles/index.css"));
       if (withoutComponents) continue;
-      for (const file of files) for (const name of defined(readFileSync(file, "utf8"))) clashes.push(`${path.relative(apps, file)}: .${name}`);
+      for (const file of files) for (const name of defined(readFileSync(file, "utf8"), path.extname(file))) clashes.push(`${path.relative(apps, file)}: .${name}`);
     }
     assert.deepEqual(clashes, []);
   });

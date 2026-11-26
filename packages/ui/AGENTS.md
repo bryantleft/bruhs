@@ -178,9 +178,20 @@ Read the variables for a shape of your own.
 
 Put words on a soft fill in the soft text. The ink is for a plain surface. On its own fill it is held to the 3:1 of a mark, so an icon there may take it and words may not.
 
+Everything inside a toned element takes its tone: the icon of a toned panel, and a badge or a link inside it. Put `tone-none` on a part that should be neutral again.
+
+```html
+<div class="tone-warning rounded-lychee bg-(--tone-soft) p-4 text-(--tone-soft-text)">
+  Two folders could not be read.
+  <span class="badge tone-none">2</span>
+</div>
+```
+
+A tone takes the appearance of the island it is drawn in, wherever its class sits: on the island, inside it or around it.
+
 A tone costs nothing until a page names it: a stylesheet carries only the tones in its source. A browser without `color-mix()` gets none, and a component then shows in its neutral look.
 
-Tones are defined in `src/lib/semantic.ts`, beside the roles. The token check holds each to its floors on every surface, in every appearance. Persimmon's is the accent roles and lychee's the danger roles, so a soft button and a badge of one fruit match.
+Tones are defined in `src/lib/semantic.ts`, beside the roles. The token check holds each to its floors on every surface, in every appearance. Persimmon's values are the accent roles' and lychee's the danger roles', which a test holds equal, so a soft button and a badge of one fruit match. A tone reads the palette and not a role: giving a role another color in an app does not move a tone.
 
 ### Appearance
 
@@ -477,7 +488,9 @@ A named animation is one class. Each way of entering has a way of leaving, and l
 | `animate-drop-in`, `animate-drop-out` | Opacity, and 8px down from above | Something that opens under its button: a menu, a banner |
 | `animate-pop-in`, `animate-pop-out` | Opacity, and a scale from 0.96 | Something that opens over the page: a dialog |
 
-Entering takes `duration-standard` on `ease-entrance`. Leaving takes `duration-fast` on `ease-exit`. Both keep their last frame, so something that has left stays out of sight until it is removed.
+Entering takes `duration-standard` on `ease-entrance`. Leaving takes `duration-fast` on `ease-exit`. A leaving keeps its last frame, so something that has left stays out of sight until it is removed. An entrance leaves nothing behind once it has ended.
+
+A fade moves nothing. While an element rises, drops or pops, anything fixed inside it is placed against the element and not the window, as with any element that moves. Put a fixed bar outside what moves, or fade the page that holds it.
 
 ```html
 <div class="surface-floating animate-rise-in px-3 py-2">Saved</div>
@@ -573,7 +586,7 @@ With a coarse pointer the theme sizes its own controls. A touch screen is known 
 | A field | 44px tall | `input`, `select`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
 | A choice control | 20px, from 16. A toggle is 44 by 24. | `checkbox`, `radio`, `toggle` |
 
-A checkbox, a radio or a toggle outside a `choice` takes room around it as a button does.
+A checkbox, a radio or a toggle takes no room it does not draw. Set it in a `choice`, whose row is the room and is as wide as its column under a finger. Outside one, give it a row 44px tall of your own.
 
 A small button's room reaches 7px above and below it, and an icon button's 8px past it on every side. Leave 8px or more between such a button and the control next to it, so a press on one never lands in the room of the other.
 
@@ -613,7 +626,7 @@ Use one `btn-primary` per page or dialog. Match its ring to its fill.
 
 Use `btn-soft-danger` for destructive actions. Choose `btn-danger` when deletion is the main action.
 
-The default button is about 36px tall. `btn-sm` is about 28px. Use at most two sizes per surface.
+The default button is about 37px tall. `btn-sm` is about 30px. Use at most two sizes per surface.
 
 Set `disabled` on a button to prevent activation and show disabled styles. With `aria-disabled="true"`, the styles apply but your code must prevent activation. This also applies to links with `class="btn"`.
 
@@ -801,6 +814,8 @@ Put an icon inside it at `size-3.5`. Match the padding beside the icon to the pa
 
 Write the meaning where there is one: `tone-normal`, `tone-warning`, `tone-critical`, `tone-accent`. Say the state in the badge's words too, since a color alone says nothing in forced colors.
 
+In a `menu-item`, which can be highlighted or chosen, a badge takes the stronger of its colors by itself: a neutral one the row's text color, and an outline one its soft text. Its usual colors fall under 4.5:1 on a row's fill.
+
 A badge is a label. Use a button for something that can be pressed.
 
 ### 10.12 Link
@@ -816,6 +831,12 @@ Add `link-quiet` for one in the color of the words around it, as in a footer or 
 ```html
 <p class="text-body-sm text-fg-secondary">Read the <a href="/privacy" class="link link-quiet">privacy note</a>.</p>
 <a href="https://bruhs.dev" class="link tone-durian">bruhs.dev</a>
+```
+
+An icon inside a link takes `ml-1` after the words or `mr-1` before them.
+
+```html
+<a href="/start" class="link"><span class="icon-arrow-left mr-1"></span>Back</a>
 ```
 
 Its line is at 40% of its color and whole under the pointer. Keep a line on a link in running text: color alone doesn't mark it.
@@ -904,7 +925,7 @@ Use it for a select that drops a menu. A list that shows several rows at once, w
 
 Put `checkbox` on a native checkbox. Its mark is the theme's `check` icon, in the color of a primary button's label.
 
-Use `choice` to set it beside its words. A press anywhere on the row reaches the control. A second line goes in `field-help`.
+Use `choice` to set it beside its words. A press on the words reaches the control. With a mouse the row ends at its words. Under a finger it is the whole row. A second line goes in `field-help`.
 
 ```html
 <label class="choice">
@@ -917,7 +938,7 @@ Use `choice` to set it beside its words. A press anywhere on the row reaches the
 </label>
 ```
 
-A checkbox that stands for a group shows a bar when only some of the group is chosen. HTML has no attribute for that. Set `input.indeterminate = true` in script, and mark the box `data-indeterminate` so the script can find it.
+A checkbox that stands for a group shows a bar when only some of the group is chosen. HTML has no attribute for that. Set `input.indeterminate = true` in a script of your own, and mark the box `data-indeterminate` so that script can find it.
 
 ```html
 <input type="checkbox" name="all" aria-label="Every folder" class="checkbox" data-indeterminate />
@@ -936,6 +957,17 @@ Put `radio` on a native radio. Give a group one `name`, and set it in a `fieldse
   <legend>Appearance</legend>
   <label class="choice"><input type="radio" name="look" value="dark" class="radio" checked /><span>Dark</span></label>
   <label class="choice"><input type="radio" name="look" value="light" class="radio" /><span>Light</span></label>
+</fieldset>
+```
+
+A group that must be chosen and is not is wrong as a group. Mark the group, which is where ARIA puts it: `role="radiogroup"` and `aria-invalid="true"` on the fieldset. Each radio takes a critical edge until one is chosen. Say what is wrong in a `field-error` too.
+
+```html
+<fieldset class="field" role="radiogroup" aria-invalid="true" aria-describedby="plan-error">
+  <legend>Plan</legend>
+  <label class="choice"><input type="radio" name="plan" value="month" class="radio" /><span>By the month</span></label>
+  <label class="choice"><input type="radio" name="plan" value="year" class="radio" /><span>By the year</span></label>
+  <p id="plan-error" class="field-error">Choose a plan to continue.</p>
 </fieldset>
 ```
 

@@ -135,12 +135,22 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(text(region(markup, 'id="tone-critical"')), /tone-lychee/);
   });
 
+  test("/roles shows tone-none taking a tone away: a badge inside a toned sample, and one put back to neutral", () => {
+    const row = region(html("/roles"), 'id="tone-none"');
+    assert.equal(JSON.parse(decode(attribute(row.match(/^<button\b[^>]*>/)[0], "data-copy"))).class, "tone-none");
+    for (const theme of ["dark", "light"]) {
+      const sample = row.match(new RegExp(`<span\\b[^>]*\\sdata-theme="${theme}"[^>]*\\sclass="[^"]*\\btone-pandan\\b[^"]*"[^>]*>([\\s\\S]*?)</span>\\s*</span>`))?.[0] ?? "";
+      assert.match(sample, /class="badge"/, `${theme}: no badge that takes the tone`);
+      assert.match(sample, /class="badge tone-none"/, `${theme}: no badge that gives it up`);
+    }
+  });
+
   test("/roles has a row per public role, with what it is for", () => {
     const markup = html("/roles");
     const rows = copyables(markup);
-    // The 29 public roles, and the eleven tones, which have a test of their own.
+    // The 29 public roles, and the eleven tones and tone-none, which have tests of their own.
     assert.equal(rows.filter((row) => !row.id.startsWith("tone-")).length, 29);
-    assert.equal(rows.length, 29 + 11);
+    assert.equal(rows.length, 29 + 12);
     assert.deepEqual(rows.find((row) => row.id === "accent-fill").copies, { class: "bg-accent-fill", variable: "var(--role-accent-fill)", swift: "BruhsColor.accentFill" });
     assert.match(text(region(markup.slice(markup.indexOf('id="canvas"') - 400), 'id="canvas"')), /The page/);
   });

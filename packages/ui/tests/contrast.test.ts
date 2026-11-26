@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runContrastChecks, runToneChecks } from "../scripts/lib/contrast.ts";
+import { runContrastChecks, runRowChecks, runToneChecks } from "../scripts/lib/contrast.ts";
 import { resolve, valueFor } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { contrast } from "../src/lib/oklch.ts";
@@ -110,4 +110,23 @@ test("a tone's soft text is measured on its own fill over the surface, not on th
   const flat = { ...tones, pandan: { ...tones.pandan, soft: { dark: "pandan-200", light: "pandan-800" } } };
   const { failures } = runToneChecks(theme, flat);
   assert.ok(failures.includes("pandan's soft text on its fill over canvas (dark) is 1.00:1; it needs 4.5:1."), failures.slice(0, 4).join("\n"));
+});
+
+test("a badge inside a row reads: its words on its fill, over a highlighted, a chosen and a destructive row", () => {
+  // A badge in a row takes the stronger of its two colors: the primary text when it is neutral, and its soft text
+  // when it has a tone, on its soft fill or straight on the row when it is an outline.
+  // 4 appearances, 5 surfaces, 3 kinds of row, and 1 neutral pair and 2 for each of 7 fruits.
+  assert.deepEqual(runRowChecks(theme), { count: 4 * 5 * 3 * (1 + 7 * 2), failures: [] });
+});
+
+test("the row check fails a neutral badge left in secondary text, as it was at first", () => {
+  const { failures } = runRowChecks(theme, undefined, { ...semanticColors, text: semanticColors.textSecondary });
+  assert.ok(failures.includes("a neutral badge's words on its fill in a chosen row over surfaceFloating (dark) is 4.17:1; it needs 4.5:1."), failures.slice(0, 3).join(" | "));
+  assert.ok(failures.some((line) => line.includes("in a highlighted row over surfaceFloating (dark) is 4.43:1")));
+});
+
+test("the row check fails an outline badge left in its ink", () => {
+  const inked = Object.fromEntries(Object.entries(tones).map(([fruit, tone]) => [fruit, { ...tone, softText: tone.ink }]));
+  const { failures } = runRowChecks(theme, inked);
+  assert.ok(failures.includes("lychee's soft text on a chosen row over surfaceFloating (dark) is 3.27:1; it needs 4.5:1."), failures.slice(0, 3).join(" | "));
 });

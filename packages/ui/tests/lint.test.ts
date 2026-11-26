@@ -360,3 +360,29 @@ test("recipe: the form classes, and appearance-none on a control of your own, pa
   });
   assert.equal(out.status, 0, out.stderr);
 });
+
+test("recipe: a tinted panel and a chip, each written as the guide's opacity pattern allows, pass", () => {
+  // Section 15 offers a soft fill with its ring for a shape of an app's own. Only a badge's own type makes it a badge,
+  // and only a fixed width makes a pill that fills when checked a toggle's track.
+  const out = lint({
+    "page.html": [
+      `<section class="rounded-lychee bg-pandan-500/15 p-4 text-pandan-200 inset-ring inset-ring-pandan-400/20">Synced an hour ago</section>`,
+      `<div class="rounded-grape p-3 text-persimmon-300 inset-ring inset-ring-persimmon-400/30">A note</div>`,
+      `<label class="inline-flex items-center rounded-orb px-3 py-1 text-label has-checked:bg-accent-fill has-checked:text-on-accent-fill"><input type="checkbox" class="sr-only" />Photos</label>`,
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 0, out.stderr);
+});
+
+test("recipe and animation: a comment that names a recipe or a stock animation is words, not code", () => {
+  const out = lint({
+    "notes.ts": [
+      "// The old row used animate-pulse while it loaded.",
+      "/* It was bg-pandan-500/15 text-label-sm inset-ring-pandan-400/20 before the badge class. */",
+      "export const loading = true;",
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 0, out.stderr);
+});

@@ -42,19 +42,30 @@ describe("the named animations", () => {
 
   test("an entrance runs for the standard duration and a leaving for the fast one, unless a duration or an easing is beside it", () => {
     for (const name of PAIRS) {
-      assert.ok(ruleOf(`animate-${name}-in`).includes("animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;"), `animate-${name}-in`);
-      assert.ok(ruleOf(`animate-${name}-out`).includes("animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;"), `animate-${name}-out`);
+      // A fade has keyframes of its own, which move nothing.
+      const frames = name === "fade" ? "bruhs-fade" : "bruhs";
+      assert.ok(ruleOf(`animate-${name}-in`).includes(`animation: ${frames}-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) backwards;`), `animate-${name}-in`);
+      assert.ok(ruleOf(`animate-${name}-out`).includes(`animation: ${frames}-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;`), `animate-${name}-out`);
+    }
+  });
+  test("an entrance holds its first frame until it starts and leaves nothing once it has ended, and a leaving holds its last", () => {
+    // Filled forwards, an ended entrance would go on placing the element's fixed descendants against it for good.
+    for (const name of PAIRS) {
+      assert.match(ruleOf(`animate-${name}-in`), /animation: [^;]* backwards;/, `animate-${name}-in`);
+      assert.match(ruleOf(`animate-${name}-out`), /animation: [^;]* both;/, `animate-${name}-out`);
     }
   });
   test("each pair says how far it travels and what size it starts from, and nothing more", () => {
-    const moves = { fade: ["0", "1"], rise: ["var(--motion-distance)", "1"], drop: ["calc(var(--motion-distance) * -1)", "1"], pop: ["0", "var(--motion-pop)"] } as const;
-    for (const name of PAIRS) {
+    const moves = { rise: ["var(--motion-distance)", "1"], drop: ["calc(var(--motion-distance) * -1)", "1"], pop: ["0", "var(--motion-pop)"] } as const;
+    for (const name of ["rise", "drop", "pop"] as const) {
       for (const way of ["in", "out"]) {
         const rule = ruleOf(`animate-${name}-${way}`);
         assert.ok(rule.includes(`--motion-y: ${moves[name][0]};`), `animate-${name}-${way} travels ${rule.match(/--motion-y: [^;]+/)?.[0]}`);
         assert.ok(rule.includes(`--motion-scale: ${moves[name][1]};`), `animate-${name}-${way} starts at ${rule.match(/--motion-scale: [^;]+/)?.[0]}`);
       }
     }
+    // A fade travels nowhere and says nothing of place or size.
+    for (const way of ["in", "out"]) assert.doesNotMatch(ruleOf(`animate-fade-${way}`), /--motion-/, `animate-fade-${way}`);
   });
   test("none of them runs with reduced motion", () => {
     for (const name of PAIRS) for (const way of ["in", "out"]) assert.match(ruleOf(`animate-${name}-${way}`), /@media \(prefers-reduced-motion: reduce\) \{\s+animation: none;\s+\}/, `animate-${name}-${way}`);
@@ -65,6 +76,16 @@ describe("the named animations", () => {
       const body = frame(name);
       assert.match(body, new RegExp(`${end} \\{`), `${name} has no ${end}`);
       for (const line of ["opacity: 0;", "translate: 0 var(--motion-y, 0);", "scale: var(--motion-scale, 1);"]) assert.ok(body.includes(line), `${name} lacks ${line}`);
+    }
+  });
+  test("a fade's keyframes move opacity alone", () => {
+    // A place or a size written at all, even at rest, makes the element the box its fixed descendants are placed
+    // against. A page that fades in must not move the bar fixed inside it.
+    const frame = (name: string): string => css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
+    for (const [name, end] of [["bruhs-fade-in", "from"], ["bruhs-fade-out", "to"]] as const) {
+      const body = frame(name);
+      assert.match(body, new RegExp(`${end} \\{\\s*opacity: 0;\\s*\\}`), `${name}: ${body.trim()}`);
+      assert.doesNotMatch(body, /translate|scale/, name);
     }
   });
   test("the distance and the starting size are two variables, which the dialog reads too", () => {
@@ -84,7 +105,7 @@ describe("a tone", () => {
   });
   test("is in the compiled bundle's list, all eleven", () => {
     const bundle = read("bundle.css");
-    assert.match(bundle, /@source inline\("tone-\{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,accent,normal,warning,critical\}"\);/);
+    assert.match(bundle, /@source inline\("tone-\{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,accent,normal,warning,critical,none\}"\);/);
   });
 });
 
@@ -128,6 +149,9 @@ describe("badge and link", () => {
     assert.ok(link.includes("text-underline-offset: 3px;"));
     assert.match(components, /@media \(hover: hover\) \{\s+\.link:hover \{\s+text-decoration-color: currentColor;/);
     assert.ok(ruleOf(".link-quiet").includes("color: inherit;"));
+    // An icon in a link takes its own margin, as a badge takes its padding: no rule can tell an icon before bare words
+    // from one after them.
+    assert.doesNotMatch(components, /\.link > \[class/);
   });
   test("long text draws the same link", () => {
     // One look for a link, whether a class or long text draws it.
@@ -230,7 +254,12 @@ describe("the form classes", () => {
     assert.ok(ruleOf(".toggle:checked").includes("background-color: var(--role-accent-fill);"));
   });
   test("an invalid checkbox or radio takes a critical edge, and a disabled control fades", () => {
-    assert.ok(ruleOf(':is(.checkbox, .radio)[aria-invalid="true"]:not(:checked, :indeterminate)').includes("box-shadow: inset 0 0 0 1px var(--role-status-critical);"));
+    // To a browser a radio in a group with none chosen is :indeterminate, which is the one state such a group is
+    // invalid in. So only a checkbox may rule that state out.
+    const edge = ruleOf('.checkbox[aria-invalid="true"]:not(:checked, :indeterminate),\n  .radio[aria-invalid="true"]:not(:checked),\n  [role="radiogroup"][aria-invalid="true"] .radio:not(:checked)');
+    assert.ok(edge.includes("box-shadow: inset 0 0 0 1px var(--role-status-critical);"));
+    assert.equal(components.includes(":is(.checkbox, .radio)[aria-invalid"), false, "a radio's invalid edge still rules out :indeterminate");
+    assert.ok(components.includes(".checkbox:hover:not(:disabled, :checked, :indeterminate),\n    :is(.radio, .toggle):hover:not(:disabled, :checked) {\n      background-color: var(--role-fill-hover);"), "the hover fill still rules out a radio in a group with none chosen");
     assert.ok(ruleOf(":is(.checkbox, .radio, .toggle):disabled").includes("opacity: 0.6;"));
   });
   test("a choice sets a control beside its words, and steps back with a disabled one", () => {
@@ -246,6 +275,9 @@ describe("the form classes", () => {
     assert.match(forced, /\n    \.checkbox::before,\n    \.radio::before,\n    \.toggle::before \{\n      content: none;/);
     assert.match(forced.slice(0, forced.indexOf("outline: 1px solid CanvasText;")), /\n    \.select,\n/);
     assert.match(forced, /\.select:has\(> select:focus-visible\)[^{]*\{\n      outline: 2px solid Highlight;/);
+    // The caret is an icon, which takes the system's text color there by itself. Nothing in this block removes it.
+    assert.doesNotMatch(forced, /\.select::after/);
+    assert.ok(compile("btn").includes("forced-color-adjust: preserve-parent-color"), "the caret's icon no longer keeps a color in forced colors");
     // Greyed, not faded, as a disabled button is.
     assert.match(forced, /\.select:has\(> select:disabled\),\n    :is\(\.checkbox, \.radio, \.toggle\):disabled,[^{]*\{\n      opacity: 1;/);
     assert.match(forced, /\.select:has\(> select\[aria-invalid="true"\]\) \{\n      outline-width: 2px;/);
@@ -479,6 +511,15 @@ describe("in forced colours, the theme's own styles", () => {
   });
 });
 
+describe("a badge inside a row", () => {
+  test("takes the stronger of its two colors, which reads on the row's fill", () => {
+    // Secondary text on a neutral badge is 4.17:1 inside a chosen row, and a tone's ink 3.27:1. The token check
+    // holds the soft text and the primary text there.
+    assert.ok(ruleOf(".menu-item .badge").includes("color: var(--tone-soft-text, var(--role-text));"));
+    assert.ok(components.indexOf("\n  .menu-item .badge {") > components.indexOf("\n  .badge-outline {"), "the rule sits above the badge's own and loses to it");
+  });
+});
+
 describe("a row in a menu", () => {
   const CHOSEN = '.menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [data-selected]:not([data-selected="false"]))';
   const HOVERED = '.menu-item:hover:not(:disabled, [aria-disabled="true"])';
@@ -550,11 +591,14 @@ describe("under a finger", () => {
     holds(".choice > :is(.checkbox, .radio)", "margin-top: calc((1lh - 1.25rem) / 2);");
     holds(".choice > .toggle", "margin-top: calc((1lh - 1.5rem) / 2);");
   });
-  test("a choice control that stands alone takes a 44px target, and inside a choice the row is the target", () => {
-    holds(".checkbox::after,\n    .radio::after,\n    .toggle::after", 'content: "";', "position: absolute;", "top: 50%;", "left: 50%;", "width: max(100%, 2.75rem);", "height: max(100%, 2.75rem);", "translate: -50% -50%;");
-    holds(".choice > :is(.checkbox, .radio, .toggle)::after", "content: none;");
-    // The target sits against the control, which a checkbox and a radio must then be placed for.
-    assert.ok(ruleOf(".checkbox,\n  .radio").includes("position: relative;"));
+  test("a choice control takes no room it does not draw: its row is the room", () => {
+    // Room around a 20px box reaches 12px past it on every side, and over the box above it in a stack of them.
+    assert.doesNotMatch(coarse, /\.(?:checkbox|radio|toggle)::after/);
+    assert.equal(ruleOf(".checkbox,\n  .radio").includes("position: relative;"), false);
+  });
+  test("a choice is the whole row under a finger, where with a mouse it ends at its words", () => {
+    assert.ok(ruleOf(".choice").includes("width: fit-content;"));
+    holds(".choice", "width: auto;");
   });
 });
 

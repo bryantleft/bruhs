@@ -438,92 +438,252 @@
 /*
  * Tones: a fruit as four colors. A class sets them and a component reads them: `badge tone-pandan`. Each is a
  * utility, so a stylesheet carries only the tones its pages name. A tone named for a meaning is its fruit's.
+ * Everything inside a toned element takes its tone. `tone-none` takes it away again.
  */
 @utility tone-lychee {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: var(--role-danger-soft);
-    --tone-soft-text: var(--role-danger-soft-text);
-    --tone-ink: var(--role-status-critical);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-lychee-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-lychee-500) 12%, transparent);
+    --tone-soft-text-d: var(--color-lychee-200);
+    --tone-soft-text-l: var(--color-lychee-800);
+    --tone-soft-text-dm: var(--color-lychee-100);
+    --tone-soft-text-lm: var(--color-lychee-900);
+    --tone-ink-d: var(--color-lychee-400);
+    --tone-ink-l: var(--color-lychee-700);
+    --tone-ink-dm: var(--color-lychee-300);
+    --tone-ink-lm: var(--color-lychee-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-persimmon {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: var(--role-accent-soft);
-    --tone-soft-text: var(--role-accent-soft-text);
-    --tone-ink: var(--role-accent);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-persimmon-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-persimmon-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-persimmon-200);
+    --tone-soft-text-l: var(--color-persimmon-800);
+    --tone-soft-text-dm: var(--color-persimmon-100);
+    --tone-soft-text-lm: var(--color-persimmon-950);
+    --tone-ink-d: var(--color-persimmon-400);
+    --tone-ink-l: var(--color-persimmon-700);
+    --tone-ink-dm: var(--color-persimmon-300);
+    --tone-ink-lm: var(--color-persimmon-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-durian {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: color-mix(in oklab, color-mix(in oklab, var(--color-durian-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-durian-500) 16%, transparent));
-    --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--color-durian-950) var(--appearance-more), var(--color-durian-900)) var(--appearance-light), color-mix(in oklab, var(--color-durian-100) var(--appearance-more), var(--color-durian-200)));
-    --tone-ink: var(--role-status-warning);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-durian-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-durian-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-durian-200);
+    --tone-soft-text-l: var(--color-durian-900);
+    --tone-soft-text-dm: var(--color-durian-100);
+    --tone-soft-text-lm: var(--color-durian-950);
+    --tone-ink-d: var(--color-durian-400);
+    --tone-ink-l: var(--color-durian-800);
+    --tone-ink-dm: var(--color-durian-300);
+    --tone-ink-lm: var(--color-durian-900);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-pandan {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: color-mix(in oklab, color-mix(in oklab, var(--color-pandan-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-pandan-500) 16%, transparent));
-    --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--color-pandan-900) var(--appearance-more), var(--color-pandan-800)) var(--appearance-light), color-mix(in oklab, var(--color-pandan-100) var(--appearance-more), var(--color-pandan-200)));
-    --tone-ink: var(--role-status-normal);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-pandan-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-pandan-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-pandan-200);
+    --tone-soft-text-l: var(--color-pandan-800);
+    --tone-soft-text-dm: var(--color-pandan-100);
+    --tone-soft-text-lm: var(--color-pandan-900);
+    --tone-ink-d: var(--color-pandan-400);
+    --tone-ink-l: var(--color-pandan-700);
+    --tone-ink-dm: var(--color-pandan-300);
+    --tone-ink-lm: var(--color-pandan-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-blueberry {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: color-mix(in oklab, color-mix(in oklab, var(--color-blueberry-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-blueberry-500) 16%, transparent));
-    --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--color-blueberry-900) var(--appearance-more), var(--color-blueberry-800)) var(--appearance-light), color-mix(in oklab, var(--color-blueberry-100) var(--appearance-more), var(--color-blueberry-200)));
-    --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--color-blueberry-800) var(--appearance-more), var(--color-blueberry-700)) var(--appearance-light), color-mix(in oklab, var(--color-blueberry-300) var(--appearance-more), var(--color-blueberry-400)));
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-blueberry-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-blueberry-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-blueberry-200);
+    --tone-soft-text-l: var(--color-blueberry-800);
+    --tone-soft-text-dm: var(--color-blueberry-100);
+    --tone-soft-text-lm: var(--color-blueberry-900);
+    --tone-ink-d: var(--color-blueberry-400);
+    --tone-ink-l: var(--color-blueberry-700);
+    --tone-ink-dm: var(--color-blueberry-300);
+    --tone-ink-lm: var(--color-blueberry-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-mangosteen {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: color-mix(in oklab, color-mix(in oklab, var(--color-mangosteen-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-mangosteen-500) 16%, transparent));
-    --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--color-mangosteen-900) var(--appearance-more), var(--color-mangosteen-800)) var(--appearance-light), color-mix(in oklab, var(--color-mangosteen-100) var(--appearance-more), var(--color-mangosteen-200)));
-    --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--color-mangosteen-800) var(--appearance-more), var(--color-mangosteen-700)) var(--appearance-light), color-mix(in oklab, var(--color-mangosteen-300) var(--appearance-more), var(--color-mangosteen-400)));
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-mangosteen-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-mangosteen-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-mangosteen-200);
+    --tone-soft-text-l: var(--color-mangosteen-800);
+    --tone-soft-text-dm: var(--color-mangosteen-100);
+    --tone-soft-text-lm: var(--color-mangosteen-900);
+    --tone-ink-d: var(--color-mangosteen-400);
+    --tone-ink-l: var(--color-mangosteen-700);
+    --tone-ink-dm: var(--color-mangosteen-300);
+    --tone-ink-lm: var(--color-mangosteen-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-dragonfruit {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: color-mix(in oklab, color-mix(in oklab, var(--color-dragonfruit-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-dragonfruit-500) 16%, transparent));
-    --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--color-dragonfruit-900) var(--appearance-more), var(--color-dragonfruit-800)) var(--appearance-light), color-mix(in oklab, var(--color-dragonfruit-100) var(--appearance-more), var(--color-dragonfruit-200)));
-    --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--color-dragonfruit-800) var(--appearance-more), var(--color-dragonfruit-700)) var(--appearance-light), color-mix(in oklab, var(--color-dragonfruit-200) var(--appearance-more), var(--color-dragonfruit-300)));
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-dragonfruit-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-dragonfruit-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-dragonfruit-200);
+    --tone-soft-text-l: var(--color-dragonfruit-800);
+    --tone-soft-text-dm: var(--color-dragonfruit-100);
+    --tone-soft-text-lm: var(--color-dragonfruit-900);
+    --tone-ink-d: var(--color-dragonfruit-300);
+    --tone-ink-l: var(--color-dragonfruit-700);
+    --tone-ink-dm: var(--color-dragonfruit-200);
+    --tone-ink-lm: var(--color-dragonfruit-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-accent {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: var(--role-accent-soft);
-    --tone-soft-text: var(--role-accent-soft-text);
-    --tone-ink: var(--role-accent);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-persimmon-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-persimmon-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-persimmon-200);
+    --tone-soft-text-l: var(--color-persimmon-800);
+    --tone-soft-text-dm: var(--color-persimmon-100);
+    --tone-soft-text-lm: var(--color-persimmon-950);
+    --tone-ink-d: var(--color-persimmon-400);
+    --tone-ink-l: var(--color-persimmon-700);
+    --tone-ink-dm: var(--color-persimmon-300);
+    --tone-ink-lm: var(--color-persimmon-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-normal {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: color-mix(in oklab, color-mix(in oklab, var(--color-pandan-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-pandan-500) 16%, transparent));
-    --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--color-pandan-900) var(--appearance-more), var(--color-pandan-800)) var(--appearance-light), color-mix(in oklab, var(--color-pandan-100) var(--appearance-more), var(--color-pandan-200)));
-    --tone-ink: var(--role-status-normal);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-pandan-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-pandan-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-pandan-200);
+    --tone-soft-text-l: var(--color-pandan-800);
+    --tone-soft-text-dm: var(--color-pandan-100);
+    --tone-soft-text-lm: var(--color-pandan-900);
+    --tone-ink-d: var(--color-pandan-400);
+    --tone-ink-l: var(--color-pandan-700);
+    --tone-ink-dm: var(--color-pandan-300);
+    --tone-ink-lm: var(--color-pandan-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-warning {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: color-mix(in oklab, color-mix(in oklab, var(--color-durian-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-durian-500) 16%, transparent));
-    --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--color-durian-950) var(--appearance-more), var(--color-durian-900)) var(--appearance-light), color-mix(in oklab, var(--color-durian-100) var(--appearance-more), var(--color-durian-200)));
-    --tone-ink: var(--role-status-warning);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-durian-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-durian-500) 14%, transparent);
+    --tone-soft-text-d: var(--color-durian-200);
+    --tone-soft-text-l: var(--color-durian-900);
+    --tone-soft-text-dm: var(--color-durian-100);
+    --tone-soft-text-lm: var(--color-durian-950);
+    --tone-ink-d: var(--color-durian-400);
+    --tone-ink-l: var(--color-durian-800);
+    --tone-ink-dm: var(--color-durian-300);
+    --tone-ink-lm: var(--color-durian-900);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
 }
 @utility tone-critical {
   @supports (color: color-mix(in lab, red, red)) {
-    --tone-soft: var(--role-danger-soft);
-    --tone-soft-text: var(--role-danger-soft-text);
-    --tone-ink: var(--role-status-critical);
-    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    --tone-soft-d: color-mix(in oklab, var(--color-lychee-500) 16%, transparent);
+    --tone-soft-l: color-mix(in oklab, var(--color-lychee-500) 12%, transparent);
+    --tone-soft-text-d: var(--color-lychee-200);
+    --tone-soft-text-l: var(--color-lychee-800);
+    --tone-soft-text-dm: var(--color-lychee-100);
+    --tone-soft-text-lm: var(--color-lychee-900);
+    --tone-ink-d: var(--color-lychee-400);
+    --tone-ink-l: var(--color-lychee-700);
+    --tone-ink-dm: var(--color-lychee-300);
+    --tone-ink-lm: var(--color-lychee-800);
+    &,
+    :where(& [data-theme]) {
+      --tone-soft: color-mix(in oklab, var(--tone-soft-l) var(--appearance-light), var(--tone-soft-d));
+      --tone-soft-text: color-mix(in oklab, color-mix(in oklab, var(--tone-soft-text-lm) var(--appearance-more), var(--tone-soft-text-l)) var(--appearance-light), color-mix(in oklab, var(--tone-soft-text-dm) var(--appearance-more), var(--tone-soft-text-d)));
+      --tone-ink: color-mix(in oklab, color-mix(in oklab, var(--tone-ink-lm) var(--appearance-more), var(--tone-ink-l)) var(--appearance-light), color-mix(in oklab, var(--tone-ink-dm) var(--appearance-more), var(--tone-ink-d)));
+      --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+    }
   }
+}
+@utility tone-none {
+  --tone-soft: initial;
+  --tone-soft-text: initial;
+  --tone-ink: initial;
+  --tone-ring: initial;
+  --tone-soft-d: initial;
+  --tone-soft-l: initial;
+  --tone-soft-text-d: initial;
+  --tone-soft-text-l: initial;
+  --tone-soft-text-dm: initial;
+  --tone-soft-text-lm: initial;
+  --tone-ink-d: initial;
+  --tone-ink-l: initial;
+  --tone-ink-dm: initial;
+  --tone-ink-lm: initial;
 }

@@ -129,19 +129,40 @@ for (const [what, size] of [
       assert.deepEqual(sizes, ["16px", "16px"]);
     });
 
-    test("a choice control that stands alone takes room around it, and inside a choice the row is the room", async () => {
+    test("a choice control takes no room around it, so a press on one box of a stack never lands on the next", async () => {
+      // Bare boxes beside their labels, 29px from one to the next. Room around a 20px box would reach 12px past it.
       const got = JSON.parse(
         await phone.run(`(() => {
           const host = document.createElement("div");
-          host.innerHTML = '<input type="checkbox" class="checkbox" aria-label="a" /><input type="radio" class="radio" aria-label="b" /><input type="checkbox" role="switch" class="toggle" aria-label="c" /><label class="choice"><input type="checkbox" class="checkbox" /><span>d</span></label>';
-          document.querySelector("[data-page-main]").append(host);
-          // A part that is not there has no size to read: only whether it is there.
-          const out = [...host.querySelectorAll("input")].map((control) => { const extra = getComputedStyle(control, "::after"); return extra.content === "none" ? [false] : [true, extra.width, extra.height]; });
+          host.style.cssText = "display:flex;flex-direction:column;gap:8px;padding:24px 0";
+          host.innerHTML = [1, 2, 3].map((n) => '<div style="display:flex;align-items:center;gap:8px;height:21px"><input type="checkbox" class="checkbox" id="stack-' + n + '" /><label for="stack-' + n + '">Row ' + n + '</label></div>').join("") + '<input type="checkbox" role="switch" class="toggle" aria-label="alone" />';
+          document.querySelector("[data-page-main]").prepend(host);
+          host.scrollIntoView({ block: "center", behavior: "instant" });
+          const out = [...host.querySelectorAll("input")].map((control) => {
+            const own = control.getBoundingClientRect();
+            const [midX, midY] = [own.left + own.width / 2, own.top + own.height / 2];
+            return { room: getComputedStyle(control, "::after").content !== "none", lands: [[midX, midY], [midX, own.top + 1], [midX, own.bottom - 1]].map(([x, y]) => document.elementFromPoint(x, y) === control) };
+          });
           host.remove();
           return JSON.stringify(out);
         })()`),
       );
-      assert.deepEqual(got, [[true, "44px", "44px"], [true, "44px", "44px"], [true, "44px", "44px"], [false]]);
+      for (const control of got) assert.deepEqual(control, { room: false, lands: [true, true, true] });
+    });
+
+    test("a choice in a field is the whole row, so a press beside its words reaches it", async () => {
+      const got = JSON.parse(
+        await phone.run(`(() => {
+          const host = document.createElement("div");
+          host.style.width = "300px";
+          host.innerHTML = '<fieldset class="field"><legend>Tell me</legend><label class="choice"><input type="checkbox" class="checkbox" /><span>Yes</span></label></fieldset>';
+          document.querySelector("[data-page-main]").append(host);
+          const out = [host.querySelector(".choice").getBoundingClientRect().width, host.getBoundingClientRect().width];
+          host.remove();
+          return JSON.stringify(out);
+        })()`),
+      );
+      assert.equal(got[0], got[1]);
     });
   });
 }
@@ -201,6 +222,9 @@ for (const [what, size] of [
         await screen.run("document.fonts.ready");
         const controls = JSON.parse(await screen.run(MEASURE_PAGE));
         seen += controls.length;
+        // Room a control takes past its own edge is part of what its page can scroll to. No page may scroll sideways for it.
+        const [wide, window] = JSON.parse(await screen.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])"));
+        assert.ok(wide <= window, `the page is ${wide}px wide in a ${window}px window`);
         for (const control of controls) {
           assert.ok(control.reach >= 43.99, `${named(control)} is reached through ${control.reach}px`);
           assert.deepEqual(control.lands, [true, true, true, true, true], `${named(control)}: a press on it lands elsewhere`);

@@ -166,18 +166,23 @@ const RULES = [
     // stands still for reduced motion. A stylesheet's own keyframes are an app's own business and are not read.
     // A bracketed one is brackets that close and end the class: `animate-[a-z]+` in a regular expression is neither.
     pattern: /(?<![\w-])animate-(?:(spin|ping|pulse|bounce)(?![\w-])|\[(?=[^\]\s]*\](?![\w+*?{-])))/g,
+    // A comment that names one is words about the code.
+    skipComments: true,
     check: ([whole, stock]) => `"${whole}": ${ANIMATION_FIX[stock] ?? ANIMATION_FIX.other}`,
   },
   {
     id: "recipe",
     // A long recipe the theme has a class for. Only the recipe whole, on one line: a soft fill with its own fruit's
-    // ring is the old soft badge, and a ring at 30% with its fruit's text and no fill the old outline one. A fill
-    // alone is a tinted panel, which is an app's own shape.
+    // ring, set in the small label type, is the old soft badge, and a ring at 30% with its fruit's text and no fill,
+    // in that type, the old outline one. A fill with its ring and no such type is a tinted panel, which the guide's
+    // opacity pattern still offers for a shape of an app's own.
     //
     // The form controls the same way. A control stripped of the system's look that takes a fill when it is checked
-    // is a checkbox or a radio drawn by hand. A pill that takes a fruit's fill when the box inside it is checked is
-    // the old toggle's track. And a select stripped of its look is one with a caret drawn beside it. A range input
-    // or a control of an app's own, stripped and nothing more, is none of these.
+    // is a checkbox or a radio drawn by hand. A pill of a fixed width that takes a fruit's fill when the box inside
+    // it is checked is the old toggle's track: a chip that does the same has no width of its own. And a select
+    // stripped of its look is one with a caret drawn beside it. A range input or a control of an app's own, stripped
+    // and nothing more, is none of these. A comment that names any of them is words about the code.
+    skipComments: true,
     pattern: new RegExp(
       [
         `(?<![\\w-])bg-(?<soft>${BADGE_FRUITS})-500/15(?![\\w-])`,
@@ -193,10 +198,10 @@ const RULES = [
       const { soft, outline, box, track, bare } = match.groups;
       const has = (utility) => new RegExp(`(?<![\\w-])${utility}(?![\\w-])`).test(match.input);
       const tone = (fruit) => (fruit === "rambutan" ? "" : ` tone-${fruit}`);
-      if (soft) return has(`inset-ring-${soft}-400/20`) ? `"${match[0]}": with its ring this is the old soft badge, which is a class now: badge${tone(soft)}` : undefined;
-      if (outline) return has(`text-${outline}-300`) && !new RegExp(`(?<![\\w-])bg-${outline}-`).test(match.input) ? `"${match[0]}": with its text this is the old outline badge, which is a class now: badge badge-outline${tone(outline)}` : undefined;
+      if (soft) return has(`inset-ring-${soft}-400/20`) && has("text-label-sm") ? `"${match[0]}": with its ring and its small label type this is the old soft badge, which is a class now: badge${tone(soft)}` : undefined;
+      if (outline) return has(`text-${outline}-300`) && has("text-label-sm") && !new RegExp(`(?<![\\w-])bg-${outline}-`).test(match.input) ? `"${match[0]}": with its text this is the old outline badge, which is a class now: badge badge-outline${tone(outline)}` : undefined;
       if (box) return has("appearance-none") ? `"${box}": with appearance-none this is a checkbox or a radio drawn by hand, which is a class now: checkbox, or radio` : undefined;
-      if (track) return has("rounded-orb") ? `"${track}": with rounded-orb this is the old toggle, which is a class now: toggle, on the checkbox itself with role="switch"` : undefined;
+      if (track) return has("rounded-orb") && has("w-(?:9|10|11|12)") ? `"${track}": with rounded-orb and a width of its own this is the old toggle, which is a class now: toggle, on the checkbox itself with role="switch"` : undefined;
       return /<select\b/.test(match.input) ? `"${bare}": a select drawn by hand is a class now: put select on an element around it, and leave the control bare` : undefined;
     },
   },

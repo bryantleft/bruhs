@@ -31,10 +31,13 @@ describe("enter and leave, in a browser", { skip }, () => {
     await desk.open("/motion");
     assert.deepEqual(await running("animate-rise-in"), ["bruhs-in", 250, "cubic-bezier(0, 0, 0, 1)"]);
     assert.deepEqual(await running("animate-rise-out"), ["bruhs-out", 150, "cubic-bezier(0.23, 1, 0.32, 1)"]);
-    for (const name of ["fade", "drop", "pop"]) {
+    for (const name of ["drop", "pop"]) {
       assert.equal((await running(`animate-${name}-in`))?.[0], "bruhs-in", `animate-${name}-in`);
       assert.equal((await running(`animate-${name}-out`))?.[0], "bruhs-out", `animate-${name}-out`);
     }
+    // A fade has keyframes of its own, which move nothing.
+    assert.equal((await running("animate-fade-in"))?.[0], "bruhs-fade-in");
+    assert.equal((await running("animate-fade-out"))?.[0], "bruhs-fade-out");
   });
 
   test("a duration beside a named animation is taken, as a transition takes one", async () => {
@@ -64,7 +67,49 @@ describe("enter and leave, in a browser", { skip }, () => {
     assert.deepEqual(await first("animate-rise-in"), ["0", "0px 8px", "1"]);
     assert.deepEqual(await first("animate-drop-in"), ["0", "0px -8px", "1"]);
     assert.deepEqual(await first("animate-pop-in"), ["0", "0px", "0.96"]);
-    assert.deepEqual(await first("animate-fade-in"), ["0", "0px", "1"]);
+    // A fade writes no place and no size, not even the ones an element rests at.
+    assert.deepEqual(await first("animate-fade-in"), ["0", "none", "none"]);
+  });
+
+  /**
+   * An element 200px in and 300px down, entering with a class, with a child fixed to the window's corner. Where that
+   * child is while the element enters and once it has, and how many animations the element is left with.
+   */
+  const fixedChild = (classes) =>
+    desk
+      .run(`(async () => {
+        const box = document.createElement("div");
+        box.className = ${JSON.stringify(classes)};
+        box.style.cssText = "position:absolute;top:300px;left:200px;width:50px;height:50px";
+        box.innerHTML = '<span style="position:fixed;top:0;left:0;width:10px;height:10px"></span>';
+        document.body.append(box);
+        const pin = box.firstElementChild;
+        const place = () => [Math.round(pin.getBoundingClientRect().left), Math.round(pin.getBoundingClientRect().top)];
+        const during = place();
+        await Promise.all(box.getAnimations().map((animation) => animation.finished));
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const out = { during, after: place(), left: box.getAnimations().length, translate: getComputedStyle(box).translate, scale: getComputedStyle(box).scale };
+        box.remove();
+        return JSON.stringify(out);
+      })()`)
+      .then(JSON.parse);
+
+  test("once an element has entered, nothing of the entrance is left on it", async () => {
+    await desk.open("/motion");
+    for (const name of ["fade", "rise", "drop", "pop"]) {
+      const got = await fixedChild(`animate-${name}-in`);
+      // What is fixed inside it is placed against the window again, not against the element.
+      assert.deepEqual(got.after, [0, 0], `animate-${name}-in still holds what is fixed inside it`);
+      assert.equal(got.left, 0, `animate-${name}-in is still in effect`);
+      assert.deepEqual([got.translate, got.scale], ["none", "none"], `animate-${name}-in`);
+    }
+  });
+
+  test("a fade never moves what is fixed inside the element, in or out", async () => {
+    await desk.open("/motion");
+    assert.deepEqual((await fixedChild("animate-fade-in")).during, [0, 0]);
+    assert.deepEqual((await fixedChild("animate-fade-out")).during, [0, 0]);
+    assert.deepEqual((await fixedChild("animate-fade-out")).after, [0, 0]);
   });
 
   test("with reduced motion, none of them runs", async () => {

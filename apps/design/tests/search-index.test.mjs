@@ -154,9 +154,9 @@ test("the index is under 30KB compressed", () => {
   assert.ok(size < 30_000, `${size} bytes`);
 });
 
-test("the eight named animations and the eleven tones are read from the theme, and each has a place on a page", () => {
+test("the eight named animations, the eleven tones and tone-none are read from the theme, and each has a place on a page", () => {
   const animations = ["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]);
-  const tones = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"].map((name) => `tone-${name}`);
+  const tones = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical", "none"].map((name) => `tone-${name}`);
   assert.deepEqual([...utilities].sort(), [...animations, ...tones].sort());
   assert.deepEqual(Object.keys(UTILITY_PAGES).sort(), [...utilities].sort());
   for (const name of animations) assert.equal(UTILITY_PAGES[name], `/motion#${name}`);
