@@ -1,4 +1,3 @@
-import { AlertTriangle } from "lucide-react";
 import type { DomainCheck, DomainResult } from "~/lib/types";
 
 interface Presentation {
@@ -64,9 +63,9 @@ export function DomainCard({ domain }: { domain: DomainResult }) {
           <span aria-hidden="true" className="spinner size-3" />
         )}
         {check.status === "error" && (
-          <AlertTriangle
+          <span
             aria-hidden="true"
-            className="text-lychee-400 size-3.5"
+            className="icon-warning text-lychee-400 size-3.5"
           />
         )}
         {label}
