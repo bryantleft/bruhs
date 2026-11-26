@@ -36,7 +36,7 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 - **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
 - **Document defaults:** canvas and text colors, Monaspace as the default family, and the focus ring, set in the base layer.
 - **Component classes:** `btn`, `input`, `surface-*`, `dialog`, `popover`, `menu-item`, `tooltip`, `segmented`, `kbd`, `code-block`, `spinner`, `empty-state`.
-- **Icons:** `icon-copy`, `icon-copy/20`, `icon-lock-fill`. Every Phosphor icon as one class, in the text's color. The drawings of the core icons for a canvas, and the SF Symbol for each on the Mac. With no build, `bruhs.css` holds the 47 core icons at the three sizes.
+- **Icons:** `icon-copy`, `icon-copy/20`, `icon-lock-fill`. An icon is one class, in the text's color. The 47 core icons are Bruhs' own drawings, and so are the Bruh's seven faces and the nine fruits, which no other set has. Every other Phosphor icon works too. The drawings of the core icons for a canvas, and the SF Symbol for each on the Mac. With no build, `bruhs.css` holds the 47 core icons, the seven faces and the nine fruits at the three sizes.
 
 ### Tokens in other forms
 

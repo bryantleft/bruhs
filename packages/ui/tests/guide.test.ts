@@ -134,6 +134,11 @@ test("the guide and the readme say the extended fonts need serving too", () => {
 });
 
 const core: Record<string, string> = JSON.parse(readFileSync(new URL("../src/lib/icons/core.json", import.meta.url), "utf8"));
+const own: Record<string, Record<string, string[]>> = JSON.parse(readFileSync(new URL("../src/lib/icons/bruhs.json", import.meta.url), "utf8"));
+/** The icons that are Bruhs' alone: the faces and the fruits. */
+const alone = Object.keys(own).filter((name) => !(name in core));
+/** An icon the compiled bundle holds, with or without a fill cut named: a core icon, a face or a fruit. */
+const carried = (name: string): boolean => name in core || alone.includes(name) || name.replace(/-fill$/, "") in core;
 
 test("the guide's icons section describes the classes, and no other set", () => {
   const section = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12. "));
@@ -145,9 +150,9 @@ test("the guide's icons section describes the classes, and no other set", () => 
   // A reader copies these, and the compiled bundle's build reads the guide for class names: each is an icon the bundle has.
   const shown = [...section.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)].map((match) => match[1]);
   assert.ok(shown.length >= 8, `section 11 shows only ${shown.length} icon classes`);
-  for (const name of shown) assert.ok(name in core || name.replace(/-fill$/, "") in core, `section 11 shows icon-${name}, which is not a core icon`);
+  for (const name of shown) assert.ok(carried(name), `section 11 shows icon-${name}, which the compiled bundle does not hold`);
   // The subsections a page of the site is built from.
-  for (const heading of ["### Sizes", "### Fill", "### Color and alignment", "### Naming", "### Buttons with only an icon", "### Rules", "### On a canvas", "### Compiled CSS"]) assert.ok(section.includes(`\n${heading}\n`), `section 11 has no ${heading}`);
+  for (const heading of ["### Whose drawing", "### Sizes", "### Fill", "### Faces and fruits", "### Color and alignment", "### Naming", "### Buttons with only an icon", "### Rules", "### On a canvas", "### Compiled CSS"]) assert.ok(section.includes(`\n${heading}\n`), `section 11 has no ${heading}`);
 });
 
 test("the guide lists each core icon with its SF Symbol", () => {
@@ -186,7 +191,7 @@ test("every example in the guide writes an icon as a class, and names a core ico
   // The compiled bundle's build reads this file for class names, and the bundle carries the core icons only.
   const shown = [...guide.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)].map((match) => match[1]).filter((name) => !["only", "set", "unknown"].includes(name));
   assert.ok(shown.length >= 60, `the guide shows only ${shown.length} icon classes`);
-  for (const name of shown) assert.ok(name in core || name.replace(/-fill$/, "") in core, `the guide shows icon-${name}, which is not a core icon`);
+  for (const name of shown) assert.ok(carried(name), `the guide shows icon-${name}, which the compiled bundle does not hold`);
   // The patterns that show an icon show one that is there.
   const patterns = guide.slice(guide.indexOf("## 10. Component patterns"), guide.indexOf("## 11. Icons"));
   for (const written of ['<span class="icon-magnifying-glass"></span>', '<span class="icon-x"></span>', '<span class="icon-link-simple"></span>', '<span class="icon-pulse size-3.5"></span>']) assert.ok(patterns.includes(written), `section 10 has no ${written}`);
@@ -209,7 +214,8 @@ test("the guide says of icons only what the classes do", () => {
 
 test("the readme says what the compiled stylesheet holds of icons, and what the linter checks of them", () => {
   const readme = read("README.md");
-  assert.match(readme, /`bruhs\.css` holds the 47 core icons/);
+  assert.match(readme, /`bruhs\.css` holds the 47 core icons, the seven faces and the nine fruits/);
+  assert.match(readme, /Bruhs' own drawings/);
   const lint = readme.slice(readme.indexOf("### Lint"), readme.indexOf("### Mascot geometry"));
   assert.ok(lint.includes("Lucide") && lint.includes("Heroicons") && /names no icon/.test(lint), "the lint paragraph leaves the icon rules out");
 });
@@ -218,5 +224,54 @@ test("the 0.7.0 entry warns that a class named for an icon now draws one", () =>
   const changelog = read("CHANGELOG.md");
   const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
   assert.match(entry.slice(entry.indexOf("### Changed")), /`icon-` is the theme's prefix/);
+  // The sixteen names of Bruhs' own are new names too: an app's class called icon-bruh or icon-lychee now draws one.
+  const prefix = entry.slice(entry.indexOf("**`icon-` is the theme's prefix.**"));
+  const line = prefix.slice(0, prefix.indexOf("\n"));
+  assert.ok(line.includes("`icon-bruh`") && line.includes("`icon-lychee`"), "the entry doesn't warn of the faces' and the fruits' names");
   assert.doesNotMatch(entry, /keeps its color in forced colors/);
+});
+
+test("the guide says whose drawing an icon is, and by what rules Bruhs draws its own", () => {
+  const section = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12. "));
+  const whose = section.slice(section.indexOf("### Whose drawing"), section.indexOf("### Sizes"));
+  // As the tables stand: every core icon is Bruhs' own at 16, 20 and 24. If one goes back to Phosphor, the guide says which.
+  const ours = Object.keys(core).filter((name) => ["16", "20", "24"].every((size) => own[name]?.[size]));
+  assert.equal(ours.length, Object.keys(core).length, "a core icon is Phosphor's at some size, and the guide must name it");
+  assert.match(whose, /The 47 core icons are Bruhs' own drawings/);
+  // The rules a reader can see in them: one weight at every size, edges on the pixel grid, flat ends.
+  for (const text of ["1.5px", "16, 20 and 24", "pixel grid", "flat"]) assert.ok(whose.includes(text), `Whose drawing doesn't have ${text}`);
+  // Phosphor draws every other icon, and its size picks its cut.
+  assert.match(whose, /Phosphor draws every other icon/);
+  const sizes = section.slice(section.indexOf("### Sizes"), section.indexOf("### Fill"));
+  assert.ok(sizes.includes("Bold") && sizes.includes("Regular"), "Sizes doesn't say which cut of Phosphor's each size draws");
+  assert.match(sizes, /A drawing of Bruhs' own/);
+  // A fill cut is Phosphor's, apart from the one Bruhs drew.
+  const fill = section.slice(section.indexOf("### Fill"), section.indexOf("### Faces and fruits"));
+  assert.match(fill, /The lock's fill cut is Bruhs' own/);
+});
+
+test("the guide names the faces and the fruits, and says what they lack", () => {
+  const section = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12. "));
+  const part = section.slice(section.indexOf("### Faces and fruits"), section.indexOf("### Color and alignment"));
+  assert.equal(alone.length, 16);
+  for (const name of alone) assert.ok(part.includes(`\`icon-${name}\``), `Faces and fruits doesn't name icon-${name}`);
+  // Neither has a fill cut or an SF Symbol, and the canvas module does not carry them.
+  assert.match(part, /no fill cut/);
+  assert.match(part, /no SF Symbol/);
+  // A face holds at any size: the guide shows one at 40px.
+  assert.ok(part.includes('<span class="icon-bruh-asleep/24 size-10 text-fg-tertiary"></span>'), "the guide doesn't show a face at 40px");
+  // The compiled stylesheet holds them beside the core icons.
+  assert.match(section.slice(section.indexOf("### Compiled CSS")), /the core icons, the faces and the fruits at 16, 20 and 24, without the fill cut/);
+  // A name of an app's own that is one of these now draws an icon.
+  assert.match(section.slice(section.indexOf("### Rules"), section.indexOf("### On a canvas")), /`icon-bruh`/);
+});
+
+test("the 0.7.0 entry says which icons are Bruhs' own drawings", () => {
+  const changelog = read("CHANGELOG.md");
+  const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
+  const added = entry.slice(entry.indexOf("### Added"), entry.indexOf("### Changed"));
+  assert.match(added, /\*\*Bruhs' own drawings\.\*\*/);
+  assert.match(added, /\*\*The Bruh's faces and the nine fruits\.\*\*/);
+  for (const name of alone) assert.ok(added.includes(`\`icon-${name}\``), `the entry doesn't name icon-${name}`);
+  assert.ok(added.includes("1.5px") && added.includes("no fill cut"));
 });

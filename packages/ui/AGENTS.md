@@ -786,33 +786,56 @@ Adjust dividers when the column count changes at a breakpoint.
 
 ## 11. Icons
 
-Write an icon as one class on an empty element. The icons are [Phosphor Icons](https://phosphoricons.com) 2.1.1, and all 1,512 work.
+Write an icon as one class on an empty element.
 
 ```html
 <span class="icon-copy"></span>
 ```
 
-The name is Phosphor's own: `icon-magnifying-glass`, `icon-arrow-right`, `icon-x`. Find one at [design.bruhs.dev/icons](https://design.bruhs.dev/icons).
+The class comes with the theme. There is nothing to install and nothing to import. Find an icon at [design.bruhs.dev/icons](https://design.bruhs.dev/icons).
 
-The class comes with the theme. There is nothing to install and nothing to import.
+### Whose drawing
+
+The 47 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and section 18 lists them. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen.
+
+Phosphor draws every other icon. The names are those of [Phosphor Icons](https://phosphoricons.com) 2.1.1, and all 1,512 work: `icon-magnifying-glass`, `icon-arrow-right`, `icon-x`. A core icon has the name Phosphor gives the same thing, so a name works whoever drew it.
 
 ### Sizes
 
-The size picks the cut, so each size gets the weight drawn for it.
-
-| Class | Size | Cut |
-|-------|------|-----|
+| Class | Size | Phosphor's cut |
+|-------|------|----------------|
 | `icon-<name>` | 16px | Bold |
 | `icon-<name>/20` | 20px | Regular |
 | `icon-<name>/24` | 24px | Regular |
 
+A drawing of Bruhs' own keeps its 1.5px stroke at all three sizes: the picture grows and the stroke does not. One of Phosphor's changes its cut with its size, so each size gets the weight drawn for it.
+
 Use 16 in app interfaces and beside `text-body-sm`. Choose 20 for navigation and marketing pages. Reserve 24 for feature rows and empty states.
 
-A size utility on the same element wins. `icon-copy size-3.5` is the bold cut at 14px.
+A size utility on the same element wins. `icon-copy size-3.5` is the 16px drawing at 14px.
 
 ### Fill
 
 Add `-fill` for the solid cut, at any size: `icon-lock-fill`, `icon-lock-fill/24`. Use it for a selected state, beside the outline for the unselected one.
+
+The lock's fill cut is Bruhs' own. Every other fill cut is Phosphor's, with Phosphor's round ends, so look at one beside its outline before you pair the two.
+
+### Faces and fruits
+
+Sixteen icons are Bruhs' alone. No other set has them.
+
+| Icons | Classes |
+|-------|---------|
+| The Bruh's faces | `icon-bruh`, `icon-bruh-happy`, `icon-bruh-sad`, `icon-bruh-surprised`, `icon-bruh-wink`, `icon-bruh-asleep`, `icon-bruh-dead` |
+| The fruits the colors are named for | `icon-lychee`, `icon-persimmon`, `icon-durian`, `icon-pandan`, `icon-blueberry`, `icon-mangosteen`, `icon-dragonfruit`, `icon-rambutan`, `icon-longan` |
+
+They come in the three sizes and take the text's color, like any icon. They have no fill cut and no SF Symbol, and `@bruhs/theme/icons` does not carry them.
+
+A face is a solid with the face cut out of it, so it holds at any size. For an empty state, write its largest drawing and give it a size.
+
+```html
+<span class="icon-bruh-asleep/24 size-10 text-fg-tertiary"></span>
+```
 
 ### On a pseudo-element
 
@@ -848,9 +871,9 @@ Write the class out whole. Tailwind reads your source as text, so a class put to
 
 Place icons directly in the layout. Skip decorative boxes and circles behind them.
 
-Use no other icon set. `bruhs-theme-lint` reports an import of one. It also reports an icon class that names no icon, which would otherwise draw nothing and say nothing.
+Use no other icon set. `bruhs-theme-lint` reports an import of one. It also reports an icon class that names no icon, and a fill cut asked of a face or a fruit. Either would otherwise draw nothing and say nothing.
 
-`icon-` is the theme's prefix. Give a class of your own another name: one called `icon-list` would draw Phosphor's list.
+`icon-` is the theme's prefix. Give a class of your own another name: one called `icon-list` would draw the list, and one called `icon-bruh` the Bruh's face.
 
 In forced colors an icon takes the color the system gives the text around it, whatever color class it carries. It prints in its own color.
 
@@ -870,7 +893,7 @@ for (const d of paths) context.fill(new Path2D(d));
 
 ### Compiled CSS
 
-`dist/bruhs.css` holds the core icons at 16, 20 and 24, without the fill cut. For a fill cut or any other icon, use the Tailwind setup.
+`dist/bruhs.css` holds the core icons, the faces and the fruits at 16, 20 and 24, without the fill cut. For a fill cut or any other icon, use the Tailwind setup.
 
 ---
 
@@ -928,7 +951,7 @@ Use `longan-950` for the canvas and rambutan for foreground details. Keep pure b
 
 Let `.text-*` roles set their fonts. Use `font-semibold` or `font-medium` for emphasis instead of `font-bold`.
 
-Use icons at 16, 20 or 24 and place them directly in the layout. A size between those goes on the 16px cut, as in `icon-copy size-3.5`.
+Use icons at 16, 20 or 24 and place them directly in the layout. A size between those goes on the 16px drawing, as in `icon-copy size-3.5`.
 
 Keep body text at least `text-sm` on screens wider than `sm:`. Use `text-base` on mobile. Reserve `text-xs` for labels and annotations.
 
@@ -1043,7 +1066,7 @@ Pith's `scripts/lint-native.mjs` fails on the system accent, system colors, larg
 
 ### Symbols
 
-Use SF Symbols in native views. Each core icon has a symbol that matches it. `bruhs-theme-swift` writes them into the same file as `BruhsSymbol`, under the name the class takes on the web.
+Use SF Symbols in native views. Each core icon has a symbol that matches it. The faces and the fruits have none. `bruhs-theme-swift` writes them into the same file as `BruhsSymbol`, under the name the class takes on the web.
 
 ```swift
 Image(systemName: BruhsSymbol.magnifyingGlass)

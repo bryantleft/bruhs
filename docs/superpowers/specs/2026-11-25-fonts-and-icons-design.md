@@ -411,3 +411,17 @@ The icons half is built on Phosphor's drawings. These depart from the design, an
 - **The domains app has a test,** its first, which its check runs.
 - **The linter judges an unknown `icon-` name only where classes are written.** A word in a comment, an id or a class a stylesheet of the app defines passes. A slip in a real icon's name is reported anywhere.
 - **The site credits Phosphor and serves its license** beside the table of drawings.
+
+Bruhs' own drawings came last: the 47 core icons, the faces and the fruits. These depart from the design, and each is open to a no.
+
+- **All 47 hold at 16, 20 and 24.** None is left to Phosphor at any size. The pen gained what that took: a middle for a stroke down the picture's middle, a distance from it that lands an edge on the grid, a length left unsnapped, and a value picked by size.
+- **Where a rule and a picture pulled apart, the picture's meaning won.** The hash's lines cross, since a crossing is what the sign is. The notes have solid heads on a level beam, and the film strip is two solid bands with holes cut in them, because a 1.5px ring that small has no hollow to show. `link-simple` is drawn level, as the trial drew `link`.
+- **A size is set by hand where snapping left a smear.** The pause bars, the three dots, the keyboard's rows and the page's lines sit on whole pixels at each size. So do a face's eyes: a shut eye is a chevron at 16 and half a ring above, and a crossed eye is one outline 3, 4 and 5px square.
+- **The wink smirks.** Its mouth turns up on the winking side, where the sketch had it flat. One changed eye is 2 pixels of difference from the plain face at 16.
+- **Three fruits left their sketches.** The durian lost the thorns on its face, which read as a face in a cog. The mangosteen's row of sepals read as a lid, and is a thick stalk with a round sepal either side. The rambutan has twelve fine hairs where it had ten.
+- **A face or a fruit has no fill cut,** and `icon-bruh-fill` is no class. The linter says so, where it would have passed a class that drew nothing. `@bruhs/theme/icons` carries the core icons and not these sixteen.
+- **The Icons page says once that all 47 are Bruhs' own,** in the Core section's words. A tile says "Phosphor's drawing" only if it is the exception, and none is. A mark on every tile would tell nothing apart.
+- **The fruits are in their own color on the Colors page only,** each before its scale's name in the name's ink. On the Icons page they are in the text's color like every tile, since the theme has no class that gives a hue an ink for both dark and light.
+- **Search leads with a color before the fruit of the same name.** A section now comes before an icon when both fit a query equally.
+- **The compiled stylesheet holds the sixteen too,** at the three sizes: 189 icon classes, and 76 KB more.
+- **On a standard screen,** 37% of the pixels a Bruhs drawing inks at 16 are inked fully, where Phosphor's of the same name inks 21% fully. At 20 it is 36% against 17%, and at 24 it is 37% against 25%. It is higher for 41, 44 and 39 of the 47. The rest are ties, the magnifying glass at every size, and four drawings at 24 whose 1.5px strokes each have one edge on a half pixel.
