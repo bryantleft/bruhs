@@ -50,8 +50,8 @@ export function parseRules(css: string): Rule[] {
       else if (prelude.startsWith("@media")) {
         const queries = prelude.slice("@media".length).split(",").map((query) => query.split(" and ").map((part) => part.trim()));
         walk(open + 1, close, [...media, queries]);
-      } else if (prelude.startsWith("@theme")) {
-        // Utility names, which take no part in the cascade.
+      } else if (prelude.startsWith("@theme") || prelude.startsWith("@utility")) {
+        // Utility names, and the tones' utilities: neither takes part in the cascade of the roles.
       } else if (prelude.startsWith("@")) throw new Error(`The cascade model can't read ${prelude}.`);
       else {
         const declarations = new Map<string, string>();

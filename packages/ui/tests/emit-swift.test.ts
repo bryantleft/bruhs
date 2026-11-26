@@ -16,6 +16,10 @@ test("emitSwift writes the palette, the roles and the scales", () => {
   assert.ok(swift.includes("    static let fast: Double = 0.15"));
 });
 
+test("emitSwift writes no tone: the Mac's file stays as it is until the Swift package", () => {
+  assert.doesNotMatch(emitSwift(readTheme()), /tone/i);
+});
+
 test("emitSwift writes a mixed role as a literal colour and every role once", () => {
   const swift = emitSwift(readTheme());
   assert.ok(swift.includes("    static let surfaceFloating = appearanceColor(dark: NSColor(displayP3Red: 0.18027, green: 0.16235, blue: 0.14368, alpha: 1), light: BruhsPalette.rambutan50)"));

@@ -46,7 +46,7 @@ export function buildIndex(input: {
   readonly changelog: string;
   readonly tokens: readonly TokenRow[];
   readonly classes: readonly string[];
-  /** Utilities a page lists by name: the named animations. */
+  /** Utilities a page lists by name: the named animations and the tones. */
   readonly utilities?: readonly string[];
   /** The icons the Icons page draws itself: the core ones, each with its SF Symbol, and the faces and fruits, which have none. */
   readonly icons: readonly { readonly name: string; readonly symbol?: string }[];

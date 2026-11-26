@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { emitRolesCss } from "../scripts/lib/emit-roles-css.ts";
+import { byAppearance, emitRolesCss } from "../scripts/lib/emit-roles-css.ts";
 import { cssValue, kebab, valueOf } from "../scripts/lib/roles.ts";
-import { type Appearance, type Role, ringStrengths, semanticColors } from "../src/lib/semantic.ts";
+import { type Appearance, APPEARANCES, type Role, ringStrengths, semanticColors, TONE_FRUITS, TONE_MEANINGS, tones } from "../src/lib/semantic.ts";
 import { computedAt, describeTree, type Element, parseRules, type Setting, type Tree } from "./cascade.ts";
 
 const css = emitRolesCss();
@@ -42,6 +42,9 @@ function wanted(table: Record<string, Role>, setting: Setting, tree: Tree): Map<
   const out = new Map<string, string>([["color-scheme", theme === "system" ? (setting.print ? "light" : "light dark") : theme]]);
   for (const percent of ringStrengths.percents) out.set(`--ring-${percent}`, `${Number((percent * (more ? ringStrengths.highContrast : 1)).toFixed(4))}%`);
   for (const [name, spec] of Object.entries(table)) out.set(`--role-${kebab(name)}`, cssValue(valueOf(spec, appearance)));
+  // Two switches, each on or off: what a tone picks its colors by.
+  out.set("--appearance-light", scheme === "light" ? "100%" : "0%");
+  out.set("--appearance-more", more ? "100%" : "0%");
   return out;
 }
 
@@ -131,5 +134,60 @@ describe("emitRolesCss", () => {
   });
   test("uses no light-dark() and no calc()", () => {
     assert.equal(/light-dark\(|calc\(/.test(css), false);
+  });
+});
+
+describe("the tones in the role stylesheet", () => {
+  /** What a tone declares. It sits inside a query for color-mix(), so a browser without it gets no tone at all. */
+  const utility = (name: string): string => css.match(new RegExp(`@utility tone-${name} \\{\\n  @supports \\(color: color-mix\\(in lab, red, red\\)\\) \\{\\n([^}]*)  \\}\\n\\}`))?.[1] ?? "";
+  const declared = (body: string, property: string): string | undefined => body.match(new RegExp(`${property}: (.*);`))?.[1];
+
+  test("a value for each appearance is picked by two switches, light and more, each at 100% or 0%", () => {
+    // A color-mix takes its first color whole at 100% and its second at 0%.
+    assert.equal(
+      byAppearance({ dark: "A", light: "B", darkHighContrast: "C", lightHighContrast: "D" }),
+      "color-mix(in oklab, color-mix(in oklab, D var(--appearance-more), B) var(--appearance-light), color-mix(in oklab, C var(--appearance-more), A))",
+    );
+  });
+  test("a value that increased contrast leaves alone asks only whether it is light, and one that never changes asks nothing", () => {
+    assert.equal(byAppearance({ dark: "A", light: "B", darkHighContrast: "A", lightHighContrast: "B" }), "color-mix(in oklab, B var(--appearance-light), A)");
+    assert.equal(byAppearance({ dark: "A", light: "A", darkHighContrast: "A", lightHighContrast: "A" }), "A");
+    assert.equal(byAppearance({ dark: "A", light: "A", darkHighContrast: "C", lightHighContrast: "C" }), "color-mix(in oklab, C var(--appearance-more), A)");
+  });
+  test("each tone is a utility that sets its three colors by the appearance, and its ring from its ink", () => {
+    for (const fruit of TONE_FRUITS) {
+      const body = utility(fruit);
+      assert.ok(body, `no tone-${fruit}`);
+      for (const [property, part] of [["--tone-soft", "soft"], ["--tone-soft-text", "softText"], ["--tone-ink", "ink"]] as const) {
+        // A part with a role's values in every appearance is that role's variable, which already follows the appearance.
+        const values = Object.fromEntries(APPEARANCES.map((appearance) => [appearance, cssValue(valueOf(tones[fruit][part], appearance))])) as Record<Appearance, string>;
+        const role = Object.entries(semanticColors).find(([, spec]) => APPEARANCES.every((appearance) => cssValue(valueOf(spec, appearance)) === values[appearance]))?.[0];
+        assert.equal(declared(body, property), role ? `var(--role-${kebab(role)})` : byAppearance(values), `tone-${fruit} ${property}`);
+      }
+      assert.equal(declared(body, "--tone-ring"), "color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent)");
+    }
+  });
+  test("a tone that is a role reads the role, so the two can't drift", () => {
+    assert.equal(utility("persimmon"), "    --tone-soft: var(--role-accent-soft);\n    --tone-soft-text: var(--role-accent-soft-text);\n    --tone-ink: var(--role-accent);\n    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);\n");
+    assert.equal(declared(utility("lychee"), "--tone-soft"), "var(--role-danger-soft)");
+    assert.equal(declared(utility("pandan"), "--tone-ink"), "var(--role-status-normal)");
+    assert.equal(declared(utility("durian"), "--tone-ink"), "var(--role-status-warning)");
+    assert.equal(declared(utility("blueberry"), "--tone-soft"), "color-mix(in oklab, color-mix(in oklab, var(--color-blueberry-500) 14%, transparent) var(--appearance-light), color-mix(in oklab, var(--color-blueberry-500) 16%, transparent))");
+  });
+  test("a tone named for a meaning is its fruit's tone under another name", () => {
+    for (const [meaning, fruit] of Object.entries(TONE_MEANINGS)) assert.equal(utility(meaning), utility(fruit), `tone-${meaning}`);
+    assert.equal(css.match(/@utility tone-/g)?.length, 11);
+  });
+  test("the tones come after the roles' own block, and add nothing to it", () => {
+    assert.ok(css.indexOf("@utility tone-lychee") > css.indexOf("@theme inline {"));
+    // A tone reads the palette. No role is added for it, so the Swift file and the role count stay as they are.
+    assert.equal(css.includes("--role-tone"), false);
+  });
+  test("a tone is all or nothing: every line of it sits in one query for color-mix()", () => {
+    // Written bare, each line would be doubled with a guess at a fallback, and that guess is the light value in dark.
+    // With none of a tone's variables set, a badge or an alert falls back to its neutral look.
+    const blocks = css.match(/@utility tone-[a-z]+ \{[\s\S]*?\n\}/g) ?? [];
+    assert.equal(blocks.length, 11);
+    for (const block of blocks) assert.match(block, /^@utility tone-[a-z]+ \{\n  @supports \(color: color-mix\(in lab, red, red\)\) \{\n(?:    --tone-[a-z-]+: .*;\n){4}  \}\n\}$/, block.slice(0, 80));
   });
 });

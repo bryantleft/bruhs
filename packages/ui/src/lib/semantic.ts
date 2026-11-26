@@ -141,6 +141,80 @@ export const semanticColors = {
 
 export type SemanticColor = keyof typeof semanticColors;
 
+/**
+ * Tones. A tone is a fruit as three colors: a soft fill, the text that sits on that fill, and an ink for marks, links
+ * and outlines on a plain surface. A badge, an alert, a link and a meter take one by a class, `tone-pandan`. The web
+ * theme writes them as utilities (`src/styles/roles.css`). They are not roles, and the Mac's tokens don't carry them.
+ */
+export const TONE_FRUITS = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit"] as const;
+export type ToneFruit = (typeof TONE_FRUITS)[number];
+
+/** What a meaning is drawn in. `tone-critical` is lychee's tone under another name, so an app can say what it means. */
+export const TONE_MEANINGS = { accent: "persimmon", normal: "pandan", warning: "durian", critical: "lychee" } as const satisfies Record<string, ToneFruit>;
+
+export interface Tone {
+  /** A soft fill, see-through, so it shows on any surface. */
+  readonly soft: Role;
+  /** Text on that fill. */
+  readonly softText: Role;
+  /** Marks, links and outlines on a plain surface. On the tone's own fill it is a mark only: see `TONE_FLOORS`. */
+  readonly ink: Role;
+}
+
+/** What `verify-tokens` holds each tone to, on every surface: 4.5:1 for text, 3:1 for a mark. */
+export const TONE_FLOORS = { softText: 4.5, ink: 4.5, inkOnSoft: 3 } as const;
+
+/**
+ * The rule: the fruit's 500 at 16% and 14% for the fill, 200 and 800 for its text, 400 and 700 for the ink, and with
+ * increased contrast 100 and 900 for the text and 300 and 800 for the ink. Four fruits leave it, each for the reason
+ * beside it.
+ *
+ * The table is written out, with no call in it and no read of the role table, so a bundle that never names a tone can
+ * drop it whole. Lychee's and persimmon's parts are the danger and accent roles' values, and durian's and pandan's ink
+ * the warning and normal roles': a test holds each pair equal, and the stylesheet writes them as the role's variable.
+ */
+export const tones: Record<ToneFruit, Tone> = {
+  // The danger roles' values, so a soft danger button and a critical badge are one color. Its fill is 12% in light.
+  lychee: {
+    soft: { dark: { token: "lychee-500", alpha: 0.16 }, light: { token: "lychee-500", alpha: 0.12 } },
+    softText: { dark: "lychee-200", light: "lychee-800", darkHighContrast: "lychee-100", lightHighContrast: "lychee-900" },
+    ink: { dark: "lychee-400", light: "lychee-700", darkHighContrast: "lychee-300", lightHighContrast: "lychee-800" },
+  },
+  // The accent roles' values. Its text goes to the end of the scale in light with increased contrast.
+  persimmon: {
+    soft: { dark: { token: "persimmon-500", alpha: 0.16 }, light: { token: "persimmon-500", alpha: 0.14 } },
+    softText: { dark: "persimmon-200", light: "persimmon-800", darkHighContrast: "persimmon-100", lightHighContrast: "persimmon-950" },
+    ink: { dark: "persimmon-400", light: "persimmon-700", darkHighContrast: "persimmon-300", lightHighContrast: "persimmon-800" },
+  },
+  // The lightest fruit: on light its ink and its text each sit a step darker, as the warning role's ink does.
+  durian: {
+    soft: { dark: { token: "durian-500", alpha: 0.16 }, light: { token: "durian-500", alpha: 0.14 } },
+    softText: { dark: "durian-200", light: "durian-900", darkHighContrast: "durian-100", lightHighContrast: "durian-950" },
+    ink: { dark: "durian-400", light: "durian-800", darkHighContrast: "durian-300", lightHighContrast: "durian-900" },
+  },
+  pandan: {
+    soft: { dark: { token: "pandan-500", alpha: 0.16 }, light: { token: "pandan-500", alpha: 0.14 } },
+    softText: { dark: "pandan-200", light: "pandan-800", darkHighContrast: "pandan-100", lightHighContrast: "pandan-900" },
+    ink: { dark: "pandan-400", light: "pandan-700", darkHighContrast: "pandan-300", lightHighContrast: "pandan-800" },
+  },
+  blueberry: {
+    soft: { dark: { token: "blueberry-500", alpha: 0.16 }, light: { token: "blueberry-500", alpha: 0.14 } },
+    softText: { dark: "blueberry-200", light: "blueberry-800", darkHighContrast: "blueberry-100", lightHighContrast: "blueberry-900" },
+    ink: { dark: "blueberry-400", light: "blueberry-700", darkHighContrast: "blueberry-300", lightHighContrast: "blueberry-800" },
+  },
+  mangosteen: {
+    soft: { dark: { token: "mangosteen-500", alpha: 0.16 }, light: { token: "mangosteen-500", alpha: 0.14 } },
+    softText: { dark: "mangosteen-200", light: "mangosteen-800", darkHighContrast: "mangosteen-100", lightHighContrast: "mangosteen-900" },
+    ink: { dark: "mangosteen-400", light: "mangosteen-700", darkHighContrast: "mangosteen-300", lightHighContrast: "mangosteen-800" },
+  },
+  // The darkest at its 400, which is 4.04:1 as text on a floating surface in dark. A step lighter holds.
+  dragonfruit: {
+    soft: { dark: { token: "dragonfruit-500", alpha: 0.16 }, light: { token: "dragonfruit-500", alpha: 0.14 } },
+    softText: { dark: "dragonfruit-200", light: "dragonfruit-800", darkHighContrast: "dragonfruit-100", lightHighContrast: "dragonfruit-900" },
+    ink: { dark: "dragonfruit-300", light: "dragonfruit-700", darkHighContrast: "dragonfruit-200", lightHighContrast: "dragonfruit-800" },
+  },
+};
+
 /** Every opaque surface text can sit on, from the page up. */
 export const surfaceRoles = ["canvas", "surface", "surfaceCard", "surfaceFloating", "surfaceModal"] as const satisfies readonly SemanticColor[];
 

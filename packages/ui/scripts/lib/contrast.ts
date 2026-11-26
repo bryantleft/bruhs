@@ -1,6 +1,6 @@
 /** Holds every pair in `contrastChecks` to its floor, in all four appearances. */
 import { contrast } from "../../src/lib/oklch.ts";
-import { APPEARANCES, type ContrastCheck, contrastChecks, type Role, semanticColors } from "../../src/lib/semantic.ts";
+import { APPEARANCES, type ContrastCheck, contrastChecks, type Role, semanticColors, surfaceRoles, type Tone, TONE_FLOORS, tones } from "../../src/lib/semantic.ts";
 import { resolve, valueOf } from "./roles.ts";
 import type { Theme } from "./theme.ts";
 
@@ -27,6 +27,34 @@ export function runContrastChecks(theme: Theme, roles: Record<string, Role> = se
         if (ratio < check.min) {
           const where = check.on ? `${check.on} over ${surfaceName}` : surfaceName;
           failures.push(`${check.ink} on ${where} (${appearance}) is ${ratio.toFixed(2)}:1; it needs ${check.min}:1.`);
+        }
+      }
+    }
+  }
+  return { count, failures };
+}
+
+/**
+ * Holds every tone to its three floors, on every surface in all four appearances: its soft text on its own fill, its
+ * ink on the surface, and its ink on its own fill, where it is a mark.
+ */
+export function runToneChecks(theme: Theme, table: Record<string, Tone> = tones, roles: Record<string, Role> = semanticColors): ContrastResult {
+  const failures: string[] = [];
+  let count = 0;
+  for (const appearance of APPEARANCES) {
+    const canvas = resolve(valueOf(roles.canvas, appearance), theme);
+    for (const [fruit, tone] of Object.entries(table)) {
+      for (const surfaceName of surfaceRoles) {
+        const surface = resolve(valueOf(roles[surfaceName], appearance), theme, canvas);
+        const fill = resolve(valueOf(tone.soft, appearance), theme, surface);
+        const pairs: readonly (readonly [string, number, number])[] = [
+          [`${fruit}'s soft text on its fill over ${surfaceName}`, contrast(resolve(valueOf(tone.softText, appearance), theme, fill), fill), TONE_FLOORS.softText],
+          [`${fruit}'s ink on ${surfaceName}`, contrast(resolve(valueOf(tone.ink, appearance), theme, surface), surface), TONE_FLOORS.ink],
+          [`${fruit}'s ink on its own fill over ${surfaceName}`, contrast(resolve(valueOf(tone.ink, appearance), theme, fill), fill), TONE_FLOORS.inkOnSoft],
+        ];
+        for (const [what, ratio, min] of pairs) {
+          count += 1;
+          if (ratio < min) failures.push(`${what} (${appearance}) is ${ratio.toFixed(2)}:1; it needs ${min}:1.`);
         }
       }
     }

@@ -286,3 +286,15 @@ test("the guide names the four pairs, how each takes a duration, and that they s
   // The old rule told an author to wrap motion by hand. A named animation needs no wrapping.
   assert.doesNotMatch(motion, /Wrap decorative motion in `motion-safe:` variants\.$/m);
 });
+
+test("the guide names the tones, their four variables, and where the ink may be used", () => {
+  const start = guide.indexOf("### Tones");
+  assert.ok(start > guide.indexOf("### Roles") && start < guide.indexOf("### Appearance"), "Tones sits after Roles and before Appearance");
+  const tonesText = guide.slice(start, guide.indexOf("### Appearance"));
+  for (const name of ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"]) assert.ok(tonesText.includes("`tone-" + name + "`"), `tone-${name}`);
+  for (const variable of ["--tone-soft", "--tone-soft-text", "--tone-ink", "--tone-ring"]) assert.ok(tonesText.includes("`" + variable + "`"), variable);
+  // Each meaning says which fruit it is, as the token file does.
+  for (const [meaning, fruit] of [["accent", "persimmon"], ["normal", "pandan"], ["warning", "durian"], ["critical", "lychee"]]) assert.match(tonesText, new RegExp("\\| `tone-" + meaning + "` \\| `tone-" + fruit + "` \\|"));
+  assert.match(tonesText, /Put words on a soft fill in the soft text\./);
+  assert.ok(tonesText.includes("bg-(--tone-soft)") && tonesText.includes("text-(--tone-soft-text)"), "no example of an app's own surface");
+});

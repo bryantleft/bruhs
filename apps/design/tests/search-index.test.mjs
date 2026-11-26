@@ -17,7 +17,7 @@ const changelog = read("../../../packages/ui/CHANGELOG.md");
 const classes = classesIn(read("../../../packages/ui/src/styles/components.css"));
 const core = JSON.parse(read("../../../packages/ui/src/lib/icons/core.json"));
 const icons = [...Object.entries(core).map(([name, symbol]) => ({ name, symbol })), ...[...FACE_ICONS, ...FRUIT_ICONS].map((name) => ({ name }))];
-const utilities = utilitiesIn(read("../../../packages/ui/src/styles/base.css"));
+const utilities = utilitiesIn(read("../../../packages/ui/src/styles/base.css") + read("../../../packages/ui/src/styles/roles.css"));
 const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTokens(file), classes, utilities, icons });
 const of = (kind) => index.filter((record) => record.k === kind);
 const groupOf = (results, kind) => results.find((group) => group.kind === kind)?.results ?? [];
@@ -154,10 +154,18 @@ test("the index is under 30KB compressed", () => {
   assert.ok(size < 30_000, `${size} bytes`);
 });
 
-test("the eight named animations are read from the theme, and each has a place on the Motion page", () => {
-  assert.deepEqual([...utilities].sort(), ["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]).sort());
+test("the eight named animations and the eleven tones are read from the theme, and each has a place on a page", () => {
+  const animations = ["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]);
+  const tones = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"].map((name) => `tone-${name}`);
+  assert.deepEqual([...utilities].sort(), [...animations, ...tones].sort());
   assert.deepEqual(Object.keys(UTILITY_PAGES).sort(), [...utilities].sort());
-  for (const [name, address] of Object.entries(UTILITY_PAGES)) assert.equal(address, `/motion#${name}`);
+  for (const name of animations) assert.equal(UTILITY_PAGES[name], `/motion#${name}`);
+  for (const name of tones) assert.equal(UTILITY_PAGES[name], `/roles#${name}`);
+});
+
+test("a tone is found by its fruit and by its meaning, and copies as its class", () => {
+  assert.ok(groupOf(search(index, "tone pandan"), "class").some((record) => record.n === "tone-pandan"));
+  assert.deepEqual(index.find((record) => record.n === "tone-critical"), { k: "class", n: "tone-critical", h: "Roles", u: "/roles#tone-critical", c: { class: "tone-critical" } });
 });
 
 test("a named animation is found by its name, and copies as its class", () => {

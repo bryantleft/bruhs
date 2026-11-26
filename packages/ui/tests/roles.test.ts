@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { assertRolesExist, cssValue, kebab, propertyOf, resolve, roleUtility, roleVariable, tokensIn, valueFor } from "../scripts/lib/roles.ts";
+import { assertRolesExist, cssValue, kebab, propertyOf, resolve, roleUtility, roleVariable, tokensIn, valueFor, valueOf } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { toHex } from "../src/lib/oklch.ts";
-import { type RoleValue, semanticColors, type SemanticColor } from "../src/lib/semantic.ts";
+import { APPEARANCES, type RoleValue, semanticColors, type SemanticColor, TONE_FLOORS, TONE_FRUITS, TONE_MEANINGS, tones } from "../src/lib/semantic.ts";
 
 const theme = readTheme();
 const names = Object.keys(semanticColors) as SemanticColor[];
@@ -92,6 +93,55 @@ describe("helpers", () => {
         () => assertRolesExist(theme, { broken: { dark: "longan-950", light: "longan-50", [variant]: { token: "guava-900", alpha: 0.5 } } }),
         new RegExp(`Role "broken" \\(${variant}\\) names --color-guava-900, which doesn't exist\\.`),
       );
+    }
+  });
+});
+
+describe("the tones", () => {
+  test("are the seven fruits in the palette's order, and four of them have a meaning", () => {
+    assert.deepEqual([...TONE_FRUITS], ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit"]);
+    assert.deepEqual(Object.keys(tones), [...TONE_FRUITS]);
+    assert.deepEqual(TONE_MEANINGS, { accent: "persimmon", normal: "pandan", warning: "durian", critical: "lychee" });
+    assert.deepEqual(TONE_FLOORS, { softText: 4.5, ink: 4.5, inkOnSoft: 3 });
+  });
+  test("persimmon's is the accent's own colors and lychee's the danger's, part for part", () => {
+    // A soft button and a badge of the same fruit must be one color, so the tone is the role, not a copy that can drift.
+    assert.deepEqual(tones.persimmon, { soft: semanticColors.accentSoft, softText: semanticColors.accentSoftText, ink: semanticColors.accent });
+    assert.deepEqual(tones.lychee, { soft: semanticColors.dangerSoft, softText: semanticColors.dangerSoftText, ink: semanticColors.statusCritical });
+    assert.deepEqual(tones.pandan.ink, semanticColors.statusNormal);
+    assert.deepEqual(tones.durian.ink, semanticColors.statusWarning);
+  });
+  test("follow one rule: 500 at 16% and 14% for the fill, 200 and 800 for its text, 400 and 700 for the ink", () => {
+    for (const fruit of ["blueberry", "mangosteen", "pandan"] as const) {
+      assert.deepEqual(tones[fruit], {
+        soft: { dark: { token: `${fruit}-500`, alpha: 0.16 }, light: { token: `${fruit}-500`, alpha: 0.14 } },
+        softText: { dark: `${fruit}-200`, light: `${fruit}-800`, darkHighContrast: `${fruit}-100`, lightHighContrast: `${fruit}-900` },
+        ink: { dark: `${fruit}-400`, light: `${fruit}-700`, darkHighContrast: `${fruit}-300`, lightHighContrast: `${fruit}-800` },
+      });
+    }
+  });
+  test("leave the rule in four places, each for a reason the table gives", () => {
+    assert.deepEqual(tones.lychee.soft.light, { token: "lychee-500", alpha: 0.12 });
+    assert.equal(tones.persimmon.softText.lightHighContrast, "persimmon-950");
+    assert.deepEqual(tones.durian.ink, { dark: "durian-400", light: "durian-800", darkHighContrast: "durian-300", lightHighContrast: "durian-900" });
+    assert.deepEqual(tones.durian.softText, { dark: "durian-200", light: "durian-900", darkHighContrast: "durian-100", lightHighContrast: "durian-950" });
+    assert.deepEqual(tones.dragonfruit.ink, { dark: "dragonfruit-300", light: "dragonfruit-700", darkHighContrast: "dragonfruit-200", lightHighContrast: "dragonfruit-800" });
+  });
+  test("are written as a plain table, with no call, so an app that never names a tone doesn't carry them", () => {
+    // Pith's disk map imports the roles from this module. A table built by calling a function is code a bundler can't
+    // prove safe to drop, and the page's script grew by 502 bytes carrying tones it never draws. With the roles read
+    // off the role table it still grew by 129.
+    const source = readFileSync(new URL("../src/lib/semantic.ts", import.meta.url), "utf8");
+    const table = source.slice(source.indexOf("export const tones"), source.indexOf("};", source.indexOf("export const tones")));
+    assert.ok(table.length > 200, "the tone table was not found");
+    assert.equal(table.replace(/\/\/.*$/gm, "").includes("("), false, "the tone table calls something");
+    // Reading a role off the role table is code too: a bundler keeps the read, since it can't know it does nothing.
+    assert.equal(table.replace(/\/\/.*$/gm, "").includes("semanticColors"), false, "the tone table reads the role table");
+    assert.doesNotMatch(source, /\bconst toneBy\b/);
+  });
+  test("name only tokens that exist", () => {
+    for (const fruit of TONE_FRUITS) for (const part of ["soft", "softText", "ink"] as const) for (const appearance of APPEARANCES) {
+      for (const token of tokensIn(valueOf(tones[fruit][part], appearance))) assert.ok(theme.colors.has(token), `${fruit} ${part} (${appearance}) names ${token}`);
     }
   });
 });

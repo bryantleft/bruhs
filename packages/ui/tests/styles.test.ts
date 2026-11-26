@@ -73,6 +73,19 @@ describe("the named animations", () => {
   });
 });
 
+describe("a tone", () => {
+  test("costs nothing until a page names it", () => {
+    const named = compile("tone-pandan");
+    assert.match(named, /\.tone-pandan \{/);
+    assert.doesNotMatch(named, /\.tone-lychee/);
+    assert.doesNotMatch(compile("btn"), /\.tone-/);
+  });
+  test("is in the compiled bundle's list, all eleven", () => {
+    const bundle = read("bundle.css");
+    assert.match(bundle, /@source inline\("tone-\{lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,accent,normal,warning,critical\}"\);/);
+  });
+});
+
 describe("the theme's own styles", () => {
   test("take every colour from a role", () => {
     // No --color- variable at all: an app may define one with a role's utility name, and components must not follow it.

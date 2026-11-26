@@ -99,10 +99,26 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(shades.find((shade) => shade.id === "persimmon-500").filter, /persimmon-500/);
   });
 
+  test("/roles shows the eleven tones, each drawn in dark and in light by its own class", () => {
+    const markup = html("/roles");
+    assert.ok(headings(markup).some((heading) => heading.id === "tones"), "no Tones section");
+    const names = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"].map((name) => `tone-${name}`);
+    for (const name of names) {
+      const row = region(markup, `id="${name}"`);
+      assert.equal(JSON.parse(decode(attribute(row.match(/^<button\b[^>]*>/)[0], "data-copy"))).class, name);
+      // The sample is the tone at work: an island of each appearance that carries the class.
+      for (const theme of ["dark", "light"]) assert.match(row, new RegExp(`<span\\b[^>]*\\sdata-theme="${theme}"[^>]*\\sclass="[^"]*\\b${name}\\b`), `${name} has no ${theme} sample`);
+    }
+    // A meaning says which fruit it is.
+    assert.match(text(region(markup, 'id="tone-critical"')), /tone-lychee/);
+  });
+
   test("/roles has a row per public role, with what it is for", () => {
     const markup = html("/roles");
     const rows = copyables(markup);
-    assert.equal(rows.length, 29);
+    // The 29 public roles, and the eleven tones, which have a test of their own.
+    assert.equal(rows.filter((row) => !row.id.startsWith("tone-")).length, 29);
+    assert.equal(rows.length, 29 + 11);
     assert.deepEqual(rows.find((row) => row.id === "accent-fill").copies, { class: "bg-accent-fill", variable: "var(--role-accent-fill)", swift: "BruhsColor.accentFill" });
     assert.match(text(region(markup.slice(markup.indexOf('id="canvas"') - 400), 'id="canvas"')), /The page/);
   });

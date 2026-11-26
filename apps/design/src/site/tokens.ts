@@ -18,6 +18,10 @@ export interface TokenFile {
   readonly type: Readonly<Record<string, { readonly size: string; readonly lineHeight: string; readonly weight: string; readonly tracking: string; readonly family: string }>>;
   readonly font: Readonly<Record<string, string>>;
   readonly layer: Readonly<Record<string, number>>;
+  /** Each fruit's tone: a soft fill, the text on it and an ink, each with a value for the appearances it names. */
+  readonly tones: Readonly<Record<string, Readonly<Record<"soft" | "softText" | "ink", unknown>>>>;
+  /** The four tones named for what they mean, each with the fruit it is. */
+  readonly toneMeanings: Readonly<Record<string, string>>;
 }
 
 export type TokenKind = "color" | "role" | "radius" | "duration" | "ease" | "font" | "layer" | "type";
@@ -197,5 +201,26 @@ export function allTokens(file: TokenFile): TokenRow[] {
     ...fontRows(file),
     ...layerRows(file),
     ...typeRows(file),
+  ];
+}
+
+/** A tone's class: a fruit's, with the meanings it also goes by, or a meaning's, with the fruit it is. */
+export interface ToneRow {
+  /** The class: `tone-pandan`, `tone-normal`. */
+  readonly name: string;
+  readonly fruit: string;
+  /** On a fruit: the meanings that are this fruit's tone under another name. */
+  readonly meanings?: readonly string[];
+  /** On a meaning: its own name. */
+  readonly meaning?: string;
+  readonly copies: Copies;
+}
+
+/** The seven fruits in the palette's order, then the four meanings. */
+export function toneRows(file: TokenFile): ToneRow[] {
+  const meanings = Object.entries(file.toneMeanings);
+  return [
+    ...Object.keys(file.tones).map((fruit) => ({ name: `tone-${fruit}`, fruit, meanings: meanings.filter(([, of]) => of === fruit).map(([meaning]) => meaning), copies: { class: `tone-${fruit}` } })),
+    ...meanings.map(([meaning, fruit]) => ({ name: `tone-${meaning}`, fruit, meaning, copies: { class: `tone-${meaning}` } })),
   ];
 }

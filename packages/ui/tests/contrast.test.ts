@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runContrastChecks } from "../scripts/lib/contrast.ts";
+import { runContrastChecks, runToneChecks } from "../scripts/lib/contrast.ts";
 import { resolve, valueFor } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { contrast } from "../src/lib/oklch.ts";
-import { APPEARANCES, type Appearance, type ContrastCheck, contrastChecks, type Role, type SemanticColor, semanticColors, surfaceRoles } from "../src/lib/semantic.ts";
+import { APPEARANCES, type Appearance, type ContrastCheck, contrastChecks, type Role, type SemanticColor, semanticColors, surfaceRoles, tones } from "../src/lib/semantic.ts";
 
 const theme = readTheme();
 
@@ -88,4 +88,26 @@ test("a soft button stays readable inside a highlighted row", () => {
       }
     }
   }
+});
+
+test("every tone holds its three floors on every surface, in every appearance", () => {
+  // Seven fruits, four appearances, five surfaces, three pairs: the text on the soft fill, the ink on the surface, and
+  // the ink on its own soft fill.
+  assert.deepEqual(runToneChecks(theme), { count: 420, failures: [] });
+});
+
+test("a tone's ink that is too dark for a raised surface is caught, by name", () => {
+  // Dragonfruit's 400 is the rule's step, and the one exception the rule needed in dark.
+  const dim = { ...tones, dragonfruit: { ...tones.dragonfruit, ink: { ...tones.dragonfruit.ink, dark: "dragonfruit-400" } } };
+  const { count, failures } = runToneChecks(theme, dim);
+  assert.equal(count, 420);
+  assert.deepEqual(failures.filter((line) => line.includes("surfaceFloating")), ["dragonfruit's ink on surfaceFloating (dark) is 4.04:1; it needs 4.5:1."]);
+  assert.ok(failures.every((line) => line.startsWith("dragonfruit's ink on ") && line.includes("(dark)")), failures.join("\n"));
+});
+
+test("a tone's soft text is measured on its own fill over the surface, not on the surface", () => {
+  // A fill as strong as the text: unreadable on the fill, fine on the canvas under it.
+  const flat = { ...tones, pandan: { ...tones.pandan, soft: { dark: "pandan-200", light: "pandan-800" } } };
+  const { failures } = runToneChecks(theme, flat);
+  assert.ok(failures.includes("pandan's soft text on its fill over canvas (dark) is 1.00:1; it needs 4.5:1."), failures.slice(0, 4).join("\n"));
 });

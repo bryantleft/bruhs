@@ -3,7 +3,7 @@
  * the package. This is the package's own shape, not the Design Tokens Community Group format, and may change until 1.0.
  */
 import { toHex, toRgb } from "../../src/lib/oklch.ts";
-import { ringStrengths, type Role, semanticColors } from "../../src/lib/semantic.ts";
+import { ringStrengths, type Role, semanticColors, TONE_MEANINGS, tones } from "../../src/lib/semantic.ts";
 import { kebab, propertyOf, utilityOf } from "./roles.ts";
 import type { Theme } from "./theme.ts";
 
@@ -27,7 +27,7 @@ export function emitTokensJson(theme: Theme, version: string): string {
     ]),
   );
   const json = JSON.stringify(
-    { version, colors, roles, rings: ringStrengths, radius: theme.radius, duration: theme.duration, ease: theme.ease, type: theme.type, font: theme.font, layer: theme.layer },
+    { version, colors, roles, tones, toneMeanings: TONE_MEANINGS, rings: ringStrengths, radius: theme.radius, duration: theme.duration, ease: theme.ease, type: theme.type, font: theme.font, layer: theme.layer },
     null,
     2,
   );

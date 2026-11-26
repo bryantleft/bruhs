@@ -31,12 +31,15 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
 ]);
 
 /**
- * The utilities a page lists by name that are no component and no token: the named animations. They are read from
- * the theme's stylesheet, so a new one that has no page stops the build.
+ * The utilities a page lists by name that are no component and no token: the named animations and the tones. They are
+ * read from the theme's stylesheets, so a new one that has no page stops the build.
  */
 export function utilitiesIn(css: string): string[] {
-  return [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/@utility (animate-[a-z]+-(?:in|out)) \{/g)].map((match) => match[1]);
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/@utility (animate-[a-z]+-(?:in|out)|tone-[a-z]+) \{/g)].map((match) => match[1]);
 }
 
+const ANIMATIONS = ["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]);
+const TONES = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"].map((name) => `tone-${name}`);
+
 /** Where each of those is shown. Each has a button of its own name on its page. */
-export const UTILITY_PAGES: Readonly<Record<string, string>> = Object.fromEntries(["fade", "rise", "drop", "pop"].flatMap((name) => [`animate-${name}-in`, `animate-${name}-out`]).map((name) => [name, `/motion#${name}`]));
+export const UTILITY_PAGES: Readonly<Record<string, string>> = Object.fromEntries([...ANIMATIONS.map((name) => [name, `/motion#${name}`]), ...TONES.map((name) => [name, `/roles#${name}`])]);

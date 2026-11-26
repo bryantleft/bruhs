@@ -148,6 +148,40 @@ Use role utilities in any app that supports light. Raw longan and rambutan utili
 
 Roles are defined in `src/lib/semantic.ts`. `bruhs-theme-tokens` writes them as CSS variables named `--role-*`, as Swift and as JSON. The component classes in section 10 use them already.
 
+### Tones
+
+A tone is a fruit as four colors, each with a value for every appearance. A class sets them, and a component that takes a tone reads them.
+
+| Variable | What it is |
+|----------|------------|
+| `--tone-soft` | A soft fill, see-through, so it sits on any surface |
+| `--tone-soft-text` | Text on that fill |
+| `--tone-ink` | Marks, links and outlines on a plain surface |
+| `--tone-ring` | The ink at a ring's strength, for the edge of the fill |
+
+The classes are `tone-lychee`, `tone-persimmon`, `tone-durian`, `tone-pandan`, `tone-blueberry`, `tone-mangosteen` and `tone-dragonfruit`. Four more are named for what they mean, and are the same colors under another name.
+
+| Class | Is | Use for |
+|-------|----|---------|
+| `tone-accent` | `tone-persimmon` | Something new, or the brand's own mark |
+| `tone-normal` | `tone-pandan` | Something went well, or is running |
+| `tone-warning` | `tone-durian` | Something needs a look |
+| `tone-critical` | `tone-lychee` | Something failed, or will be lost |
+
+Write the meaning where there is one. Write the fruit for a kind of thing that has none, such as a kind of file.
+
+Read the variables for a shape of your own.
+
+```html
+<span class="tone-pandan rounded-grape bg-(--tone-soft) px-2 py-1 text-label-sm text-(--tone-soft-text) inset-ring inset-ring-(--tone-ring)">Synced</span>
+```
+
+Put words on a soft fill in the soft text. The ink is for a plain surface. On its own fill it is held to the 3:1 of a mark, so an icon there may take it and words may not.
+
+A tone costs nothing until a page names it: a stylesheet carries only the tones in its source. A browser without `color-mix()` gets none, and a component then shows in its neutral look.
+
+Tones are defined in `src/lib/semantic.ts`, beside the roles. The token check holds each to its floors on every surface, in every appearance. Persimmon's is the accent roles and lychee's the danger roles, so a soft button and a badge of one fruit match.
+
 ### Appearance
 
 Dark is the default and needs nothing. Light is opt-in. Increased contrast follows the system setting.

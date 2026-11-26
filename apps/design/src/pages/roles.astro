@@ -6,9 +6,30 @@ import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
 import { roleUses, tokenFile } from "@/site/load";
 import { pageAt } from "@/site/pages";
-import { roleRows } from "@/site/tokens";
+import { roleRows, toneRows } from "@/site/tokens";
 
 const roles = roleRows(tokenFile);
+
+/** The tones' classes, written whole: Tailwind reads this file as text. */
+const TONE_CLASSES = ["tone-lychee", "tone-persimmon", "tone-durian", "tone-pandan", "tone-blueberry", "tone-mangosteen", "tone-dragonfruit", "tone-accent", "tone-normal", "tone-warning", "tone-critical"];
+/** What each meaning is for. Which fruit it is comes from the token file. */
+const MEANS: Record<string, string> = {
+  accent: "Something new, or the brand's own mark",
+  normal: "Something went well, or is running",
+  warning: "Something needs a look",
+  critical: "Something failed, or will be lost",
+};
+const tones = toneRows(tokenFile).map((tone) => {
+  if (!TONE_CLASSES.includes(tone.name)) throw new Error(`The Roles page doesn't write out ${tone.name}, so Tailwind would make no class for it. Add it to TONE_CLASSES.`);
+  const meant = (meaning: string): string => {
+    if (!MEANS[meaning]) throw new Error(`The Roles page has no words for tone-${meaning}.`);
+    return MEANS[meaning];
+  };
+  const words = tone.meaning ? `${meant(tone.meaning)}. The same colors as tone-${tone.fruit}.` : tone.meanings?.length ? `Also ${tone.meanings.map((meaning) => `tone-${meaning}`).join(" and ")}.` : "A color for a kind of thing. Yours to give a meaning.";
+  return { ...tone, words };
+});
+// A tone's samples are small, so its words get the room the roles' values take.
+const tonesTemplate = "md:grid-cols-[10.5rem_6rem_6rem_minmax(0,1fr)]";
 const sections = pageAt("/roles").sections ?? [];
 const rowsOf = (group: string): Row[] =>
   roles
@@ -34,7 +55,7 @@ const rowsOf = (group: string): Row[] =>
     <Fragment slot="lead">
       A role says what a color is for, and holds a value for each appearance.
       Add its name to any color utility, as in <code class="code-inline">bg-canvas</code> or <code class="code-inline">text-fg-secondary</code>.
-      Use roles instead of raw fruit colors in any app that supports light.
+      Use roles instead of raw fruit colors in any app that supports light. A tone does the same for a fruit.
     </Fragment>
     <Toolbar slot="toolbar" filter="Filter roles" formats={["class", "variable", "swift"]} />
 
@@ -42,7 +63,54 @@ const rowsOf = (group: string): Row[] =>
       {
         sections.map((section) => (
           <Section id={section.id}>
-            <TokenRows columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
+            {section.id === "tones" ? (
+              <>
+                <p class="mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
+                  A tone is a fruit as four colors: a soft fill, the text on it, an ink for marks and links, and a ring.
+                  Put its class beside a component that takes one, or read its variables yourself, as in
+                  <code class="code-inline">bg-(--tone-soft) text-(--tone-soft-text)</code>. Four are named for what they mean.
+                </p>
+                <div class="-mx-3">
+                  <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", tonesTemplate]} aria-hidden="true">
+                    {["Tone", "Dark", "Light", "Use for"].map((column) => (
+                      <span>{column}</span>
+                    ))}
+                  </div>
+                  {tones.map((tone) => (
+                    <button
+                      type="button"
+                      id={tone.name}
+                      data-copy={JSON.stringify(tone.copies)}
+                      data-filter={`${tone.name} ${tone.fruit} ${tone.words}`.toLowerCase()}
+                      class:list={[
+                        "group/copy grid min-h-10 w-full scroll-mt-32 items-center gap-x-4 gap-y-1 rounded-grape px-3 py-2 text-left text-code text-fg transition-colors hover:bg-fill-hover focus-visible:bg-selection data-copied:bg-selection pointer-coarse:min-h-11",
+                        tonesTemplate,
+                      ]}
+                    >
+                      <span class="flex min-w-0 items-center gap-2">
+                        <span class="truncate">{tone.name}</span>
+                        <span class="icon-check hidden text-status-normal group-data-copied/copy:block" />
+                      </span>
+                      {(["dark", "light"] as const).map((theme) => (
+                        <span class="flex min-w-0 items-center gap-2.5">
+                          <span class="w-10 shrink-0 text-label-sm text-fg-tertiary md:sr-only">{theme === "dark" ? "Dark" : "Light"}</span>
+                          {/* The tone at work in that appearance: its soft fill, its text and its ring, then its ink. */}
+                          <span data-theme={theme} class:list={[tone.name, "flex items-center gap-2 rounded-grape bg-canvas p-1 pr-2 inset-ring inset-ring-hairline forced-color-adjust-none"]} aria-hidden="true">
+                            <span class="rounded-seed bg-(--tone-soft) px-1.5 text-label-sm text-(--tone-soft-text) inset-ring inset-ring-(--tone-ring)">Aa</span>
+                            <span class="size-2.5 rounded-orb bg-(--tone-ink)" />
+                          </span>
+                        </span>
+                      ))}
+                      <span class="flex min-w-0 items-center gap-2.5">
+                        <span class="min-w-0 text-body-sm text-fg-secondary">{tone.words}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <TokenRows columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
+            )}
           </Section>
         ))
       }

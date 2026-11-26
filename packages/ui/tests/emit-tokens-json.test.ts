@@ -7,7 +7,7 @@ test("emitTokensJson holds colours, roles and scales", () => {
   const text = emitTokensJson(readTheme(), "9.9.9");
   assert.ok(text.endsWith("}\n"));
   const tokens = JSON.parse(text);
-  assert.deepEqual(Object.keys(tokens), ["version", "colors", "roles", "rings", "radius", "duration", "ease", "type", "font", "layer"]);
+  assert.deepEqual(Object.keys(tokens), ["version", "colors", "roles", "tones", "toneMeanings", "rings", "radius", "duration", "ease", "type", "font", "layer"]);
   assert.equal(tokens.version, "9.9.9");
   assert.equal(Object.keys(tokens.colors).length, 102);
   assert.deepEqual(tokens.colors["lychee-500"], { value: "oklch(0.589 0.173 25.0)", oklch: [0.589, 0.173, 25], hex: "#d04745", p3: [0.75422, 0.31768, 0.29222] });
@@ -34,4 +34,15 @@ test("emitTokensJson carries type roles, families and layers", () => {
   assert.deepEqual(tokens.type["body-sm"], { size: "0.875rem", lineHeight: "1.5", weight: "400", tracking: "0", family: "neon" });
   assert.deepEqual(Object.keys(tokens.font), ["argon", "krypton", "neon", "radon", "xenon"]);
   assert.equal(tokens.layer.popover, 60);
+});
+
+test("emitTokensJson carries the tones, each part with a value for each appearance it names", () => {
+  const tokens = JSON.parse(emitTokensJson(readTheme(), "9.9.9"));
+  assert.deepEqual(Object.keys(tokens.tones), ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit"]);
+  assert.deepEqual(tokens.tones.pandan, {
+    soft: { dark: { token: "pandan-500", alpha: 0.16 }, light: { token: "pandan-500", alpha: 0.14 } },
+    softText: { dark: "pandan-200", light: "pandan-800", darkHighContrast: "pandan-100", lightHighContrast: "pandan-900" },
+    ink: { dark: "pandan-400", light: "pandan-700", darkHighContrast: "pandan-300", lightHighContrast: "pandan-800" },
+  });
+  assert.deepEqual(tokens.toneMeanings, { accent: "persimmon", normal: "pandan", warning: "durian", critical: "lychee" });
 });

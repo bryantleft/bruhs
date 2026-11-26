@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { pageAt } from "../src/site/pages.ts";
-import { allTokens, brandRows, durationRows, easeRows, fontRows, layerRows, radiusRows, roleRows, scales, typeRows } from "../src/site/tokens.ts";
+import { allTokens, brandRows, durationRows, easeRows, fontRows, layerRows, radiusRows, roleRows, scales, toneRows, typeRows } from "../src/site/tokens.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const file = JSON.parse(read("../../../packages/ui/src/lib/tokens.json"));
@@ -50,7 +50,8 @@ test("29 public roles and no internal one, each in a section of the Roles page",
   assert.equal(named(rows, "control-raised"), undefined);
   const sections = pageAt("/roles").sections.map((section) => section.title);
   for (const row of rows) assert.ok(sections.includes(row.group), `${row.name} is in ${row.group}`);
-  assert.deepEqual(sections.map((title) => rows.filter((row) => row.group === title).length), [7, 3, 3, 7, 4, 3, 2]);
+  // Tones is a section of the page that holds no role: its rows are the tones.
+  assert.deepEqual(sections.map((title) => rows.filter((row) => row.group === title).length), [7, 3, 3, 7, 4, 3, 0, 2]);
 });
 
 test("a role's values read as words", () => {
@@ -145,4 +146,13 @@ test("allTokens has one row per token and no doubled name", () => {
     assert.ok(row.copies.class, row.name);
     assert.equal(typeof row.hint, "string", row.name);
   }
+});
+
+test("the tones are the seven fruits and then the four meanings, each a class to copy", () => {
+  const rows = toneRows(file);
+  assert.deepEqual(rows.map((row) => row.name), ["tone-lychee", "tone-persimmon", "tone-durian", "tone-pandan", "tone-blueberry", "tone-mangosteen", "tone-dragonfruit", "tone-accent", "tone-normal", "tone-warning", "tone-critical"]);
+  assert.deepEqual(named(rows, "tone-pandan"), { name: "tone-pandan", fruit: "pandan", meanings: ["normal"], copies: { class: "tone-pandan" } });
+  assert.deepEqual(named(rows, "tone-blueberry"), { name: "tone-blueberry", fruit: "blueberry", meanings: [], copies: { class: "tone-blueberry" } });
+  // A meaning is its fruit's tone under another name.
+  assert.deepEqual(named(rows, "tone-critical"), { name: "tone-critical", fruit: "lychee", meaning: "critical", copies: { class: "tone-critical" } });
 });
