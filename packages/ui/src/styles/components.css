@@ -607,6 +607,9 @@
   }
   .prose ol {
     list-style: decimal;
+    /* Room for a two-digit number: in a monospace face "10. " is four characters, and with less it hangs out
+     * past the edge of the text. */
+    padding-left: 4ch;
   }
   /* A list inside a list sits closer to its item and takes a lighter mark. */
   .prose ul ul,
