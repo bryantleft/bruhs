@@ -981,14 +981,16 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.ok(text(page()).includes("Bruhs draws 63 of them itself, and the other 1,465 are Phosphor's"), "the lead doesn't say how many are whose");
   });
 
-  test("each fruit sits beside its color on the Colors page, in the ink of that color's name", () => {
+  test("each fruit sits beside its color on the Colors page, in that color", () => {
     const colors = html("/colors");
     for (const name of FRUIT_ICONS) {
       const heading = colors.match(new RegExp(`<h3\\b[^>]*\\sid="${name}"[^>]*>[\\s\\S]*?<\\/h3>`))?.[0];
       assert.ok(heading, `no band for ${name}`);
-      assert.match(heading, new RegExp(`<span class="icon-${name}/24[^"]*"><\\/span>`), `${name}'s band doesn't show its fruit`);
-      // The heading's own ink, which the picture takes: the darkest shade of the scale.
+      assert.match(heading, new RegExp(`<span\\b[^>]*class="icon-${name}/24[^"]*"[^>]*><\\/span>`), `${name}'s band doesn't show its fruit`);
+      // The name is in the scale's darkest shade. The fruit is in the color itself: the 700 shade, which reads on
+      // the lightest shades it sits over.
       assert.match(heading.match(/^<h3\b[^>]*>/)[0], new RegExp(`color:\\s*var\\(--color-${name}-950\\)`));
+      assert.match(heading.match(/<span\b[^>]*class="icon-[^"]*"[^>]*>/)[0], new RegExp(`style="color:\\s*var\\(--color-${name}-700\\)"`), `${name}'s fruit is not in its color`);
     }
   });
 

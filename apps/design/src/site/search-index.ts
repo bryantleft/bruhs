@@ -25,6 +25,8 @@ export interface SearchRecord {
   readonly c?: Copies;
   /** A CSS color to draw beside a color or a role. */
   readonly w?: string;
+  /** Set on an icon that shares its name with a section, which leads when both fit a query equally. */
+  readonly s?: 1;
 }
 
 export interface SearchGroup {
@@ -65,11 +67,14 @@ export function buildIndex(input: {
     if (!address) throw new Error(`The class ${name} has no page. Give it one in classes.ts.`);
     records.push({ k: "class", n: name, h: named(address.split("#")[0]), u: address, c: { class: name } });
   }
+  // A fruit is named for its color, and the plain face for the Bruh. Someone who types such a name is looking for
+  // the color or the mascot first, so the icon of the same name follows its section.
+  const sections = new Set(input.pages.filter((page) => page.kind !== "home").flatMap((page) => outlineOf(page, input.blocks, input.changelog).flatMap((entry) => [entry, ...(entry.children ?? [])].map((section) => section.title.toLowerCase()))));
   for (const { name, symbol } of input.icons) {
     // Found by its name, by its class as it is written, and by the Mac's name for it. The rest of Phosphor is found on
     // the Icons page, with its own filter: 1,512 records would not travel to every visitor.
     const written = `icon-${name}`;
-    records.push({ k: "icon", n: name, a: symbol && symbol !== name ? [written, symbol] : [written], h: named("/icons"), u: `/icons#${written}`, c: symbol ? { class: written, swift: symbol } : { class: written } });
+    records.push({ k: "icon", n: name, a: symbol && symbol !== name ? [written, symbol] : [written], h: named("/icons"), u: `/icons#${written}`, c: symbol ? { class: written, swift: symbol } : { class: written }, ...(sections.has(name) ? { s: 1 as const } : {}) });
   }
   for (const page of input.pages) {
     // Overview's sections are the sidebar's groups: nothing a search should land on.
@@ -82,11 +87,8 @@ export function buildIndex(input: {
   return records;
 }
 
-/**
- * Which group leads when two fit a query equally well. A section comes before an icon: a fruit shares its name with its
- * color, and someone who types the name is looking for the color first.
- */
-const ORDER: readonly RecordKind[] = ["token", "class", "section", "icon", "page"];
+/** Which group leads when two fit a query equally well. */
+const ORDER: readonly RecordKind[] = ["token", "class", "icon", "section", "page"];
 
 /** The records that fit a query, grouped by kind. Groups come best first, each with its best few and its count. */
 export function search(records: readonly SearchRecord[], query: string, perGroup = 6): SearchGroup[] {
@@ -95,8 +97,10 @@ export function search(records: readonly SearchRecord[], query: string, perGroup
     // A section also answers to its page: thirteen are called Rules, and "motion rules" is how one is asked for.
     const fit = score(query, record.n, record.k === "section" ? [...(record.a ?? []), record.h] : record.a);
     if (fit <= 0) continue;
+    // An icon that shares its name with a section gives way to it by a hair, and to nothing else.
+    const rank = record.s ? fit - 0.001 : fit;
     if (!scored.has(record.k)) scored.set(record.k, []);
-    scored.get(record.k)?.push({ record, fit });
+    scored.get(record.k)?.push({ record, fit: rank });
   }
   return ORDER.filter((kind) => scored.has(kind))
     .map((kind) => {

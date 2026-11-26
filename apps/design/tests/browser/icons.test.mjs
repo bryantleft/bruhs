@@ -213,7 +213,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.deepEqual(box, [40, 40, true]);
   });
 
-  test("on the Colors page each fruit is drawn beside its color's name, in that name's ink", async () => {
+  test("on the Colors page each fruit is drawn beside its color's name, in that color", async () => {
     await desk.open("/colors");
     for (const name of ["lychee", "longan"]) {
       const fruit = `document.querySelector('#${name} [class^="icon-${name}"]')`;
@@ -221,12 +221,15 @@ describe("the Icons page, in a browser", { skip }, () => {
       const [width, height, masked, ink, heading, type] = await desk.run(`(() => { const style = getComputedStyle(${fruit}); const box = ${fruit}.getBoundingClientRect(); const name = getComputedStyle(document.querySelector('#${name}')); return [box.width, box.height, style.maskImage.includes("viewBox='0 0 24 24'"), style.backgroundColor, name.color, parseFloat(name.fontSize)]; })()`);
       assert.ok(masked, name);
       assert.ok(Math.abs(width - type) < 0.5 && Math.abs(height - width) < 0.01, `${name}'s fruit is ${width} by ${height} beside a name set at ${type}px`);
-      assert.equal(ink, heading, `${name}'s fruit is not in the ink of its name`);
+      // The color itself, the 700 shade, where the name beside it is in the darkest.
+      const shade = await desk.run(`(() => { const probe = document.createElement('span'); probe.style.color = 'var(--color-${name}-700)'; document.body.append(probe); const color = getComputedStyle(probe).color; probe.remove(); return color; })()`);
+      assert.equal(ink, shade, `${name}'s fruit is not in its color`);
+      assert.notEqual(ink, heading);
     }
     // The picture is drawn, in ink: some of its box is the heading's color.
     const picture = await pictureIn(desk, `document.querySelector('#lychee [class^="icon-lychee"]')`);
-    const ink = rgb(await desk.run(`(() => { const canvas = document.createElement('canvas'); const context = canvas.getContext('2d'); context.fillStyle = getComputedStyle(document.querySelector('#lychee')).color; context.fillRect(0, 0, 1, 1); return 'rgb(' + [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ') + ')'; })()`));
-    assert.ok(near(picture, ink) > 200, "the lychee is not drawn in its heading's ink");
+    const ink = rgb(await desk.run(`(() => { const canvas = document.createElement('canvas'); const context = canvas.getContext('2d'); context.fillStyle = getComputedStyle(document.querySelector('#lychee [class^="icon-lychee"]')).backgroundColor; context.fillRect(0, 0, 1, 1); return 'rgb(' + [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ') + ')'; })()`));
+    assert.ok(near(picture, ink) > 200, "the lychee is not drawn in its color");
   });
 
   test("search finds a face, draws it from the page's own file, and Enter copies its class", async () => {

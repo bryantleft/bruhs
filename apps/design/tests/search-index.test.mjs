@@ -58,12 +58,21 @@ test("an icon record is found by its name, its class and its symbol, and copies 
 test("a face and a fruit are found by name and by class, and copy as their class alone", () => {
   // Neither has an SF Symbol, so neither copies one.
   assert.deepEqual(of("icon").find((record) => record.n === "bruh-wink"), { k: "icon", n: "bruh-wink", a: ["icon-bruh-wink"], h: "Icons", u: "/icons#icon-bruh-wink", c: { class: "icon-bruh-wink" } });
-  assert.deepEqual(of("icon").find((record) => record.n === "lychee"), { k: "icon", n: "lychee", a: ["icon-lychee"], h: "Icons", u: "/icons#icon-lychee", c: { class: "icon-lychee" } });
+  // A fruit shares its name with its color's section, and is marked as the one that follows.
+  assert.deepEqual(of("icon").find((record) => record.n === "lychee"), { k: "icon", n: "lychee", a: ["icon-lychee"], h: "Icons", u: "/icons#icon-lychee", c: { class: "icon-lychee" }, s: 1 });
+  assert.deepEqual(of("icon").filter((record) => record.s).map((record) => record.n).toSorted(), ["bruh", ...FRUIT_ICONS].toSorted());
   assert.equal(groupOf(search(index, "bruh-wink"), "icon")[0]?.n, "bruh-wink");
   assert.equal(groupOf(search(index, "icon-lychee"), "icon")[0]?.n, "lychee");
   // The fruit is found by the color's name too. The name is the color's first: its section leads, and the fruit follows.
   assert.equal(groupOf(search(index, "lychee"), "icon")[0]?.n, "lychee");
   assert.deepEqual(search(index, "lychee").map((group) => group.kind).slice(0, 2), ["section", "icon"]);
+  // Only a shared name gives way. Where an icon and a section fit a query equally by their starts, the icon still
+  // leads, as it did before the fruits were icons.
+  for (const query of ["che", "chec", "cod", "lin", "tex"]) {
+    const kinds = search(index, query).map((group) => group.kind);
+    assert.ok(kinds.includes("icon") && kinds.includes("section"), `${query} finds no icon and section to order`);
+    assert.ok(kinds.indexOf("icon") < kinds.indexOf("section"), `${query} leads with ${kinds[0]}`);
+  }
   // A group holds six unless asked for more, and there are seven faces.
   assert.deepEqual(groupOf(search(index, "bruh", 10), "icon").map((record) => record.n).toSorted(), [...FACE_ICONS].toSorted());
   assert.equal(search(index, "bruh").find((group) => group.kind === "icon").total, 7);

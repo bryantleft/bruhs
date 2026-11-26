@@ -40,6 +40,16 @@ export function phosphorNote(own: OwnTable, name: string): string | undefined {
   return left.length === ICON_SIZES.length ? "Phosphor's drawing" : `Phosphor's at ${left.join(" and ")}`;
 }
 
+/**
+ * What the Core section says of whose drawings it shows: all of them Bruhs' own, or how many, and where the others
+ * say they are Phosphor's.
+ */
+export function coreWords(total: number, ours: number): string {
+  const drawn = "Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.";
+  if (ours === total) return `All ${total} are ${drawn}`;
+  return `${ours} of the ${total} are ${drawn} ${total - ours === 1 ? "The other says on its tile that it is Phosphor's." : "The others say on their tiles that they are Phosphor's."}`;
+}
+
 /** The class that writes an icon at a size. 16 is the class alone. */
 export function iconClass(name: string, size: IconSize = 16): string {
   return size === 16 ? `icon-${name}` : `icon-${name}/${size}`;

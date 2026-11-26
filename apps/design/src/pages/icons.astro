@@ -7,7 +7,7 @@ import Section from "@/components/Section.astro";
 import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
 import { own, symbols, table } from "@/site/icon-data";
-import { FACE_ICONS, FRUIT_ICONS, ICON_SIZES, phosphorNote } from "@/site/icons";
+import { coreWords, FACE_ICONS, FRUIT_ICONS, ICON_SIZES, phosphorNote } from "@/site/icons";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
@@ -61,7 +61,6 @@ const drawn = (name: string): string => {
 /** The core icons. One that Phosphor draws, at every size or at some, says so on its tile: it is the exception. */
 const core = Object.entries(symbols).map(([name, symbol]) => ({ name, symbol, drawing: drawn(name), note: phosphorNote(own, name) }));
 const ours = core.filter((icon) => !icon.note).length;
-const whose = ours === core.length ? `All ${core.length} are Bruhs' own drawings` : `${ours} of the ${core.length} are Bruhs' own drawings, and each of the others says whose it is`;
 /** The icons no other set has. */
 const faces = FACE_ICONS.map((name) => ({ name, drawing: drawn(name) }));
 const fruits = FRUIT_ICONS.map((name) => ({ name, drawing: drawn(name) }));
@@ -127,7 +126,7 @@ const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1
     <Section id="core">
       <p class={p}>
         The {core.length} icons the Bruhs apps use.
-        {whose}, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.
+        {coreWords(core.length, ours)}
         Each has an SF Symbol to match it on the Mac, and the compiled stylesheet holds them all.
         Select one to copy it.
       </p>

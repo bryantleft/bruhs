@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
 import { pageAt } from "../src/site/pages.ts";
-import { drawnIcons, FACE_ICONS, FRUIT_ICONS, ICON_SIZES, iconClass, iconCopies, iconSvg, phosphorNote, readMask } from "../src/site/icons.ts";
+import { coreWords, drawnIcons, FACE_ICONS, FRUIT_ICONS, ICON_SIZES, iconClass, iconCopies, iconSvg, phosphorNote, readMask } from "../src/site/icons.ts";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const tables = { phosphor: read("../../../packages/ui/src/lib/icons/phosphor.json"), bruhs: read("../../../packages/ui/src/lib/icons/bruhs.json"), core: read("../../../packages/ui/src/lib/icons/core.json") };
@@ -102,4 +102,11 @@ test("an icon says when Phosphor draws it, and at which sizes", () => {
   assert.equal(phosphorNote(own, "constructor"), "Phosphor's drawing");
   // As the theme stands, every core icon is Bruhs' own at every size.
   for (const name of Object.keys(tables.core)) assert.equal(phosphorNote(tables.bruhs, name), undefined, name);
+});
+
+test("the Core section's words say whose the drawings are, whether all are Bruhs' own or only some", () => {
+  assert.equal(coreWords(47, 47), "All 47 are Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.");
+  // One handed back to Phosphor: the count, the same words about Bruhs' own, and where to look for the other.
+  assert.equal(coreWords(47, 46), "46 of the 47 are Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid. The other says on its tile that it is Phosphor's.");
+  assert.equal(coreWords(47, 40), "40 of the 47 are Bruhs' own drawings, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid. The others say on their tiles that they are Phosphor's.");
 });
