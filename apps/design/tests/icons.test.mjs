@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
-import { drawnIcons, ICON_SIZES, iconClass, iconCopies, iconSvg, readMask } from "../src/site/icons.ts";
+import { pageAt } from "../src/site/pages.ts";
+import { drawnIcons, FACE_ICONS, FRUIT_ICONS, ICON_SIZES, iconClass, iconCopies, iconSvg, phosphorNote, readMask } from "../src/site/icons.ts";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const tables = { phosphor: read("../../../packages/ui/src/lib/icons/phosphor.json"), bruhs: read("../../../packages/ui/src/lib/icons/bruhs.json"), core: read("../../../packages/ui/src/lib/icons/core.json") };
@@ -76,4 +77,29 @@ test("a drawing of Bruhs' own is what is drawn, at each size it has, and Phospho
   assert.deepEqual(copy[24], { box: 24, paths: ["M2 2h4"] });
   assert.deepEqual(acorn[16], { box: 256, paths: tables.phosphor.acorn[0] });
   assert.throws(() => drawnIcons(mixed, ["no-such-icon"]), /no-such-icon/);
+});
+
+test("the faces and the fruits are every icon that is Bruhs' alone, the fruits in the palette's order", () => {
+  const alone = Object.keys(tables.bruhs).filter((name) => !(name in tables.core));
+  assert.deepEqual([...FACE_ICONS, ...FRUIT_ICONS].toSorted(), alone.toSorted());
+  assert.equal(FACE_ICONS[0], "bruh");
+  assert.ok(FACE_ICONS.every((name) => name === "bruh" || name.startsWith("bruh-")));
+  // The order the Colors page shows its nine scales in: each fruit is one of them.
+  assert.deepEqual(FRUIT_ICONS, pageAt("/colors").sections.flatMap((section) => section.children.map((child) => child.id)));
+  assert.equal(FRUIT_ICONS.length, 9);
+  // None is one of Phosphor's names, so none has a cut of Phosphor's behind it.
+  for (const name of alone) assert.ok(!(name in tables.phosphor), name);
+});
+
+test("an icon says when Phosphor draws it, and at which sizes", () => {
+  const own = { check: { 16: ["M0 0"], 20: ["M0 0"], 24: ["M0 0"], "fill-16": ["M0 0"] }, gear: { 16: ["M0 0"] }, key: { 16: ["M0 0"], 24: ["M0 0"] } };
+  // Bruhs' own at every size: nothing to say.
+  assert.equal(phosphorNote(own, "check"), undefined);
+  assert.equal(phosphorNote(own, "acorn"), "Phosphor's drawing");
+  assert.equal(phosphorNote(own, "gear"), "Phosphor's at 20 and 24");
+  assert.equal(phosphorNote(own, "key"), "Phosphor's at 20");
+  // A name every object answers to is no drawing.
+  assert.equal(phosphorNote(own, "constructor"), "Phosphor's drawing");
+  // As the theme stands, every core icon is Bruhs' own at every size.
+  for (const name of Object.keys(tables.core)) assert.equal(phosphorNote(tables.bruhs, name), undefined, name);
 });

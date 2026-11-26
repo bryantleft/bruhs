@@ -7,6 +7,7 @@ import { CLASS_PAGES, classesIn } from "../src/site/classes.ts";
 import { cutGuide, outlineOf } from "../src/site/guide.ts";
 import { pages } from "../src/site/pages.ts";
 import { buildIndex, search } from "../src/site/search-index.ts";
+import { FACE_ICONS, FRUIT_ICONS } from "../src/site/icons.ts";
 import { allTokens } from "../src/site/tokens.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -15,7 +16,7 @@ const guide = cutGuide(read("../../../packages/ui/AGENTS.md"));
 const changelog = read("../../../packages/ui/CHANGELOG.md");
 const classes = classesIn(read("../../../packages/ui/src/styles/components.css"));
 const core = JSON.parse(read("../../../packages/ui/src/lib/icons/core.json"));
-const icons = Object.entries(core).map(([name, symbol]) => ({ name, symbol }));
+const icons = [...Object.entries(core).map(([name, symbol]) => ({ name, symbol })), ...[...FACE_ICONS, ...FRUIT_ICONS].map((name) => ({ name }))];
 const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTokens(file), classes, icons });
 const of = (kind) => index.filter((record) => record.k === kind);
 const groupOf = (results, kind) => results.find((group) => group.kind === kind)?.results ?? [];
@@ -42,7 +43,8 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
   assert.equal(of("class").length, 32);
-  assert.equal(of("icon").length, 47);
+  // The 47 core icons, the seven faces and the nine fruits.
+  assert.equal(of("icon").length, 63);
 });
 
 test("an icon record is found by its name, its class and its symbol, and copies as either", () => {
@@ -51,6 +53,20 @@ test("an icon record is found by its name, its class and its symbol, and copies 
   for (const query of ["magnifying", "icon-magnifying-glass", "magnifyingglass"]) assert.equal(groupOf(search(index, query), "icon")[0]?.n, "magnifying-glass", query);
   // An icon whose symbol is its own name says it once.
   assert.deepEqual(of("icon").find((record) => record.n === "key").a, ["icon-key"]);
+});
+
+test("a face and a fruit are found by name and by class, and copy as their class alone", () => {
+  // Neither has an SF Symbol, so neither copies one.
+  assert.deepEqual(of("icon").find((record) => record.n === "bruh-wink"), { k: "icon", n: "bruh-wink", a: ["icon-bruh-wink"], h: "Icons", u: "/icons#icon-bruh-wink", c: { class: "icon-bruh-wink" } });
+  assert.deepEqual(of("icon").find((record) => record.n === "lychee"), { k: "icon", n: "lychee", a: ["icon-lychee"], h: "Icons", u: "/icons#icon-lychee", c: { class: "icon-lychee" } });
+  assert.equal(groupOf(search(index, "bruh-wink"), "icon")[0]?.n, "bruh-wink");
+  assert.equal(groupOf(search(index, "icon-lychee"), "icon")[0]?.n, "lychee");
+  // The fruit is found by the color's name too. The name is the color's first: its section leads, and the fruit follows.
+  assert.equal(groupOf(search(index, "lychee"), "icon")[0]?.n, "lychee");
+  assert.deepEqual(search(index, "lychee").map((group) => group.kind).slice(0, 2), ["section", "icon"]);
+  // A group holds six unless asked for more, and there are seven faces.
+  assert.deepEqual(groupOf(search(index, "bruh", 10), "icon").map((record) => record.n).toSorted(), [...FACE_ICONS].toSorted());
+  assert.equal(search(index, "bruh").find((group) => group.kind === "icon").total, 7);
 });
 
 test("every record points at a page in the list", () => {

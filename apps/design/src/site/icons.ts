@@ -23,6 +23,23 @@ export type OwnTable = Readonly<Record<string, Readonly<Record<string, readonly 
 /** An icon as it is drawn at each size. */
 export type Drawn = Readonly<Record<IconSize, Drawing>>;
 
+/** The Bruh's faces, the plain one first. No other set has them: they are Bruhs' alone, with no SF Symbol to match. */
+export const FACE_ICONS = ["bruh", "bruh-happy", "bruh-sad", "bruh-surprised", "bruh-wink", "bruh-asleep", "bruh-dead"] as const;
+/** The fruits the palette is named for, in the palette's order. They are Bruhs' alone too. */
+export const FRUIT_ICONS = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"] as const;
+
+/**
+ * What to say of an icon that is not Bruhs' own drawing at every size: that it is Phosphor's, or at which sizes it is.
+ * Undefined for one Bruhs drew at all three, which is the rule for the core list and needs no saying on each.
+ */
+export function phosphorNote(own: OwnTable, name: string): string | undefined {
+  // A table is an object, and every object answers to "constructor". Only a name of its own is a drawing.
+  const drawn = Object.hasOwn(own, name) ? own[name] : {};
+  const left = ICON_SIZES.filter((size) => !drawn[String(size)]);
+  if (left.length === 0) return undefined;
+  return left.length === ICON_SIZES.length ? "Phosphor's drawing" : `Phosphor's at ${left.join(" and ")}`;
+}
+
 /** The class that writes an icon at a size. 16 is the class alone. */
 export function iconClass(name: string, size: IconSize = 16): string {
   return size === 16 ? `icon-${name}` : `icon-${name}/${size}`;

@@ -1,5 +1,5 @@
 /**
- * What search knows: one record per page, section, token, class and core icon. Built once at build time from the page list, the
+ * What search knows: one record per page, section, token, class and icon of Bruhs' own. Built once at build time from the page list, the
  * guide and the token file, and searched in the page. Keys are one letter, since the file travels to every visitor.
  */
 import { CLASS_PAGES } from "./classes.ts";
@@ -44,8 +44,8 @@ export function buildIndex(input: {
   readonly changelog: string;
   readonly tokens: readonly TokenRow[];
   readonly classes: readonly string[];
-  /** The core icons, each with its SF Symbol. */
-  readonly icons: readonly { readonly name: string; readonly symbol: string }[];
+  /** The icons the Icons page draws itself: the core ones, each with its SF Symbol, and the faces and fruits, which have none. */
+  readonly icons: readonly { readonly name: string; readonly symbol?: string }[];
 }): SearchRecord[] {
   const named = (path: string): string => {
     const page = input.pages.find((entry) => entry.path === path);
@@ -69,7 +69,7 @@ export function buildIndex(input: {
     // Found by its name, by its class as it is written, and by the Mac's name for it. The rest of Phosphor is found on
     // the Icons page, with its own filter: 1,512 records would not travel to every visitor.
     const written = `icon-${name}`;
-    records.push({ k: "icon", n: name, a: symbol === name ? [written] : [written, symbol], h: named("/icons"), u: `/icons#${written}`, c: { class: written, swift: symbol } });
+    records.push({ k: "icon", n: name, a: symbol && symbol !== name ? [written, symbol] : [written], h: named("/icons"), u: `/icons#${written}`, c: symbol ? { class: written, swift: symbol } : { class: written } });
   }
   for (const page of input.pages) {
     // Overview's sections are the sidebar's groups: nothing a search should land on.
@@ -82,7 +82,11 @@ export function buildIndex(input: {
   return records;
 }
 
-const ORDER: readonly RecordKind[] = ["token", "class", "icon", "section", "page"];
+/**
+ * Which group leads when two fit a query equally well. A section comes before an icon: a fruit shares its name with its
+ * color, and someone who types the name is looking for the color first.
+ */
+const ORDER: readonly RecordKind[] = ["token", "class", "section", "icon", "page"];
 
 /** The records that fit a query, grouped by kind. Groups come best first, each with its best few and its count. */
 export function search(records: readonly SearchRecord[], query: string, perGroup = 6): SearchGroup[] {

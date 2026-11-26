@@ -6,6 +6,7 @@ import { describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
 import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
+import { FACE_ICONS, FRUIT_ICONS } from "../src/site/icons.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
 const OUT = new URL("../dist/", import.meta.url);
@@ -936,9 +937,59 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   /** Each icon a section shows, as the button that copies it. */
   const tilesIn = (markup) => [...markup.matchAll(new RegExp(`${OPEN.source}[\\s\\S]*?<\\/button>`, "g"))].map(([tile]) => tile).filter((tile) => /\sdata-icon="/.test(openOf(tile)));
 
-  test("has its sections in order: how to write one, the core list, the rest, then the rules", () => {
+  test("has its sections in order: how to write one, the core list, the faces and fruits, the rest, then the rules", () => {
     const ids = [...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]);
-    assert.deepEqual(ids, ["writing-one", "core", "all-of-phosphor", "rules"]);
+    assert.deepEqual(ids, ["writing-one", "core", "faces-and-fruits", "all-of-phosphor", "rules"]);
+  });
+
+  test("shows the Bruh's seven faces and the nine fruits, each drawn, named and copying its class", () => {
+    const section = sectionOf("faces-and-fruits");
+    const tiles = tilesIn(section);
+    assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")), [...FACE_ICONS, ...FRUIT_ICONS]);
+    for (const tile of tiles) {
+      const open = openOf(tile);
+      const name = attribute(open, "data-icon");
+      assert.equal(attribute(open, "id"), `icon-${name}`);
+      // No library has it, the Mac's among them: it copies as its class and its markup, and is found by its name.
+      assert.equal(attribute(open, "data-symbol"), undefined);
+      assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}`, html: `<span class="icon-${name}"></span>` });
+      assert.equal(attribute(open, "data-filter"), name);
+      const drawn = tile.match(/<span\b[^>]*\sdata-draw="16"[^>]*>/)?.[0];
+      assert.ok(drawn, `${name} is not drawn`);
+      assert.equal(decode(attribute(drawn, "style")), `--drawing:${dataUrl(svgOf(drawingOf(tables, name)))}`);
+      assert.ok(text(tile).includes(name));
+    }
+    // The faces are one group to the arrow keys and the fruits another.
+    assert.equal([...section.matchAll(/<div\b[^>]*\sdata-rove(?=[\s=>])/g)].length, 2);
+    assert.ok(/seven faces/.test(text(section)) && /nine fruits/.test(text(section)), "the section doesn't say what it holds");
+  });
+
+  test("shows a face at work, large, in an empty state", () => {
+    // A face is a solid, so it holds at any size. The page shows how one is drawn at 40px.
+    const section = sectionOf("faces-and-fruits");
+    assert.match(section, /<span class="icon-bruh-asleep\/24 size-10[^"]*"><\/span>/);
+    assert.ok(decode(section).includes('class="icon-bruh-asleep/24 size-10'), "the demo's code doesn't show the class");
+  });
+
+  test("says whose drawings the core icons are, and how many of every icon Bruhs draws", () => {
+    const ours = Object.keys(tables.core).filter((name) => [16, 20, 24].every((size) => tables.bruhs[name]?.[size])).length;
+    assert.equal(ours, 47, "a core icon went back to Phosphor: the page must say which, and this test what it then says");
+    assert.ok(text(sectionOf("core")).includes("All 47 are Bruhs' own drawings"), text(sectionOf("core")).slice(0, 300));
+    // None is the exception, so no tile says it is Phosphor's.
+    for (const tile of tilesIn(sectionOf("core"))) assert.doesNotMatch(text(tile), /Phosphor/);
+    // The page's lead: the 47 and the sixteen, and what is left of Phosphor's 1,512.
+    assert.ok(text(page()).includes("Bruhs draws 63 of them itself, and the other 1,465 are Phosphor's"), "the lead doesn't say how many are whose");
+  });
+
+  test("each fruit sits beside its color on the Colors page, in the ink of that color's name", () => {
+    const colors = html("/colors");
+    for (const name of FRUIT_ICONS) {
+      const heading = colors.match(new RegExp(`<h3\\b[^>]*\\sid="${name}"[^>]*>[\\s\\S]*?<\\/h3>`))?.[0];
+      assert.ok(heading, `no band for ${name}`);
+      assert.match(heading, new RegExp(`<span class="icon-${name}/24[^"]*"><\\/span>`), `${name}'s band doesn't show its fruit`);
+      // The heading's own ink, which the picture takes: the darkest shade of the scale.
+      assert.match(heading.match(/^<h3\b[^>]*>/)[0], new RegExp(`color:\\s*var\\(--color-${name}-950\\)`));
+    }
   });
 
   test("shows each way to write one, drawn by the class it names", () => {
@@ -1011,7 +1062,9 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   test("serves the table of drawings, and the core icons on their own as they are drawn at each size", () => {
     assert.equal(readFileSync(new URL("icons/phosphor.json", OUT), "utf8"), read("../../../packages/ui/src/lib/icons/phosphor.json"));
     const core = JSON.parse(readFileSync(new URL("icons/core.json", OUT), "utf8"));
-    assert.deepEqual(Object.keys(core), Object.keys(tables.core));
+    // The core list, then the faces and the fruits: every icon the page draws itself, and search with it.
+    assert.deepEqual(Object.keys(core), [...Object.keys(tables.core), ...FACE_ICONS, ...FRUIT_ICONS]);
+    assert.equal(core.bruh[24].box, 24);
     // Each is the drawing the class draws: Bruhs' own on a grid of its size where there is one, Phosphor's otherwise.
     for (const name of Object.keys(core)) for (const size of [16, 20, 24]) assert.deepEqual(core[name][size], drawingOf(tables, name, size), `${name} at ${size}`);
     assert.equal(core.check[16].box, 16);
@@ -1044,12 +1097,14 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   });
 
   test("says what the page says in its list of pages", () => {
-    assert.equal(pageAt("/icons").line, "Every Phosphor icon as one class");
+    assert.equal(pageAt("/icons").line, "Bruhs' own icons and all of Phosphor, each as one class");
     assert.doesNotMatch(page(), /Heroicons/);
   });
 
-  test("puts the core icons in search", () => {
+  test("puts the core icons, the faces and the fruits in search", () => {
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
-    assert.equal(index.filter((record) => record.k === "icon").length, 47);
+    const icons = index.filter((record) => record.k === "icon");
+    assert.equal(icons.length, 63);
+    assert.deepEqual(icons.slice(47).map((record) => record.n), [...FACE_ICONS, ...FRUIT_ICONS]);
   });
 });

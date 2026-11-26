@@ -7,7 +7,7 @@ import Section from "@/components/Section.astro";
 import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
 import { own, symbols, table } from "@/site/icon-data";
-import { ICON_SIZES } from "@/site/icons";
+import { FACE_ICONS, FRUIT_ICONS, ICON_SIZES, phosphorNote } from "@/site/icons";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
@@ -15,9 +15,9 @@ const count = (value: number): string => value.toLocaleString("en-US");
 
 /** The ways to write one. Each class is written out here, so the site's stylesheet holds it and the row draws it. */
 const forms = [
-  { written: "icon-copy", what: "16px, in the bold cut", use: "For app interfaces, and beside small text." },
-  { written: "icon-copy/20", what: "20px, in the regular cut", use: "For navigation and marketing pages." },
-  { written: "icon-copy/24", what: "24px, in the regular cut", use: "For feature rows and empty states." },
+  { written: "icon-copy", what: "16px", use: "For app interfaces, and beside small text." },
+  { written: "icon-copy/20", what: "20px", use: "For navigation and marketing pages." },
+  { written: "icon-copy/24", what: "24px", use: "For feature rows and empty states." },
   { written: "icon-lock-fill", what: "The fill cut, at any size", use: "For a selected state, beside the outline." },
 ];
 
@@ -42,22 +42,40 @@ const inControls = `<button type="button" class="btn btn-ghost btn-icon" aria-la
   <span class="icon-arrow-right"></span>
 </button>`;
 
-/** The core icons, each drawn here at 16 from the table. A larger size is drawn by the page's script. */
+const emptyState = `<div class="flex flex-col items-center gap-3 py-4 text-center">
+  <span class="icon-bruh-asleep/24 size-10 text-fg-tertiary"></span>
+  <div>
+    <p class="text-label text-fg">Nothing has run yet</p>
+    <p class="text-body-sm text-fg-secondary">Start a scan to see what takes up room.</p>
+  </div>
+  <button type="button" class="btn btn-outline btn-sm">Start a scan</button>
+</div>`;
+
+/** An icon the page draws itself, at 16 from the table. A larger size is drawn by the page's script. */
 const tables = { phosphor: table as never, bruhs: own as never };
-const core = Object.entries(symbols).map(([name, symbol]) => {
+const drawn = (name: string): string => {
   const drawing = drawingOf(tables, name);
-  if (!drawing) throw new Error(`The core icon ${name} has no drawing in the theme's table.`);
-  return { name, symbol, drawing: dataUrl(svgOf(drawing)) };
-});
+  if (!drawing) throw new Error(`The icon ${name} has no drawing in the theme's table.`);
+  return dataUrl(svgOf(drawing));
+};
+/** The core icons. One that Phosphor draws, at every size or at some, says so on its tile: it is the exception. */
+const core = Object.entries(symbols).map(([name, symbol]) => ({ name, symbol, drawing: drawn(name), note: phosphorNote(own, name) }));
+const ours = core.filter((icon) => !icon.note).length;
+const whose = ours === core.length ? `All ${core.length} are Bruhs' own drawings` : `${ours} of the ${core.length} are Bruhs' own drawings, and each of the others says whose it is`;
+/** The icons no other set has. */
+const faces = FACE_ICONS.map((name) => ({ name, drawing: drawn(name) }));
+const fruits = FRUIT_ICONS.map((name) => ({ name, drawing: drawn(name) }));
 const total = Object.keys(table).length;
 const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1";
+/** The faces and the fruits have short names and no symbol under them, so their tiles are narrower: seven faces make a row. */
+const small = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1";
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Write an icon as one class.
-      Its size picks its cut, and it takes the color of the text around it.
+      Write an icon as one class, in the color of the text around it.
+      Bruhs draws {ours + faces.length + fruits.length} of them itself, and the other {count(total - ours)} are Phosphor's.
     </Fragment>
     <Toolbar slot="toolbar" filter="Filter icons" formats={["class", "html", "svg", "path", "swift"]} labels={{ swift: "SF Symbol" }} tight>
       <div data-icon-sizes data-needs-script class="flex items-center gap-3">
@@ -109,18 +127,37 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1"
     <Section id="core">
       <p class={p}>
         The {core.length} icons the Bruhs apps use.
+        {whose}, in one 1.5px stroke at 16, 20 and 24, with their straight edges on the pixel grid.
         Each has an SF Symbol to match it on the Mac, and the compiled stylesheet holds them all.
         Select one to copy it.
       </p>
       <div data-rove class={grid}>
-        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} />)}
+        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} note={icon.note} />)}
       </div>
+    </Section>
+
+    <Section id="faces-and-fruits">
+      <p class={p}>
+        Sixteen icons no other set has: the Bruh's seven faces, and the nine fruits the colors are named for.
+        None has a fill cut or an SF Symbol, and the compiled stylesheet holds them all.
+      </p>
+      <div data-rove class:list={[small, "mb-1"]}>
+        {faces.map((icon) => <IconTile name={icon.name} drawing={icon.drawing} />)}
+      </div>
+      <div data-rove class:list={[small, "mb-6"]}>
+        {fruits.map((icon) => <IconTile name={icon.name} drawing={icon.drawing} />)}
+      </div>
+      <p class={p}>
+        A face is a solid with the face cut out of it, so it holds at any size.
+        For an empty state, write its largest drawing and give it a size.
+      </p>
+      <Demo code={emptyState} previewClass="flex justify-center" />
     </Section>
 
     <Section id="all-of-phosphor">
       <p class={p}>
         Phosphor has {count(total)} icons, and every one works as a class.
-        These are the {count(total - core.length)} the core list leaves out.
+        These are the {count(total - core.length)} the core list leaves out, each in Phosphor's bold cut at 16 and its regular cut above.
       </p>
       {/* Only a script can fetch them, so the whole panel waits for one. */}
       <div data-icons-prompt data-needs-script class="surface-panel flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
@@ -150,7 +187,7 @@ const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1"
         <p class={rule}>Use <code class="code-inline">btn-icon</code> for a button that shows only an icon. It adds a 48px touch target.</p>
         <p class={rule}>Use no other icon set. <code class="code-inline">bruhs-theme-lint</code> reports an import of one, and an icon class that names no icon.</p>
         <p class={rule}>For a canvas, import a core icon's drawing from <code class="code-inline">@bruhs/theme/icons</code>.</p>
-        <p class={rule}>The compiled stylesheet holds the core icons at the three sizes. For any other icon, use the Tailwind setup.</p>
+        <p class={rule}>The compiled stylesheet holds the core icons, the faces and the fruits at the three sizes. For any other icon, use the Tailwind setup.</p>
       </div>
     </Section>
   </Page>

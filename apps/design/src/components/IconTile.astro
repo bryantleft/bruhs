@@ -14,9 +14,11 @@ interface Props {
   symbol?: string;
   /** The icon's drawing at 16, as a CSS `url()`. */
   drawing?: string;
+  /** A line under the name for the exception: a core icon that Phosphor draws, at every size or at some. */
+  note?: string;
 }
 
-const { name = "", symbol, drawing } = Astro.props;
+const { name = "", symbol, drawing, note } = Astro.props;
 ---
 
 <button
@@ -35,5 +37,6 @@ const { name = "", symbol, drawing } = Astro.props;
   <span data-icon-name class="max-w-full text-label-sm wrap-break-word text-fg-secondary group-hover/copy:text-fg group-focus-visible/copy:text-fg">{name}</span>
   {/* A symbol's name breaks at its dots, as an icon's does at its hyphens, and inside a word only if it must. */}
   {symbol && <span class="max-w-full text-label-sm wrap-break-word text-fg-tertiary" set:html={symbol.replace(/[^a-z0-9.]/g, "").replaceAll(".", ".<wbr>")} />}
+  {note && <span class="max-w-full text-label-sm text-fg-tertiary">{note}</span>}
   <span class="icon-check absolute top-1.5 right-1.5 hidden text-status-normal group-data-copied/copy:block"></span>
 </button>

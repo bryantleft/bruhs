@@ -56,9 +56,9 @@ describe("the Icons page, in a browser", { skip }, () => {
   };
   const loaded = () => desk.until(`document.querySelector('[data-icons-all]').dataset.loaded !== undefined`);
 
-  test("shows the core icons at once and fetches nothing for them", async () => {
+  test("shows the core icons, the faces and the fruits at once and fetches nothing for them", async () => {
     await open();
-    assert.equal(await desk.run(`${shown}.length`), 47);
+    assert.equal(await desk.run(`${shown}.length`), 63);
     assert.deepEqual(await desk.run(fetchedTables), []);
     // Each is drawn: its picture has a size and a drawing to mask it.
     const drawn = await desk.run(`${shown}.map((tile) => { const picture = tile.querySelector('[data-draw]'); const style = getComputedStyle(picture); return [picture.getBoundingClientRect().width, style.maskImage.startsWith('url("data:image/svg+xml')]; })`);
@@ -76,7 +76,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     // A core icon is also found by the Mac's name for it: the clock is clock.arrow.circlepath there.
     const coreArrows = Object.keys(core).filter((name) => name.includes("arrow") || core[name].includes("arrow"));
     const all = [...new Set([...Object.keys(phosphor).filter((name) => name.includes("arrow")), ...coreArrows])];
-    assert.equal(await desk.run(`document.querySelector('[data-filter-count]').textContent`), `${names.length} of 1512`);
+    assert.equal(await desk.run(`document.querySelector('[data-filter-count]').textContent`), `${names.length} of 1528`);
     assert.deepEqual([...names].sort(), [...all].sort(), "the filter left other icons than the ones named for arrows");
     // The core ones come first, in their own section, and no icon is there twice.
     assert.deepEqual(names.slice(0, coreArrows.length), coreArrows);
@@ -87,7 +87,8 @@ describe("the Icons page, in a browser", { skip }, () => {
     await open();
     await desk.click("[data-icons-load]");
     await loaded();
-    assert.equal(await desk.run(`${shown}.length`), 1512);
+    // Phosphor's 1,512 names, and the sixteen that are Bruhs' alone.
+    assert.equal(await desk.run(`${shown}.length`), 1528);
     assert.equal(await desk.run(`document.querySelector('[data-icons-prompt]').hidden`), true);
     assert.equal(await desk.run(`document.querySelectorAll('[data-icons-all] [data-icon]').length`), 1465);
     // A fetched tile is the same markup as one the page was built with, bar the symbol only a core icon has.
@@ -102,7 +103,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     await loaded();
     const building = await desk.run(`performance.getEntriesByName('icons:tiles')[0].duration`);
     assert.ok(building < 1500, `the tiles took ${Math.round(building)}ms to build`);
-    // One key with every tile on the page: the filter looks at all 1,512.
+    // One key with every tile on the page: the filter looks at all 1,528.
     const narrowing = await desk.run(`(() => { const field = document.querySelector('[data-filter-input]'); field.value = 'arrow'; const from = performance.now(); field.dispatchEvent(new Event('input', { bubbles: true })); document.body.offsetHeight; return performance.now() - from; })()`);
     assert.ok(narrowing < 600, `one key took ${Math.round(narrowing)}ms to apply`);
   });
@@ -173,6 +174,76 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.run("localStorage.clear()");
   });
 
+  test("a face and a fruit are drawn at every size from drawings of their own, and copy as their class", async () => {
+    await open();
+    const mask = (name) => `getComputedStyle(document.querySelector('#icon-${name} [data-draw]')).maskImage`;
+    for (const name of ["bruh-dead", "durian"]) assert.match(await desk.run(mask(name)), /viewBox='0 0 16 16'/, name);
+    await desk.click('[data-set-icon-size="24"]');
+    await desk.until(`document.querySelector('#icon-durian [data-draw]').dataset.draw === '24'`);
+    for (const name of ["bruh-dead", "durian"]) assert.match(await desk.run(mask(name)), /viewBox='0 0 24 24'/, name);
+    await desk.click("#icon-bruh-dead");
+    assert.equal(await desk.until("window.__copied.at(-1)"), "icon-bruh-dead/24");
+    await desk.click('[data-set-format="svg"]');
+    await desk.click("#icon-durian");
+    assert.equal(await desk.until("window.__copied.length === 2 && window.__copied.at(-1)"), svgOf("durian", 24));
+    // With the Mac's name chosen, an icon that has none copies as its class.
+    await desk.click('[data-set-format="swift"]');
+    await desk.click("#icon-durian");
+    assert.equal(await desk.until("window.__copied.length === 3 && window.__copied.at(-1)"), "icon-durian/24");
+    // The page's own file holds them. Phosphor's table has neither.
+    assert.deepEqual(await desk.run(fetchedTables), ["/icons/core.json"]);
+    await desk.run("localStorage.clear()");
+  });
+
+  test("the filter finds the faces by the Bruh's name, and a fruit by its own", async () => {
+    await open();
+    await type("bruh");
+    await loaded();
+    assert.deepEqual(await desk.run(`${shown}.map((tile) => tile.dataset.icon)`), ["bruh", "bruh-happy", "bruh-sad", "bruh-surprised", "bruh-wink", "bruh-asleep", "bruh-dead"]);
+    await desk.run(`(() => { const field = document.querySelector('[data-filter-input]'); field.value = ''; field.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await type("mangosteen");
+    await desk.until(`${shown}.length === 1`);
+    assert.deepEqual(await desk.run(`${shown}.map((tile) => tile.dataset.icon)`), ["mangosteen"]);
+  });
+
+  test("a face at work in an empty state is drawn at the size it is given", async () => {
+    await open();
+    const face = `document.querySelector('#faces-and-fruits').closest('section').querySelector('[data-demo-preview] .icon-bruh-asleep\\\\/24')`;
+    const box = await desk.run(`(() => { const r = ${face}.getBoundingClientRect(); return [r.width, r.height, getComputedStyle(${face}).maskImage.includes("viewBox='0 0 24 24'")]; })()`);
+    assert.deepEqual(box, [40, 40, true]);
+  });
+
+  test("on the Colors page each fruit is drawn beside its color's name, in that name's ink", async () => {
+    await desk.open("/colors");
+    for (const name of ["lychee", "longan"]) {
+      const fruit = `document.querySelector('#${name} [class^="icon-${name}"]')`;
+      // The largest drawing, in a box as large as the name's own type.
+      const [width, height, masked, ink, heading, type] = await desk.run(`(() => { const style = getComputedStyle(${fruit}); const box = ${fruit}.getBoundingClientRect(); const name = getComputedStyle(document.querySelector('#${name}')); return [box.width, box.height, style.maskImage.includes("viewBox='0 0 24 24'"), style.backgroundColor, name.color, parseFloat(name.fontSize)]; })()`);
+      assert.ok(masked, name);
+      assert.ok(Math.abs(width - type) < 0.5 && Math.abs(height - width) < 0.01, `${name}'s fruit is ${width} by ${height} beside a name set at ${type}px`);
+      assert.equal(ink, heading, `${name}'s fruit is not in the ink of its name`);
+    }
+    // The picture is drawn, in ink: some of its box is the heading's color.
+    const picture = await pictureIn(desk, `document.querySelector('#lychee [class^="icon-lychee"]')`);
+    const ink = rgb(await desk.run(`(() => { const canvas = document.createElement('canvas'); const context = canvas.getContext('2d'); context.fillStyle = getComputedStyle(document.querySelector('#lychee')).color; context.fillRect(0, 0, 1, 1); return 'rgb(' + [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ') + ')'; })()`));
+    assert.ok(near(picture, ink) > 200, "the lychee is not drawn in its heading's ink");
+  });
+
+  test("search finds a face, draws it from the page's own file, and Enter copies its class", async () => {
+    await desk.open("/colors");
+    await desk.run("localStorage.clear()");
+    await desk.key("k", { meta: true });
+    await desk.until(`document.querySelector('[data-search-dialog]')?.open`);
+    await desk.type("bruh-wink");
+    const row = `[...document.querySelectorAll('[data-search-results] [role="option"]')].find((option) => option.textContent.includes('bruh-wink'))`;
+    await desk.until(row);
+    await desk.until(`getComputedStyle(${row}.querySelector('[data-draw]')).maskImage.startsWith('url("data:image/svg+xml')`);
+    assert.match(await desk.run(`getComputedStyle(${row}.querySelector('[data-draw]')).maskImage`), /viewBox='0 0 16 16'/);
+    assert.deepEqual(await desk.run(fetchedTables), ["/icons/core.json"]);
+    await desk.key("Enter");
+    assert.equal(await desk.until("window.__copied.at(-1)"), "icon-bruh-wink");
+  });
+
   test("an icon outside the core list copies at the chosen size too, and has no symbol to copy", async () => {
     await open();
     await desk.click('[data-set-icon-size="20"]');
@@ -203,8 +274,8 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.until("window.__copied.at(-1)"), "icon-archive");
     // The bar at the foot says what the focused tile copies, read from the tile at the moment focus arrives.
     assert.equal(await desk.run(`document.querySelector('[data-bar-copy]').textContent`), "icon-archive");
-    // One tab stop for the group.
-    assert.equal(await desk.run(`document.querySelectorAll('[data-page-main] [data-rove]:first-of-type [data-icon][tabindex="0"]').length`), 1);
+    // One tab stop for each group on show: the core list, the faces and the fruits.
+    assert.deepEqual(await desk.run(`[...document.querySelectorAll('[data-page-main] [data-rove]')].filter((group) => !group.hidden).map((group) => group.querySelectorAll('[data-icon][tabindex="0"]').length)`), [1, 1, 1]);
   });
 
   test("an icon's address opens the page on it, fetching the rest when it is not a core one", async () => {

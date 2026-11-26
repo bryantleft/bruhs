@@ -20,13 +20,31 @@ const colorOf = (ink: string) => (ink === "black" || ink === "white" ? ink : `va
 // can't be seen at all on persimmon. A shade is never raised above its neighbours, so the band's name, use and link
 // stay on top of it when it is open or has focus.
 const inkOn = (step: number) => colorOf(scale.shades.find((shade) => shade.step === step)?.ink ?? "black");
+/**
+ * The fruit each scale is named for. Each class is written out whole, since one put together from a name would draw
+ * nothing. It is drawn from the largest drawing, in a box as large as the name's type.
+ */
+const FRUIT: Readonly<Record<string, string>> = {
+  lychee: "icon-lychee/24",
+  persimmon: "icon-persimmon/24",
+  durian: "icon-durian/24",
+  pandan: "icon-pandan/24",
+  blueberry: "icon-blueberry/24",
+  mangosteen: "icon-mangosteen/24",
+  dragonfruit: "icon-dragonfruit/24",
+  rambutan: "icon-rambutan/24",
+  longan: "icon-longan/24",
+};
+const fruit = FRUIT[scale.key];
 ---
 
 {/* Forced colors replace every background, which would turn a band into eleven boxes of one gray. The shades are
     what the band is for, so it keeps its colors there, and the words under it follow the system again. */}
 <section data-band aria-labelledby={scale.key} class="relative -mx-6 forced-color-adjust-none md:-mx-10">
   {/* The name starts on the lightest shades, at a size that reads on every shade it can reach. */}
-  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised scroll-mt-20 text-display-sm sm:top-3 sm:left-4" style={`color: ${colorOf(`${scale.key}-950`)}`}>
+  <h3 id={scale.key} data-heading class="pointer-events-none absolute top-2 left-3 z-raised flex scroll-mt-20 items-center gap-[0.3em] text-display-sm sm:top-3 sm:left-4" style={`color: ${colorOf(`${scale.key}-950`)}`}>
+    {/* The fruit the color is named for, in the name's own ink. A picture with its name beside it needs none of its own. */}
+    {fruit && <span class:list={[fruit, "size-[1em]"]} />}
     {scale.name}
   </h3>
   {/* The use is kept over the four darkest shades, 700 to 950, where the scale's lightest reads. Its width is those

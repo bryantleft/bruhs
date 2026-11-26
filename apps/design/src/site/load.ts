@@ -8,6 +8,7 @@ import coreIcons from "@bruhs/theme/icons/core.json";
 import components from "@bruhs/theme/styles/components.css?raw";
 import tokens from "@bruhs/theme/tokens.json";
 import { classesIn } from "./classes.ts";
+import { FACE_ICONS, FRUIT_ICONS } from "./icons.ts";
 import { cutGuide, outlineOf } from "./guide.ts";
 import { type PageEntry, pages, type SectionEntry } from "./pages.ts";
 import { buildIndex } from "./search-index.ts";
@@ -46,5 +47,5 @@ export const searchIndex = buildIndex({
   changelog,
   tokens: allTokens(tokenFile),
   classes: classesIn(componentsCss),
-  icons: Object.entries(coreSymbols).map(([name, symbol]) => ({ name, symbol })),
+  icons: [...Object.entries(coreSymbols).map(([name, symbol]) => ({ name, symbol })), ...[...FACE_ICONS, ...FRUIT_ICONS].map((name) => ({ name }))],
 });
