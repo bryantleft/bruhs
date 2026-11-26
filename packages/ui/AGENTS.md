@@ -324,9 +324,15 @@ Put `prose` on the element that holds a guide, an article or a chat answer. Writ
 
 Add `prose-sm` beside it for chat answers and dense panels. It sets the same in the small size.
 
-Wrap a table in an element with `data-scroll`. A wide table then scrolls sideways inside its box.
+Wrap a table in an element with `data-scroll`. A wide table then scrolls sideways inside its box. Give the box `tabindex="0"`, `role="region"` and an `aria-label`, so the keyboard reaches it and a screen reader can name it.
 
-A utility on an element inside wins over `prose`. Keep a highlighter's own stylesheet in a layer, or its rules outrank the spacing here.
+A word too long for its line breaks, in a heading as in a paragraph.
+
+`prose` styles plain elements. A link or a list with a class of its own is left as it is, so a `btn` or a `segmented` inside long text looks as it does anywhere. A `pre` inside a `code-block` takes the code block's frame and no second one.
+
+A block inside a list item or a quote, such as a code block under a step, keeps half the space the text's own blocks do.
+
+A utility on an element inside wins over `prose`, with one exception: a code block's ground is always the theme's, whatever a highlighter writes on it. Keep a highlighter's own stylesheet in a layer, or its rules outrank the spacing here.
 
 ### Before the font loads
 

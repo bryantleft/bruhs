@@ -494,7 +494,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // for its line, such as a path, breaks instead of widening the page.
     const foot = region(html("/writing"), "data-neighbours").match(/<nav\b[^>]*>/)[0];
     assert.ok(attribute(foot, "class").split(" ").includes("flex-wrap"));
-    assert.match(stylesheets(), /\.prose p,\.prose li\{[^}]*overflow-wrap:break-word/);
+    assert.match(stylesheets(), /\.prose\{[^}]*overflow-wrap:break-word/);
     // A heading lets its link drop to the next line, and breaks a word that is wider than the window by itself.
     const main = region(html("/colors"), "data-page-main");
     for (const [tag] of main.matchAll(/<h[23]\b[^>]*\sdata-heading(?=[\s=>])[^>]*class="[^"]*\bgroup\/heading\b[^"]*"[^>]*>/g)) {
@@ -779,7 +779,7 @@ describe("long text", () => {
     for (const path of ["/start", "/changelog"]) assert.match(html(path), /<div class="prose"/, `${path} has no long text`);
     // Once, from the theme's components: a second copy would mean the site's own rules came back.
     assert.equal(css.match(/\.prose>:first-child\{margin-top:0\}/g)?.length, 1);
-    assert.match(css, /\.prose pre\{[^}]*overflow-x:auto/);
+    assert.match(css, /\.prose pre:not\(\.code-block \*\)\{[^}]*overflow-x:auto/);
     assert.match(css, /\.prose em\{[^}]*font-style:italic/);
   });
 });

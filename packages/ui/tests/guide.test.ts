@@ -98,6 +98,18 @@ test("the guide says which italics take the slant and which stand upright", () =
   assert.match(italics, /stays upright/);
 });
 
+test("the guide says what long text leaves alone and what it fixes", () => {
+  const text = typePart("Long text");
+  // A component inside keeps its look: a link or a list with a class, and a pre in a code block.
+  assert.match(text, /a class of its own/);
+  assert.match(text, /`code-block`/);
+  // A code block's ground is the theme's whatever a highlighter or a utility says.
+  assert.match(text, /highlighter/);
+  // A box that scrolls has to be reachable by the keyboard, and a screen reader has to be able to name it.
+  assert.match(text, /`tabindex="0"`/);
+  assert.match(text, /`aria-label`/);
+});
+
 test("the guide and the readme say the extended fonts need serving too", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const adoption = guide.slice(guide.indexOf("## 1. Adoption"), guide.indexOf("## 2. Core philosophy"));

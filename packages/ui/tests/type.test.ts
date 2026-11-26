@@ -231,6 +231,32 @@ describe("long text", () => {
     }
   });
 
+  test("leaves a link or a list with a class of its own alone", () => {
+    // A link with a class is a button or a tab, and a list with one is a segmented control or a grid: components, which
+    // long text would otherwise recolor, underline and turn into a column with marks. Every selector that ends on a
+    // link or a list says so.
+    // Split at the commas between selectors, not the ones inside :is( ).
+    const selectors = [...prose.matchAll(/(?:^|\})\s*([^{}@]+)\{/g)].flatMap((match) => match[1].split(/,(?![^()]*\))/).map((selector) => selector.trim()));
+    const onLinksAndLists = selectors.filter((selector) => /(?:^|[\s>+~])(?:a|ul|ol)(?:[:.[][^\s>+~]*)?$/.test(selector));
+    assert.ok(onLinksAndLists.length >= 10, `only ${onLinksAndLists.length} selectors end on a link or a list`);
+    for (const selector of onLinksAndLists) assert.match(selector, /(?:^|[\s>+~])(?:a|ul|ol):not\(\[class\]\)(?::hover)?$/, `${selector} reaches a link or a list that has a class`);
+  });
+
+  test("leaves a pre inside a code block to the code block", () => {
+    assert.match(prose, /\.prose pre:not\(\.code-block \*\) \{/);
+    assert.equal(prose.match(/\.prose pre(?!:not\(\.code-block \*\))[\s,{:]/g), null, "a rule frames a pre whatever it sits in");
+  });
+
+  test("breaks a word too long for its line wherever it is", () => {
+    // On the text itself, so a heading and a quote inherit it as a paragraph does.
+    assert.match(prose.match(/\.prose \{([^}]*)\}/)?.[1] ?? "", /overflow-wrap: break-word;/);
+  });
+
+  test("gives a block inside a list item or a quote half the text's space", () => {
+    assert.match(prose, /\.prose li > :is\(p, pre, blockquote, table, figure, div\),\s*\.prose blockquote > \* \+ :is\(p, pre, ul, ol, blockquote, table, figure, div\) \{\s*margin-top: calc\(var\(--prose-gap\) \* 0\.5\);/);
+    assert.match(prose, /\.prose li > p:first-child \{\s*margin-top: 0;/);
+  });
+
   test("has no space above its first part or below its last", () => {
     assert.match(prose, /\.prose > :first-child \{\s*margin-top: 0;\s*\}/);
     assert.match(prose, /\.prose > :last-child \{\s*margin-bottom: 0;\s*\}/);
@@ -258,7 +284,7 @@ describe("long text", () => {
   test("keeps a code block and inline code visible in forced colors, and focusable", () => {
     const forced = components.slice(components.indexOf("@media (forced-colors: active)"));
     const outlined = forced.match(/([^{}]*)\{\s*outline: 1px solid CanvasText;\s*outline-offset: -1px;\s*\}/)?.[1] ?? "";
-    for (const selector of [".prose pre", ".prose :not(pre) > code"]) {
+    for (const selector of [".prose pre:not(.code-block *)", ".prose :not(pre) > code"]) {
       assert.ok(outlined.split(",").map((part) => part.trim()).includes(selector), `${selector} has no outline in forced colors`);
       assert.ok(forced.includes(`${selector}:focus-visible`), `${selector} loses its focus ring in forced colors`);
     }
@@ -273,5 +299,5 @@ test("a table in long text keeps the tighter line of the small text roles", () =
 test("a numbered list in long text leaves room for a two-digit number", () => {
   // In a monospace face "10. " is four characters wide. With less room the number hangs out past the text's edge.
   const components = readFileSync(new URL("../src/styles/components.css", import.meta.url), "utf8");
-  assert.match(components, /\.prose ol \{[^}]*padding-left: 4ch;/);
+  assert.match(components, /\.prose ol:not\(\[class\]\) \{[^}]*padding-left: 4ch;/);
 });

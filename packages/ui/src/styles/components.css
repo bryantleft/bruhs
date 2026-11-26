@@ -498,7 +498,10 @@
 
   /* Long text: a guide, an article, a chat answer. Put `prose` on the element that holds it and write plain HTML
    * inside. `prose-sm` beside it sets the same in the small size, for dense panels and chat. Colors are roles, so it
-   * follows the appearance. Being a component, it gives way to any utility on an element inside it. */
+   * follows the appearance. Being a component, it gives way to any utility on an element inside it.
+   *
+   * It styles plain elements. A link or a list with a class of its own is someone's component, a button or a
+   * segmented control, and is left as it is. So is a pre inside a code block, which the code block frames. */
   .prose {
     --prose-body: 1rem;
     --prose-leading: 1.6;
@@ -512,6 +515,9 @@
     font-family: var(--font-neon), var(--font-fallback);
     font-size: var(--prose-body);
     line-height: var(--prose-leading);
+    /* A name too long for its line, such as a path, breaks instead of widening the page: in a heading as in a
+     * paragraph. */
+    overflow-wrap: break-word;
   }
   .prose-sm {
     --prose-body: 0.875rem;
@@ -569,12 +575,10 @@
   .prose p,
   .prose li {
     text-wrap: pretty;
-    /* A name too long for its line, such as a path, breaks instead of widening the page. */
-    overflow-wrap: break-word;
   }
   .prose p,
-  .prose ul,
-  .prose ol {
+  .prose ul:not([class]),
+  .prose ol:not([class]) {
     max-width: 72ch;
   }
   .prose strong {
@@ -585,44 +589,65 @@
     color: var(--role-text);
     font-style: italic;
   }
-  .prose a {
+  .prose a:not([class]) {
     color: var(--role-accent);
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, var(--role-accent) 40%, transparent);
     text-underline-offset: 3px;
   }
-  .prose a:hover {
+  .prose a:not([class]):hover {
     text-decoration-color: var(--role-accent);
   }
 
-  .prose ul,
-  .prose ol {
+  .prose ul:not([class]),
+  .prose ol:not([class]) {
     display: flex;
     flex-direction: column;
     gap: 0.5em;
     padding-left: 1.25rem;
   }
-  .prose ul {
+  .prose ul:not([class]) {
     list-style: disc;
   }
-  .prose ol {
+  .prose ol:not([class]) {
     list-style: decimal;
     /* Room for a two-digit number: in a monospace face "10. " is four characters, and with less it hangs out
      * past the edge of the text. */
     padding-left: 4ch;
   }
   /* A list inside a list sits closer to its item and takes a lighter mark. */
-  .prose ul ul,
-  .prose ul ol,
-  .prose ol ul,
-  .prose ol ol {
+  .prose ul ul:not([class]),
+  .prose ul ol:not([class]),
+  .prose ol ul:not([class]),
+  .prose ol ol:not([class]) {
     margin-top: 0.5em;
   }
-  .prose ul ul {
+  .prose ul ul:not([class]) {
     list-style: circle;
   }
   .prose li::marker {
     color: var(--role-text-tertiary);
+  }
+
+  /*
+   * A block inside a list item or a quote: a second paragraph, a code block under a step. It keeps a space of its
+   * own, half the space between the text's own blocks. In a list item a block often follows bare words, which no
+   * selector can see, so each block there keeps the space on itself, above and, unless it ends the item, below.
+   */
+  .prose li > :is(p, pre, blockquote, table, figure, div),
+  .prose blockquote > * + :is(p, pre, ul, ol, blockquote, table, figure, div) {
+    margin-top: calc(var(--prose-gap) * 0.5);
+  }
+  .prose li > :is(pre, blockquote, table, figure, div):not(:last-child) {
+    margin-bottom: calc(var(--prose-gap) * 0.5);
+  }
+  .prose li > p:first-child {
+    margin-top: 0;
+  }
+  /* A list whose items hold blocks sets the items further apart than the blocks inside them, so each item still
+   * reads as one. */
+  .prose :is(ul, ol):not([class]):has(> li > :is(p, pre, blockquote, table, figure, div)) {
+    gap: calc(var(--prose-gap) * 0.75);
   }
 
   .prose :not(pre) > code {
@@ -632,11 +657,12 @@
     color: var(--role-text);
     font-size: 0.875em;
   }
-  .prose pre {
+  /* Not a pre inside a code block: the code block is its frame, and a second one would sit inside the first. */
+  .prose pre:not(.code-block *) {
     overflow-x: auto;
     padding: 1rem 1.25rem;
     border-radius: var(--radius-lychee);
-    /* Important, because a highlighter writes its own background on the element. */
+    /* Important, because a highlighter writes its own background on the element. So no utility changes it. */
     background-color: var(--role-surface) !important;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-5), transparent);
     color: var(--role-text);
@@ -714,7 +740,7 @@
     .kbd,
     .code-block,
     .code-inline,
-    .prose pre,
+    .prose pre:not(.code-block *),
     .prose :not(pre) > code,
     .segmented {
       outline: 1px solid CanvasText;
@@ -814,7 +840,7 @@
     .kbd:focus-visible,
     .code-block:focus-visible,
     .code-inline:focus-visible,
-    .prose pre:focus-visible,
+    .prose pre:not(.code-block *):focus-visible,
     .prose :not(pre) > code:focus-visible,
     .segmented:focus-visible,
     .segmented-item:focus-visible {
