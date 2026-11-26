@@ -22,9 +22,9 @@ const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTo
 const of = (kind) => index.filter((record) => record.k === kind);
 const groupOf = (results, kind) => results.find((group) => group.kind === kind)?.results ?? [];
 
-test("finds the theme's 36 component classes, once each, before the forced-colors block", () => {
-  assert.equal(classes.length, 36);
-  assert.equal(new Set(classes).size, 36);
+test("finds the theme's 46 component classes, once each, before the forced-colors block", () => {
+  assert.equal(classes.length, 46);
+  assert.equal(new Set(classes).size, 46);
   assert.deepEqual(classes.slice(0, 3), ["btn", "btn-sm", "btn-icon"]);
 });
 
@@ -43,7 +43,7 @@ test("has a record for every page, section, token, class and core icon", () => {
   assert.equal(of("page").length, pages.length);
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
-  assert.equal(of("class").length, 36 + utilities.length);
+  assert.equal(of("class").length, 46 + utilities.length);
   // The 47 core icons, the seven faces and the nine fruits.
   assert.equal(of("icon").length, 63);
 });
@@ -179,4 +179,13 @@ test("badge and link each have a section of a page", () => {
   assert.equal(CLASS_PAGES["badge-outline"], "/badges#outline");
   assert.equal(CLASS_PAGES.link, "/navigation#link");
   assert.equal(CLASS_PAGES["link-quiet"], "/navigation#link");
+});
+
+test("each form class has a section of the Forms page", () => {
+  for (const name of ["field", "field-help", "field-error"]) assert.equal(CLASS_PAGES[name], "/forms#field", name);
+  assert.equal(CLASS_PAGES["input-sm"], "/forms#text-input");
+  for (const name of ["select", "select-sm"]) assert.equal(CLASS_PAGES[name], "/forms#select", name);
+  for (const name of ["checkbox", "choice"]) assert.equal(CLASS_PAGES[name], "/forms#checkbox", name);
+  assert.equal(CLASS_PAGES.radio, "/forms#radio");
+  assert.equal(CLASS_PAGES.toggle, "/forms#toggle");
 });

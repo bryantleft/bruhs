@@ -214,7 +214,7 @@ A page or an island that follows the system prints in light. A page that is dark
 
 In forced colors, such as a Windows contrast theme, the browser paints its own palette and drops every box shadow. Tones and rings disappear.
 
-The component classes handle it. An outline stands in for each ring. A highlighted row and the selected segment get a frame in the system's highlight color. Disabled controls are grayed at full opacity. Focus rings stay.
+The component classes handle it. An outline stands in for each ring. A highlighted row and the selected segment get a frame in the system's highlight color. Disabled controls are grayed at full opacity. Focus rings stay. A checkbox, a radio and a toggle are the system's own controls there.
 
 A surface you build from utilities needs its own outline there.
 
@@ -622,15 +622,23 @@ Give icon buttons an `aria-label`. On touch screens, `btn-icon` adds an invisibl
 
 ### 10.2 Text input and textarea
 
+Put `input` on a text field or a textarea. Set it in a `field` with its label: see section 10.13.
+
 ```html
-<div class="flex flex-col gap-2">
-  <label for="email" class="text-label text-fg">Email</label>
+<div class="field">
+  <label for="email">Email</label>
   <input id="email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
 </div>
 <textarea id="bio" name="bio" rows="3" class="input"></textarea>
 ```
 
 Set `aria-invalid="true"` for the lychee error state. Point `aria-describedby` to the error message. The focus ring stays inside the field.
+
+Add `input-sm` for a small field beside a small button. It is as tall as `btn-sm`.
+
+```html
+<input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm" />
+```
 
 ### 10.3 Surfaces
 
@@ -781,79 +789,141 @@ Add `link-quiet` for one in the color of the words around it, as in a footer or 
 
 Its line is at 40% of its color and whole under the pointer. Keep a line on a link in running text: color alone doesn't mark it.
 
-### 10.14 Select
+### 10.13 Field
 
-This recipe is dark-only until it becomes a class.
+Use `field` for a control with its label above it and the words under it. It sets them 8px apart. A plain `label` inside it takes the label type.
 
 ```html
-<span class="inline-grid grid-cols-[1fr_--spacing(8)] rounded-grape bg-white/5 inset-ring inset-ring-white/10 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-persimmon-400">
-  <select
-    id="fruit"
-    name="fruit"
-    class="col-span-full row-start-1 appearance-none bg-transparent px-3 py-2 pr-8 text-body text-rambutan-100 focus:outline-hidden"
-  >
-    <option>Lychee</option>
-    <option>Persimmon</option>
-    <option>Durian</option>
+<div class="field">
+  <label for="handle">Handle</label>
+  <input id="handle" name="handle" class="input" aria-describedby="handle-help" />
+  <p id="handle-help" class="field-help">Letters, numbers and dashes.</p>
+</div>
+```
+
+Use `field-help` for a hint and `field-error` for what went wrong. Point `aria-describedby` at whichever one shows, and set `aria-invalid="true"` on a control with an error. An error says what is wrong and how to fix it in words, so it needs no icon.
+
+```html
+<div class="field">
+  <label for="taken">Handle</label>
+  <input id="taken" name="handle" value="bruh" class="input" aria-invalid="true" aria-describedby="taken-error" />
+  <p id="taken-error" class="field-error">That handle is taken. Choose another.</p>
+</div>
+```
+
+A group of choices is a `fieldset` with the same class. Its `legend` is the label.
+
+```html
+<fieldset class="field">
+  <legend>Tell me</legend>
+  <label class="choice"><input type="checkbox" name="finished" class="checkbox" /><span>When a scan finishes</span></label>
+  <label class="choice"><input type="checkbox" name="full" class="checkbox" /><span>When the disk is nearly full</span></label>
+</fieldset>
+```
+
+A label with a class keeps its own type, so `sr-only` still hides one.
+
+### 10.14 Select
+
+Put `select` on an element around a native `<select>`. The wrapper draws the field and the caret. The control inside keeps its own menu, its keyboard and its place in a form.
+
+```html
+<div class="field">
+  <label for="fruit">Favorite fruit</label>
+  <span class="select">
+    <select id="fruit" name="fruit">
+      <option>Lychee</option>
+      <option>Persimmon</option>
+      <option>Durian</option>
+    </select>
+  </span>
+</div>
+```
+
+The wrapper shows focus, an error and a disabled control by looking at the select inside it. Set `aria-invalid="true"` or `disabled` on the `<select>`, as on an `input`.
+
+Alone, it is as wide as its longest option. In a `field` it fills the width, and `w-full` does the same anywhere else.
+
+Add `select-sm` for the small size. It is as tall as `input-sm` and `btn-sm`.
+
+```html
+<span class="select select-sm">
+  <select name="sort" aria-label="Sort">
+    <option>By size</option>
+    <option>By name</option>
   </select>
-  <svg viewBox="0 0 8 5" width="8" height="5" fill="none" class="pointer-events-none col-start-2 row-start-1 place-self-center text-rambutan-400">
-    <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
-  </svg>
 </span>
 ```
 
-For an error, use `bg-lychee-500/5 inset-ring-lychee-400/40 focus-within:outline-lychee-400` on the wrapper.
+For a leading icon, put it in the wrapper before the select and move the select's text clear of it.
 
-For a disabled control, add `disabled` to `<select>`. Use `opacity-60 bg-white/[0.02] inset-ring-white/5` on the wrapper.
+```html
+<span class="select">
+  <span class="icon-leaf col-start-1 row-start-1 ml-3 text-accent"></span>
+  <select name="season" aria-label="In season" class="pl-9">
+    <option>Lychee</option>
+    <option>Persimmon</option>
+  </select>
+</span>
+```
 
-For a leading icon, use `grid-cols-[--spacing(9)_1fr_--spacing(8)]`. Place the icon at `col-start-1 row-start-1`.
+Use it for a select that drops a menu. A list that shows several rows at once, with `multiple` or `size`, has no caret to draw.
 
 ### 10.15 Checkbox
 
-This recipe is dark-only until it becomes a class.
+Put `checkbox` on a native checkbox. Its mark is the theme's `check` icon, in the color of a primary button's label.
 
-A checkbox supports checked, unchecked and partial selection states. Set `input.indeterminate = true` in JavaScript for a partial selection. This is a DOM property rather than an HTML attribute.
+Use `choice` to set it beside its words. A press anywhere on the row reaches the control. A second line goes in `field-help`.
 
 ```html
-<div class="flex items-center gap-2 text-body text-rambutan-200">
-  <span class="h-lh items-center inline-flex">
-    <span class="group inline-grid size-5 sm:size-4 grid-cols-1">
-      <input
-        id="agree"
-        name="agree"
-        type="checkbox"
-        class="col-start-1 row-start-1 appearance-none rounded-seed border border-white/10 bg-white/5 checked:border-persimmon-500 checked:bg-persimmon-500 indeterminate:border-persimmon-500 indeterminate:bg-persimmon-500 disabled:border-white/5 disabled:bg-white/10 disabled:checked:bg-white/10 forced-colors:appearance-auto"
-      />
-      <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-longan-950 group-has-disabled:stroke-white/25">
-        <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
-        <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
-      </svg>
-    </span>
-  </span>
-  <label for="agree">I agree</label>
-</div>
+<label class="choice">
+  <input type="checkbox" name="finished" class="checkbox" />
+  <span>When a scan finishes</span>
+</label>
+<label class="choice">
+  <input type="checkbox" name="full" class="checkbox" checked />
+  <span>When the disk is nearly full<span class="field-help">Under 10% free.</span></span>
+</label>
 ```
+
+A checkbox that stands for a group shows a bar when only some of the group is chosen. HTML has no attribute for that. Set `input.indeterminate = true` in script, and mark the box `data-indeterminate` so the script can find it.
+
+```html
+<input type="checkbox" name="all" aria-label="Every folder" class="checkbox" data-indeterminate />
+```
+
+Set `aria-invalid="true"` on one that must be chosen and is not. It takes a critical edge. Say what is wrong in a `field-error` too.
+
+It is 16px. A size utility beside the class changes that, and the mark follows.
 
 ### 10.16 Radio
 
-This recipe is dark-only until it becomes a class.
-
-Use the checkbox structure with `type="radio"` and `rounded-orb` on the input. Replace the checkmark with this filled dot.
+Put `radio` on a native radio. Give a group one `name`, and set it in a `fieldset` with a `legend`.
 
 ```html
-<span class="pointer-events-none col-start-1 row-start-1 size-[round(down,40%,1px)] self-center justify-self-center rounded-orb bg-longan-950 group-not-has-checked:opacity-0"></span>
+<fieldset class="field">
+  <legend>Appearance</legend>
+  <label class="choice"><input type="radio" name="look" value="dark" class="radio" checked /><span>Dark</span></label>
+  <label class="choice"><input type="radio" name="look" value="light" class="radio" /><span>Light</span></label>
+</fieldset>
 ```
+
+Use radios for two to five choices that should all be seen. Use a select for more.
 
 ### 10.17 Toggle
 
-This recipe is dark-only until it becomes a class.
+A toggle is a checkbox with `role="switch"`. Put `toggle` on it.
 
 ```html
-<div class="group relative inline-flex w-11 sm:w-9 shrink-0 rounded-orb bg-white/5 p-0.5 inset-ring inset-ring-white/10 outline-persimmon-500 outline-offset-2 has-checked:bg-persimmon-500 has-focus-visible:outline-2 transition-colors">
-  <span class="aspect-square w-1/2 rounded-orb bg-white ring-1 ring-white/10 transition-transform group-has-checked:translate-x-full"></span>
-  <input id="enabled" name="enabled" type="checkbox" aria-label="Enable" class="absolute inset-0 size-full appearance-none focus:outline-hidden" />
-</div>
+<label class="choice">
+  <input type="checkbox" role="switch" name="background" class="toggle" />
+  <span>Scan in the background</span>
+</label>
 ```
+
+Its knob is a quiet gray when it is off, and the color of a primary button's label when it is on.
+
+Use a toggle for a setting that takes effect at once. Use a checkbox for one that waits for a Save. With no words beside it, give it an `aria-label`.
 
 ### 10.18 Divided grid
 
@@ -1065,7 +1135,7 @@ In a dark-only app, the same tint can be written with opacity modifiers on the s
 
 Keep the theme's keyboard focus ring. Change its color or offset when needed, as in `focus-visible:outline-lychee-400`.
 
-The `input` class keeps focus inside the field. For a custom field, add `focus-visible:-outline-offset-1`.
+The `input` class keeps focus inside the field, and `select` does on its wrapper. For a custom field, add `focus-visible:-outline-offset-1`.
 
 On hover, strengthen an elevated surface's ring by one step. For example, change `--ring-5` to `--ring-10`. Lighten the background if needed.
 

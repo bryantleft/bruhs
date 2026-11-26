@@ -42,7 +42,7 @@ export function SearchInput({ value, onChange, parsed }: Props) {
   const { text, isError } = feedback(parsed);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-2 text-left">
+    <div className="field mx-auto w-full max-w-4xl text-left">
       <label htmlFor={inputId} className="sr-only">
         Domain name
       </label>
@@ -64,9 +64,7 @@ export function SearchInput({ value, onChange, parsed }: Props) {
       <p
         id={helpId}
         aria-live="polite"
-        className={`text-body-sm px-1 text-pretty ${
-          isError ? "text-lychee-300" : "text-rambutan-400"
-        }`}
+        className={`${isError ? "field-error" : "field-help"} px-1`}
       >
         {text}
       </p>

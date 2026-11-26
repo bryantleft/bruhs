@@ -331,3 +331,32 @@ test("recipe: the class, a soft fill alone, and a fill with another fruit's ring
   assert.equal(out.status, 0, out.stderr);
   assert.match(out.stdout, /recipe/, "the rule ran");
 });
+
+test("recipe: the old checkbox, toggle and select recipes are reported, and each fix names the class", () => {
+  const out = lint({
+    "page.html": [
+      `<input type="checkbox" class="col-start-1 row-start-1 appearance-none rounded-seed border border-white/10 bg-white/5 checked:border-persimmon-500 checked:bg-persimmon-500" />`,
+      `<div class="group relative inline-flex w-11 sm:w-9 shrink-0 rounded-orb bg-white/5 p-0.5 inset-ring inset-ring-white/10 has-checked:bg-persimmon-500 transition-colors">`,
+      `<select class="col-span-full row-start-1 appearance-none bg-transparent px-3 py-2 pr-8 text-body text-rambutan-100 focus:outline-hidden">`,
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 1);
+  const found = recipeFindings(out.stderr);
+  assert.equal(found.length, 3, out.stderr);
+  assert.match(found[0], /page\.html:1:.*\bcheckbox\b.*\bradio\b/);
+  assert.match(found[1], /page\.html:2:.*\btoggle\b/);
+  assert.match(found[2], /page\.html:3:.*\bselect\b/);
+});
+
+test("recipe: the form classes, and appearance-none on a control of your own, pass", () => {
+  const out = lint({
+    "page.html": [
+      `<input type="checkbox" class="checkbox" /><input type="checkbox" role="switch" class="toggle" />`,
+      `<span class="select"><select name="fruit"><option>Lychee</option></select></span>`,
+      `<input type="range" class="appearance-none bg-fill" />`,
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 0, out.stderr);
+});

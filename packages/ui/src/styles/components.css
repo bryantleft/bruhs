@@ -156,6 +156,279 @@
   textarea.input {
     resize: vertical;
   }
+  /* The small field, beside a small button and as tall as one. */
+  .input-sm {
+    min-height: 1.875rem;
+    padding: --spacing(1) --spacing(2.5);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* Field: a control with its label above and its help or its error below. A fieldset can be one. */
+  .field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: --spacing(2);
+  }
+  .field > label:not([class]),
+  .field > legend {
+    color: var(--role-text);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  /* A fieldset's gap never reaches its legend, so the legend keeps the space itself. */
+  .field > legend {
+    margin-bottom: --spacing(2);
+  }
+  .field-help,
+  .field-error {
+    display: block;
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 400;
+    text-wrap: pretty;
+  }
+  .field-help {
+    color: var(--role-text-secondary);
+  }
+  .field-error {
+    color: var(--role-status-critical);
+  }
+
+  /*
+   * Select. The class goes on a wrapper, which draws the field and the caret: a select has no pseudo-elements to
+   * draw one on. The native control inside keeps its own menu, its keyboard and its place in a form.
+   */
+  .select {
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+    border-radius: var(--radius-grape);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+    color: var(--role-text);
+  }
+  .select > select {
+    grid-area: 1 / 1;
+    width: 100%;
+    appearance: none;
+    padding: --spacing(2) --spacing(8) --spacing(2) --spacing(3);
+    border: 0;
+    border-radius: inherit;
+    background-color: transparent;
+    color: inherit;
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 1rem;
+    line-height: 1.6;
+    cursor: pointer;
+  }
+  .select > select:focus-visible {
+    outline: none;
+  }
+  .select::after {
+    @apply icon-caret-down;
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    margin-right: --spacing(2.5);
+    color: var(--role-text-secondary);
+    pointer-events: none;
+  }
+  .select:has(> select:focus-visible) {
+    outline: 2px solid var(--role-accent);
+    outline-offset: -1px;
+  }
+  .select:has(> select[aria-invalid="true"]) {
+    background-color: color-mix(in oklab, var(--role-status-critical) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 40%, transparent);
+  }
+  .select:has(> select[aria-invalid="true"]:focus-visible) {
+    outline-color: var(--role-status-critical);
+  }
+  .select:has(> select:disabled) {
+    opacity: 0.6;
+  }
+  .select > select:disabled {
+    cursor: not-allowed;
+  }
+  .select-sm > select {
+    min-height: 1.875rem;
+    padding: --spacing(1) --spacing(7) --spacing(1) --spacing(2.5);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .select-sm::after {
+    margin-right: --spacing(2);
+  }
+
+  /*
+   * Checkbox and radio. One class on the native input. The mark is the theme's own check, in the color a primary
+   * button's label takes, and it fills the box at whatever size a utility gives that. Both keep their fill on
+   * paper, where a background is otherwise left out and a chosen one would print as an empty one.
+   */
+  .checkbox,
+  .radio {
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    appearance: none;
+    border-radius: var(--radius-seed);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    vertical-align: middle;
+    cursor: pointer;
+    print-color-adjust: exact;
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .radio {
+    border-radius: var(--radius-orb);
+  }
+  .checkbox::before,
+  .radio::before {
+    content: "";
+    grid-area: 1 / 1;
+    background-color: currentColor;
+    color: var(--role-on-accent-fill);
+    opacity: 0;
+    scale: 0.6;
+    print-color-adjust: exact;
+    transition-property: opacity;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  /* A sixteenth in from each edge, so the check's tip clears the box's corner. */
+  .checkbox::before {
+    @apply icon-check;
+    width: auto;
+    height: auto;
+    margin: 6.25%;
+  }
+  /* The bar is measured from the whole box, which keeps it on whole pixels. */
+  .checkbox:indeterminate::before {
+    margin: 0;
+    mask: linear-gradient(currentColor, currentColor) center / 50% 0.125rem no-repeat;
+  }
+  .radio::before {
+    place-self: center;
+    width: 37.5%;
+    height: 37.5%;
+    border-radius: var(--radius-orb);
+  }
+  .checkbox:checked,
+  .checkbox:indeterminate,
+  .radio:checked {
+    background-color: var(--role-accent-fill);
+    box-shadow: inset 0 0 0 1px var(--role-accent-fill);
+  }
+  .checkbox:checked::before,
+  .checkbox:indeterminate::before,
+  .radio:checked::before {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (hover: hover) {
+    :is(.checkbox, .radio, .toggle):hover:not(:disabled, :checked, :indeterminate) {
+      background-color: var(--role-fill-hover);
+    }
+  }
+  :is(.checkbox, .radio)[aria-invalid="true"]:not(:checked, :indeterminate) {
+    box-shadow: inset 0 0 0 1px var(--role-status-critical);
+  }
+  :is(.checkbox, .radio, .toggle):disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /*
+   * Toggle. One class on a native checkbox, with role="switch". Off, its knob is a quiet mark on a quiet track. On,
+   * the track takes the accent and the knob the color of a primary button's label, as the check mark does. A light
+   * knob from the palette is 2.9:1 on the accent, under the 3:1 a mark needs.
+   */
+  .toggle {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    appearance: none;
+    border-radius: var(--radius-orb);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    vertical-align: middle;
+    cursor: pointer;
+    print-color-adjust: exact;
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .toggle::before {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-orb);
+    background-color: var(--role-text-tertiary);
+    print-color-adjust: exact;
+    transition-property: background-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .toggle:checked {
+    background-color: var(--role-accent-fill);
+    box-shadow: inset 0 0 0 1px var(--role-accent-fill);
+  }
+  .toggle:checked::before {
+    translate: 1rem 0;
+    background-color: var(--role-on-accent-fill);
+  }
+  /* What grows and what slides does so only for someone who has not asked for less motion. A fade is left to all. */
+  @media (prefers-reduced-motion: no-preference) {
+    .checkbox::before,
+    .radio::before {
+      transition-property: opacity, scale;
+    }
+    .toggle::before {
+      transition-property: translate, background-color;
+    }
+  }
+
+  /*
+   * A choice with its words: the control, then a label that a press anywhere on the row reaches. The row is as wide
+   * as its words even in a column that would stretch it, so the space beside a short one is not a place to press.
+   */
+  .choice {
+    display: inline-flex;
+    width: fit-content;
+    align-items: flex-start;
+    gap: --spacing(2);
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  /* The control sits on the middle of the first line of its words, whatever size they are set in. */
+  .choice > :is(.checkbox, .radio) {
+    margin-top: calc((1lh - 1rem) / 2);
+  }
+  .choice > .toggle {
+    margin-top: calc((1lh - 1.25rem) / 2);
+  }
+  .choice:has(:disabled) {
+    color: var(--role-text-secondary);
+    cursor: not-allowed;
+  }
 
   /*
    * Surfaces — the elevation ladder as classes. Each sets a tone and an inset ring;
@@ -789,6 +1062,7 @@
     .btn-danger,
     .btn-soft-danger,
     .input,
+    .select,
     .surface-panel,
     .surface-card,
     .surface-floating,
@@ -818,7 +1092,8 @@
     /* A filled button is the main action. Without its fill, a heavier edge says so, as does an invalid field's. */
     .btn-primary,
     .btn-danger,
-    .input[aria-invalid="true"] {
+    .input[aria-invalid="true"],
+    .select:has(> select[aria-invalid="true"]) {
       outline-width: 2px;
       outline-offset: -2px;
     }
@@ -839,15 +1114,21 @@
     .btn:disabled,
     .btn[aria-disabled="true"],
     .input:disabled,
+    .select:has(> select:disabled),
+    :is(.checkbox, .radio, .toggle):disabled,
     .menu-item[aria-disabled="true"] {
       opacity: 1;
       color: GrayText;
       outline-color: GrayText;
     }
+    .choice:has(:disabled) {
+      color: GrayText;
+    }
     /* What is inside takes the colour the browser forces, not this one. Those colours come from utilities, a later
      * layer, hence !important. */
     .btn:disabled *,
     .btn[aria-disabled="true"] *,
+    .select:has(> select:disabled) *,
     .menu-item[aria-disabled="true"] * {
       color: GrayText !important;
     }
@@ -891,6 +1172,9 @@
     .btn-soft-danger:focus-visible,
     .input:focus-visible,
     .input[aria-invalid="true"]:focus-visible,
+    .select:focus-visible,
+    .select:has(> select:focus-visible),
+    .select:has(> select[aria-invalid="true"]:focus-visible),
     .surface-panel:focus-visible,
     .surface-card:focus-visible,
     .surface-floating:focus-visible,
@@ -912,12 +1196,30 @@
       outline-offset: 2px;
     }
     .input:focus-visible,
-    .input[aria-invalid="true"]:focus-visible {
+    .input[aria-invalid="true"]:focus-visible,
+    .select:has(> select:focus-visible),
+    .select:has(> select[aria-invalid="true"]:focus-visible) {
       outline-offset: -1px;
     }
     /* A row's focus ring sits inside the row, just within its frame. */
     .menu-item:focus-visible {
       outline-offset: -4px;
+    }
+
+    /* The system draws these three itself, chosen or not, in its own colours. */
+    .checkbox,
+    .radio,
+    .toggle {
+      appearance: auto;
+    }
+    .checkbox::before,
+    .radio::before,
+    .toggle::before {
+      content: none;
+    }
+    /* The system draws a toggle as a box, in the middle of whatever room it has. Square, it starts where its row does. */
+    .toggle {
+      width: 1.25rem;
     }
 
     /* Every side of a border is forced to one colour, which would close the spinner's gap. */

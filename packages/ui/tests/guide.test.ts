@@ -21,33 +21,24 @@ function sections(markdown: string): { title: string; body: string }[] {
 
 const fenced = (body: string): string[] => [...body.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].flatMap((match) => match[1].split("\n"));
 
-test("no snippet in the guide holds a raw neutral, unless its recipe says it is dark-only", () => {
+test("no snippet in the guide holds a raw neutral", () => {
+  // Every recipe that was tuned for dark is a class now, so nothing in the guide is excused.
   const found: string[] = [];
   for (const { title, body } of sections(guide)) {
-    if (body.includes(DARK_ONLY)) continue;
     for (const line of fenced(body)) if (RAW_NEUTRAL.test(line)) found.push(`${title}: ${line.trim().slice(0, 90)}`);
   }
   assert.deepEqual(found, []);
 });
 
-test("the guide's words name a raw neutral utility only where the palette is the subject or the recipe is dark-only", () => {
+test("the guide's words name a raw neutral utility only where the palette is the subject", () => {
   // Advice such as "text-rambutan-200 is fine on inline code" sends a reader to a class the linter then flags.
   const utility = /`[^`]*\b(?:bg|text|border|ring|inset-ring|outline|fill|stroke|divide|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?[^`]*`/;
   const found: string[] = [];
   for (const { title, body } of sections(guide)) {
-    if (body.includes(DARK_ONLY) || title === "Utilities") continue;
+    if (title === "Utilities") continue;
     for (const line of body.replace(/```[^\n]*\n[\s\S]*?```/g, "").split("\n")) if (utility.test(line)) found.push(`${title}: ${line.trim().slice(0, 90)}`);
   }
   assert.deepEqual(found, []);
-});
-
-test("only a recipe with a colour tuned for dark is marked dark-only", () => {
-  // The note must not spread to a section that would render in light as it stands.
-  const fruit = /(?:lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit)-\d{2,3}/;
-  for (const { title, body } of sections(guide)) {
-    if (!body.includes(DARK_ONLY)) continue;
-    assert.ok(fenced(body).some((line) => RAW_NEUTRAL.test(line) || fruit.test(line)), `${title} is marked dark-only but names no raw colour`);
-  }
 });
 
 test("the guide, the readme and the changelog spell color one way", () => {
@@ -311,4 +302,16 @@ test("badge and link are classes in the guide, with no badge recipe left", () =>
   // The tones' own section now says which components take one.
   const tonesText = guide.slice(guide.indexOf("### Tones"), guide.indexOf("### Appearance"));
   assert.ok(tonesText.includes("`badge`") && tonesText.includes("`link`"));
+});
+
+test("the form controls are classes in the guide, and no recipe is left that only works in dark", () => {
+  for (const title of ["10.13 Field", "10.14 Select", "10.15 Checkbox", "10.16 Radio", "10.17 Toggle"]) assert.match(guide, new RegExp(`^### ${title.replace(".", "\\.")}$`, "m"), title);
+  assert.equal(guide.includes(DARK_ONLY), false, "a recipe still says it is dark-only");
+  const body = (title: string): string => sections(guide).find((section) => section.title === title)?.body ?? "";
+  for (const text of ['class="field"', "field-help", "field-error", "aria-describedby"]) assert.ok(body("10.13 Field").includes(text), `10.13 lacks ${text}`);
+  assert.ok(body("10.14 Select").includes('<span class="select">') && body("10.14 Select").includes("select-sm"));
+  for (const text of ['class="checkbox"', 'class="choice"', "data-indeterminate"]) assert.ok(body("10.15 Checkbox").includes(text), `10.15 lacks ${text}`);
+  assert.ok(body("10.16 Radio").includes('class="radio"'));
+  assert.ok(body("10.17 Toggle").includes('role="switch"') && body("10.17 Toggle").includes('class="toggle"'));
+  assert.ok(body("10.2 Text input and textarea").includes("input-sm"));
 });

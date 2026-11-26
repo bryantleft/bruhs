@@ -1,7 +1,7 @@
 ---
 /**
  * A live demo and the markup that draws it. There is one string: the page renders it as the demo and prints the same
- * string as the code, so the two can't drift. A recipe whose colors are tuned for dark alone sits in a dark island.
+ * string as the code, so the two can't drift.
  */
 import { highlight } from "@/site/highlight";
 
@@ -9,20 +9,18 @@ interface Props {
   code: string;
   /** Classes for the area the demo sits in. Defaults to a wrapping row. */
   previewClass?: string;
-  /** Holds the demo in dark whatever the page's theme. */
-  theme?: "dark";
-  /** One line under the demo, such as why it stays dark. */
+  /** One line under the demo, about what it shows. */
   note?: string;
 }
 
-const { code, previewClass = "flex flex-wrap items-center gap-3", theme, note } = Astro.props;
+const { code, previewClass = "flex flex-wrap items-center gap-3", note } = Astro.props;
 if (Astro.slots.has("default")) throw new Error("A Demo takes its markup as `code` alone. Remove what is between its tags.");
 const lines = code.split("\n").length;
 const html = await highlight(code, "html");
 ---
 
 <div data-demo class="surface-panel overflow-hidden">
-  <div data-demo-preview data-theme={theme} class:list={["p-6", previewClass, theme && "bg-canvas text-fg"]} set:html={code} />
+  <div data-demo-preview class:list={["p-6", previewClass]} set:html={code} />
   {note && <p class="border-t border-hairline px-4 py-2 text-body-sm text-fg-secondary">{note}</p>}
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">

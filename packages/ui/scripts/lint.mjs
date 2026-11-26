@@ -115,8 +115,10 @@ function iconFault([whole, name, size, late], where) {
   return `"${whole}": no such icon. ${hint ? `Did you mean icon-${near[0]}?` : "icon- is the theme's prefix for icons: find one at design.bruhs.dev/icons, or give a class of your own another name"}`;
 }
 
+/** The seven fruits a fill can be written in. */
+const FRUITS = "lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit";
 /** The fruits the old badge recipes were written in. Rambutan's is the neutral badge. */
-const BADGE_FRUITS = "lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit|rambutan";
+const BADGE_FRUITS = `${FRUITS}|rambutan`;
 
 /** What to write in place of an animation that is not the theme's. */
 const NAMED_ANIMATION = "use a named animation: animate-fade-in, animate-rise-in, animate-drop-in or animate-pop-in, each with an -out";
@@ -171,13 +173,31 @@ const RULES = [
     // A long recipe the theme has a class for. Only the recipe whole, on one line: a soft fill with its own fruit's
     // ring is the old soft badge, and a ring at 30% with its fruit's text and no fill the old outline one. A fill
     // alone is a tinted panel, which is an app's own shape.
-    pattern: new RegExp(`(?<![\\w-])bg-(${BADGE_FRUITS})-500/15(?![\\w-])|(?<![\\w-])inset-ring-(${BADGE_FRUITS})-400/30(?![\\w-])`, "g"),
+    //
+    // The form controls the same way. A control stripped of the system's look that takes a fill when it is checked
+    // is a checkbox or a radio drawn by hand. A pill that takes a fruit's fill when the box inside it is checked is
+    // the old toggle's track. And a select stripped of its look is one with a caret drawn beside it. A range input
+    // or a control of an app's own, stripped and nothing more, is none of these.
+    pattern: new RegExp(
+      [
+        `(?<![\\w-])bg-(?<soft>${BADGE_FRUITS})-500/15(?![\\w-])`,
+        `(?<![\\w-])inset-ring-(?<outline>${BADGE_FRUITS})-400/30(?![\\w-])`,
+        // The fill a control takes when it is checked, and not the one it takes when it is also disabled.
+        `(?<![\\w:-])(?<box>checked:bg-[\\w/.()-]+)`,
+        `(?<![\\w:-])(?<track>has-checked:bg-(?:(?:${FRUITS})-\\d{2,3}|accent-fill))(?![\\w/-])`,
+        `(?<![\\w:-])(?<bare>appearance-none)(?![\\w-])`,
+      ].join("|"),
+      "g",
+    ),
     check: (match) => {
-      const [whole, soft, outline] = match;
+      const { soft, outline, box, track, bare } = match.groups;
       const has = (utility) => new RegExp(`(?<![\\w-])${utility}(?![\\w-])`).test(match.input);
       const tone = (fruit) => (fruit === "rambutan" ? "" : ` tone-${fruit}`);
-      if (soft) return has(`inset-ring-${soft}-400/20`) ? `"${whole}": with its ring this is the old soft badge, which is a class now: badge${tone(soft)}` : undefined;
-      return has(`text-${outline}-300`) && !new RegExp(`(?<![\\w-])bg-${outline}-`).test(match.input) ? `"${whole}": with its text this is the old outline badge, which is a class now: badge badge-outline${tone(outline)}` : undefined;
+      if (soft) return has(`inset-ring-${soft}-400/20`) ? `"${match[0]}": with its ring this is the old soft badge, which is a class now: badge${tone(soft)}` : undefined;
+      if (outline) return has(`text-${outline}-300`) && !new RegExp(`(?<![\\w-])bg-${outline}-`).test(match.input) ? `"${match[0]}": with its text this is the old outline badge, which is a class now: badge badge-outline${tone(outline)}` : undefined;
+      if (box) return has("appearance-none") ? `"${box}": with appearance-none this is a checkbox or a radio drawn by hand, which is a class now: checkbox, or radio` : undefined;
+      if (track) return has("rounded-orb") ? `"${track}": with rounded-orb this is the old toggle, which is a class now: toggle, on the checkbox itself with role="switch"` : undefined;
+      return /<select\b/.test(match.input) ? `"${bare}": a select drawn by hand is a class now: put select on an element around it, and leave the control bare` : undefined;
     },
   },
   {

@@ -3,40 +3,214 @@ import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
-import { checkboxes, radios, selects, toggle } from "@/recipes/forms";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+const after = "mt-3 max-w-[65ch] text-body-sm text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
-const darkOnly = "This recipe is dark-only until it becomes a class.";
+const pair = "grid gap-6 sm:grid-cols-2";
+const stack = "flex flex-col items-start gap-3";
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Style native HTML controls with CSS. State variants handle their appearance.
+      Native controls, with one class each.
+      They keep their own keyboard, their own menus and their place in a form.
     </Fragment>
+
+    <Section id="field">
+      <p class={p}>
+        Use <code class="code-inline">field</code> to set a control under its label, with
+        <code class="code-inline">field-help</code> or <code class="code-inline">field-error</code> below.
+        A plain label inside it takes the label type.
+        Point <code class="code-inline">aria-describedby</code> at the words under the control.
+      </p>
+      <Demo
+        previewClass={pair}
+        code={`<div class="field">
+  <label for="field-handle">Handle</label>
+  <input id="field-handle" name="handle" placeholder="bruh" class="input" aria-describedby="field-handle-help" />
+  <p id="field-handle-help" class="field-help">Letters, numbers and dashes.</p>
+</div>
+<div class="field">
+  <label for="field-taken">Handle</label>
+  <input id="field-taken" name="taken" value="bruh" class="input" aria-invalid="true" aria-describedby="field-taken-error" />
+  <p id="field-taken-error" class="field-error">That handle is taken. Choose another.</p>
+</div>`}
+      />
+    </Section>
 
     <Section id="text-input">
       <p class={p}>
-        Add <code class="code-inline">input</code> to a text field or textarea.
+        Add <code class="code-inline">input</code> to a text field or a textarea.
         Set <code class="code-inline">aria-invalid="true"</code> to show an error.
         The focus ring stays inside the field.
       </p>
       <Demo
-        previewClass="grid gap-6 sm:grid-cols-2"
-        code={`<div class="flex flex-col gap-2">
-  <label for="email" class="text-label text-fg">Email</label>
+        previewClass={pair}
+        code={`<div class="field">
+  <label for="email">Email</label>
   <input id="email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
 </div>
-<div class="flex flex-col gap-2">
-  <label for="handle" class="text-label text-fg">Handle</label>
-  <input id="handle" name="handle" value="bruh" aria-invalid="true" aria-describedby="handle-error" class="input" />
-  <p id="handle-error" class="text-body-sm text-status-critical">That handle is taken. Choose another.</p>
-</div>
-<div class="flex flex-col gap-2 sm:col-span-2">
-  <label for="bio" class="text-label text-fg">Bio</label>
+<div class="field">
+  <label for="bio">Bio</label>
   <textarea id="bio" name="bio" rows="3" placeholder="A short bio" class="input"></textarea>
 </div>`}
+      />
+      <p class="mt-8 mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
+        Add <code class="code-inline">input-sm</code> for a small field, and <code class="code-inline">select-sm</code> for a small select.
+        Both are as tall as a small button.
+      </p>
+      <Demo
+        previewClass="flex flex-wrap items-center gap-2"
+        code={`<input name="filter" placeholder="Filter" aria-label="Filter" class="input input-sm w-48" />
+<span class="select select-sm">
+  <select name="sort" aria-label="Sort">
+    <option>By size</option>
+    <option>By name</option>
+  </select>
+</span>
+<button type="button" class="btn btn-soft btn-sm">Apply</button>`}
+      />
+    </Section>
+
+    <Section id="select">
+      <p class={p}>
+        Put <code class="code-inline">select</code> on an element around a native select.
+        The wrapper draws the field and the caret, and the control keeps its own menu and its keyboard.
+        The wrapper shows focus, an error and a disabled control by looking at the select inside it.
+      </p>
+      <Demo
+        previewClass={pair}
+        code={`<div class="field">
+  <label for="select-default">Favorite fruit</label>
+  <span class="select">
+    <select id="select-default" name="fruit-default">
+      <option>Lychee</option>
+      <option>Persimmon</option>
+      <option>Durian</option>
+      <option>Mangosteen</option>
+    </select>
+  </span>
+</div>
+<div class="field">
+  <label for="select-icon">With a leading icon</label>
+  <span class="select">
+    <span class="icon-leaf col-start-1 row-start-1 ml-3 text-accent"></span>
+    <select id="select-icon" name="fruit-icon" class="pl-9">
+      <option>Lychee in season</option>
+      <option>Persimmon in season</option>
+      <option>Durian in season</option>
+    </select>
+  </span>
+</div>
+<div class="field">
+  <label for="select-error">Error</label>
+  <span class="select">
+    <select id="select-error" name="fruit-error" aria-invalid="true" aria-describedby="select-error-text">
+      <option>Choose a fruit</option>
+      <option>Lychee</option>
+      <option>Persimmon</option>
+    </select>
+  </span>
+  <p id="select-error-text" class="field-error">Choose a fruit to continue.</p>
+</div>
+<div class="field">
+  <label for="select-disabled">Disabled</label>
+  <span class="select">
+    <select id="select-disabled" name="fruit-disabled" disabled>
+      <option>Unavailable</option>
+    </select>
+  </span>
+</div>`}
+      />
+      <p class={after}>
+        Alone, a select is as wide as its longest option.
+        In a field it fills the width, and <code class="code-inline">w-full</code> does the same anywhere else.
+      </p>
+    </Section>
+
+    <Section id="checkbox">
+      <p class={p}>
+        Put <code class="code-inline">checkbox</code> on a native checkbox.
+        Its mark is the theme's check icon.
+        <code class="code-inline">choice</code> sets a control beside its words, and a press on the words reaches the control.
+        A second line goes in <code class="code-inline">field-help</code>.
+      </p>
+      <Demo
+        previewClass={stack}
+        code={`<fieldset class="field">
+  <legend>Tell me</legend>
+  <label class="choice">
+    <input type="checkbox" name="finished" class="checkbox" />
+    <span>When a scan finishes</span>
+  </label>
+  <label class="choice">
+    <input type="checkbox" name="full" class="checkbox" checked />
+    <span>When the disk is nearly full<span class="field-help">Under 10% free.</span></span>
+  </label>
+  <label class="choice">
+    <input type="checkbox" name="folders" class="checkbox" data-indeterminate />
+    <span>For every folder</span>
+  </label>
+  <label class="choice">
+    <input type="checkbox" name="weekly" class="checkbox" disabled />
+    <span>With a summary each week</span>
+  </label>
+</fieldset>`}
+      />
+      <p class={after}>
+        A checkbox that stands for a group shows a bar when only some of the group is chosen.
+        HTML has no attribute for that, so set <code class="code-inline">input.indeterminate = true</code> in script.
+        This page marks the box <code class="code-inline">data-indeterminate</code> and sets it from that.
+      </p>
+    </Section>
+
+    <Section id="radio">
+      <p class={p}>
+        Put <code class="code-inline">radio</code> on a native radio.
+        Give a group one <code class="code-inline">name</code>, and set it in a fieldset with a legend.
+      </p>
+      <Demo
+        previewClass={stack}
+        code={`<fieldset class="field">
+  <legend>Logo</legend>
+  <label class="choice">
+    <input type="radio" name="variant" value="left" class="radio" />
+    <span>Left</span>
+  </label>
+  <label class="choice">
+    <input type="radio" name="variant" value="original" class="radio" checked />
+    <span>Original</span>
+  </label>
+  <label class="choice">
+    <input type="radio" name="variant" value="right" class="radio" />
+    <span>Right</span>
+  </label>
+</fieldset>`}
+      />
+    </Section>
+
+    <Section id="toggle">
+      <p class={p}>
+        A toggle is a checkbox with <code class="code-inline">role="switch"</code>.
+        Put <code class="code-inline">toggle</code> on it.
+        Its knob is a quiet gray when it is off, and the color of a primary button's label when it is on.
+      </p>
+      <Demo
+        previewClass={stack}
+        code={`<label class="choice">
+  <input type="checkbox" role="switch" name="background" class="toggle" checked />
+  <span>Scan in the background</span>
+</label>
+<label class="choice">
+  <input type="checkbox" role="switch" name="sounds" class="toggle" />
+  <span>Play a sound when a scan finishes</span>
+</label>
+<label class="choice">
+  <input type="checkbox" role="switch" name="early" class="toggle" disabled />
+  <span>Try new features early</span>
+</label>`}
       />
     </Section>
 
@@ -54,35 +228,13 @@ const darkOnly = "This recipe is dark-only until it becomes a class.";
       />
     </Section>
 
-    <Section id="select">
-      <p class={p}>
-        Use a native <code class="code-inline">&lt;select&gt;</code> with a custom chevron.
-        The wrapper carries the focus ring. Examples below show the available sizes and states.
-      </p>
-      <Demo theme="dark" note={darkOnly} previewClass="flex flex-col gap-6" code={selects} />
-    </Section>
-
-    <Section id="checkbox">
-      <Demo theme="dark" note={darkOnly} previewClass="flex flex-col gap-3" code={checkboxes} />
-      <p class="mt-3 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">
-        Set <code class="code-inline">input.indeterminate = true</code> in JavaScript for a partial selection.
-        CSS handles the appearance through <code class="code-inline">:indeterminate</code> and <code class="code-inline">group-not-has-indeterminate</code>.
-      </p>
-    </Section>
-
-    <Section id="radio">
-      <Demo theme="dark" note={darkOnly} previewClass="flex flex-col gap-3" code={radios} />
-    </Section>
-
-    <Section id="toggle">
-      <Demo theme="dark" note={darkOnly} previewClass="flex items-center gap-3" code={toggle} />
-    </Section>
-
     <Section id="rules">
       <div class="flex max-w-[72ch] flex-col gap-3">
         <p class={rule}>Give every control a <code class="code-inline">name</code> and an accessible label.</p>
+        <p class={rule}>Say what is wrong in a <code class="code-inline">field-error</code>, in words. A color alone says nothing in forced colors.</p>
+        <p class={rule}>Use a toggle for a setting that takes effect at once. Use a checkbox for one that waits for a Save.</p>
+        <p class={rule}>Use radios for two to five choices that should all be seen. Use a select for more.</p>
         <p class={rule}>Use <code class="code-inline">input</code> for text fields. Use <code class="code-inline">inset-ring</code> for custom control outlines.</p>
-        <p class={rule}>Make choice controls larger on mobile with <code class="code-inline">size-5 sm:size-4</code>.</p>
         <p class={rule}>Leave a gap between a field and its button, or place the button inside the field.</p>
       </div>
     </Section>

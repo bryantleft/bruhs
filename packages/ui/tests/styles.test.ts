@@ -4,6 +4,8 @@ import { describe, test } from "node:test";
 import { roleUtility, roleVariable } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { semanticColors, type SemanticColor } from "../src/lib/semantic.ts";
+import { loadTables } from "../src/lib/icons/load.mjs";
+import { dataUrl, drawingOf, svgOf } from "../src/lib/icons/table.mjs";
 import { compile } from "./compile.ts";
 
 const read = (name: string) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), "utf8");
@@ -88,7 +90,10 @@ describe("a tone", () => {
 
 /** A rule's declarations in components.css, by its whole selector. */
 const ruleOf = (selector: string): string => {
-  const at = components.indexOf(`\n  ${selector} {\n`);
+  const start = `\n  ${selector} {\n`;
+  let at = components.indexOf(start);
+  // Where it ends a list of selectors, the rule is that list's and not its own.
+  while (at > 0 && components[at - 1] === ",") at = components.indexOf(start, at + 1);
   assert.ok(at >= 0, `components.css has no rule for ${selector}`);
   return components.slice(at, components.indexOf("\n  }", at));
 };
@@ -131,6 +136,122 @@ describe("badge and link", () => {
   });
   test("a badge keeps an edge in forced colors", () => {
     assert.match(forced.slice(0, forced.indexOf("outline: 1px solid CanvasText;")), /\n    \.badge,\n/);
+  });
+});
+
+describe("the form classes", () => {
+  const compiled = compile("btn");
+  /** A rule's declarations in the compiled theme, by its whole selector. */
+  const built = (selector: string): string => {
+    const at = compiled.indexOf(`\n  ${selector} {\n`);
+    assert.ok(at >= 0, `the compiled theme has no rule for ${selector}`);
+    return compiled.slice(at, compiled.indexOf("\n  }\n", at));
+  };
+  const tables = loadTables();
+  const maskOf = (name: string): string => {
+    const drawing = drawingOf(tables, name, 16);
+    assert.ok(drawing, `no drawing of ${name}`);
+    return `mask: ${dataUrl(svgOf(drawing))} center / 100% 100% no-repeat;`;
+  };
+
+  test("a field stacks its label, its control and the words under it, and gives a plain label or a legend the label type", () => {
+    const field = ruleOf(".field");
+    assert.ok(field.includes("flex-direction: column;") && field.includes("gap: --spacing(2);"));
+    // A fieldset is as wide as its longest word unless it is told it may be narrower.
+    assert.ok(field.includes("min-width: 0;"));
+    const label = ruleOf(".field > label:not([class]),\n  .field > legend");
+    for (const line of ["color: var(--role-text);", "font-family: var(--font-argon), var(--font-fallback);", "font-size: 0.875rem;", "font-weight: 500;"]) assert.ok(label.includes(line), line);
+    // A fieldset's gap never reaches its legend.
+    assert.ok(ruleOf(".field > legend").includes("margin-bottom: --spacing(2);"));
+    assert.ok(ruleOf(".field-help").includes("color: var(--role-text-secondary);"));
+    assert.ok(ruleOf(".field-error").includes("color: var(--role-status-critical);"));
+  });
+  test("the small field is set in the small body size, and is as tall as a small button", () => {
+    for (const selector of [".input-sm", ".select-sm > select"]) {
+      for (const line of ["font-size: 0.875rem;", "line-height: 1.5;", "min-height: 1.875rem;"]) assert.ok(ruleOf(selector).includes(line), `${selector}: ${line}`);
+    }
+    assert.ok(ruleOf(".input-sm").includes("padding: --spacing(1) --spacing(2.5);"));
+  });
+  test("a select is a wrapper that draws the field and the theme's own caret, around a native control", () => {
+    const wrapper = ruleOf(".select");
+    assert.ok(wrapper.includes("background-color: var(--role-fill);"));
+    assert.ok(wrapper.includes("box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);"));
+    const control = ruleOf(".select > select");
+    // As wide as its wrapper, which also lets it narrow below its longest option.
+    for (const line of ["appearance: none;", "width: 100%;", "line-height: 1.6;"]) assert.ok(control.includes(line), line);
+    assert.ok(built(".select::after").includes(maskOf("caret-down")), "the caret is not the caret-down drawing");
+    assert.ok(ruleOf(".select::after").includes("color: var(--role-text-secondary);"));
+  });
+  test("a select shows focus, an invalid value and a disabled control on its wrapper", () => {
+    assert.ok(ruleOf(".select > select:focus-visible").includes("outline: none;"));
+    const focus = ruleOf(".select:has(> select:focus-visible)");
+    assert.ok(focus.includes("outline: 2px solid var(--role-accent);") && focus.includes("outline-offset: -1px;"));
+    assert.ok(ruleOf('.select:has(> select[aria-invalid="true"])').includes("box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 40%, transparent);"));
+    assert.ok(ruleOf('.select:has(> select[aria-invalid="true"]:focus-visible)').includes("outline-color: var(--role-status-critical);"));
+    assert.ok(ruleOf(".select:has(> select:disabled)").includes("opacity: 0.6;"));
+  });
+  test("a checkbox and a radio are the native input, with a field's fill and a ring until they are chosen", () => {
+    const box = ruleOf(".checkbox,\n  .radio");
+    for (const line of ["appearance: none;", "display: inline-grid;", "width: 1rem;", "height: 1rem;", "background-color: var(--role-fill);", "box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);", "border-radius: var(--radius-seed);"]) assert.ok(box.includes(line), line);
+    assert.ok(ruleOf(".radio").includes("border-radius: var(--radius-orb);"));
+    const chosen = ruleOf(".checkbox:checked,\n  .checkbox:indeterminate,\n  .radio:checked");
+    assert.ok(chosen.includes("background-color: var(--role-accent-fill);"));
+  });
+  test("the check is the theme's own icon, in the color of a primary button's label", () => {
+    assert.ok(built(".checkbox::before").includes(maskOf("check")), "the mark is not the check drawing");
+    const mark = ruleOf(".checkbox::before,\n  .radio::before");
+    assert.ok(mark.includes("color: var(--role-on-accent-fill);") && mark.includes("background-color: currentColor;"));
+    // The icon comes at 16px. Told to size itself, it fills the box at whatever size a utility gives that.
+    const check = ruleOf(".checkbox::before");
+    assert.ok(check.includes("@apply icon-check;") && check.includes("width: auto;") && check.includes("height: auto;") && check.includes("margin: 6.25%;"));
+    const dot = ruleOf(".radio::before");
+    assert.ok(dot.includes("place-self: center;") && dot.includes("width: 37.5%;") && dot.includes("height: 37.5%;"));
+  });
+  test("a chosen control keeps its fill and its mark on paper, where a background is otherwise left out", () => {
+    for (const selector of [".checkbox,\n  .radio", ".checkbox::before,\n  .radio::before", ".toggle", ".toggle::before"]) assert.ok(ruleOf(selector).includes("print-color-adjust: exact;"), selector);
+  });
+  test("the mark's growing and the knob's slide run only for someone who has not asked for less motion", () => {
+    const still = components.slice(0, components.indexOf("@media (forced-colors: active) {"));
+    const moving = [...still.matchAll(/@media \(prefers-reduced-motion: no-preference\) \{\n([\s\S]*?)\n  \}\n/g)].map((match) => match[1]).join("\n");
+    assert.match(moving, /\.checkbox::before,\n    \.radio::before \{\n      transition-property: opacity, scale;/);
+    assert.match(moving, /\.toggle::before \{\n      transition-property: translate, background-color;/);
+    // Outside it, only what fades is eased.
+    assert.ok(ruleOf(".checkbox::before,\n  .radio::before").includes("transition-property: opacity;"));
+    assert.ok(ruleOf(".toggle::before").includes("transition-property: background-color;"));
+  });
+  test("a checkbox that is partly chosen shows a bar, not the check", () => {
+    const bar = ruleOf(".checkbox:indeterminate::before");
+    assert.ok(bar.includes("mask: linear-gradient(currentColor, currentColor) center / 50% 0.125rem no-repeat;") && bar.includes("margin: 0;"));
+  });
+  test("a toggle's knob is a quiet mark when it is off, and the color of a primary button's label when it is on", () => {
+    assert.ok(ruleOf(".toggle::before").includes("background-color: var(--role-text-tertiary);"));
+    const on = ruleOf(".toggle:checked::before");
+    assert.ok(on.includes("background-color: var(--role-on-accent-fill);") && on.includes("translate: 1rem 0;"));
+    assert.ok(ruleOf(".toggle:checked").includes("background-color: var(--role-accent-fill);"));
+  });
+  test("an invalid checkbox or radio takes a critical edge, and a disabled control fades", () => {
+    assert.ok(ruleOf(':is(.checkbox, .radio)[aria-invalid="true"]:not(:checked, :indeterminate)').includes("box-shadow: inset 0 0 0 1px var(--role-status-critical);"));
+    assert.ok(ruleOf(":is(.checkbox, .radio, .toggle):disabled").includes("opacity: 0.6;"));
+  });
+  test("a choice sets a control beside its words, and steps back with a disabled one", () => {
+    const choice = ruleOf(".choice");
+    assert.ok(choice.includes("display: inline-flex;") && choice.includes("gap: --spacing(2);") && choice.includes("cursor: pointer;"));
+    assert.ok(ruleOf(".choice:has(:disabled)").includes("color: var(--role-text-secondary);"));
+    // On the middle of the first line of its words, whatever size they are set in.
+    assert.ok(ruleOf(".choice > :is(.checkbox, .radio)").includes("margin-top: calc((1lh - 1rem) / 2);"));
+    assert.ok(ruleOf(".choice > .toggle").includes("margin-top: calc((1lh - 1.25rem) / 2);"));
+  });
+  test("in forced colors the three choice controls are the system's own, and a select keeps an edge and a caret", () => {
+    assert.match(forced, /\n    \.checkbox,\n    \.radio,\n    \.toggle \{\n      appearance: auto;/);
+    assert.match(forced, /\n    \.checkbox::before,\n    \.radio::before,\n    \.toggle::before \{\n      content: none;/);
+    assert.match(forced.slice(0, forced.indexOf("outline: 1px solid CanvasText;")), /\n    \.select,\n/);
+    assert.match(forced, /\.select:has\(> select:focus-visible\)[^{]*\{\n      outline: 2px solid Highlight;/);
+    // Greyed, not faded, as a disabled button is.
+    assert.match(forced, /\.select:has\(> select:disabled\),\n    :is\(\.checkbox, \.radio, \.toggle\):disabled,[^{]*\{\n      opacity: 1;/);
+    assert.match(forced, /\.select:has\(> select\[aria-invalid="true"\]\) \{\n      outline-width: 2px;/);
+    assert.match(forced, /\n    \.choice:has\(:disabled\) \{\n      color: GrayText;/);
+    // The system draws a toggle as a box, in the middle of whatever room it has. Square, it starts where its row does.
+    assert.match(forced, /\n    \.toggle \{\n      width: 1\.25rem;\n    \}/);
   });
 });
 
@@ -252,7 +373,12 @@ describe("in forced colours, the theme's own styles", () => {
     const ringed = rulesIn(outside).filter((rule) => rule.body.includes("box-shadow:")).flatMap((rule) => rule.selectors).filter((selector) => /^\.[\w-]+$/.test(selector));
     assert.ok(ringed.includes(".surface-card") && ringed.includes(".input") && ringed.includes(".btn-outline"), "the ringed classes were not found");
     const outlined = selectorsHaving("outline: 1px solid CanvasText;", "outline-offset: -1px;");
-    for (const selector of ringed) assert.ok(outlined.has(selector), `${selector} has a ring and no outline in forced colours`);
+    // A control handed back to the system is drawn by it, edge and all. An outline would frame it twice.
+    const systems = selectorsHaving("appearance: auto;");
+    assert.deepEqual([...systems], [".checkbox", ".radio", ".toggle"]);
+    for (const selector of ringed.filter((found) => !systems.has(found))) assert.ok(outlined.has(selector), `${selector} has a ring and no outline in forced colours`);
+    // And it draws no mark of the theme's over the system's own.
+    assert.deepEqual([...selectorsHaving("content: none;")], [...systems].map((selector) => `${selector}::before`));
   });
   test("give focus back to everything that took an outline", () => {
     // The outline that stands in for a ring would otherwise replace the focus ring, which is an outline too.
@@ -265,7 +391,8 @@ describe("in forced colours, the theme's own styles", () => {
   test("name a system colour for every focus ring the rules above colour", () => {
     // A more specific rule above keeps its outline colour, a role the browser then replaces with a colour of its
     // own: Firefox uses the text colour, which an invalid field's edge already is.
-    const coloured = rulesIn(outside).filter((rule) => /outline(?:-color)?:/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => selector.includes(":focus-visible"));
+    // A rule that takes a ring away colours none: a select hands its ring to the wrapper around it.
+    const coloured = rulesIn(outside).filter((rule) => /outline(?:-color)?:/.test(rule.body) && !/outline: none;/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => selector.includes(":focus-visible"));
     assert.ok(coloured.includes('.input[aria-invalid="true"]:focus-visible') && coloured.includes(".btn-danger:focus-visible"), "the coloured focus rings were not found");
     const named = new Set(forcedRules.filter((rule) => /outline(?:-color)?: [^;]*Highlight/.test(rule.body)).flatMap((rule) => rule.selectors));
     for (const selector of coloured) assert.ok(named.has(selector), `${selector} keeps a role colour for its focus ring in forced colours`);
@@ -297,9 +424,11 @@ describe("in forced colours, the theme's own styles", () => {
     assert.ok(faded.includes(".btn:disabled") && faded.includes('.menu-item[aria-disabled="true"]'), "the disabled rules were not found");
     const greyed = selectorsHaving("opacity: 1;", "color: GrayText;");
     for (const selector of faded) assert.ok(greyed.has(selector), `${selector} is faded, not greyed, in forced colours`);
-    // What is inside keeps the colour the browser forces, so it is greyed too. A field holds nothing.
+    // What is inside keeps the colour the browser forces, so it is greyed too. A field holds nothing, and neither
+    // does a checkbox, a radio or a toggle.
     const within = selectorsHaving("color: GrayText !important;");
-    for (const selector of faded.filter((found) => !found.startsWith(".input"))) assert.ok(within.has(`${selector} *`), `what is inside ${selector} isn't greyed in forced colours`);
+    const empty = (found: string) => found.startsWith(".input") || found.startsWith(":is(.checkbox, .radio, .toggle)");
+    for (const selector of faded.filter((found) => !empty(found))) assert.ok(within.has(`${selector} *`), `what is inside ${selector} isn't greyed in forced colours`);
   });
   test("keep what was drawn with a background alone", () => {
     assert.ok(selectorsHaving("background-color: GrayText;").has(".braille-meter > i"), "unlit meter dots disappear");

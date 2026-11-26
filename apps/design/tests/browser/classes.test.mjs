@@ -92,3 +92,177 @@ describe("badge and link, in a browser", { skip }, () => {
     assert.notEqual(toned, plain);
   });
 });
+
+describe("the form classes, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+    await desk.open("/forms");
+  });
+  after(() => desk?.close());
+
+  /** Puts markup in the page, reads from it with an expression that is given the host as \`host\`, and takes it out. */
+  const inPage = (markup, expression) =>
+    desk
+      .run(`(async () => {
+        const host = document.createElement("div");
+        host.style.width = "320px";
+        host.innerHTML = ${JSON.stringify(markup)};
+        document.querySelector("[data-page-main]").append(host);
+        const out = await (${expression});
+        host.remove();
+        return JSON.stringify(out);
+      })()`)
+      .then(JSON.parse);
+
+  test("a checkbox shows its mark only when it is checked, and a utility beside the class sizes it", async () => {
+    const got = await inPage(
+      `<input type="checkbox" class="checkbox transition-none" /><input type="checkbox" class="checkbox transition-none" checked /><input type="checkbox" class="checkbox size-5" />`,
+      `[...host.querySelectorAll("input")].map((box) => [getComputedStyle(box, "::before").opacity, getComputedStyle(box).width, getComputedStyle(box).appearance])`,
+    );
+    assert.deepEqual(got.map(([opacity]) => opacity), ["0", "1", "0"]);
+    assert.deepEqual(got.map(([, width]) => width), ["16px", "16px", "20px"]);
+    assert.deepEqual(got.map(([, , appearance]) => appearance), ["none", "none", "none"]);
+  });
+
+  test("a checked checkbox draws the theme's check, and a partly chosen one a bar", async () => {
+    const [check, bar] = await inPage(
+      `<input type="checkbox" class="checkbox" checked /><input type="checkbox" class="checkbox" id="some" />`,
+      `(() => { host.querySelector("#some").indeterminate = true; return [...host.querySelectorAll("input")].map((box) => getComputedStyle(box, "::before").maskImage); })()`,
+    );
+    assert.match(check, /^url\("data:image\/svg\+xml/);
+    assert.match(bar, /^linear-gradient/);
+  });
+
+  test("pressing a choice's words checks its control", async () => {
+    await desk.run(`(() => { const host = document.createElement("div"); host.id = "choice-probe"; host.innerHTML = '<label class="choice"><input type="checkbox" class="checkbox" name="probe" /><span>When a scan finishes</span></label>'; document.querySelector("[data-page-main]").prepend(host); })()`);
+    try {
+      await desk.click("#choice-probe .choice span");
+      assert.equal(await desk.run(`document.querySelector("#choice-probe input").checked`), true);
+    } finally {
+      await desk.run(`document.getElementById("choice-probe")?.remove()`);
+    }
+  });
+
+  test("a toggle's knob moves 16px when it is on, and takes the color of a primary button's label", async () => {
+    const [off, on] = await inPage(
+      `<input type="checkbox" role="switch" class="toggle transition-none" /><input type="checkbox" role="switch" class="toggle transition-none" checked /><button type="button" class="btn btn-primary">a</button>`,
+      `[...host.querySelectorAll("input")].map((toggle) => [getComputedStyle(toggle, "::before").translate, getComputedStyle(toggle, "::before").backgroundColor]).concat([[getComputedStyle(host.querySelector("button")).color]])`,
+    ).then((rows) => [rows[0], [...rows[1], rows[2][0]]]);
+    assert.equal(off[0], "none");
+    assert.equal(on[0], "16px");
+    assert.equal(on[1], on[2], "the knob is not the color of a primary button's label");
+    assert.notEqual(off[1], on[1]);
+  });
+
+  test("a select fills its box with w-full, and shows focus, an invalid value and a disabled control on its wrapper", async () => {
+    const got = await inPage(
+      `<span class="select w-full"><select><option>Lychee</option></select></span><span class="select"><select aria-invalid="true"><option>Lychee</option></select></span><span class="select"><select disabled><option>Lychee</option></select></span><span class="select" id="focused"><select><option>Lychee</option></select></span>`,
+      `(async () => {
+        const wrappers = [...host.querySelectorAll(".select")];
+        const style = (item, pseudo) => getComputedStyle(item, pseudo);
+        wrappers[3].querySelector("select").focus({ focusVisible: true });
+        return {
+          widths: [wrappers[0].getBoundingClientRect().width, host.getBoundingClientRect().width],
+          edges: [style(wrappers[0]).boxShadow, style(wrappers[1]).boxShadow],
+          opacity: [style(wrappers[0]).opacity, style(wrappers[2]).opacity],
+          outline: [style(wrappers[0]).outlineStyle, style(wrappers[3]).outlineStyle, style(wrappers[3]).outlineWidth, style(wrappers[3].querySelector("select")).outlineStyle],
+          caret: style(wrappers[0], "::after").maskImage.slice(0, 24),
+        };
+      })()`,
+    );
+    assert.equal(got.widths[0], got.widths[1]);
+    assert.notEqual(got.edges[0], got.edges[1], "an invalid select has the plain edge");
+    assert.deepEqual(got.opacity, ["1", "0.6"]);
+    assert.deepEqual(got.outline, ["none", "solid", "2px", "none"]);
+    assert.equal(got.caret, 'url("data:image/svg+xml,');
+  });
+
+  test("a checkbox's mark and a radio's dot follow the size a utility gives the box", async () => {
+    const got = await inPage(
+      `<input type="checkbox" class="checkbox" checked /><input type="checkbox" class="checkbox size-5" checked /><input type="radio" class="radio" checked /><input type="radio" class="radio size-5" checked />`,
+      `[...host.querySelectorAll("input")].map((box) => [getComputedStyle(box, "::before").width, getComputedStyle(box, "::before").height])`,
+    );
+    // The check sits a sixteenth in from each edge, so its tip clears the box's corner.
+    assert.deepEqual(got, [["14px", "14px"], ["17.5px", "17.5px"], ["6px", "6px"], ["7.5px", "7.5px"]]);
+  });
+
+  test("the bar of a partly chosen checkbox is half the box wide and 2px tall, on whole pixels", async () => {
+    const got = await inPage(
+      `<input type="checkbox" class="checkbox" id="some" />`,
+      `(() => { const box = host.querySelector("#some"); box.indeterminate = true; const mark = getComputedStyle(box, "::before"); return [mark.width, mark.height, mark.maskSize]; })()`,
+    );
+    assert.deepEqual(got, ["16px", "16px", "50% 2px"]);
+  });
+
+  test("a select is as tall as a field, and the two small sizes are as tall as a small button", async () => {
+    const got = await inPage(
+      `<input class="input" /><span class="select"><select><option>Lychee</option></select></span><input class="input input-sm" /><span class="select select-sm"><select><option>Lychee</option></select></span><button type="button" class="btn btn-soft btn-sm">Apply</button>`,
+      `[...host.children].map((item) => item.getBoundingClientRect().height)`,
+    );
+    assert.equal(got[1], got[0], "a select and a field differ in height");
+    assert.deepEqual(got.slice(2), [30, 30, 30]);
+  });
+
+  test("in a field a select fills the width, and a choice is only as wide as its words", async () => {
+    const got = await inPage(
+      `<div class="field"><span class="select"><select><option>Lychee</option></select></span></div><fieldset class="field"><legend>Tell me</legend><label class="choice"><input type="checkbox" class="checkbox" /><span>Yes</span></label></fieldset>`,
+      `[host.querySelector(".select"), host.querySelector(".choice")].map((item) => item.getBoundingClientRect().width)`,
+    );
+    assert.equal(got[0], 320);
+    assert.ok(got[1] < 80, `a short choice is ${got[1]}px wide`);
+  });
+
+  test("a long option does not hold a select wider than the box it was told to fill", async () => {
+    const got = await inPage(
+      `<span class="select w-full"><select><option>${"A very long name of a fruit ".repeat(6)}</option></select></span>`,
+      `[host.querySelector(".select").getBoundingClientRect().width, host.querySelector("select").getBoundingClientRect().width, host.scrollWidth]`,
+    );
+    assert.deepEqual(got, [320, 320, 320]);
+  });
+
+  test("a fieldset that is a field narrows with its box, where a fieldset alone is as wide as the widest thing in it", async () => {
+    // Something that scrolls sideways, such as a wide row of choices, is 400px wide here. Alone, a fieldset would be too.
+    const got = await inPage(
+      `<div style="width:120px"><fieldset class="field"><legend>Tell me</legend><div style="overflow-x:auto"><div style="width:400px;height:8px"></div></div></fieldset></div>`,
+      `[host.querySelector("fieldset").getBoundingClientRect().width, host.querySelector("fieldset > div").clientWidth, host.querySelector("fieldset > div").scrollWidth]`,
+    );
+    assert.deepEqual(got, [120, 120, 400]);
+  });
+
+  test("a choice's control sits on the middle of the first line of its words", async () => {
+    const got = await inPage(
+      `<label class="choice"><input type="checkbox" class="checkbox" /><span>One<br />Two</span></label><label class="choice"><input type="checkbox" role="switch" class="toggle" /><span>One<br />Two</span></label>`,
+      `[...host.querySelectorAll(".choice")].map((row) => { const control = row.querySelector("input").getBoundingClientRect(); const words = row.querySelector("span").getBoundingClientRect(); return [control.top + control.height / 2 - words.top, words.height]; })`,
+    );
+    // Two lines of 21px. The middle of the first is 10.5px down.
+    for (const [middle, height] of got) assert.deepEqual([middle, height], [10.5, 42]);
+  });
+
+  test("with reduced motion a toggle's knob and a checkbox's mark fade, and neither moves", async () => {
+    const read = () =>
+      inPage(
+        `<input type="checkbox" class="checkbox" /><input type="checkbox" role="switch" class="toggle" />`,
+        `[...host.querySelectorAll("input")].map((box) => getComputedStyle(box, "::before").transitionProperty)`,
+      );
+    assert.deepEqual(await read(), ["opacity, scale", "translate, background-color"]);
+    await desk.send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    try {
+      assert.deepEqual(await read(), ["opacity", "background-color"]);
+    } finally {
+      await desk.send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    }
+  });
+
+  test("a field's plain label and a fieldset's legend are set as labels", async () => {
+    const got = await inPage(
+      `<div class="field"><label for="probe-email">Email</label><input id="probe-email" class="input" /><p class="field-help">Help</p><p class="field-error">Error</p></div><fieldset class="field"><legend>Tell me</legend></fieldset><span class="text-label">a</span><span class="text-status-critical">b</span>`,
+      `(() => { const style = (selector) => getComputedStyle(host.querySelector(selector)); return { label: [style("label").fontFamily, style("label").fontSize, style("label").fontWeight], legend: [style("legend").fontFamily, style("legend").fontSize, style("legend").fontWeight], role: [style(".text-label").fontFamily, style(".text-label").fontSize, style(".text-label").fontWeight], error: [style(".field-error").color, style(".text-status-critical").color], gap: style(".field").rowGap }; })()`,
+    );
+    assert.deepEqual(got.label, got.role);
+    assert.deepEqual(got.legend, got.role);
+    assert.equal(got.error[0], got.error[1]);
+    assert.equal(got.gap, "8px");
+  });
+});

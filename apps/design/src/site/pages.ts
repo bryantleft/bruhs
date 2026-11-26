@@ -66,7 +66,7 @@ export const pages: readonly PageEntry[] = [
 
   // Components
   { path: "/buttons", name: "Buttons", group: "Components", kind: "component", line: "Styles for primary and secondary actions", guide: ["component-patterns", ...parts("buttons")], sections: sections("Tones", "Sizes and states", "With icons", "Rules") },
-  { path: "/forms", name: "Forms", group: "Components", kind: "component", line: "Native controls for text and choices", guide: parts("text-input-and-textarea", "segmented-control", "select", "checkbox", "radio", "toggle"), sections: sections("Text input", "Segmented control", "Select", "Checkbox", "Radio", "Toggle", "Rules") },
+  { path: "/forms", name: "Forms", group: "Components", kind: "component", line: "Native controls for text and choices", guide: parts("field", "text-input-and-textarea", "select", "checkbox", "radio", "toggle", "segmented-control"), sections: sections("Field", "Text input", "Select", "Checkbox", "Radio", "Toggle", "Segmented control", "Rules") },
   { path: "/badges", name: "Badges", group: "Components", kind: "component", line: "Status labels in soft and outline styles, in any tone", guide: parts("badge"), sections: sections("Soft", "Outline", "With icons") },
   { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, and ways through a page", guide: parts("link"), sections: sections("Link") },
   { path: "/overlays", name: "Overlays", group: "Components", kind: "component", line: "Floating content and stacking order", guide: [...parts("dialog", "menu-listbox-and-command-palette", "tooltip"), "elevation/stacking-layers"], sections: sections("Dialog", "Menu", "Tooltip", "Layers") },

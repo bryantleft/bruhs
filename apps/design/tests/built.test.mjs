@@ -473,8 +473,8 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     every("/motion", /<button\b[^>]*\sdata-motion-play\b[^>]*>/g, 9);
     every("/motion", /<input\b[^>]*\sdata-motion-scrub\b[^>]*>/g, 4);
     every("/motion", /<button\b[^>]*\sdata-enter-play\b[^>]*>/g, 4);
-    // The fold over a long demo's code, not a disclosure a demo shows.
-    every("/forms", /(?<=<details class="group\/code">\s*)<summary\b[^>]*>/g, 3);
+    // The fold over a long demo's code, not a disclosure a demo shows. On classes, one demo is still that long.
+    every("/forms", /(?<=<details class="group\/code">\s*)<summary\b[^>]*>/g, 1);
     every("/agents", /<(?:button|a)\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g, 2);
     every("/agents", /<a\b[^>]*\shref="\/[a-z]+(?:\.md)?"[^>]*class="[^"]*\bunderline\b[^"]*"[^>]*>/g, 40);
     every("/bruhs", /<button\b[^>]*aria-label="Use [A-Z][a-z]+ palette"[^>]*>/g, 8, (tag) => tall(tag) && wide(tag));
@@ -748,16 +748,30 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(seen >= 12, `only ${seen} demos in the build`);
   });
 
-  test("a recipe with raw colors sits in a dark island and says so", () => {
-    // The badges are classes now and follow the theme. The form controls are still recipes.
-    for (const path of ["/forms"]) {
-      const raw = demos(html(path)).filter((demo) => FRUIT.test(demo.code));
-      assert.ok(raw.length >= 1, `${path} has no recipe with raw colors`);
-      for (const demo of raw) {
-        assert.match(demo.open, /\sdata-theme="dark"/, `${path}: ${squash(demo.code).slice(0, 60)}`);
-        assert.ok(demo.note, `${path}: a dark island with no line saying why`);
+  test("no demo is held in dark, and none says it only works there", () => {
+    // Every recipe that was tuned for dark is a class now, and follows the theme.
+    for (const path of MOVED) {
+      for (const demo of demos(html(path))) {
+        assert.doesNotMatch(demo.open, /\sdata-theme="dark"/, `${path}: ${squash(demo.code).slice(0, 60)}`);
+        assert.equal(demo.note, false, `${path}: a demo still says it is dark-only`);
       }
     }
+  });
+
+  test("a demo can carry one line about what it shows", () => {
+    // The level meter's two columns are told apart by that line alone.
+    const meter = demos(html("/dither")).find((demo) => demo.code.includes("braille-meter"));
+    assert.ok(meter, "the Dither page has no level meter");
+    assert.match(region(html("/dither"), "data-demo"), /<p\b[^>]*>Microphone on the left, system audio on the right\.<\/p>/);
+  });
+
+  test("/forms draws every control with its class, in the order the guide has them", () => {
+    const markup = html("/forms");
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["field", "text-input", "select", "checkbox", "radio", "toggle", "segmented-control", "rules"]);
+    const all = demos(markup).map((demo) => demo.code).join("\n");
+    for (const text of ['class="field"', 'class="field-help"', 'class="field-error"', 'class="input input-sm', '<span class="select">', '<span class="select select-sm">', 'class="checkbox"', 'class="radio"', 'role="switch"', 'class="toggle"', 'class="choice"', "data-indeterminate"]) assert.ok(all.includes(text), text);
+    assert.equal(FRUIT.test(all), false, "a form demo names a raw color");
+    assert.doesNotMatch(all, /<svg/, "a form demo still draws its own mark");
   });
 
   test("a demo that follows the theme holds no raw color", () => {

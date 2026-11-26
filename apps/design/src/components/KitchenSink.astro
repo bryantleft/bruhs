@@ -10,6 +10,8 @@ interface Props {
 }
 
 const { label } = Astro.props;
+/** The page draws this four times, so an id and a radio group's name carry the appearance they sit in. */
+const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 ---
 
 <div class="flex flex-col gap-5 bg-canvas p-5 text-fg">
@@ -65,11 +67,52 @@ const { label } = Astro.props;
     </button>
   </div>
 
-  <div class="flex flex-col gap-2">
-    <input class="input" name="search" placeholder="Search files" aria-label={`Search files, ${label}`} />
-    <input class="input" name="email" value="not-an-email" aria-invalid="true" aria-label={`Email, ${label}`} />
-    <p class="text-body-sm text-status-critical">Enter an email address.</p>
+  <!-- A field with a hint, one with an error and a select. Then the two small sizes beside a small button. -->
+  <div class="flex flex-col gap-3">
+    <div class="field">
+      <label for={`${id}-search`}>Search</label>
+      <input id={`${id}-search`} class="input" name="search" placeholder="Search files" aria-describedby={`${id}-search-help`} />
+      <p id={`${id}-search-help`} class="field-help">Names and kinds of file.</p>
+    </div>
+    <div class="field">
+      <label for={`${id}-email`}>Email</label>
+      <input id={`${id}-email`} class="input" name="email" value="not-an-email" aria-invalid="true" aria-describedby={`${id}-email-error`} />
+      <p id={`${id}-email-error`} class="field-error">Enter an email address.</p>
+    </div>
+    <div class="field">
+      <label for={`${id}-keep`}>Keep scans for</label>
+      <span class="select">
+        <select id={`${id}-keep`} name="keep">
+          <option>A week</option>
+          <option>A month</option>
+        </select>
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <input class="input input-sm min-w-0 flex-1" name="filter" placeholder="Filter" aria-label={`Filter, ${label}`} />
+      <span class="select select-sm">
+        <select name="sort" aria-label={`Sort, ${label}`}>
+          <option>By size</option>
+          <option>By name</option>
+        </select>
+      </span>
+      <button type="button" class="btn btn-soft btn-sm">Apply</button>
+    </div>
   </div>
+
+  <!-- The three choice controls, each off and on. -->
+  <fieldset class="field">
+    <legend>Tell me</legend>
+    <label class="choice"><input type="checkbox" name="finished" class="checkbox" /><span>When a scan finishes</span></label>
+    <label class="choice">
+      <input type="checkbox" name="full" class="checkbox" checked />
+      <span>When the disk is nearly full<span class="field-help">Under 10% free.</span></span>
+    </label>
+    <label class="choice"><input type="radio" name={`${id}-often`} value="day" class="radio" /><span>Every day</span></label>
+    <label class="choice"><input type="radio" name={`${id}-often`} value="week" class="radio" checked /><span>Every week</span></label>
+    <label class="choice"><input type="checkbox" role="switch" name="sounds" class="toggle" /><span>With a sound</span></label>
+    <label class="choice"><input type="checkbox" role="switch" name="background" class="toggle" checked /><span>While scanning in the background</span></label>
+  </fieldset>
 
   <div class="flex flex-wrap items-center gap-3">
     <div class="segmented" role="group" aria-label={`View, ${label}`}>
