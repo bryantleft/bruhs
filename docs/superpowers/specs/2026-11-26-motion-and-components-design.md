@@ -1,6 +1,6 @@
 # Motion and components
 
-**Status:** Waiting for Bryant's sign-off · **Updated:** 2026-11-26 · Project 4 of [Bruhs: a complete design system](2026-11-24-bruhs-complete-system-design.md)
+**Status:** Approved by Bryant on 2026-11-26, with the pick on all three choices below · **Updated:** 2026-11-26 · Project 4 of [Bruhs: a complete design system](2026-11-24-bruhs-complete-system-design.md)
 
 Give the theme the pieces every app has been writing for itself. Seven long recipes become one class each. Nine components are new. Enter and leave get names. One small script does what HTML can't: a queue of toasts, arrow keys in tabs and menus, and a command palette's list.
 
@@ -25,6 +25,8 @@ Everything else follows from what the theme already draws. These three could go 
 | Tabs | A line under the chosen tab, in the accent | A folder tab that joins its panel: clearer about what it changes, heavier, and it wants a panel with an edge |
 | Alert | Tinted in its tone, like a soft button | The page's gray with a bar of the tone at its edge: quieter, and easier to miss |
 | Breadcrumb | A caret between the places | A slash: reads as a path, but it is a character, and the guide keeps separator characters out of the interface |
+
+Bryant answered "Do what's best" to an offer of `go` for the pick on all three. So the build takes the line under a tab, the tinted alert and the caret. The other way in each row stays here as the record of what was turned down. Nothing in "What changes in what already ships" was turned down either.
 
 The calls Claude made are listed at the end.
 

@@ -146,7 +146,7 @@ Built on 2026-11-25, with the package at 0.6.0. Its pass covered seven widths in
 
 Left over:
 
-- The phone's bar is Claude's pick of three and waits for Bryant's word. It changed in the pass: under 390px its two pickers drop their pictures and keep their words.
+- The phone's bar is the dock, Claude's pick of three. Asked again on 2026-11-26, Bryant answered "Do what's best", read as keeping it. It changed in the pass: under 390px its two pickers drop their pictures and keep their words.
 - 0.5.0 and 0.6.0 are not on npm yet, and `apps/ai` refreshes its vendored theme from the published package.
 - At 200% text on a phone, 4 of 27 pages scroll sideways at 390px and 15 at 320px. Every page fits at 150%.
 - Text may wrap again once when Monaspace arrives, until project 3 gives the fallback matching metrics.
@@ -168,7 +168,7 @@ Designed on 2026-11-25 in [Fonts and icons](2026-11-25-fonts-and-icons-design.md
 
 Built on 2026-11-25 and 2026-11-26 as three plans, each reviewed by a fresh reviewer and fixed: [type](../plans/2026-11-25-type.md), [icons from Phosphor](../plans/2026-11-25-icons.md) and [Bruhs' own drawings](../plans/2026-11-25-own-icons.md). The package is 0.7.0, not published. All 47 core icons are Bruhs' own at 16, 20 and 24, with none left to Phosphor, and the seven faces and nine fruits are classes too. The design's last section lists what each build changed after sign-off.
 
-Left over: Bryant's word on the [final icon sheet](2026-11-25-fonts-and-icons/final-icons.html), where any icon turned down goes back to Phosphor. Pith's Swift build, its smoke test and the scanner's tests were not run, since the scanner held uncommitted work. The minors each review deferred are in the three plans' reports: the largest are that an icon imported for a canvas brings all three sizes with it, and that an arrow's head paints its two arms differently on a standard screen.
+Left over: nothing on the [final icon sheet](2026-11-25-fonts-and-icons/final-icons.html). Asked which icons to turn down, Bryant answered "Do what's best" on 2026-11-26, read as none: all 63 stay. Pith's Swift build, its smoke test and the scanner's tests were not run, since the scanner held uncommitted work. The minors each review deferred are in the three plans' reports: the largest are that an icon imported for a canvas brings all three sizes with it, and that an arrow's head paints its two arms differently on a standard screen.
 
 ### 4. Motion and components
 
@@ -181,7 +181,7 @@ Each component ships with its states, all three appearances, keyboard and screen
 
 Its design settles: the final list and each component's markup.
 
-Designed on 2026-11-26 in [Motion and components](2026-11-26-motion-and-components-design.md). It waits for Bryant's sign-off, and for a pick on three looks: tabs, alert and breadcrumb.
+Designed on 2026-11-26 in [Motion and components](2026-11-26-motion-and-components-design.md), approved the same day. Bryant's answer was "Do what's best", read as the pick on all three looks: a line under the chosen tab, a tinted alert, and a caret in a breadcrumb.
 
 ### 5. Brand assets
 
