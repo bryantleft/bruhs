@@ -21,8 +21,8 @@ const fileFaces = (css: string) => [...css.matchAll(/@font-face \{([^}]*)\}/g)].
 
 test("an extended range is exactly what the new file adds", () => {
   const old = new Set(codePoints(font("MonaspaceNeonVariable.woff2")));
-  const added = codePoints(font("extended/MonaspaceNeonVariable.woff2")).filter((cp) => !old.has(cp) && !/\p{Emoji_Presentation}/u.test(String.fromCodePoint(cp)));
-  assert.equal(neon.length, 345);
+  const added = codePoints(font("extended/MonaspaceNeonVariable.woff2")).filter((cp) => !old.has(cp) && !/\p{Emoji}/u.test(String.fromCodePoint(cp)));
+  assert.equal(neon.length, 351);
   const within = neon.flatMap((range) => Array.from({ length: bounds(range)[1] - bounds(range)[0] + 1 }, (_, i) => bounds(range)[0] + i));
   assert.deepEqual(within, added);
   for (const range of neon) assert.match(range, /^U\+[0-9A-F]+(?:-[0-9A-F]+)?$/, `${range} is not written the way CSS takes it`);
@@ -33,9 +33,13 @@ test("a character neither release has is in no range", () => {
   for (const codePoint of [0x2318, 0x4e2d, 0x41]) assert.ok(!covers(neon, codePoint), `U+${codePoint.toString(16)} is covered`);
 });
 
-test("a character that is an emoji by default is left to the system", () => {
+test("a character that can be an emoji is left to the system", () => {
+  // An emoji by default: the file's one-color drawing would take the emoji's place.
   for (const codePoint of [0x2b50, 0x1f512, 0x26a1]) assert.ok(!covers(neon, codePoint), `U+${codePoint.toString(16)} is covered`);
-  assert.ok(covers(neon, 0x26a0), "the warning sign is text by default and stays");
+  // Text by default, and an emoji when a selector follows it, as the warning sign usually is written. A browser fetches
+  // the file for the character and then draws the system's emoji all the same: a file paid for and nothing shown from it.
+  for (const codePoint of [0x26a0, 0x2139, 0x2714, 0x2611, 0x2b06]) assert.ok(!covers(neon, codePoint), `U+${codePoint.toString(16)} is covered`);
+  assert.ok(covers(neon, 0x2713) && covers(neon, 0x2610) && covers(neon, 0x2715), "the check mark, the empty box and the cross are never emoji and stay");
   assert.ok(covers(neon, 0x3bb) && covers(neon, 0x416) && covers(neon, 0x2500), "Greek, Cyrillic and box lines are what the file is for");
 });
 

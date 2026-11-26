@@ -177,6 +177,18 @@ describe("type, in a browser", { skip }, () => {
     assert.equal(isColored(await probe("\u{1F512}")), true, "the padlock is drawn in one color");
   });
 
+  test("an emoji written with its selector keeps its color and fetches no extended file", async () => {
+    await desk.open("/colors");
+    await desk.run("document.fonts.ready");
+    // The warning sign, the information sign and the recycling sign are text until U+FE0F follows them, which is how an
+    // emoji keyboard and a chat answer write them. The extended files hold all three. (The checked box and the heavy
+    // check mark are no use here: Apple's emoji for them are grey.)
+    for (const base of ["\u26A0", "\u2139", "\u267B"]) {
+      assert.equal(isColored(await pictureOf(`<span data-probe style="display:inline-block;padding:0 40px">${base}\uFE0F</span>`)), true, `U+${base.codePointAt(0).toString(16)} with its selector is drawn in one color`);
+    }
+    assert.deepEqual((await fontsFetched()).filter((path) => path.includes("/extended/")), [], "the page fetched a file it shows nothing from");
+  });
+
   test("set classes add up down the tree, and font-ligatures-none clears them", async () => {
     await desk.open("/typography");
     const [child, both, none] = await desk.run(`(() => {

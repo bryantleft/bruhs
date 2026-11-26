@@ -267,7 +267,9 @@ Monaspace draws Latin, Greek, Cyrillic and Vietnamese, with arrows, math signs, 
 
 The fonts come in two folders. The five files in `fonts/` hold the characters most pages use. The five in `fonts/extended/` hold the rest, and a page fetches one only when it shows a character from it. Serve both folders.
 
-Emoji stay with the system's emoji font. Chinese, Japanese and Korean stay with the system's font.
+An extended file weighs 445 to 796 KB. The browser fetches it once and keeps it. Greek, Cyrillic and box lines are in it. So are some everyday marks: the check mark `✓`, the filled circle `●`, the star `★`, and the shift and return signs `⇧` `↵`. One of them on a page brings the whole file.
+
+Emoji stay with the system's emoji font. A sign that can be written as an emoji stays with the system too, such as the warning sign, with a variation selector after it or without. Chinese, Japanese and Korean stay with the system's font.
 
 ### Italics
 

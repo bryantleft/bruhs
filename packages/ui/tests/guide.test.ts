@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
@@ -67,6 +67,27 @@ test("the guide names every type class the theme has, and none it lacks", () => 
   // A stack an app writes for itself ends in the stand-ins, as the theme's do.
   assert.equal(guide.match(/ui-monospace, Menlo, monospace/g), null);
   assert.ok(section.includes("var(--font-fallback)"));
+});
+
+/** One part of section 5, from its heading to the next. */
+function typePart(heading: string): string {
+  const section = guide.slice(guide.indexOf("## 5. Typography"), guide.indexOf("## 6. Elevation"));
+  const from = section.indexOf(`\n### ${heading}\n`);
+  assert.ok(from >= 0, `section 5 has no ${heading}`);
+  const to = section.indexOf("\n### ", from + 5);
+  return section.slice(from, to < 0 ? undefined : to);
+}
+
+test("the guide says what an extended file costs and which signs never fetch one", () => {
+  const characters = typePart("Characters");
+  // The weights are the files' own, so the guide can't fall behind them.
+  const sizes = ["Argon", "Krypton", "Neon", "Radon", "Xenon"].map((family) => Math.round(statSync(new URL(`../fonts/extended/Monaspace${family}Variable.woff2`, import.meta.url)).size / 1000));
+  assert.ok(characters.includes(`${Math.min(...sizes)} to ${Math.max(...sizes)} KB`), `Characters doesn't say an extended file weighs ${Math.min(...sizes)} to ${Math.max(...sizes)} KB`);
+  // Everyday marks are in the extended files, and an author should know before one goes into a label.
+  assert.match(characters, /check mark/);
+  // A sign that can be written as an emoji stays with the system, selector or not.
+  assert.match(characters, /warning sign/);
+  assert.match(characters, /selector/);
 });
 
 test("the guide and the readme say the extended fonts need serving too", () => {

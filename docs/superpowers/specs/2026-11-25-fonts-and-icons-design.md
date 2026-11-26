@@ -69,10 +69,10 @@ The new heights are the catch. Swapped in whole, every label in every app sits 1
 
 So the package keeps both. Today's five files stay as they are and stay first. The five 1.400 files go in `fonts/extended/`, declared after them under the same family names, each with a `unicode-range` of the characters 1.101 lacks. A browser fetches an extended file only when a page shows such a character in that family.
 
-The range is in [extended-ranges.json](2026-11-25-fonts-and-icons/extended-ranges.json), one list for each family: 345 ranges and 3.8 KB of CSS. Four families share a list and Krypton's differs by one character. Two rules shape it.
+The range is in [extended-ranges.json](2026-11-25-fonts-and-icons/extended-ranges.json), one list for each family: 351 ranges and 3.9 KB of CSS. Four families share a list and Krypton's differs by one character. Two rules shape it.
 
 - **It is exact.** A range covers only characters the extended file has. An earlier draft joined ranges across small gaps to save CSS. That swept in the Command key sign, which neither release has and the site's header shows on every page, so every page would have fetched 540 KB for nothing.
-- **It leaves out the 44 characters that are emoji by default,** such as the star and the padlock. 1.400 has one-color drawings of them, and a browser would use those in place of the emoji. A character that is an emoji only with a variation selector stays in, since browsers still reach for the emoji font when the selector is there.
+- **It leaves out the 80 characters that can be emoji.** 44 are emoji by default, such as the star and the padlock. 1.400 has one-color drawings of them, and a browser would use those in place of the emoji. The other 36 are text until a variation selector follows them, such as the warning sign and the information sign. The design Bryant approved kept those 36 in. The review of the build then measured what that costs: written with its selector, as an emoji keyboard and a chat answer write it, such a sign makes Chrome fetch the extended file and draw the system's emoji all the same. They are left out too, so a bare warning sign is drawn by the system's font, as it is today.
 
 This was rendered and compared, in Chrome, Firefox and Safari where it could differ.
 
@@ -80,7 +80,9 @@ This was rendered and compared, in Chrome, Firefox and Safari where it could dif
 |---|---|
 | Latin text, the key sign and the arrows 1.101 has, today against the mix | Pixel for pixel the same, and no extended file fetched |
 | A file tree, Greek and Russian in Neon | Neon's extended file fetched, and no other |
-| Emoji, with the 44 left out | Each draws in color or in one color exactly as it does today, in all three engines |
+| Emoji, with the 44 that are emoji by default left out | Each draws in color or in one color exactly as it does today, in all three engines |
+| A warning sign written with its selector, with only those 44 left out | Chrome fetches the extended file and draws the system's emoji. Found in review, after sign-off |
+| The same, with all 80 left out | No extended file fetched, and the emoji keeps its color, in Chrome |
 | Emoji, with nothing left out | The star and the padlock turn to one color, in all three engines |
 
 No app's own text shows a character in the range today. So no page fetches an extended file until its content calls for one: a chat answer, a file name, a sample.
