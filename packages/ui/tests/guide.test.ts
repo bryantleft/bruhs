@@ -168,3 +168,15 @@ test("the readme and the changelog say what icons the package brings", () => {
   const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
   for (const text of ["`icon-<name>`", "`@bruhs/theme/icons`", "`BruhsSymbol`", "`icon-unknown`", "`icon-set`", "Phosphor"]) assert.ok(entry.includes(text), `the 0.7.0 entry doesn't have ${text}`);
 });
+
+test("every example in the guide writes an icon as a class, and names a core icon", () => {
+  // A placeholder for an inline SVG says to paste a drawing in, which is what the Icons section says not to do.
+  assert.deepEqual(guide.match(/<svg\b[^>]*>\s*<!-- icon -->\s*<\/svg>/g) ?? [], []);
+  // The compiled bundle's build reads this file for class names, and the bundle carries the core icons only.
+  const shown = [...guide.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)].map((match) => match[1]).filter((name) => !["only", "set", "unknown"].includes(name));
+  assert.ok(shown.length >= 60, `the guide shows only ${shown.length} icon classes`);
+  for (const name of shown) assert.ok(name in core || name.replace(/-fill$/, "") in core, `the guide shows icon-${name}, which is not a core icon`);
+  // The patterns that show an icon show one that is there.
+  const patterns = guide.slice(guide.indexOf("## 10. Component patterns"), guide.indexOf("## 11. Icons"));
+  for (const written of ['<span class="icon-magnifying-glass"></span>', '<span class="icon-x"></span>', '<span class="icon-link-simple"></span>', '<span class="icon-pulse size-3.5"></span>']) assert.ok(patterns.includes(written), `section 10 has no ${written}`);
+});

@@ -536,11 +536,15 @@ Give icon buttons an `aria-label`. On touch screens, `btn-icon` adds an invisibl
 
 ```html
 <button type="button" class="btn btn-primary pl-2">
-  <svg viewBox="0 0 16 16" fill="currentColor" class="size-4 shrink-0"><!-- icon --></svg>
-  New item
+  <span class="icon-magnifying-glass"></span>
+  Search
+</button>
+<button type="button" class="btn btn-outline pr-2">
+  Continue
+  <span class="icon-caret-right"></span>
 </button>
 <button type="button" class="btn btn-ghost btn-icon" aria-label="Close">
-  <svg viewBox="0 0 16 16" fill="currentColor" class="size-4"><!-- icon --></svg>
+  <span class="icon-x"></span>
 </button>
 ```
 
@@ -610,7 +614,7 @@ Use `tooltip` for the bubble. Show it on hover and keyboard focus. Give the trig
 
 ```html
 <button type="button" class="group relative btn btn-ghost btn-icon" aria-describedby="tip">
-  <svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true"><!-- icon --></svg>
+  <span class="icon-link-simple"></span>
   <span id="tip" role="tooltip" class="tooltip absolute bottom-full left-1/2 mb-2 -translate-x-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Copy link</span>
 </button>
 ```
@@ -687,7 +691,7 @@ This recipe is dark-only until it becomes a class.
 
 ```html
 <span class="inline-flex items-center gap-1 rounded-grape bg-pandan-500/15 text-pandan-200 inset-ring inset-ring-pandan-400/20 py-1 pr-2 pl-1 text-label-sm">
-  <svg viewBox="0 0 16 16" fill="currentColor" class="size-3.5 shrink-0"><!-- icon --></svg>
+  <span class="icon-pulse size-3.5"></span>
   Live
 </span>
 ```
