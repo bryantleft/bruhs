@@ -48,7 +48,9 @@ for (const [name, language] of Object.entries(LANGUAGES)) {
 
 // Keep the theme's token colours, but let the `code-block` wrapper supply the
 // surface, font and base text colour. A message is set in the theme's `prose`,
-// which frames any `pre`: this one sits in the wrapper's frame, so it takes none.
+// which leaves a `pre` inside a `code-block` alone. The `pre` scrolls, so the
+// Tab key stops on it: its focus ring is drawn inside its edge, because the
+// wrapper clips whatever is outside.
 const PRE = 'pre[class*="language-"]';
 const CODE = 'code[class*="language-"]';
 const inheritType = {
@@ -64,9 +66,7 @@ const codeStyle = {
     ...inheritType,
     background: "transparent",
     margin: 0,
-    boxShadow: "none",
-    borderRadius: 0,
-    outline: "none",
+    outlineOffset: -2,
   },
   [CODE]: { ...vscDarkPlus[CODE], ...inheritType },
 };
@@ -164,7 +164,8 @@ function CodeSpanBlock({ text }: { text: string }) {
       type="button"
       title="Copy"
       onClick={() => copyToClipboard(text)}
-      className="rounded-seed cursor-pointer"
+      // A button is one box: held to its line's width, a long path in it breaks.
+      className="rounded-seed max-w-full cursor-pointer text-left"
     >
       <code>{text}</code>
     </button>
