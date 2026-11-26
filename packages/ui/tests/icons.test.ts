@@ -215,14 +215,17 @@ describe("a class for an icon", () => {
   });
 
   test("a Bruhs drawing is the mask where it exists, on its own grid, and a size it lacks makes no class", () => {
-    const mixed = { ...tables, bruhs: { copy: { "16": ["M1 1h14v14H1z"] }, bruh: { "16": ["M0 0h16v16H0z"], "20": ["M0 0h20v20H0z"] } } };
+    const mixed = { ...tables, bruhs: { copy: { "16": ["M1 1h14v14H1z"] }, bruh: { "16": ["M0 0h16v16H0z"], "20": ["M0 0h20v20H0z"] }, "bruh-two": { "16": ["M0 0h16v16H0z"], "fill-16": ["M2 2h12v12H2z"] } } };
     // The plugin's own function, given other tables, and asked the way Tailwind asks.
     const calls: { utilities: Record<string, (value: string, extra: { modifier: string | null }) => Record<string, unknown>>; options: { values: Record<string, string>; modifiers: Record<string, string> } }[] = [];
     iconPlugin(mixed)({ matchUtilities: (utilities: never, options: never) => calls.push({ utilities, options }) });
     assert.equal(calls.length, 1);
     const [{ utilities, options }] = calls;
     assert.deepEqual(options.modifiers, { 20: "20", 24: "24" });
-    assert.ok("bruh" in options.values && "bruh-fill" in options.values && "copy" in options.values && "x-fill" in options.values);
+    assert.ok("bruh" in options.values && "copy" in options.values && "x-fill" in options.values);
+    // A name that is Bruhs' alone has a fill class only when a fill cut was drawn for it. Phosphor's stands behind copy.
+    assert.ok(!("bruh-fill" in options.values) && "bruh-two-fill" in options.values && "copy-fill" in options.values);
+    assert.ok(String(utilities.icon("bruh-two-fill", { modifier: null }).mask).includes("M2 2h12v12H2z"));
     assert.equal(utilities.icon("copy", { modifier: null }).mask, `${dataUrl(svgOf({ box: 16, paths: ["M1 1h14v14H1z"] }))} center / 100% 100% no-repeat`);
     assert.ok(String(utilities.icon("copy", { modifier: "20" }).mask).includes(phosphor.copy[1][0]), "Phosphor does not keep the size Bruhs did not draw");
     assert.ok(String(utilities.icon("bruh", { modifier: "20" }).mask).includes("M0 0h20v20H0z"));
@@ -235,7 +238,9 @@ describe("a class for an icon", () => {
   test("the plugin the theme loads is that function on the package's own tables", () => {
     const calls: { values: Record<string, string> }[] = [];
     iconsPlugin({ matchUtilities: (_: never, options: never) => calls.push(options) });
-    assert.equal(Object.keys(calls[0].values).length, 1512 * 2);
+    // Each of Phosphor's 1,512 and its fill cut, and the sixteen that are Bruhs' alone, which have no fill cut.
+    assert.equal(Object.keys(calls[0].values).length, 1512 * 2 + 16);
+    assert.ok("lock-fill" in calls[0].values && "bruh" in calls[0].values && !("bruh-fill" in calls[0].values));
   });
 
   test("the theme loads the plugin itself, so an app adds no line for icons", () => {

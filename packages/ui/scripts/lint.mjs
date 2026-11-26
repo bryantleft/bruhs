@@ -11,14 +11,15 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { loadTables } from "../src/lib/icons/load.mjs";
-import { namesOf } from "../src/lib/icons/table.mjs";
+import { fillNamesOf, namesOf } from "../src/lib/icons/table.mjs";
 
-/** Every icon's name, and every name with -fill, read once and only when a file names an icon. */
+/** Every icon's name, and with -fill every name that has a fill cut, read once and only when a file names an icon. */
 let iconNames;
 function icons() {
   if (!iconNames) {
-    const names = namesOf(loadTables());
-    iconNames = { plain: new Set(names), all: [...names, ...names.map((name) => `${name}-fill`)] };
+    const tables = loadTables();
+    const [names, filled] = [namesOf(tables), fillNamesOf(tables)];
+    iconNames = { plain: new Set(names), filled: new Set(filled), all: [...names, ...filled.map((name) => `${name}-fill`)] };
   }
   return iconNames;
 }
@@ -93,13 +94,15 @@ const ownIconClasses = new Set();
  * would be asked to draw.
  */
 function iconFault([whole, name, size, late], where) {
-  const { plain, all } = icons();
-  const isIcon = (candidate) => plain.has(candidate) || (candidate.endsWith("-fill") && plain.has(candidate.slice(0, -5)));
+  const { plain, filled, all } = icons();
+  const isIcon = (candidate) => plain.has(candidate) || (candidate.endsWith("-fill") && filled.has(candidate.slice(0, -5)));
   if (isIcon(name)) {
     if (late) return `"${whole}": the cut comes before the size: icon-${name}-fill/${size}`;
     if (size !== undefined && size !== "20" && size !== "24") return `"${whole}": an icon is 16px as icon-${name}, or icon-${name}/20 or icon-${name}/24`;
     return undefined;
   }
+  // An icon that is Bruhs' alone, asked for in a cut it was never drawn in. Tailwind would write nothing for it.
+  if (name.endsWith("-fill") && plain.has(name.slice(0, -5)) && !where.notClass) return `"${whole}": ${name.slice(0, -5)} has no fill cut. It is drawn as icon-${name.slice(0, -5)}${size === undefined ? "" : `/${size}`}`;
   const lower = name.toLowerCase();
   if (lower !== name) return isIcon(lower) ? `"${whole}": an icon's name is lowercase: icon-${lower}` : undefined;
   // The nearest name within two edits, if there is one.

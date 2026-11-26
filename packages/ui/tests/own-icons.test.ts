@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { CORE, FILL, LEFT_TO_PHOSPHOR } from "../scripts/icons/core.ts";
+import { FACES } from "../scripts/icons/faces.ts";
+import { FRUITS } from "../scripts/icons/fruits.ts";
 import { type Draw, pathOf, pen, type Size } from "../scripts/icons/pen.ts";
 import { emitOwnIcons } from "../scripts/lib/emit-own-icons.ts";
 import { loadTables } from "../src/lib/icons/load.mjs";
-import { dataUrl, drawingOf, svgOf } from "../src/lib/icons/table.mjs";
+import { dataUrl, drawingOf, fillNamesOf, svgOf } from "../src/lib/icons/table.mjs";
 import { compile } from "./compile.ts";
 import { apart, areaOf, inked, outline, winding } from "./raster.ts";
 
@@ -17,7 +19,7 @@ const written: Record<string, Record<string, string[]>> = JSON.parse(readFileSyn
 const all = (): [name: string, size: Size, d: string][] => {
   const each = (set: Record<string, Draw>, suffix: string) =>
     Object.entries(set).flatMap(([name, draw]) => SIZES.filter((size) => size === 16 || !LEFT_TO_PHOSPHOR[name]?.includes(size)).map((size): [string, Size, string] => [`${name}${suffix}`, size, pathOf(draw, size)]));
-  return [...each(CORE, ""), ...each(FILL, "-fill")];
+  return [...each(CORE, ""), ...each(FILL, "-fill"), ...each(FACES, ""), ...each(FRUITS, "")];
 };
 
 /** The twelve the trial drew, under the names the core list has for them. */
@@ -184,5 +186,74 @@ describe("the core icons", () => {
       assert.ok(css.includes(`viewBox='0 0 ${size} ${size}'`));
     }
     assert.ok(css.includes(dataUrl(svgOf({ box: 16, paths: written.lock["fill-16"] }))));
+  });
+});
+
+describe("the icons no library has", () => {
+  const FACE_NAMES = ["bruh", "bruh-happy", "bruh-sad", "bruh-surprised", "bruh-wink", "bruh-asleep", "bruh-dead"];
+  const FRUIT_NAMES = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"];
+  /** How much of its box a drawing inks, from 0 to 1. */
+  const share = (d: string, size: Size) => inked(d, size).cover.reduce((sum, value) => sum + value, 0) / (size * size);
+
+  test("are the Bruh's seven faces and the nine fruits, at 16, 20 and 24", () => {
+    assert.deepEqual(Object.keys(FACES), FACE_NAMES);
+    assert.deepEqual(Object.keys(FRUITS), FRUIT_NAMES);
+    for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) {
+      for (const size of SIZES) assert.equal(drawingOf(tables, name, size)?.box, size, `${name} at ${size}`);
+      // A new name: no drawing of Phosphor's stands behind it, and it is no core icon.
+      assert.ok(!(name in tables.phosphor), `${name} is one of Phosphor's names`);
+      assert.ok(!(name in tables.core), `${name} is on the core list`);
+    }
+    // The fruits are the nine the palette is named for.
+    const palette = readFileSync(new URL("../src/styles/index.css", import.meta.url), "utf8");
+    for (const name of FRUIT_NAMES) assert.match(palette, new RegExp(`--color-${name}-500:`), `${name} is no color of the theme`);
+  });
+
+  test("a face is one solid with the face cut out of it, and no two faces are the same", () => {
+    for (const size of SIZES) {
+      const faces = FACE_NAMES.map((name) => inked(pathOf(FACES[name], size), size));
+      const disc = share(pathOf((p) => p.circle(size / 2, size / 2, p.c(7)), size), size);
+      for (const [at, name] of FACE_NAMES.entries()) {
+        // What is cut from the disc is a face: more than a mark on it, and far from half of it.
+        const cut = 1 - share(pathOf(FACES[name], size), size) / disc;
+        assert.ok(cut > 0.04 && cut < 0.25, `${name} at ${size} cuts ${cut.toFixed(2)} of its disc`);
+        for (let other = at + 1; other < FACE_NAMES.length; other++) {
+          // How much ink two faces differ by, in pixels. An eye at 16 is under four of them, and a face that only
+          // changed an eye would differ from the plain one by two. Each differs by more than an eye's worth.
+          const differ = faces[at].cover.reduce((sum, value, i) => sum + Math.abs(value - faces[other].cover[i]), 0);
+          assert.ok(differ >= size * size * 0.015, `${name} and ${FACE_NAMES[other]} differ by ${differ.toFixed(1)} pixels of ink at ${size}`);
+        }
+      }
+    }
+  });
+
+  test("a fruit is an outline, in the set's stroke", () => {
+    for (const name of FRUIT_NAMES) for (const size of SIZES) assert.ok(share(pathOf(FRUITS[name], size), size) < 0.45, `${name} at ${size} inks ${share(pathOf(FRUITS[name], size), size).toFixed(2)} of its box`);
+  });
+
+  test("each is a class like any icon, at each size", () => {
+    const css = compile("icon-bruh icon-bruh-dead/24 icon-lychee icon-longan/20");
+    for (const [name, size] of [["bruh", 16], ["bruh-dead", 24], ["lychee", 16], ["longan", 20]] as const) {
+      const drawing = drawingOf(tables, name, size);
+      assert.ok(drawing);
+      assert.ok(css.includes(`mask: ${dataUrl(svgOf(drawing))} center / 100% 100% no-repeat;`), `icon-${name} at ${size}`);
+    }
+  });
+
+  test("none has a fill cut, so its name with -fill is no class", () => {
+    // A face is a solid already, and a fruit is an outline. Nothing of Phosphor's stands behind either name.
+    assert.deepEqual(fillNamesOf(tables).filter((name) => FACE_NAMES.includes(name) || FRUIT_NAMES.includes(name)), []);
+    assert.ok(fillNamesOf(tables).includes("lock") && fillNamesOf(tables).includes("acorn"));
+    const css = compile("icon-bruh-fill icon-lychee-fill/24 icon-bruh");
+    assert.ok(!css.includes("icon-bruh-fill") && !css.includes("icon-lychee-fill"), "a fill class was written for a name with no fill cut");
+    assert.ok(css.includes(".icon-bruh"));
+  });
+
+  test("the compiled stylesheet holds all sixteen at the three sizes, beside the core icons", () => {
+    const bundle = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
+    for (const name of [...FACE_NAMES, ...FRUIT_NAMES]) for (const suffix of ["", "\\/20", "\\/24"]) assert.ok(bundle.includes(`.icon-${name}${suffix}{`), `the bundle has no icon-${name}${suffix}`);
+    // 47 core icons and these sixteen, each at three sizes. The fill cuts the guide shows compile beside them.
+    const classes = [...new Set(bundle.match(/\.icon-[a-z0-9-]+(?:\\\/\d+)?(?=\{)/g))];
+    assert.equal(classes.filter((name) => !/-fill(?:\\\/\d+)?$/.test(name)).length, 189);
   });
 });

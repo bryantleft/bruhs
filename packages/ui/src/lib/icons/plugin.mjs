@@ -11,7 +11,7 @@
  * plain HTML, and can sit in a ::before.
  */
 import { loadTables } from "./load.mjs";
-import { dataUrl, drawingOf, namesOf, svgOf } from "./table.mjs";
+import { dataUrl, drawingOf, fillNamesOf, namesOf, svgOf } from "./table.mjs";
 
 /** Each size an icon comes in, as CSS writes it. */
 const SIZES = { 16: "1rem", 20: "1.25rem", 24: "1.5rem" };
@@ -21,8 +21,8 @@ const SIZES = { 16: "1rem", 20: "1.25rem", 24: "1.5rem" };
  * @param {Pick<import("./table.mjs").Tables, "phosphor" | "bruhs">} tables
  */
 export function iconPlugin(tables) {
-  // Every name, and every name with -fill. No name ends in -fill itself (tests/icons.test.ts holds that).
-  const values = Object.fromEntries(namesOf(tables).flatMap((name) => [[name, name], [`${name}-fill`, `${name}-fill`]]));
+  // Every name, and with -fill every name that has a fill cut. No name ends in -fill itself (tests/icons.test.ts holds that).
+  const values = Object.fromEntries([...namesOf(tables), ...fillNamesOf(tables).map((name) => `${name}-fill`)].map((name) => [name, name]));
   return ({ matchUtilities }) => {
     matchUtilities(
       {

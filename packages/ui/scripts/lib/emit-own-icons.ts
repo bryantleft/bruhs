@@ -5,6 +5,8 @@
  *   { "<name>": { "16": ["<path data>"], "20": [...], "24": [...], "fill-16": [...] } }
  */
 import { CORE, FILL, LEFT_TO_PHOSPHOR } from "../icons/core.ts";
+import { FACES } from "../icons/faces.ts";
+import { FRUITS } from "../icons/fruits.ts";
 import { type Draw, pathOf, type Size } from "../icons/pen.ts";
 
 const SIZES: readonly Size[] = [16, 20, 24];
@@ -23,6 +25,9 @@ export function ownIcons(): Record<string, Record<string, string[]>> {
   };
   add(CORE, "");
   add(FILL, "fill-");
+  // The icons no library has: the Bruh's faces and the fruits the palette is named for.
+  add(FACES, "");
+  add(FRUITS, "");
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
 }
 

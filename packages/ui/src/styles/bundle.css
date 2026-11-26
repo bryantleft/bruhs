@@ -54,10 +54,10 @@
 @source inline("font-ss0{1..9}");
 @source inline("font-ligatures{,-none}");
 
-/* Icons: the core list, each at 16, 20 and 24. An app with Tailwind gets any of Phosphor's 1,512 by writing its class.
- * A page on this bundle has no Tailwind, so it gets the icons the apps use. tests/styles.test.ts holds this line to
- * src/lib/icons/core.json. */
-@source inline("icon-{archive,arrow-down,arrow-elbow-left-up,arrow-left,arrow-right,arrow-up,arrow-up-right,binary,caret-down,caret-right,caret-up-down,check,circle-half,clock-counter-clockwise,code,copy,dots-three,file-text,film-strip,funnel-simple,gear,hard-drive,hash,image,info,key,keyboard,leaf,link-simple,list,lock,lock-open,magnifying-glass,monitor,moon,music-notes,pause,play,pulse,question,shield-warning,sun,text-aa,trash,warning,warning-circle,x}{,/20,/24}");
+/* Icons: the core list, then the Bruh's faces and the fruits, each at 16, 20 and 24. An app with Tailwind gets any of
+ * Phosphor's 1,512 by writing its class. A page on this bundle has no Tailwind, so it gets the icons the apps use and
+ * the ones no other library has. tests/styles.test.ts holds this line to src/lib/icons/core.json and bruhs.json. */
+@source inline("icon-{archive,arrow-down,arrow-elbow-left-up,arrow-left,arrow-right,arrow-up,arrow-up-right,binary,caret-down,caret-right,caret-up-down,check,circle-half,clock-counter-clockwise,code,copy,dots-three,file-text,film-strip,funnel-simple,gear,hard-drive,hash,image,info,key,keyboard,leaf,link-simple,list,lock,lock-open,magnifying-glass,monitor,moon,music-notes,pause,play,pulse,question,shield-warning,sun,text-aa,trash,warning,warning-circle,x,bruh,bruh-happy,bruh-sad,bruh-surprised,bruh-wink,bruh-asleep,bruh-dead,lychee,persimmon,durian,pandan,blueberry,mangosteen,dragonfruit,rambutan,longan}{,/20,/24}");
 
 /* Forced colours — the two things the guide asks of an app there: outline a surface built from utilities, and give
  * a mark drawn with a background a system colour. */

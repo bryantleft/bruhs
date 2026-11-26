@@ -24,6 +24,16 @@ export function namesOf(tables) {
 }
 
 /**
+ * Every icon that has a fill cut: each of Phosphor's, and any of Bruhs' own that was drawn one. A name that is Bruhs'
+ * alone has none unless one was drawn for it: a face is a solid already, and a fruit is an outline.
+ * @param {Pick<Tables, "phosphor" | "bruhs">} tables
+ * @returns {string[]}
+ */
+export function fillNamesOf(tables) {
+  return namesOf(tables).filter((name) => Object.hasOwn(tables.phosphor, name) || Object.keys(tables.bruhs[name]).some((cut) => cut.startsWith("fill-")));
+}
+
+/**
  * An icon's drawing at a size. A Bruhs drawing for that size and cut wins. Otherwise it is Phosphor's: bold at 16,
  * regular at 20 and 24, and fill when asked. Undefined when no table has it at that size.
  * @param {Pick<Tables, "phosphor" | "bruhs">} tables

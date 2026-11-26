@@ -70,15 +70,18 @@ if (css.lastIndexOf("url(./fonts/Monaspace") > css.indexOf("url(./fonts/extended
 // writing its class. A page on the bundle has no Tailwind, so it gets the ones the apps use.
 const core = Object.keys(JSON.parse(readFileSync(new URL("../src/lib/icons/core.json", import.meta.url), "utf8")));
 const iconClasses = new Set([...css.matchAll(/\.(icon-[a-z0-9]+(?:-[a-z0-9]+)*(?:\\\/\d+)?)(?=[{,:)\s>+~])/g)].map((match) => match[1].replace("\\", "")));
-const wanted = core.flatMap((name) => [`icon-${name}`, `icon-${name}/20`, `icon-${name}/24`]);
+// And the icons no library has, which are Bruhs' own drawings under names of their own: the faces and the fruits.
+const own = Object.keys(JSON.parse(readFileSync(new URL("../src/lib/icons/bruhs.json", import.meta.url), "utf8"))).filter((name) => !core.includes(name));
+const wanted = [...core, ...own].flatMap((name) => [`icon-${name}`, `icon-${name}/20`, `icon-${name}/24`]);
 const missingIcons = wanted.filter((name) => !iconClasses.has(name));
 if (missingIcons.length) {
-  console.error(`dist/bruhs.css is missing ${missingIcons.length} core icon class(es): ${missingIcons.slice(0, 8).join(", ")}${missingIcons.length > 8 ? "…" : ""}. Check the icon safelist in bundle.css against src/lib/icons/core.json.`);
+  console.error(`dist/bruhs.css is missing ${missingIcons.length} icon class(es): ${missingIcons.slice(0, 8).join(", ")}${missingIcons.length > 8 ? "…" : ""}. Check the icon safelist in bundle.css against src/lib/icons/core.json and bruhs.json.`);
   process.exit(1);
 }
-const strays = [...iconClasses].filter((name) => !core.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "").replace(/-fill$/, "")) && !core.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "")));
+const carried = [...core, ...own];
+const strays = [...iconClasses].filter((name) => !carried.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "").replace(/-fill$/, "")) && !carried.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "")));
 if (strays.length) {
-  console.error(`dist/bruhs.css holds ${strays.length} icon class(es) from outside the core list: ${strays.slice(0, 8).join(", ")}. The bundle carries the core icons only; find where the build's scan met them.`);
+  console.error(`dist/bruhs.css holds ${strays.length} icon class(es) it should not: ${strays.slice(0, 8).join(", ")}. The bundle carries the core icons and Bruhs' own, and no other; find where the build's scan met them.`);
   process.exit(1);
 }
 // The build's scan reads the package's own files. A class only a test names has no business in the bundle.
@@ -87,4 +90,4 @@ if (css.includes(".md\\:font-ss02")) {
   process.exit(1);
 }
 
-console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes and ${wanted.length} core icon classes`);
+console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes and ${wanted.length} icon classes: ${core.length} core icons and ${own.length} of Bruhs' own, at three sizes`);

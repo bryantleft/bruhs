@@ -219,12 +219,16 @@ describe("the compiled bundle", () => {
     for (const group of groups) for (const utility of utilities) assert.ok(group.includes(utility), `a safelist group is missing ${utility}`);
   });
 
-  test("safelists the core icons, in their three sizes, and no others", () => {
-    // A page on the bundle has no Tailwind to write a class when it is used, so the bundle carries the icons the apps use.
+  test("safelists the core icons and Bruhs' own, in their three sizes, and no others", () => {
+    // A page on the bundle has no Tailwind to write a class when it is used, so the bundle carries the icons the apps
+    // use, and the faces and the fruits, which no other library has.
     const core = Object.keys(JSON.parse(read("../lib/icons/core.json")));
+    const own = Object.keys(JSON.parse(read("../lib/icons/bruhs.json"))).filter((name) => !core.includes(name));
     const line = read("bundle.css").match(/@source inline\("icon-\{([^}]*)\}\{([^}]*)\}"\);/);
     assert.ok(line, "bundle.css has no icon safelist");
-    assert.deepEqual(line[1].split(","), core);
+    assert.equal(own.length, 16);
+    assert.deepEqual(line[1].split(",").slice(0, core.length), core);
+    assert.deepEqual(line[1].split(",").slice(core.length).toSorted(), own.toSorted());
     assert.deepEqual(line[2].split(","), ["", "/20", "/24"]);
     assert.equal(read("bundle.css").match(/@source inline\("[^"]*icon-/g)?.length, 1, "bundle.css safelists icons in more than one place");
   });

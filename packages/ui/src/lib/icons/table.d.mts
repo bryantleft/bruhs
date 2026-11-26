@@ -17,6 +17,8 @@ export interface Tables {
 
 /** Every icon's name, from either table, sorted. */
 export function namesOf(tables: Pick<Tables, "phosphor" | "bruhs">): string[];
+/** Every icon that has a fill cut: each of Phosphor's, and any of Bruhs' own that was drawn one. */
+export function fillNamesOf(tables: Pick<Tables, "phosphor" | "bruhs">): string[];
 /** An icon's drawing at a size: Bruhs' own where it has one, otherwise Phosphor's bold at 16, regular above, and fill when asked. */
 export function drawingOf(tables: Pick<Tables, "phosphor" | "bruhs">, name: string, size?: 16 | 20 | 24, fill?: boolean): Drawing | undefined;
 /** A drawing as an SVG document, with no fill named. */

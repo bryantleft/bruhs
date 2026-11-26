@@ -99,6 +99,16 @@ test("icon-unknown: a class that names no icon fails, with the nearest name", ()
   assert.match(lines[2], /"icon-zzqqxx": no such icon\. icon- is the theme's prefix for icons: find one at design\.bruhs\.dev\/icons/);
 });
 
+test("icon-unknown: the fill cut of an icon that has none fails, and says how it is drawn", () => {
+  // The faces and the fruits are Bruhs' alone, with no fill cut of Phosphor's behind them. Tailwind writes nothing for it.
+  const out = lint({ "page.html": `<span class="icon-bruh-fill"></span>\n<span class="icon-lychee-fill/24 icon-bruh icon-durian/20 icon-lock-fill"></span>\n` });
+  assert.equal(out.status, 1);
+  const lines = of("icon-unknown", out.stderr);
+  assert.equal(lines.length, 2, out.stderr);
+  assert.match(lines[0], /page\.html:1:\d+ {2}icon-unknown {2}"icon-bruh-fill": bruh has no fill cut\. It is drawn as icon-bruh/);
+  assert.match(lines[1], /"icon-lychee-fill\/24": lychee has no fill cut\. It is drawn as icon-lychee\/24/);
+});
+
 test("icon-unknown: a size the set has no cut for fails, and says which sizes there are", () => {
   const out = lint({ "app.tsx": `export const A = () => <span className="icon-copy/18" />;\nexport const B = () => <span className="icon-copy/16" />;\n` });
   assert.equal(out.status, 1);
