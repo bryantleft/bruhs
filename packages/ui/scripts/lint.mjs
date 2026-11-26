@@ -10,6 +10,47 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
+import { loadTables, namesOf } from "../src/lib/icons/table.mjs";
+
+/** Every icon's name, and every name with -fill, read once and only when a file names an icon. */
+let iconNames;
+function icons() {
+  if (!iconNames) {
+    const names = namesOf(loadTables());
+    iconNames = { plain: new Set(names), all: [...names, ...names.map((name) => `${name}-fill`)] };
+  }
+  return iconNames;
+}
+
+/** How many single-letter edits turn one word into another, or `limit + 1` once it is clear there are more. */
+function editsBetween(a, b, limit) {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (Math.min(...next) > limit) return limit + 1;
+    row = next;
+  }
+  return row[b.length];
+}
+
+/** English words that follow "icon-" in a sentence or a comment: an icon-only button, the icon-set rule. None is an icon. */
+const ICON_WORDS = new Set(["only", "set", "sets", "unknown", "button", "buttons", "size", "sizes", "sized", "font", "fonts", "name", "names", "class", "classes", "like", "based", "first", "free", "plugin", "style", "styles"]);
+
+/** What is wrong with an `icon-…` class, or undefined when it names an icon at a size the set has. */
+function iconFault([whole, name, size]) {
+  if (ICON_WORDS.has(name)) return undefined;
+  const { plain, all } = icons();
+  const known = plain.has(name) || (name.endsWith("-fill") && plain.has(name.slice(0, -5)));
+  if (!known) {
+    // The nearest name within two edits, if there is one. A typo is the usual cause.
+    const near = all.map((candidate) => [candidate, editsBetween(name, candidate, 2)]).filter(([, edits]) => edits <= 2).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))[0];
+    return `"${whole}": no such icon. ${near ? `Did you mean icon-${near[0]}?` : "Find one at design.bruhs.dev/icons"}`;
+  }
+  if (size !== undefined && size !== "20" && size !== "24") return `"${whole}": an icon is 16px as icon-${name}, or icon-${name}/20 or icon-${name}/24`;
+  return undefined;
+}
 
 const RULES = [
   {
@@ -68,6 +109,22 @@ const RULES = [
     cssPattern:
       /\b(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|from|via|to|placeholder|decoration|accent|caret)-(?:(?:longan|rambutan)-\d{2,3}|white)(?:\/\d+)?(?![\w-])|\(--color-(?:longan|rambutan)-\d{2,3}\)|(?<![\w-])white(?![\w-])/g,
     fix: "this app supports light; use a role such as bg-canvas, text-fg-secondary or border-hairline",
+  },
+  {
+    id: "icon-unknown",
+    // A class that names no icon, or a size the set has no cut for. Tailwind writes nothing for either and says nothing,
+    // so the icon is simply not there. Not a file name (icon-512.png), a variable (--icon-size), part of a longer
+    // word (btn-icon, data-icon-name), a class a stylesheet defines (.icon-grid) or a value in brackets.
+    pattern: /(?<![\w/.-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/(\d+))?(?![\w.[(/-])/g,
+    check: iconFault,
+  },
+  {
+    id: "icon-set",
+    // Another icon set: its package by name, or its Iconify classes. Iconify itself stays, for pictures Phosphor has
+    // none of, such as file type logos.
+    pattern: /["'](?:lucide-react|@heroicons\/[\w/-]+|@iconify-json\/(?:lucide|heroicons[\w-]*))["']|(?<![\w-])(?:lucide|heroicons(?:-outline|-solid)?)--[a-z0-9-]+|(?<![\w-])i-(?:lucide|heroicons)[-:][a-z0-9-]+/g,
+    // A package is matched with its quotes, so that a word in a sentence is not. The message names it without them.
+    check: ([whole]) => `"${whole.replace(/^["']|["']$/g, "")}": Bruhs draws its icons from Phosphor: write a class such as icon-copy, and see design.bruhs.dev/icons`,
   },
 ];
 
@@ -134,7 +191,9 @@ for (const root of paths) {
         if (rule.skipLine?.test(line)) continue;
         const pattern = (isCss && rule.cssPattern) || rule.pattern;
         for (const match of line.matchAll(pattern)) {
-          findings.push(`${shown}:${index + 1}:${match.index + 1}  ${rule.id}  "${match[0]}": ${rule.fix}`);
+          // A rule that needs more than a pattern says what is wrong itself, or that nothing is.
+          const said = rule.check ? rule.check(match) : `"${match[0]}": ${rule.fix}`;
+          if (said !== undefined) findings.push(`${shown}:${index + 1}:${match.index + 1}  ${rule.id}  ${said}`);
         }
       }
     });
