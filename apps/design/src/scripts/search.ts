@@ -1,15 +1,16 @@
 /**
  * Search. The index is one file, fetched the first time someone reaches for search and then kept. Matching runs
- * here, on every key. Enter copies a token or a class in the chosen format, and opens a page or a section;
- * Command Enter opens a token's or a class's page. Nothing typed is ever turned into markup.
+ * here, on every key. Enter copies a token, a class or an icon in the chosen format, and opens a page or a section;
+ * Command Enter opens the page a token, a class or an icon is on. Nothing typed is ever turned into markup.
  */
 import { navigate } from "astro:transitions/client";
 import { chosenFormat } from "@/scripts/copy";
+import { drawFound } from "@/scripts/icons";
 import { onPage } from "@/scripts/page";
 import { copyMessage, FORMAT_LABELS, pick } from "@/site/formats";
 import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";
 
-const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", section: "Sections", page: "Pages" };
+const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", icon: "Icons", section: "Sections", page: "Pages" };
 // The chosen row is a fill, which forced colors drop, so there it also gets an outline.
 const row = "group/row flex min-h-10 scroll-my-2 items-center gap-3 rounded-grape px-3 text-code text-fg pointer-coarse:min-h-11 aria-selected:bg-selection forced-colors:aria-selected:outline forced-colors:aria-selected:-outline-offset-2";
 
@@ -140,6 +141,9 @@ function render(groups: SearchGroup[], query: string): void {
         swatch.style.background = record.w;
         lead.append(swatch);
       } else lead.append(mark(record.k === "token" ? "class" : record.k));
+      // An icon's row starts with the icon itself, drawn once its drawing is in.
+      const picture = record.k === "icon" ? lead.querySelector<HTMLElement>("[data-draw]") : null;
+      if (picture) picture.dataset.iconDrawing = record.n;
       const name = document.createElement("span");
       name.className = "min-w-0 truncate";
       name.append(highlighted(record.n, query));
@@ -162,6 +166,7 @@ function render(groups: SearchGroup[], query: string): void {
     }
   }
   list.replaceChildren(...built);
+  drawFound(list);
   // The field says whether it has a list open and which row is the chosen one. With no rows it names neither.
   const field = part("input");
   field?.setAttribute("aria-expanded", String(shown.length > 0));

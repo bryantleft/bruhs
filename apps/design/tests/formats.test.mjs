@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { copyMessage, FORMAT_LABELS, FORMATS, nextFormat, pick, readFormat } from "../src/site/formats.ts";
 
-test("there are five formats, each with a label", () => {
-  assert.deepEqual(FORMATS, ["class", "variable", "value", "hex", "swift"]);
-  assert.deepEqual(FORMAT_LABELS, { class: "Class", variable: "Variable", value: "Value", hex: "Hex", swift: "Swift" });
+test("there are eight formats, each with a label", () => {
+  // The last three are an icon's: its markup, an SVG to paste, and its path data.
+  assert.deepEqual(FORMATS, ["class", "variable", "value", "hex", "swift", "html", "svg", "path"]);
+  assert.deepEqual(FORMAT_LABELS, { class: "Class", variable: "Variable", value: "Value", hex: "Hex", swift: "Swift", html: "HTML", svg: "SVG", path: "Path" });
 });
 
 test("readFormat keeps a known format and turns anything else into class", () => {

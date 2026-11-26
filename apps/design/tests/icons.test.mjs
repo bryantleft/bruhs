@@ -1,0 +1,68 @@
+// What the site knows of icons: what one copies as, and how a drawn icon is read back. Plain JavaScript, so
+// `astro check` leaves it alone.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
+import { coreTable, ICON_SIZES, iconClass, iconCopies, iconSvg, readMask } from "../src/site/icons.ts";
+
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const tables = { phosphor: read("../../../packages/ui/src/lib/icons/phosphor.json"), bruhs: read("../../../packages/ui/src/lib/icons/bruhs.json"), core: read("../../../packages/ui/src/lib/icons/core.json") };
+
+test("an icon comes in three sizes, and 16 is the class alone", () => {
+  assert.deepEqual(ICON_SIZES, [16, 20, 24]);
+  assert.equal(iconClass("copy", 16), "icon-copy");
+  assert.equal(iconClass("copy", 20), "icon-copy/20");
+  assert.equal(iconClass("magnifying-glass", 24), "icon-magnifying-glass/24");
+  assert.equal(iconClass("copy"), "icon-copy");
+});
+
+test("an icon copies as its class, its markup, an SVG, its path data and its symbol", () => {
+  const drawing = drawingOf(tables, "copy", 20);
+  assert.deepEqual(iconCopies("copy", 20, drawing, "square.on.square"), {
+    class: "icon-copy/20",
+    html: '<span class="icon-copy/20"></span>',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="${tables.phosphor.copy[1][0]}"/></svg>`,
+    path: tables.phosphor.copy[1][0],
+    swift: "square.on.square",
+  });
+});
+
+test("an icon with no symbol copies no symbol, and one not drawn yet copies its class and markup", () => {
+  assert.deepEqual(Object.keys(iconCopies("acorn", 16, drawingOf(tables, "acorn"))), ["class", "html", "svg", "path"]);
+  assert.deepEqual(iconCopies("acorn", 24, undefined), { class: "icon-acorn/24", html: '<span class="icon-acorn/24"></span>' });
+});
+
+test("an SVG to paste is sized, filled with the text's color, and holds every path", () => {
+  const svg = iconSvg({ box: 16, paths: ["M1 1h2", "M3 3h2"] }, 16);
+  assert.equal(svg, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M1 1h2"/><path d="M3 3h2"/></svg>');
+});
+
+test("several paths copy as one piece of path data", () => {
+  const [name, cuts] = Object.entries(tables.phosphor).find(([, [, , fill]]) => fill.length > 1);
+  const copies = iconCopies(`${name}-fill`, 16, drawingOf(tables, name, 16, true));
+  assert.equal(copies.path, cuts[2].join(" "));
+});
+
+test("a drawn mask is read back as the drawing it was made from", () => {
+  for (const name of ["copy", "x", "link-simple"]) {
+    for (const size of ICON_SIZES) {
+      const drawing = drawingOf(tables, name, size);
+      // As the theme writes it into a stylesheet or a style attribute.
+      assert.deepEqual(readMask(dataUrl(svgOf(drawing))), drawing, `${name} at ${size}`);
+    }
+  }
+  // As a browser hands a computed mask-image back: the same address, with what the theme left alone now encoded.
+  const drawing = { box: 16, paths: ["M1 1h14v14H1z", "M4 4h8"] };
+  const computed = `url("data:image/svg+xml,${encodeURIComponent(svgOf(drawing).replace(/"/g, "'"))}")`;
+  assert.deepEqual(readMask(computed), drawing);
+  // Nothing drawn, or something that is no icon of ours.
+  for (const other of ["none", "", "url(x.svg)", 'url("data:image/png;base64,AAAA")']) assert.equal(readMask(other), undefined, other);
+});
+
+test("the core table is the core icons' drawings and no others", () => {
+  const core = coreTable(tables);
+  assert.deepEqual(Object.keys(core), Object.keys(tables.core));
+  assert.deepEqual(core.copy, tables.phosphor.copy);
+  assert.ok(JSON.stringify(core).length < 70_000, `${JSON.stringify(core).length} bytes`);
+});

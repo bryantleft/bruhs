@@ -4,6 +4,7 @@
  */
 import agents from "@bruhs/theme/AGENTS.md?raw";
 import changelogText from "@bruhs/theme/CHANGELOG.md?raw";
+import coreIcons from "@bruhs/theme/icons/core.json";
 import components from "@bruhs/theme/styles/components.css?raw";
 import tokens from "@bruhs/theme/tokens.json";
 import { classesIn } from "./classes.ts";
@@ -36,4 +37,14 @@ export const roleUses: Readonly<Record<string, string>> = (() => {
 /** A page's sections, in order. */
 export const outline = (page: PageEntry): SectionEntry[] => outlineOf(page, guide.blocks, changelog);
 
-export const searchIndex = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTokens(tokenFile), classes: classesIn(componentsCss) });
+/** The core icons, each with its SF Symbol, in the list's order. */
+export const coreSymbols: Readonly<Record<string, string>> = coreIcons;
+
+export const searchIndex = buildIndex({
+  pages,
+  blocks: guide.blocks,
+  changelog,
+  tokens: allTokens(tokenFile),
+  classes: classesIn(componentsCss),
+  icons: Object.entries(coreSymbols).map(([name, symbol]) => ({ name, symbol })),
+});

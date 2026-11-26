@@ -1,59 +1,145 @@
 ---
+import { dataUrl, drawingOf, svgOf } from "@bruhs/theme/icons/table.mjs";
+import Demo from "@/components/Demo.astro";
+import IconTile from "@/components/IconTile.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
+import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
+import { own, symbols, table } from "@/site/icon-data";
+import { ICON_SIZES } from "@/site/icons";
 
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
+const count = (value: number): string => value.toLocaleString("en-US");
+
+/** The ways to write one. Each class is written out here, so the site's stylesheet holds it and the row draws it. */
+const forms = [
+  { written: "icon-copy", what: "16px, in the bold cut", use: "For app interfaces, and beside small text." },
+  { written: "icon-copy/20", what: "20px, in the regular cut", use: "For navigation and marketing pages." },
+  { written: "icon-copy/24", what: "24px, in the regular cut", use: "For feature rows and empty states." },
+  { written: "icon-lock-fill", what: "The fill cut, at any size", use: "For a selected state, beside the outline." },
+];
+
+const inText = `<p class="flex items-center gap-2 text-body-sm text-fg-secondary">
+  <span class="icon-check text-status-normal"></span>
+  Saved a minute ago
+</p>
+<p class="flex items-center gap-2 text-body-sm text-status-critical">
+  <span class="icon-warning"></span>
+  The disk is nearly full
+</p>`;
+
+const inControls = `<button type="button" class="btn btn-ghost btn-icon" aria-label="Settings">
+  <span class="icon-gear"></span>
+</button>
+<button type="button" class="btn btn-outline">
+  <span class="icon-copy"></span>
+  Copy
+</button>
+<button type="button" class="btn btn-primary">
+  Continue
+  <span class="icon-arrow-right"></span>
+</button>`;
+
+/** The core icons, each drawn here at 16 from the table. A larger size is drawn by the page's script. */
+const tables = { phosphor: table as never, bruhs: own as never };
+const core = Object.entries(symbols).map(([name, symbol]) => {
+  const drawing = drawingOf(tables, name);
+  if (!drawing) throw new Error(`The core icon ${name} has no drawing in the theme's table.`);
+  return { name, symbol, drawing: dataUrl(svgOf(drawing)) };
+});
+const total = Object.keys(table).length;
+const grid = "-mx-2 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1";
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use <a href="https://heroicons.com" class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">Heroicons</a>
-      at their native sizes. Match each icon's viewBox to its size class.
+      Write an icon as one class.
+      Its size picks its cut, and it takes the color of the text around it.
     </Fragment>
+    <Toolbar slot="toolbar" filter="Filter icons" formats={["class", "html", "svg", "path", "swift"]} labels={{ swift: "SF Symbol" }} tight>
+      <div data-icon-sizes data-needs-script class="flex items-center gap-3">
+        {/* Its caption shows where the bar has room for it: on a phone, where the formats are in the dock, and on a wide
+            window, as the caption of the formats beside it does. */}
+        <span id="icon-size" class="text-label text-fg-secondary lg:sr-only min-[90rem]:not-sr-only">Size</span>
+        <div class="segmented gap-0.5 p-0.5" role="group" aria-labelledby="icon-size">
+          {
+            ICON_SIZES.map((size) => (
+              <button type="button" data-set-icon-size={size} aria-pressed={size === 16 ? "true" : "false"} class="segmented-item justify-center px-2.5 py-1 text-button-sm tabular-nums pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+                {size}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </Toolbar>
 
-    <Section id="sizing">
-      <div class="surface-panel p-6">
-        <ul role="list" class="flex flex-col gap-6">
-          <li class="flex items-center gap-4">
-            <svg viewBox="0 0 16 16" fill="currentColor" class="size-4 h-lh shrink-0 text-accent" aria-hidden="true">
-              <path d="M8 2.5a.75.75 0 0 1 .75.75v4h4a.75.75 0 0 1 0 1.5h-4v4a.75.75 0 0 1-1.5 0v-4h-4a.75.75 0 0 1 0-1.5h4v-4A.75.75 0 0 1 8 2.5Z"></path>
-            </svg>
-            <div class="min-w-0">
-              <p class="text-label text-fg">Micro (16px)</p>
-              <p class="text-body-sm text-fg-secondary">Use <code class="code-inline">size-4</code> in app interfaces and beside <code class="code-inline">text-body-sm</code>.</p>
-            </div>
-          </li>
-          <li class="flex items-center gap-4">
-            <svg viewBox="0 0 20 20" fill="currentColor" class="size-5 shrink-0 text-accent" aria-hidden="true">
-              <path d="M10 3a.75.75 0 0 1 .75.75v5.5h5.5a.75.75 0 0 1 0 1.5h-5.5v5.5a.75.75 0 0 1-1.5 0v-5.5h-5.5a.75.75 0 0 1 0-1.5h5.5v-5.5A.75.75 0 0 1 10 3Z"></path>
-            </svg>
-            <div class="min-w-0">
-              <p class="text-label text-fg">Mini (20px)</p>
-              <p class="text-body-sm text-fg-secondary">Use <code class="code-inline">size-5</code> for navigation and marketing pages.</p>
-            </div>
-          </li>
-          <li class="flex items-center gap-4">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-6 shrink-0 text-accent" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
-            </svg>
-            <div class="min-w-0">
-              <p class="text-label text-fg">Outline (24px)</p>
-              <p class="text-body-sm text-fg-secondary">Use <code class="code-inline">size-6</code> for hero illustrations and feature rows.</p>
-            </div>
-          </li>
+    <Section id="writing-one">
+      <div class="surface-panel mb-6 p-6">
+        <ul role="list" class="flex flex-col gap-5">
+          {
+            forms.map((form) => (
+              <li class="flex items-center gap-4">
+                <span class="grid size-6 shrink-0 place-items-center text-accent"><span class={form.written}></span></span>
+                <div class="min-w-0">
+                  <p class="flex flex-wrap items-baseline gap-x-3 text-label text-fg"><code class="code-inline">{form.written}</code>{form.what}</p>
+                  <p class="text-body-sm text-fg-secondary">{form.use}</p>
+                </div>
+              </li>
+            ))
+          }
         </ul>
       </div>
+      <p class={p}>
+        An icon is an empty element in the color of its text.
+        Set that color as you would for words, and put the icon beside its label in a row.
+      </p>
+      <div class="mb-6"><Demo code={inText} previewClass="flex flex-col gap-3" /></div>
+      <p class={p}>
+        A screen reader passes over an icon, so the control around it carries the name.
+        A button with only an icon takes an <code class="code-inline">aria-label</code>.
+      </p>
+      <Demo code={inControls} />
+    </Section>
+
+    <Section id="core">
+      <p class={p}>
+        The {core.length} icons the Bruhs apps use.
+        Each has an SF Symbol to match it on the Mac, and the compiled stylesheet holds them all.
+        Select one to copy it.
+      </p>
+      <div data-rove class={grid}>
+        {core.map((icon) => <IconTile name={icon.name} symbol={icon.symbol} drawing={icon.drawing} />)}
+      </div>
+    </Section>
+
+    <Section id="all-of-phosphor">
+      <p class={p}>
+        Phosphor has {count(total)} icons, and every one works as a class.
+        These are the {count(total - core.length)} the core list leaves out.
+      </p>
+      <div data-icons-prompt class="surface-panel flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
+        <p class="min-w-0 flex-1 basis-64 text-body-sm text-pretty text-fg-secondary">They load when you filter, or when you ask for them.</p>
+        <button type="button" data-icons-load data-needs-script class="btn btn-outline btn-sm pointer-coarse:min-h-11">Show all {count(total - core.length)}</button>
+      </div>
+      <p data-icons-failed hidden role="alert" class="mt-3 text-body-sm text-status-critical">The icons did not load. Check the connection and try again.</p>
+      {/* 1,465 tiles: one out of sight is not drawn until it is scrolled near, and keeps its room meanwhile. */}
+      <div data-icons-all data-rove hidden class:list={[grid, "*:[contain-intrinsic-size:auto_6rem] *:[content-visibility:auto]"]}></div>
+      {/* The tile the script copies for each icon it fetches. */}
+      <template data-icon-tile><IconTile /></template>
     </Section>
 
     <Section id="rules">
       <div class="flex max-w-[72ch] flex-col gap-3">
-        <p class={rule}>Choose the icon set that matches the required size. Keep its native dimensions.</p>
+        <p class={rule}>Write the class out whole. Tailwind reads your source as text, so a class put together in code from a name draws nothing.</p>
+        <p class={rule}>Put an icon and its label in a flex row with <code class="code-inline">items-center</code>. An icon never shrinks there.</p>
         <p class={rule}>Place icons directly in the layout. Skip decorative boxes and circles behind them.</p>
-        <p class={rule}>Use <code class="code-inline">fill-*</code> for filled icons and <code class="code-inline">stroke-*</code> for outlines.</p>
-        <p class={rule}>Add <code class="code-inline">shrink-0</code> inside flex containers. Use <code class="code-inline">h-lh</code> to align with adjacent text.</p>
-        <p class={rule}>Use <code class="code-inline">btn-icon</code> for buttons that show only an icon. It adds a 48px touch target.</p>
+        <p class={rule}>Use <code class="code-inline">btn-icon</code> for a button that shows only an icon. It adds a 48px touch target.</p>
+        <p class={rule}>Use no other icon set. <code class="code-inline">bruhs-theme-lint</code> reports an import of one, and an icon class that names no icon.</p>
+        <p class={rule}>For a canvas, import a core icon's drawing from <code class="code-inline">@bruhs/theme/icons</code>.</p>
+        <p class={rule}>The compiled stylesheet holds the core icons at the three sizes. For any other icon, use the Tailwind setup.</p>
       </div>
     </Section>
   </Page>

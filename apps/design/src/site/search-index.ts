@@ -1,5 +1,5 @@
 /**
- * What search knows: one record per page, section, token and class. Built once at build time from the page list, the
+ * What search knows: one record per page, section, token, class and core icon. Built once at build time from the page list, the
  * guide and the token file, and searched in the page. Keys are one letter, since the file travels to every visitor.
  */
 import { CLASS_PAGES } from "./classes.ts";
@@ -9,7 +9,7 @@ import { score } from "./match.ts";
 import type { PageEntry } from "./pages.ts";
 import type { TokenKind, TokenRow } from "./tokens.ts";
 
-export type RecordKind = "token" | "class" | "section" | "page";
+export type RecordKind = "token" | "class" | "icon" | "section" | "page";
 
 export interface SearchRecord {
   readonly k: RecordKind;
@@ -44,6 +44,8 @@ export function buildIndex(input: {
   readonly changelog: string;
   readonly tokens: readonly TokenRow[];
   readonly classes: readonly string[];
+  /** The core icons, each with its SF Symbol. */
+  readonly icons: readonly { readonly name: string; readonly symbol: string }[];
 }): SearchRecord[] {
   const named = (path: string): string => {
     const page = input.pages.find((entry) => entry.path === path);
@@ -63,6 +65,12 @@ export function buildIndex(input: {
     if (!address) throw new Error(`The class ${name} has no page. Give it one in classes.ts.`);
     records.push({ k: "class", n: name, h: named(address.split("#")[0]), u: address, c: { class: name } });
   }
+  for (const { name, symbol } of input.icons) {
+    // Found by its name, by its class as it is written, and by the Mac's name for it. The rest of Phosphor is found on
+    // the Icons page, with its own filter: 1,512 records would not travel to every visitor.
+    const written = `icon-${name}`;
+    records.push({ k: "icon", n: name, a: symbol === name ? [written] : [written, symbol], h: named("/icons"), u: `/icons#${written}`, c: { class: written, swift: symbol } });
+  }
   for (const page of input.pages) {
     // Overview's sections are the sidebar's groups: nothing a search should land on.
     if (page.kind === "home") continue;
@@ -74,7 +82,7 @@ export function buildIndex(input: {
   return records;
 }
 
-const ORDER: readonly RecordKind[] = ["token", "class", "section", "page"];
+const ORDER: readonly RecordKind[] = ["token", "class", "icon", "section", "page"];
 
 /** The records that fit a query, grouped by kind. Groups come best first, each with its best few and its count. */
 export function search(records: readonly SearchRecord[], query: string, perGroup = 6): SearchGroup[] {

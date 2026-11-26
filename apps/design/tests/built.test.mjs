@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
+import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
 import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
@@ -870,5 +871,118 @@ describe("Typography", { skip: built ? false : "there is no build in dist: run `
     assert.match(specimen, /λ/);
     assert.match(specimen, /├──/);
     assert.match(specimen, /Tiếng Việt/);
+  });
+});
+
+describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+  const table = (name) => JSON.parse(read(`../../../packages/ui/src/lib/icons/${name}.json`));
+  const tables = { phosphor: table("phosphor"), bruhs: table("bruhs"), core: table("core") };
+  const page = () => html("/icons");
+  const main = () => region(page(), "data-page-main");
+  /** A section of the page, by the id of its heading, through to its closing tag. */
+  const sectionOf = (id) => {
+    const open = page().indexOf(`<section aria-labelledby="${id}"`);
+    assert.ok(open >= 0, `no section ${id}`);
+    const tags = /<(\/?)section\b[^>]*>/g;
+    tags.lastIndex = open;
+    for (let depth = 0, tag = tags.exec(page()); tag; tag = tags.exec(page())) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) return page().slice(open, tags.lastIndex);
+    }
+    throw new Error(`section ${id} never closes`);
+  };
+  /** A button's opening tag. What a tile copies holds markup, so a tag ends at the first > outside a quoted value. */
+  const OPEN = /<button\b(?:[^>"]|"[^"]*")*>/;
+  const openOf = (tile) => tile.match(OPEN)[0];
+  /** Each icon a section shows, as the button that copies it. */
+  const tilesIn = (markup) => [...markup.matchAll(new RegExp(`${OPEN.source}[\\s\\S]*?<\\/button>`, "g"))].map(([tile]) => tile).filter((tile) => /\sdata-icon="/.test(openOf(tile)));
+
+  test("has its sections in order: how to write one, the core list, the rest, then the rules", () => {
+    const ids = [...main().matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(ids, ["writing-one", "core", "all-of-phosphor", "rules"]);
+  });
+
+  test("shows each way to write one, drawn by the class it names", () => {
+    const writing = sectionOf("writing-one");
+    for (const name of ["icon-copy", "icon-copy/20", "icon-copy/24", "icon-lock-fill"]) {
+      assert.ok(writing.includes(`<span class="${name}`), `Writing one draws no ${name}`);
+      assert.ok(writing.includes(`>${name}</code>`), `Writing one doesn't name ${name}`);
+    }
+    // A control with only an icon carries the name, and the page shows that as markup a reader can copy.
+    assert.match(writing, /aria-label=(?:"|&quot;)Settings(?:"|&quot;)/);
+  });
+
+  test("lists the 47 core icons, each drawn, named, and with its SF Symbol", () => {
+    const tiles = tilesIn(sectionOf("core"));
+    assert.deepEqual(tiles.map((tile) => attribute(openOf(tile), "data-icon")), Object.keys(tables.core));
+    for (const tile of tiles) {
+      const open = openOf(tile);
+      const name = attribute(open, "data-icon");
+      assert.equal(attribute(open, "id"), `icon-${name}`);
+      assert.equal(attribute(open, "data-symbol"), tables.core[name]);
+      // What it copies before the page's script has looked at its drawing: its class, its markup and its symbol.
+      assert.deepEqual(JSON.parse(decode(attribute(open, "data-copy"))), { class: `icon-${name}`, html: `<span class="icon-${name}"></span>`, swift: tables.core[name] });
+      // A filter finds it by its name and by the Mac's name for it.
+      assert.equal(attribute(open, "data-filter"), `${name} ${tables.core[name]}`.toLowerCase());
+      // Drawn in the page itself, at 16 and so in the bold cut, with no script and no class of its own in the site's CSS.
+      const drawn = tile.match(/<span\b[^>]*\sdata-draw="16"[^>]*>/)?.[0];
+      assert.ok(drawn, `${name} is not drawn`);
+      assert.equal(decode(attribute(drawn, "style")), `--drawing:${dataUrl(svgOf(drawingOf(tables, name)))}`);
+      assert.ok(text(tile).includes(name) && text(tile).includes(tables.core[name]), `${name}'s tile doesn't say its name and its symbol`);
+    }
+  });
+
+  test("has one tab stop into the core list, and arrows from there", () => {
+    const core = sectionOf("core");
+    assert.match(core, /<div\b[^>]*\sdata-rove(?=[\s=>])/);
+  });
+
+  test("offers three sizes and five formats, and names the Mac's one as what it is", () => {
+    const toolbar = region(page(), "data-toolbar");
+    assert.equal(attribute(toolbar.match(/^<div\b[^>]*>/)[0], "data-formats"), "class html svg path swift");
+    const formats = [...toolbar.matchAll(/<button\b[^>]*\sdata-set-format="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)].map((match) => [match[1], text(match[2])]);
+    assert.deepEqual(formats, [["class", "Class"], ["html", "HTML"], ["svg", "SVG"], ["path", "Path"], ["swift", "SF Symbol"]]);
+    const sizes = [...toolbar.matchAll(/<button\b[^>]*\sdata-set-icon-size="(\d+)"[^>]*>/g)].map(([tag, size]) => [size, attribute(tag, "aria-pressed")]);
+    assert.deepEqual(sizes, [["16", "true"], ["20", "false"], ["24", "false"]]);
+    // The size control works by script, so it keeps out of sight until script has run.
+    assert.match(region(toolbar, "data-icon-sizes").match(/^<[a-z]+\b[^>]*>/)[0], /\sdata-needs-script(?=[\s=>])/);
+  });
+
+  test("leaves the rest of Phosphor to be fetched, and says how many there are", () => {
+    const all = sectionOf("all-of-phosphor");
+    const more = Object.keys(tables.phosphor).length - Object.keys(tables.core).length;
+    assert.equal(more, 1465);
+    assert.ok(text(all).includes("1,512") && text(all).includes("1,465"), "the section doesn't say how many icons there are and how many it holds");
+    assert.equal(tilesIn(all).length, 0, "the page carries icons it should fetch");
+    assert.match(all, /<button\b[^>]*\sdata-icons-load(?=[\s=>])[^>]*>/);
+    assert.match(all, /<div\b[^>]*\sdata-icons-all(?=[\s=>])[^>]*\sdata-rove(?=[\s=>])|<div\b[^>]*\sdata-rove(?=[\s=>])[^>]*\sdata-icons-all(?=[\s=>])/);
+    // The tile the script copies for each fetched icon is the page's own, so the two can't drift.
+    const template = page().match(/<template\b[^>]*\sdata-icon-tile(?=[\s=>])[^>]*>([\s\S]*?)<\/template>/)?.[1];
+    assert.ok(template, "the page has no tile for the script to copy");
+    const classes = (tile) => attribute(openOf(tile), "class");
+    assert.equal(classes(template), classes(tilesIn(sectionOf("core"))[0]));
+  });
+
+  test("is light: the page holds the core drawings once and none of the rest", () => {
+    assert.ok(page().length < 200_000, `the page is ${page().length} bytes`);
+    assert.ok(!page().includes(tables.phosphor.acorn[0][0].slice(0, 60)), "the page holds an icon outside the core list");
+    assert.ok(!page().includes(tables.phosphor.copy[1][0].slice(0, 60)), "the page holds a regular cut, which the script fetches when a size asks for it");
+  });
+
+  test("serves the table of drawings, and the core icons' rows of it on their own", () => {
+    assert.equal(readFileSync(new URL("icons/phosphor.json", OUT), "utf8"), read("../../../packages/ui/src/lib/icons/phosphor.json"));
+    const core = JSON.parse(readFileSync(new URL("icons/core.json", OUT), "utf8"));
+    assert.deepEqual(Object.keys(core), Object.keys(tables.core));
+    for (const name of Object.keys(core)) assert.deepEqual(core[name], tables.phosphor[name], name);
+  });
+
+  test("says what the page says in its list of pages", () => {
+    assert.equal(pageAt("/icons").line, "Every Phosphor icon as one class");
+    assert.doesNotMatch(page(), /Heroicons/);
+  });
+
+  test("puts the core icons in search", () => {
+    const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
+    assert.equal(index.filter((record) => record.k === "icon").length, 47);
   });
 });

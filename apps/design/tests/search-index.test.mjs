@@ -14,7 +14,9 @@ const file = JSON.parse(read("../../../packages/ui/src/lib/tokens.json"));
 const guide = cutGuide(read("../../../packages/ui/AGENTS.md"));
 const changelog = read("../../../packages/ui/CHANGELOG.md");
 const classes = classesIn(read("../../../packages/ui/src/styles/components.css"));
-const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTokens(file), classes });
+const core = JSON.parse(read("../../../packages/ui/src/lib/icons/core.json"));
+const icons = Object.entries(core).map(([name, symbol]) => ({ name, symbol }));
+const index = buildIndex({ pages, blocks: guide.blocks, changelog, tokens: allTokens(file), classes, icons });
 const of = (kind) => index.filter((record) => record.k === kind);
 const groupOf = (results, kind) => results.find((group) => group.kind === kind)?.results ?? [];
 
@@ -34,12 +36,21 @@ test("every class has a section of a page that exists", () => {
   }
 });
 
-test("has a record for every page, section, token and class", () => {
+test("has a record for every page, section, token, class and core icon", () => {
   const sections = pages.filter((page) => page.kind !== "home").flatMap((page) => outlineOf(page, guide.blocks, changelog).flatMap((entry) => [entry, ...(entry.children ?? [])]));
   assert.equal(of("page").length, pages.length);
   assert.equal(of("section").length, sections.length);
   assert.equal(of("token").length, allTokens(file).length);
   assert.equal(of("class").length, 32);
+  assert.equal(of("icon").length, 47);
+});
+
+test("an icon record is found by its name, its class and its symbol, and copies as either", () => {
+  assert.deepEqual(of("icon").find((record) => record.n === "magnifying-glass"), { k: "icon", n: "magnifying-glass", a: ["icon-magnifying-glass", "magnifyingglass"], h: "Icons", u: "/icons#icon-magnifying-glass", c: { class: "icon-magnifying-glass", swift: "magnifyingglass" } });
+  // By the word someone would type, by the class as it is written, and by the Mac's name for it.
+  for (const query of ["magnifying", "icon-magnifying-glass", "magnifyingglass"]) assert.equal(groupOf(search(index, query), "icon")[0]?.n, "magnifying-glass", query);
+  // An icon whose symbol is its own name says it once.
+  assert.deepEqual(of("icon").find((record) => record.n === "key").a, ["icon-key"]);
 });
 
 test("every record points at a page in the list", () => {

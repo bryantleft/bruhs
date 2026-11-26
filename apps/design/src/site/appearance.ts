@@ -10,6 +10,7 @@ export const THEME_KEY = "bruhs-theme";
 export const CONTRAST_KEY = "bruhs-contrast";
 export const FORMAT_KEY = "bruhs-format";
 export const KEYS_KEY = "bruhs-single-keys";
+export const ICON_SIZE_KEY = "bruhs-icon-size";
 
 const THEMES: readonly Theme[] = ["dark", "light", "system"];
 

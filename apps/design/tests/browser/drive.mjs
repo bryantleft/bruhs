@@ -41,14 +41,17 @@ function serve() {
   return new Promise((ready) => server.listen(0, "127.0.0.1", () => ready(server)));
 }
 
-/** A headless Chrome on the built site, or null when this machine has no Chrome. */
-export async function launch() {
+/**
+ * A headless Chrome on the built site, or null when this machine has no Chrome. `args` adds to Chrome's own command
+ * line, for what only a flag turns on, such as `--force-high-contrast` for forced colors.
+ */
+export async function launch({ args = [] } = {}) {
   const chromePath = findChrome();
   if (!chromePath) return null;
   const server = await serve();
   const origin = `http://127.0.0.1:${server.address().port}`;
   const profile = mkdtempSync(path.join(tmpdir(), "bruhs-design-test-"));
-  const chrome = spawn(chromePath, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+  const chrome = spawn(chromePath, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", ...args, "about:blank"], { stdio: "ignore" });
 
   // Chrome writes the port it chose into its profile once it is listening.
   let target;

@@ -1,13 +1,14 @@
 /** The formats a token copies in. Pure, and shared by the pages that render copy values and the script that copies. */
 
-export const FORMATS = ["class", "variable", "value", "hex", "swift"] as const;
+// The last three are an icon's: its markup, an SVG to paste, and its path data.
+export const FORMATS = ["class", "variable", "value", "hex", "swift", "html", "svg", "path"] as const;
 export type FormatId = (typeof FORMATS)[number];
 
 /** What one token copies as. Every token has a class; the rest depend on its kind. */
 export type Copies = { readonly class: string } & Partial<Record<Exclude<FormatId, "class">, string>>;
 
 /** A page of colors shows Value as "OKLCH": the same choice under the name people look for. */
-export const FORMAT_LABELS: Readonly<Record<FormatId, string>> = { class: "Class", variable: "Variable", value: "Value", hex: "Hex", swift: "Swift" };
+export const FORMAT_LABELS: Readonly<Record<FormatId, string>> = { class: "Class", variable: "Variable", value: "Value", hex: "Hex", swift: "Swift", html: "HTML", svg: "SVG", path: "Path" };
 
 /** A stored choice as a format. An old name, an empty store and garbage all read as the default. */
 export function readFormat(stored: unknown): FormatId {
