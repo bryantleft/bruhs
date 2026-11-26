@@ -33,17 +33,15 @@ export function iconPlugin(tables) {
           const drawing = size in SIZES ? drawingOf(tables, fill ? value.slice(0, -5) : value, size, fill) : undefined;
           if (!drawing) return {};
           return {
-            display: "inline-block",
-            "flex-shrink": "0",
-            "vertical-align": "middle",
             "background-color": "currentColor",
             mask: `${dataUrl(svgOf(drawing))} center / 100% 100% no-repeat`,
             // Forced colors repaint a background as the page, which would hide the icon. This keeps the color the system
             // forced on the text around it. And a background is left out of print unless the element asks.
             "forced-color-adjust": "preserve-parent-color",
             "print-color-adjust": "exact",
-            // No specificity, so size-3.5 on the same element wins whatever order the two compile in.
-            ":where(&)": { width: SIZES[size], height: SIZES[size] },
+            // Defaults, with no specificity: hidden, block, an alignment or size-3.5 on the same element wins whatever
+            // order the two compile in. A box of its own, on the middle of a line, that never shrinks in a row.
+            ":where(&)": { display: "inline-block", "flex-shrink": "0", "vertical-align": "middle", width: SIZES[size], height: SIZES[size] },
           };
         },
       },

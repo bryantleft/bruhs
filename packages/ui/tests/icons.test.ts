@@ -98,10 +98,14 @@ describe("a class for an icon", () => {
     const rule = own("icon-copy");
     assert.match(rule, /background-color: currentColor;/i);
     assert.ok(rule.includes(`mask: ${maskOf("copy")} center / 100% 100% no-repeat;`), "the mask is not the bold drawing, whole and once");
-    assert.match(rule, /display: inline-block;/);
-    // In a row narrower than its content, an icon keeps its size and the text gives way.
-    assert.match(rule, /flex-shrink: 0;/);
-    assert.match(rule, /vertical-align: middle;/);
+  });
+
+  test("what an author may want to change sits under :where(), so hidden, block or a size on the same element wins", () => {
+    // Shown as a box of its own, on the middle of a line, never shrinking in a row narrower than its content. Each of
+    // these is a default: a utility for the same property outranks it whatever order the two compile in.
+    const defaults = yielding("icon-copy");
+    for (const declaration of ["display: inline-block;", "flex-shrink: 0;", "vertical-align: middle;", "width: 1rem;", "height: 1rem;"]) assert.ok(defaults.includes(declaration), `${declaration} is not among the icon's defaults`);
+    assert.doesNotMatch(own("icon-copy"), /(?:^|[\s;])(?:display|flex-shrink|vertical-align|width|height):/, "a default is set where a utility can't outrank it");
   });
 
   test("it survives forced colors and print", () => {
@@ -113,7 +117,7 @@ describe("a class for an icon", () => {
   test("the size picks the cut: bold at 16, regular at 20 and 24", () => {
     for (const [name, rem, size] of [["icon-copy", "1rem", 16], ["icon-copy/20", "1.25rem", 20], ["icon-copy/24", "1.5rem", 24]] as const) {
       assert.ok(own(name).includes(maskOf("copy", size)), `${name} is not the right cut`);
-      assert.match(yielding(name), new RegExp(`^\\s*width: ${escaped(rem)};\\s*height: ${escaped(rem)};\\s*$`), name);
+      assert.match(yielding(name), new RegExp(`width: ${escaped(rem)};\\s*height: ${escaped(rem)};\\s*$`), name);
     }
     assert.notEqual(maskOf("copy", 16), maskOf("copy", 20));
     assert.equal(maskOf("copy", 20), maskOf("copy", 24));
