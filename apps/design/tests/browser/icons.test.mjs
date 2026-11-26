@@ -14,6 +14,21 @@ const core = table("core");
 const fetchedTables = `performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname).filter((path) => path.startsWith('/icons/'))`;
 const shown = `[...document.querySelectorAll('[data-page-main] [data-icon]')].filter((tile) => tile.offsetParent !== null)`;
 
+/** A picture of the element an expression gives, at 4x. A capture is cut by the page's own coordinates, scrolled or not. */
+async function pictureIn(desk, expression) {
+  const box = JSON.parse(await desk.run(`(() => { const r = (${expression}).getBoundingClientRect(); return JSON.stringify({ x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }); })()`));
+  const { data } = await desk.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...box, scale: 4 } });
+  return decode(Buffer.from(data, "base64"));
+}
+/** How many of a picture's pixels are near a color. */
+const near = (picture, [r, g, b]) => {
+  let count = 0;
+  for (let i = 0; i < picture.data.length; i += picture.channels) if (Math.abs(picture.data[i] - r) + Math.abs(picture.data[i + 1] - g) + Math.abs(picture.data[i + 2] - b) < 60) count += 1;
+  return count;
+};
+/** A computed color's three numbers. A color the browser gives in another space is drawn first, and read back as RGB. */
+const rgb = (color) => color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
+
 describe("the Icons page, in a browser", { skip }, () => {
   /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
   let desk;
@@ -204,6 +219,85 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.until("window.__copied.at(-1)"), "icon-magnifying-glass");
   });
 
+  test("in search, an icon's picture sits on the middle of its row", async () => {
+    await desk.open("/colors");
+    await desk.key("k", { meta: true });
+    await desk.until(`document.querySelector('[data-search-dialog]')?.open`);
+    await desk.type("magnifying");
+    const row = `[...document.querySelectorAll('[data-search-results] [role="option"]')].find((option) => option.textContent.includes('magnifying-glass'))`;
+    await desk.until(row);
+    await desk.until(`getComputedStyle(${row}.querySelector('[data-draw]')).maskImage.startsWith('url("data:image/svg+xml')`);
+    const off = await desk.run(`(() => { const option = ${row}; const picture = option.querySelector('[data-draw]').getBoundingClientRect(); const name = option.children[1].getBoundingClientRect(); return (picture.top + picture.bottom) / 2 - (name.top + name.bottom) / 2; })()`);
+    assert.ok(Math.abs(off) <= 1, `the picture is ${off}px off the middle of the words beside it`);
+  });
+
+  test("in search, an icon whose drawing has not come shows nothing where it will be, not a block of ink", async () => {
+    await desk.open("/colors", { block: ["*/icons/core.json"] });
+    await desk.key("k", { meta: true });
+    await desk.until(`document.querySelector('[data-search-dialog]')?.open`);
+    await desk.type("magnifying");
+    const row = `[...document.querySelectorAll('[data-search-results] [role="option"]')].find((option) => option.textContent.includes('magnifying-glass'))`;
+    await desk.until(row);
+    await desk.sleep(400);
+    const place = `${row}.querySelector('[data-draw]')`;
+    const [width, ink] = await desk.run(`[(${place}).getBoundingClientRect().width, getComputedStyle(${place}).color]`);
+    // It keeps its room, so the row does not move when the drawing does come.
+    assert.equal(width, 16);
+    const picture = await pictureIn(desk, place);
+    const painted = near(picture, rgb(await desk.run(`(() => { const probe = document.createElement('canvas').getContext('2d'); probe.fillStyle = ${JSON.stringify(ink)}; probe.fillRect(0, 0, 1, 1); return 'rgb(' + [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ') + ')'; })()`)));
+    assert.ok(painted < picture.width * picture.height * 0.02, `${painted} of ${picture.width * picture.height} pixels are inked with no drawing to show`);
+  });
+
+  test("the size control works in a browser that refuses to store anything", async () => {
+    const { identifier } = await desk.send("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new DOMException("refused", "SecurityError"); } });` });
+    try {
+      await desk.open("/icons");
+      assert.equal(await desk.run(`(() => { try { return typeof localStorage; } catch { return "refused"; } })()`), "refused");
+      await desk.click('[data-set-icon-size="24"]');
+      await desk.until(`document.querySelector('#icon-copy [data-draw]').dataset.draw === '24'`);
+      assert.deepEqual(await desk.run(`[...document.querySelectorAll('[data-set-icon-size]')].map((button) => button.getAttribute('aria-pressed'))`), ["false", "false", "true"]);
+      await desk.click('[data-set-icon-size="16"]');
+      await desk.until(`document.querySelector('#icon-copy [data-draw]').dataset.draw === '16'`);
+    } finally {
+      await desk.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+    }
+  });
+
+  test("a size that can't be fetched leaves the control on the size that is drawn, and says so beside it", async () => {
+    await desk.open("/icons", { block: ["*/icons/core.json"] });
+    await desk.run("localStorage.clear()");
+    await desk.open("/icons", { block: ["*/icons/core.json"] });
+    await desk.click('[data-set-icon-size="24"]');
+    await desk.until(`document.querySelector('[data-icon-size-failed]')?.hidden === false`);
+    assert.deepEqual(await desk.run(`[...document.querySelectorAll('[data-set-icon-size]')].map((button) => button.getAttribute('aria-pressed'))`), ["true", "false", "false"]);
+    assert.equal(await desk.run(`document.querySelector('#icon-copy [data-draw]').dataset.draw`), "16");
+    assert.equal(await desk.run(`document.querySelector('[data-icon-size-failed]').getAttribute('role')`), "alert");
+    // The choice that failed is not remembered: the page would come back promising it.
+    assert.equal(await desk.run(`localStorage.getItem('bruhs-icon-size')`), null);
+    // And it is in sight, beside the control that was pressed.
+    const gap = await desk.run(`(() => { const said = document.querySelector('[data-icon-size-failed]').getBoundingClientRect(); const control = document.querySelector('[data-icon-sizes]').getBoundingClientRect(); return [said.width > 0, said.top >= 0 && said.bottom <= innerHeight, Math.abs(said.top - control.top) < 80]; })()`);
+    assert.deepEqual(gap, [true, true, true]);
+  });
+
+  test("a tile out of sight keeps the room it takes once drawn, so the page does not shrink as it is read", async () => {
+    await open();
+    await desk.click("[data-icons-load]");
+    await loaded();
+    // Two tiles whose names fit one line: the first is scrolled to, so it is drawn, and the last is far below, undrawn.
+    const [drawn, waiting] = await desk.run(`(async () => { const tiles = [...document.querySelectorAll('[data-icons-all] [data-icon]')].filter((tile) => tile.dataset.icon.length < 9); const first = tiles[0]; const last = tiles.at(-1); first.scrollIntoView({ block: 'center' }); await new Promise((frame) => requestAnimationFrame(() => requestAnimationFrame(frame))); return [first.getBoundingClientRect().height, last.getBoundingClientRect().height]; })()`);
+    assert.ok(Math.abs(drawn - waiting) <= 1, `a drawn tile is ${drawn}px tall and one out of sight ${waiting}px`);
+  });
+
+  test("Enter on the button that shows them all leaves the keyboard on the first of them, and says how many came", async () => {
+    await open();
+    await desk.run(`document.querySelector('[data-icons-load]').focus()`);
+    await desk.key("Enter");
+    await loaded();
+    const first = Object.keys(phosphor).find((name) => !(name in core));
+    assert.equal(await desk.until("document.activeElement?.dataset?.icon"), first);
+    assert.match(await desk.run(`document.getElementById('copy-status').textContent`), /1,465/);
+  });
+
   test("a size utility on an icon wins, in either order, and an icon in a narrow row keeps its size", async () => {
     await open();
     const widths = await desk.run(`(() => {
@@ -239,19 +333,7 @@ describe("an icon in forced colors", { skip }, () => {
   });
   after(() => desk?.close());
 
-  /** A picture of the first element that matches, at 4x. A capture is cut by the page's own coordinates, scrolled or not. */
-  async function pictureOf(selector) {
-    const box = JSON.parse(await desk.run(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return JSON.stringify({ x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }); })()`));
-    const { data } = await desk.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...box, scale: 4 } });
-    return decode(Buffer.from(data, "base64"));
-  }
-  /** How many of a picture's pixels are near a color. */
-  const near = (picture, [r, g, b]) => {
-    let count = 0;
-    for (let i = 0; i < picture.data.length; i += picture.channels) if (Math.abs(picture.data[i] - r) + Math.abs(picture.data[i + 1] - g) + Math.abs(picture.data[i + 2] - b) < 60) count += 1;
-    return count;
-  };
-  const rgb = (color) => color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
+  const pictureOf = (selector) => pictureIn(desk, `document.querySelector(${JSON.stringify(selector)})`);
 
   test("is still drawn, in the color the system gives the text around it", async () => {
     await desk.open("/icons");
@@ -265,5 +347,17 @@ describe("an icon in forced colors", { skip }, () => {
       assert.ok(ink > picture.width * picture.height * 0.08, `${selector} has ${ink} pixels of the text's color ${text} out of ${picture.width * picture.height}`);
       assert.notDeepEqual(rgb(text), rgb(ground), "the text is the color of the page, so this proves nothing");
     }
+  });
+
+  test("with a color class of its own, takes the color forced on the text around it", async () => {
+    await desk.open("/icons");
+    // The check in the page's first demo is written icon-check text-status-normal: the color is on the icon itself.
+    const selector = "[data-demo-preview] .icon-check.text-status-normal";
+    const [fill, text, ground] = await desk.run(`(() => { const icon = document.querySelector(${JSON.stringify(selector)}); return [getComputedStyle(icon).backgroundColor, getComputedStyle(icon.parentElement).color, getComputedStyle(document.body).backgroundColor]; })()`);
+    assert.deepEqual(rgb(fill), rgb(text), `the icon is filled with ${fill}, and the system gave the text around it ${text}`);
+    assert.notDeepEqual(rgb(text), rgb(ground), "the text is the color of the page, so this proves nothing");
+    const picture = await pictureOf(selector);
+    const ink = near(picture, rgb(text));
+    assert.ok(ink > picture.width * picture.height * 0.04, `the check has ${ink} pixels of the text's color ${text} out of ${picture.width * picture.height}`);
   });
 });

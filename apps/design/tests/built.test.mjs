@@ -799,6 +799,35 @@ describe("the site's own icons", () => {
     for (const file of sources()) assert.doesNotMatch(readFileSync(file, "utf8"), /viewBox="0 0 (?:16 16|20 20|24 24)"/, `${file.pathname} holds an inline SVG icon`);
   });
 
+  test("are the only icons in the site's CSS: a class a test file names writes no rule", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+    // Tailwind writes a rule for every class it reads. It must read the site, not the tests of the site, which name
+    // icons the site never shows.
+    const NAMED = /(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*(?:\/(?:20|24))?)(?![\w-])/g;
+    const named = new Set(sources().flatMap((file) => [...readFileSync(file, "utf8").matchAll(NAMED)].map((match) => match[1])));
+    const written = new Set([...stylesheets().matchAll(/\.icon-([a-z0-9-]+(?:\\\/\d+)?)(?=[{:,\s])/g)].map((match) => match[1].replace("\\/", "/")));
+    assert.ok(written.size >= 20, `only ${written.size} icons were found in the site's CSS`);
+    for (const name of written) assert.ok(named.has(name), `the site's CSS holds icon-${name}, which nothing under src names`);
+  });
+
+  test("drawn from the table take everything the theme's class declares", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+    // The Icons page and search draw an icon from the table with a rule of the site's own, [data-draw], since no class
+    // can be written out for every icon. It once lacked the alignment the class has, and an icon sat high in its row.
+    /** Every property a selector is given, anywhere in a stylesheet: in its own rule, a layer or a media query. */
+    const declared = (css, selector) => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const blocks = [...css.matchAll(new RegExp(`(?:^|[{};,])${escaped}(?:,[^{}]*)?\\{([^{}]*)\\}`, "g"))].map((match) => match[1]);
+      return new Set(blocks.flatMap((block) => block.split(";").map((declaration) => declaration.split(":")[0].trim()).filter(Boolean)));
+    };
+    const css = stylesheets();
+    const theme = declared(css, ".icon-copy");
+    const site = declared(css, "[data-draw]");
+    for (const property of ["background-color", "mask", "forced-color-adjust", "print-color-adjust", "display", "flex-shrink", "vertical-align", "width", "height", "color"]) assert.ok(theme.has(property), `the theme's class no longer sets ${property}, so this test proves less than it says`);
+    const missing = (mine) => [...theme].filter((property) => !mine.has(property) && !property.startsWith("-webkit-"));
+    assert.deepEqual(missing(site), []);
+    // And the measure can fail: the same rule with one declaration taken out is found short of it.
+    assert.deepEqual(missing(declared(css.replace(/(\[data-draw\]\{[^{}]*)vertical-align:middle;?/, "$1"), "[data-draw]")), ["vertical-align"]);
+  });
+
   test("are drawn by class on every page", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
     for (const path of MOVED) assert.doesNotMatch(html(path), /<svg\b[^>]*viewBox="0 0 256 256"/, `${path} still draws an icon as an inline SVG`);
     const header = region(html("/colors"), "data-header");
@@ -984,6 +1013,31 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     const core = JSON.parse(readFileSync(new URL("icons/core.json", OUT), "utf8"));
     assert.deepEqual(Object.keys(core), Object.keys(tables.core));
     for (const name of Object.keys(core)) assert.deepEqual(core[name], tables.phosphor[name], name);
+  });
+
+  test("ships the table once, where the page fetches it, and nothing a bundler picked up beside it", () => {
+    // The page's script takes two pure functions from the theme's table module. While that module also read the tables
+    // from disk, the bundler followed the read and shipped the folder: a second 1.8 MB table that nothing fetched.
+    const bundled = readdirSync(new URL("_astro/", OUT));
+    assert.deepEqual(bundled.filter((name) => /\.(?:json|ts)$/.test(name)), []);
+    for (const name of bundled) {
+      const size = statSync(new URL(`_astro/${name}`, OUT)).size;
+      assert.ok(size < 400_000, `_astro/${name} is ${size} bytes`);
+    }
+  });
+
+  test("credits Phosphor on the page and serves its license beside the table", () => {
+    // The drawings are Phosphor's, under the MIT license, which asks that its notice travel with them.
+    const rest = sectionOf("all-of-phosphor");
+    assert.match(rest, /<a\b[^>]*href="https:\/\/phosphoricons\.com"/);
+    assert.match(rest, /<a\b[^>]*href="\/icons\/LICENSE-phosphor\.txt"/);
+    assert.equal(readFileSync(new URL("icons/LICENSE-phosphor.txt", OUT), "utf8"), read("../../../packages/ui/src/lib/icons/LICENSE-phosphor.txt"));
+  });
+
+  test("offers the rest only where a script can fetch them", () => {
+    // With no script nothing loads them, so the panel that says they load when asked for is not shown either.
+    const prompt = sectionOf("all-of-phosphor").match(/<div\b[^>]*\sdata-icons-prompt(?=[\s=>])[^>]*>/)?.[0] ?? "";
+    assert.match(prompt, /\sdata-needs-script(?=[\s=>])/);
   });
 
   test("says what the page says in its list of pages", () => {
