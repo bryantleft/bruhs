@@ -1097,7 +1097,8 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   });
 
   test("says what the page says in its list of pages", () => {
-    assert.equal(pageAt("/icons").line, "Bruhs' own icons and all of Phosphor, each as one class");
+    // Short enough to sit on one line of its card on the overview, as the cards beside it do.
+    assert.equal(pageAt("/icons").line, "Bruhs' own icons, and all of Phosphor");
     assert.doesNotMatch(page(), /Heroicons/);
   });
 
