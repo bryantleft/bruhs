@@ -287,10 +287,13 @@ describe("long text", () => {
   });
 
   test("sets its headings as the type roles do", () => {
-    const sizes = { h1: "clamp(1.5rem, 1.5vw + 0.75rem, 2rem)", h2: "1.5rem", h3: "1.25rem", h4: "1.125rem" };
+    // Each size is read from the role, so a role that changes takes the test with it until long text follows.
+    const index = strip(style("index.css"));
     const regular = prose.match(/\.prose \{([^}]*)\}/)?.[1] ?? "";
-    for (const [heading, size] of Object.entries(sizes)) {
-      assert.ok(regular.includes(`--prose-${heading}: ${size};`), `${heading} is not text-${heading}'s size`);
+    for (const heading of ["h1", "h2", "h3", "h4"]) {
+      const size = index.match(new RegExp(`@utility text-${heading} \\{[^}]*?font-size: ([^;]+);`))?.[1];
+      assert.ok(size, `the theme has no text-${heading} with a size`);
+      assert.ok(regular.includes(`--prose-${heading}: ${size};`), `${heading} is not text-${heading}'s size, ${size}`);
       assert.match(prose, new RegExp(`\\.prose ${heading} \\{[^}]*font-size: var\\(--prose-${heading}\\);`));
     }
   });

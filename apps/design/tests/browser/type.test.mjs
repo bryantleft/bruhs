@@ -102,6 +102,19 @@ describe("type, in a browser", { skip }, () => {
     }
   });
 
+  test("emphasis set wide keeps its width, and its slant", async () => {
+    await desk.open("/typography");
+    // Monaspace's width runs from 100 to 125. The slant is set by an axis too, and setting one must not undo the other.
+    const widths = await desk.run(`(() => {
+      const measure = (markup) => { const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;white-space:nowrap;font-size:40px'; host.innerHTML = markup; document.body.append(host); const width = host.querySelector('[data-measure]').getBoundingClientRect().width; host.remove(); return width; };
+      return [measure('<span data-measure>0000000000</span>'), measure('<em data-measure>0000000000</em>'), measure('<em data-measure style="font-stretch:125%">0000000000</em>')];
+    })()`);
+    assert.ok(Math.abs(widths[1] - widths[0]) < 0.5, `ten characters are ${widths[0]}px upright and ${widths[1]}px in an em`);
+    assert.ok(Math.abs(widths[2] / widths[1] - 1.25) < 0.01, `set wide, an em is ${(widths[2] / widths[1]).toFixed(3)} times its width, not 1.25`);
+    const lean = leanOf(await pictureOf(stem('<em style="font-stretch:125%">', "</em>")));
+    assert.ok(Math.abs(lean - 11) < 1, `a wide em leans ${lean.toFixed(1)} degrees`);
+  });
+
   test("not-italic inside an em stands upright", async () => {
     await desk.open("/typography");
     const lean = leanOf(await pictureOf(stem('<em><span class="not-italic">', "</span></em>")));
