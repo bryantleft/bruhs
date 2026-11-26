@@ -10,41 +10,13 @@
  * drawing places its anchors, and works the rest out from them: a slant drawn between two places moved separately
  * would stop being 45 degrees.
  */
-import type { Draw, Pen } from "./pen.ts";
+import { CONTROLS } from "./controls.ts";
+import { KINDS } from "./kinds.ts";
+import type { Draw } from "./pen.ts";
+import { arrow, chevron, type Point, shackle } from "./shapes.ts";
+import { STATES } from "./states.ts";
 
-type Point = readonly [number, number];
-
-/** A chevron: two 45-degree strokes from a corner, its ends cut to corners on the grid. `tip` is the corner, on the stroke's middle. */
-function chevron(p: Pen, tip: Point, reach: number, toward: "left" | "right" | "up" | "down"): void {
-  const [x, y] = tip;
-  const ends: Record<typeof toward, [Point, Point]> = {
-    right: [[x - reach, y - reach], [x - reach, y + reach]],
-    left: [[x + reach, y - reach], [x + reach, y + reach]],
-    down: [[x - reach, y - reach], [x + reach, y - reach]],
-    up: [[x - reach, y + reach], [x + reach, y + reach]],
-  };
-  const [a, b] = ends[toward];
-  p.stroke([a, tip, b], { a: "corner", b: "corner" });
-}
-
-/** An arrow: a shaft on the axis and a 45-degree head whose ends are corners on the grid. */
-function arrow(p: Pen, toward: "left" | "right" | "up" | "down"): void {
-  const { c, o, axis } = p;
-  const reach = o(4.25);
-  const forward = toward === "right" || toward === "down";
-  // The tail, and where the head's two ends sit, along the way the arrow points.
-  const [tail, ends] = forward ? [c(2), c(9)] : [p.size - c(2), p.size - c(9)];
-  const tip = forward ? ends + reach : ends - reach;
-  if (toward === "left" || toward === "right") {
-    p.hline(tail, tip, axis);
-    chevron(p, [tip, axis], reach, toward);
-  } else {
-    p.vline(axis, tail, tip);
-    chevron(p, [axis, tip], reach, toward);
-  }
-}
-
-export const CORE: Record<string, Draw> = {
+const FIRST: Record<string, Draw> = {
   check: (p) => {
     const { c } = p;
     // The corner at the foot, a short stroke up to the left of it and a long one up to the right.
@@ -204,14 +176,8 @@ export const CORE: Record<string, Draw> = {
   },
 };
 
-/** A padlock's shackle: an arch on the axis, its two legs down to the body's top. */
-function shackle(p: Pen, bodyTop: number): void {
-  const { c, o, w, axis } = p;
-  const R = o(3.25);
-  const r = R - w;
-  const top = c(1) + R;
-  p.raw(`M${axis - R} ${bodyTop}L${axis - R} ${top}A${R} ${R} 0 0 1 ${axis + R} ${top}L${axis + R} ${bodyTop}L${axis + r} ${bodyTop}L${axis + r} ${top}A${r} ${r} 0 0 0 ${axis - r} ${top}L${axis - r} ${bodyTop}Z`);
-}
+/** Every core icon's drawing, by the name its class takes. */
+export const CORE: Record<string, Draw> = { ...FIRST, ...KINDS, ...CONTROLS, ...STATES };
 
 /** The fill cut of an icon an app shows filled. */
 export const FILL: Record<string, Draw> = {

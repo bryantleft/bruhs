@@ -127,7 +127,9 @@ export function pen(size: Size = 16, w = 1.5): Pen {
     parts.push(`M${num(cx - radius)} ${num(cy)}A${num(radius)} ${num(radius)} 0 1 ${sweep} ${num(cx + radius)} ${num(cy)}A${num(radius)} ${num(radius)} 0 1 ${sweep} ${num(cx - radius)} ${num(cy)}Z`);
   };
 
-  const rbox: Pen["rbox"] = (x1, y1, x2, y2, radius = 0, hole = false) => {
+  const rbox: Pen["rbox"] = (xa, ya, xb, yb, radius = 0, hole = false) => {
+    // Whichever way round its corners are given: a box drawn backwards would wind the other way, and cut.
+    const [x1, x2, y1, y2] = [Math.min(xa, xb), Math.max(xa, xb), Math.min(ya, yb), Math.max(ya, yb)];
     const [tl, tr, br, bl] = four(radius).map((v) => Math.max(0, Math.min(v, (x2 - x1) / 2, (y2 - y1) / 2)));
     const arc = (r: number, x: number, y: number, sweep: 0 | 1): string => (r > 0 ? `A${num(r)} ${num(r)} 0 0 ${sweep} ${num(x)} ${num(y)}` : `L${num(x)} ${num(y)}`);
     if (!hole) parts.push(`M${num(x1 + tl)} ${num(y1)}L${num(x2 - tr)} ${num(y1)}${arc(tr, x2, y1 + tr, 1)}L${num(x2)} ${num(y2 - br)}${arc(br, x2 - br, y2, 1)}L${num(x1 + bl)} ${num(y2)}${arc(bl, x1, y2 - bl, 1)}L${num(x1)} ${num(y1 + tl)}${arc(tl, x1 + tl, y1, 1)}Z`);

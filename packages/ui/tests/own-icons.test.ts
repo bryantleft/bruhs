@@ -7,7 +7,7 @@ import { emitOwnIcons } from "../scripts/lib/emit-own-icons.ts";
 import { loadTables } from "../src/lib/icons/load.mjs";
 import { dataUrl, drawingOf, svgOf } from "../src/lib/icons/table.mjs";
 import { compile } from "./compile.ts";
-import { areaOf, inked, outline, winding } from "./raster.ts";
+import { apart, areaOf, inked, outline, winding } from "./raster.ts";
 
 const SIZES: readonly Size[] = [16, 20, 24];
 const tables = loadTables();
@@ -142,6 +142,28 @@ describe("the core icons", () => {
     }
     // The two names the core list changed after the trial.
     assert.ok(!("link" in CORE) && !("file" in CORE));
+  });
+
+  test("every core icon is Bruhs' own at 16, and at 20 and 24 unless that size is left to Phosphor by name", () => {
+    assert.deepEqual(Object.keys(CORE).toSorted(), Object.keys(tables.core).toSorted());
+    for (const name of Object.keys(tables.core)) {
+      for (const size of SIZES) {
+        const left = size !== 16 && LEFT_TO_PHOSPHOR[name]?.includes(size);
+        assert.equal(drawingOf(tables, name, size)?.box, left ? 256 : size, `${name} at ${size}`);
+      }
+    }
+  });
+
+  test("the eight kinds the disk map tells files by each keep an outline of their own at 14px", () => {
+    // The map draws a kind's glyph 14px across, from the 16 drawing, and it is the cue for someone who can't go by
+    // color. Two are compared by the share of their inked pixels they do not have in common, on a standard screen's
+    // pixels. Phosphor's fill cuts came as close as 0.19, and its bold cuts 0.24.
+    const KINDS = ["code", "image", "film-strip", "music-notes", "file-text", "archive", "binary", "question"];
+    const ink = KINDS.map((name) => inked(pathOf(CORE[name], 16), 16, 14));
+    const pairs = KINDS.flatMap((a, i) => KINDS.slice(i + 1).map((b, j): [number, string] => [apart(ink[i], ink[i + 1 + j]), `${a} and ${b}`]));
+    pairs.sort((a, b) => a[0] - b[0]);
+    // Bruhs' own are 0.45 apart at their closest. The bar sits a little under that, so a drawing can still be tuned.
+    assert.ok(pairs[0][0] >= 0.4, `${pairs[0][1]} are ${pairs[0][0].toFixed(2)} apart`);
   });
 
   test("the lock has a fill cut, which the disk map's padlock is", () => {
