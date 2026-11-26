@@ -109,15 +109,48 @@ describe("type, in a browser", { skip }, () => {
   test("the fitted stand-in is as wide and as tall as Monaspace", { skip: hasMenlo ? false : "this machine has no Menlo to fit" }, async () => {
     await desk.open("/typography");
     const text = "The quick brown fox jumps over the lazy dog, 0123456789, and back again to home.";
-    const [real, fitted, plain] = await desk.run(`(() => {
+    const [real, fitted, plain, stack] = await desk.run(`(() => {
       const measure = (family) => { const span = document.createElement('span'); span.style.cssText = 'position:fixed;left:0;top:0;white-space:nowrap;font-size:14px;font-family:' + family; span.textContent = ${JSON.stringify(text)}; document.body.append(span); const box = span.getBoundingClientRect(); span.remove(); return [box.width, box.height]; };
-      return [measure('"MonaspaceNeonVariable"'), measure('var(--font-fallback)'), measure('Menlo')];
+      return [measure('"MonaspaceNeonVariable"'), measure('"Monaspace Fallback Menlo"'), measure('Menlo'), getComputedStyle(document.documentElement).getPropertyValue('--font-fallback').trim()];
     })()`);
     assert.equal(text.length, 80);
+    // The stand-in is measured by its own name: a variable that held nothing would leave the span in the page's font,
+    // which is Monaspace, and the widths would agree for the wrong reason. The variable is checked on its own.
+    assert.match(stack, /^"Monaspace Fallback Menlo", /, "the stand-ins are not what a font stack ends in");
+    assert.match(stack, /, monospace$/);
     assert.ok(Math.abs(real[0] - fitted[0]) < 0.5, `Monaspace is ${real[0]}px wide and the stand-in ${fitted[0]}px`);
     assert.ok(Math.abs(real[1] - fitted[1]) < 0.5, `Monaspace is ${real[1]}px tall and the stand-in ${fitted[1]}px`);
     // Unfitted, the same font is 3% narrower: the difference the fitting is there to remove.
     assert.ok(real[0] - plain[0] > 10, "Menlo is already as wide as Monaspace, so this proves nothing");
+  });
+
+  test("nothing on a page moves when Monaspace arrives", { skip: hasMenlo ? false : "this machine has no Menlo to fit" }, async () => {
+    // Every piece of text, with where it is and how big. A font of another width moves or resizes some of them.
+    const places = `JSON.stringify([...document.querySelectorAll('[data-header] *, main h1, main h2, main h3, main p, main li, main a, main button, main code, main th, main td, main dt, main dd, main label, main span')].map((element) => { const box = element.getBoundingClientRect(); return [element.tagName.toLowerCase() + (element.className && typeof element.className === 'string' ? '.' + element.className.split(' ')[0] : ''), box.x, box.y, box.width, box.height]; }))`;
+    const monaspace = `[...document.fonts].filter((face) => face.family.includes('Monaspace') && face.family.includes('Variable') && face.status === 'loaded').length`;
+    await desk.send("Network.setCacheDisabled", { cacheDisabled: true });
+    try {
+      for (const [route, width] of [["/buttons", 1280], ["/buttons", 390], ["/start", 1280]]) {
+        await desk.open(route, { width });
+        await desk.run("document.fonts.ready");
+        assert.ok((await desk.run(monaspace)) > 0, "Monaspace did not load, so this proves nothing");
+        const loaded = JSON.parse(await desk.run(places));
+        // The same page with every font file refused: what a visitor sees until Monaspace arrives.
+        await desk.open(route, { width, block: ["*/fonts/*"] });
+        await desk.run("document.fonts.ready");
+        assert.equal(await desk.run(monaspace), 0, "Monaspace loaded all the same");
+        const held = JSON.parse(await desk.run(places));
+        assert.equal(held.length, loaded.length, `${route} at ${width} has other elements without Monaspace`);
+        // Chrome cuts the stand-in's resized font size to a hundredth of a pixel (12.3576px becomes 12.35), so a line
+        // is up to a thousandth shorter: a code line 2,470px long ends 1.6px early. A font that is not fitted is 30
+        // times further out than that allows.
+        const allowed = (place) => 0.6 + 0.001 * (Math.abs(place[1]) + place[3]);
+        const moved = held.map((place, i) => [place, loaded[i]]).filter(([now, then]) => now.slice(1).some((value, j) => Math.abs(value - then[j + 1]) > allowed(then)));
+        assert.deepEqual(moved.slice(0, 4), [], `${route} at ${width}: ${moved.length} of ${held.length} pieces of text are elsewhere, or another size, without Monaspace`);
+      }
+    } finally {
+      await desk.send("Network.setCacheDisabled", { cacheDisabled: false });
+    }
   });
 
   test("a page of Latin text and a key sign fetches no extended file", async () => {

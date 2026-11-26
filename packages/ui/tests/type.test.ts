@@ -31,7 +31,10 @@ function compile(classes: string): string {
 }
 
 const SETS = ["ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09"];
-const compiled = compile(`italic not-italic hover:italic ${SETS.map((set) => `font-${set}`).join(" ")} md:font-ss02 font-ligatures font-ligatures-none`);
+const FAMILIES = ["argon", "krypton", "neon", "radon", "xenon"];
+const compiled = compile(
+  `italic not-italic hover:italic ${SETS.map((set) => `font-${set}`).join(" ")} md:font-ss02 font-ligatures font-ligatures-none ${FAMILIES.map((family) => `font-${family}`).join(" ")} md:font-krypton font-semibold font-[650]`,
+);
 
 describe("the stand-in font", () => {
   test("is fitted to measurements that are the font files' own", () => {
@@ -85,11 +88,26 @@ describe("the theme's font stacks", () => {
 
   test("all end in the stand-ins", () => {
     assert.equal(theme.match(/ui-monospace, Menlo, monospace/g), null);
-    const stacks = theme.match(/font-family: [^;]+;/g) ?? [];
+    const written = theme.match(/font-family: [^;]+;/g) ?? [];
+    // The family classes take theirs from the theme by name, and end the same way.
+    const classes = "font-family: --value(--font-*), var(--font-fallback);";
+    assert.equal(written.filter((stack) => stack === classes).length, 1, "the family classes have no stand-in");
+    const stacks = written.filter((stack) => stack !== classes);
     // The 21 type roles and the eight components that set a family of their own.
     assert.ok(stacks.length >= 29, `only ${stacks.length} stacks`);
     for (const stack of stacks) assert.match(stack, /^font-family: var\(--font-[a-z]+\), var\(--font-fallback\);$/);
     for (const alias of ["sans", "mono"]) assert.match(theme, new RegExp(`--font-${alias}: var\\(--font-neon\\), var\\(--font-fallback\\);`));
+  });
+
+  test("end in the stand-ins when a family class sets them too", () => {
+    // Tailwind writes font-neon as the family alone. Text set that way had nothing to fall back on, and showed in the
+    // browser's serif until Monaspace came. What counts is the last font-family in the rule: it is the one that applies.
+    const last = (selector: string) => [...(compiled.match(new RegExp(`\\.${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? "").matchAll(/font-family:\s*([^;]+);/g)].at(-1)?.[1];
+    for (const family of FAMILIES) assert.equal(last(`font-${family}`), `var(--font-${family}), var(--font-fallback)`, `font-${family}`);
+    assert.equal(last("md\\\\:font-krypton"), "var(--font-krypton), var(--font-fallback)");
+    // The classes that share the name and set something else are left as they were.
+    assert.equal(last("font-semibold"), undefined);
+    assert.equal(last("font-\\\\[650\\\\]"), undefined);
   });
 
   test("list the stand-ins in order, then the system's own monospace", () => {

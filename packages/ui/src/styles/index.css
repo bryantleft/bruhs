@@ -493,7 +493,16 @@
   font-family: var(--font-argon), var(--font-fallback);
 }
 
-/* Stacking layers — use these instead of z-10 … z-50. Values live in :root above. */
+/*
+ * A family class ends in the stand-ins, as every role does. Tailwind writes font-neon as the family alone, so text set
+ * that way had nothing to show in until Monaspace came but the browser's serif, at another width. This adds to
+ * Tailwind's class for a family the theme names, and of two declarations in one rule the later applies. Weights and
+ * values in brackets are left to Tailwind.
+ */
+@utility font-* {
+  font-family: --value(--font-*), var(--font-fallback);
+}
+
 /* Tailwind's italic and not-italic, with the font's own slant. Each adds to Tailwind's utility of the same name, so
  * variants such as hover:italic follow. */
 @utility italic {
@@ -595,6 +604,7 @@
   font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
 }
 
+/* Stacking layers — use these instead of z-10 … z-50. Values live in :root above. */
 @utility z-raised { z-index: var(--z-raised); }
 @utility z-sticky { z-index: var(--z-sticky); }
 @utility z-overlay { z-index: var(--z-overlay); }
