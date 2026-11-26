@@ -789,6 +789,16 @@ describe("the site's own icons", () => {
     }
   });
 
+  test("are classes in every demo too: no page pastes a drawing from another set", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+    // An icon's box is 16, 20 or 24. A demo that drew one as an inline SVG pasted its path data in, and so did the code
+    // printed under it. A control's own small marks, a select's chevron and a checkbox's tick, are drawn to fit and stay.
+    for (const path of MOVED) {
+      assert.doesNotMatch(html(path), /<svg\b[^>]*viewBox="0 0 (?:16 16|20 20|24 24)"/, `${path} draws an icon as an inline SVG`);
+      assert.doesNotMatch(html(path), /viewBox=(?:&quot;|&#34;)0 0 (?:16 16|20 20|24 24)(?:&quot;|&#34;)/, `${path} prints an inline SVG icon as code to copy`);
+    }
+    for (const file of sources()) assert.doesNotMatch(readFileSync(file, "utf8"), /viewBox="0 0 (?:16 16|20 20|24 24)"/, `${file.pathname} holds an inline SVG icon`);
+  });
+
   test("are drawn by class on every page", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
     for (const path of MOVED) assert.doesNotMatch(html(path), /<svg\b[^>]*viewBox="0 0 256 256"/, `${path} still draws an icon as an inline SVG`);
     const header = region(html("/colors"), "data-header");

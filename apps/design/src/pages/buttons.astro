@@ -4,9 +4,6 @@ import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
 
-const plus = `<svg viewBox="0 0 16 16" fill="currentColor" class="size-4 shrink-0"><path d="M8 3a.75.75 0 0 1 .75.75v3.5h3.5a.75.75 0 0 1 0 1.5h-3.5v3.5a.75.75 0 0 1-1.5 0v-3.5h-3.5a.75.75 0 0 1 0-1.5h3.5v-3.5A.75.75 0 0 1 8 3Z" /></svg>`;
-const chevron = `<svg viewBox="0 0 16 16" fill="currentColor" class="size-4 shrink-0"><path d="M6.47 3.97a.75.75 0 0 1 1.06 0l3.5 3.5a.75.75 0 0 1 0 1.06l-3.5 3.5a.75.75 0 1 1-1.06-1.06L9.44 8l-2.97-2.97a.75.75 0 0 1 0-1.06Z" /></svg>`;
-const cross = `<svg viewBox="0 0 16 16" fill="currentColor" class="size-4"><path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z" /></svg>`;
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
 const rule = "text-body text-pretty text-fg-secondary";
 ---
@@ -50,9 +47,9 @@ const rule = "text-body text-pretty text-fg-secondary";
         Give it an <code class="code-inline">aria-label</code> that names the action.
       </p>
       <Demo
-        code={`<button type="button" class="btn btn-primary pl-2">${plus} New item</button>
-<button type="button" class="btn btn-outline pr-2">Continue ${chevron}</button>
-<button type="button" class="btn btn-ghost btn-icon" aria-label="Close">${cross}</button>`}
+        code={`<button type="button" class="btn btn-primary pl-2"><span class="icon-magnifying-glass"></span> Search</button>
+<button type="button" class="btn btn-outline pr-2">Continue <span class="icon-caret-right"></span></button>
+<button type="button" class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x"></span></button>`}
       />
     </Section>
 

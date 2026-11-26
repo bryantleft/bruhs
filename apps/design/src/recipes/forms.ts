@@ -31,9 +31,7 @@ ${options("Lychee", "Persimmon", "Durian")}
 <div class="max-w-xs flex flex-col gap-2">
   <label for="select-icon" class="text-label text-rambutan-200">With leading icon</label>
   <span class="inline-grid grid-cols-[--spacing(9)_1fr_--spacing(8)] rounded-grape bg-white/5 inset-ring inset-ring-white/10 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-persimmon-400 hover:inset-ring-white/15 transition">
-    <svg viewBox="0 0 16 16" fill="currentColor" class="pointer-events-none col-start-1 row-start-1 size-4 place-self-center text-persimmon-300">
-      <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm.75 3.25a.75.75 0 0 0-1.5 0v3a.75.75 0 0 0 .22.53l2 2a.75.75 0 1 0 1.06-1.06L8.75 7.44V4.75Z" />
-    </svg>
+    <span class="icon-leaf pointer-events-none col-start-1 row-start-1 place-self-center text-persimmon-300"></span>
     <select id="select-icon" name="fruit-icon" class="col-start-2 col-end-4 row-start-1 appearance-none bg-transparent pr-8 py-2 text-body text-rambutan-100 focus:outline-hidden">
 ${options("Lychee in season", "Persimmon in season", "Durian in season")}
     </select>

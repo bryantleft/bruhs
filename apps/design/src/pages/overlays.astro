@@ -24,11 +24,6 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
   if (!use) throw new Error(`The layer ${layer.name} has no use on the Overlays page.`);
   return { name: layer.name, copies: layer.copies, filter: `${layer.name} ${layer.hint} ${use}`, cells: [{ text: layer.hint }, { text: use, prose: true }] };
 });
-
-const link = `<svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true">
-    <path d="M8.914 6.025a.75.75 0 0 1 1.06 0 3.5 3.5 0 0 1 0 4.95l-2 2a3.5 3.5 0 0 1-5.396-4.402.75.75 0 0 1 1.251.827 2 2 0 0 0 3.085 2.514l2-2a2 2 0 0 0 0-2.828.75.75 0 0 1 0-1.06Z" />
-    <path d="M7.086 9.975a.75.75 0 0 1-1.06 0 3.5 3.5 0 0 1 0-4.95l2-2a3.5 3.5 0 0 1 5.396 4.402.75.75 0 0 1-1.251-.827 2 2 0 0 0-3.085-2.514l-2 2a2 2 0 0 0 0 2.828.75.75 0 0 1 0 1.06Z" />
-  </svg>`;
 ---
 
 <Shell>
@@ -86,7 +81,7 @@ const link = `<svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-h
       <Demo
         previewClass="flex pt-14"
         code={`<button type="button" class="group relative btn btn-ghost btn-icon" aria-describedby="tip-copy">
-  ${link}
+  <span class="icon-link-simple"></span>
   <span id="tip-copy" role="tooltip" class="tooltip absolute bottom-full left-1/2 mb-2 -translate-x-1/2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
     Copy link
   </span>

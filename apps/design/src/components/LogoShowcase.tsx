@@ -86,10 +86,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 onClick={() => setViewMode("preview")}
                 className="segmented-item pl-2 pointer-coarse:min-h-11"
               >
-                <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
+                <span className="icon-image" />
                 Preview
               </button>
               <button
@@ -98,9 +95,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 onClick={() => setViewMode("code")}
                 className="segmented-item pl-2 pointer-coarse:min-h-11"
               >
-                <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                </svg>
+                <span className="icon-code" />
                 Code
               </button>
             </div>
@@ -135,9 +130,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                   className="absolute left-0 top-1/2 -translate-y-1/2 size-11 sm:size-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
                   aria-label={`Use ${variants[prevIndex].name} expression`}
                 >
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
+                  <span className="icon-arrow-left/20" />
                 </button>
 
                 <button
@@ -146,9 +139,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                   className="absolute right-0 top-1/2 -translate-y-1/2 size-11 sm:size-12 rounded-orb bg-surface-card border border-hairline flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-floating transition-colors cursor-pointer"
                   aria-label={`Use ${variants[nextIndex].name} expression`}
                 >
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+                  <span className="icon-arrow-right/20" />
                 </button>
               </div>
             </div>
