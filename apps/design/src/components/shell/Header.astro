@@ -37,7 +37,7 @@ const links = pages.filter((page) => page.group === "Header");
       </button>
     </div>
     <div class="flex shrink-0 items-center gap-1 pr-4">
-      {links.map((page) => <a href={page.path} class="btn btn-ghost btn-sm pointer-coarse:min-h-11" aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
+      {links.map((page) => <a href={page.path} class="btn btn-ghost btn-sm" aria-current={Astro.url.pathname.replace(/\/$/, "") === page.path ? "page" : undefined}>{page.name}</a>)}
       <span class="ml-2"><ThemeSwitch /></span>
     </div>
   </div>

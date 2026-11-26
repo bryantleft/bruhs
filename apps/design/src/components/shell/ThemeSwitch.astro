@@ -17,7 +17,9 @@ const themes = [
 ] as const;
 ---
 
-<div data-needs-script class:list={["flex items-center gap-1", labels && "w-full"]}>
+{/* Under a finger the contrast button takes 48px both ways, which is 8px past its edge. The wider gap keeps that
+    room off the theme switch beside it. */}
+<div data-needs-script class:list={["flex items-center gap-1 pointer-coarse:gap-2", labels && "w-full"]}>
   <div class:list={["segmented gap-0.5 p-0.5", labels && "min-w-0 flex-1"]} role="group" aria-label="Theme">
     {
       themes.map(([key, label, icon]) => (
@@ -27,7 +29,7 @@ const themes = [
           aria-pressed={key === "dark" ? "true" : "false"}
           aria-label={labels ? undefined : label}
           title={labels ? undefined : label}
-          class:list={["segmented-item", labels ? "min-h-11 flex-1 justify-center px-2 text-button-sm" : "px-2 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center"]}
+          class:list={["segmented-item", labels ? "min-h-11 flex-1 justify-center px-2 text-button-sm" : "px-2 py-1.5"]}
         >
           <span class={icon} />
           {labels && label}

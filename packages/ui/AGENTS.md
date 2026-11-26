@@ -562,15 +562,30 @@ Display roles and `text-h1` use `clamp()` to scale with the viewport. Other head
 
 Body text uses a fixed size. If a dense layout uses `text-body-sm`, enlarge it on mobile with `max-sm:text-base/6`.
 
+### Under a finger
+
+With a coarse pointer the theme sizes its own controls. A touch screen is known by its pointer and not by its width: a tablet on its side is as wide as a laptop.
+
+| Kind | What happens | Which |
+|------|--------------|-------|
+| A control that stands alone | Keeps its look. Room 44px tall sits around it and draws nothing. | `btn`, with `btn-sm`. `btn-icon` takes 48px both ways. |
+| A row in a stack | Grows to 44px | `menu-item`, `segmented-item`, `choice` |
+| A field | 44px tall | `input`, `select`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
+| A choice control | 20px, from 16. A toggle is 44 by 24. | `checkbox`, `radio`, `toggle` |
+
+A checkbox, a radio or a toggle outside a `choice` takes room around it as a button does.
+
+A small button's room reaches 7px above and below it, and an icon button's 8px past it on every side. Leave 8px or more between such a button and the control next to it, so a press on one never lands in the room of the other.
+
+A control of your own needs its size written. Ask for it by the pointer: `pointer-coarse:min-h-11`.
+
 ### Rules
 
 Use `min-h-dvh` for full viewport height.
 
-Keep touch targets at least 44px square at every breakpoint. Add an invisible target around small icon buttons.
+Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
 Adjust dividers when the column count changes. See section 10.18.
-
-Make choice controls larger on mobile with `size-5 sm:size-4` or `w-11 sm:w-9`.
 
 ---
 
@@ -604,7 +619,7 @@ Set `disabled` on a button to prevent activation and show disabled styles. With 
 
 Match the padding beside an icon to the vertical padding. Use `pl-2` for a leading icon or `pr-2` for a trailing icon.
 
-Give icon buttons an `aria-label`. On touch screens, `btn-icon` adds an invisible 48px touch target.
+Give icon buttons an `aria-label`. On a touch screen a button keeps its size and takes room around it that draws nothing: 44px tall, and 48px both ways for `btn-icon`. See Under a finger in section 9.
 
 ```html
 <button type="button" class="btn btn-primary pl-2">
@@ -675,7 +690,7 @@ If clicking the backdrop should close the dialog, put padding on an inner wrappe
 
 Use `popover` for a floating menu surface and `menu-item` for each row. The surface works on a `[popover]` element or a positioned div. A positioned div uses `z-popover`.
 
-Rows highlight on hover or when marked with an active state. The class reads `aria-selected`, `aria-pressed`, `aria-current` and `data-highlighted`.
+The row under the pointer takes the plain fill. So does the row the arrow keys are on: mark it with `data-highlighted`.
 
 ```html
 <div class="popover w-64" role="menu" aria-label="File">
@@ -685,6 +700,22 @@ Rows highlight on hover or when marked with an active state. The class reads `ar
   <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
 </div>
 ```
+
+The row that is the choice made takes the selection tint, and keeps it under the pointer. Mark it with the state its role has: `aria-checked`, `aria-selected`, `aria-pressed` or `aria-current`. Where none fits, `data-selected` does the same. An attribute that says `"false"` marks nothing, so a library that writes one on every row is safe.
+
+```html
+<div class="popover w-64" role="menu" aria-label="Copy format">
+  <button type="button" class="menu-item" role="menuitemradio" aria-checked="true">Class<span class="icon-check ml-auto"></span></button>
+  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Variable</button>
+  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Hex</button>
+</div>
+```
+
+Say the choice with a mark or a word as well, as the check does here. The tint alone is gone in forced colors, where both kinds of row take the same frame.
+
+In a list whose focus stays in a field, such as a command palette, the row the arrow keys are on is the choice: it carries `aria-selected="true"` and takes the tint.
+
+A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
 
 Add `menu-item-danger` to a destructive row. It rests in the critical color and takes the soft danger fill when highlighted. Don't color a row with a text utility instead: the critical color alone is 3.50:1 on a highlighted row in dark.
 
@@ -1084,7 +1115,7 @@ Set an explicit `type` on every button. Use `submit` to submit a form and `butto
 
 Add `role="list"` to `<ul>` and `<ol>` elements styled as flex or grid layouts. Safari can remove their list role when markers are hidden.
 
-Keep touch targets at least 44px square. Use the invisible target pattern for small icon buttons.
+Keep touch targets at least 44px square. The theme's controls size themselves for a finger: see Under a finger in section 9. Give a control of your own its size with `pointer-coarse:min-h-11`.
 
 Keep a visible focus ring. Replace it before removing the default outline. Use `-outline-offset-1` on text fields to keep the ring inside.
 
@@ -1138,6 +1169,8 @@ Keep the theme's keyboard focus ring. Change its color or offset when needed, as
 The `input` class keeps focus inside the field, and `select` does on its wrapper. For a custom field, add `focus-visible:-outline-offset-1`.
 
 On hover, strengthen an elevated surface's ring by one step. For example, change `--ring-5` to `--ring-10`. Lighten the background if needed.
+
+A row has two fills. `bg-fill-hover` is where the pointer or the arrow keys are. `bg-selection` is the choice made. `menu-item` draws both from its attributes: see section 10.5.
 
 The `btn` classes carry their own pressed state. For a custom filled control, darken the fill by less than a full step: the accent's label on `bg-persimmon-600` is 4.22:1. Use `active:scale-[0.98]` for subtle size feedback.
 

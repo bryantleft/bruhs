@@ -95,7 +95,7 @@ const STAND_INS = [
       <Section id="families">
         <div data-needs-script class="mb-6 max-w-md">
           <label for="type-tester" class="mb-2 block text-label text-fg">Try your own text</label>
-          <input id="type-tester" data-type-tester type="text" autocomplete="off" spellcheck="false" placeholder={SAMPLE} class="input pointer-coarse:min-h-11" />
+          <input id="type-tester" data-type-tester type="text" autocomplete="off" spellcheck="false" placeholder={SAMPLE} class="input" />
         </div>
         <ul role="list" class="-mx-6 border-b border-hairline md:-mx-10">
           {
@@ -230,7 +230,7 @@ const STAND_INS = [
                   data-type-set={set}
                   aria-pressed="false"
                   aria-label={`Show in samples, ${name.toLowerCase()}`}
-                  class="group/set btn btn-outline btn-sm justify-self-start aria-pressed:bg-selection aria-pressed:text-fg pointer-coarse:min-h-11"
+                  class="group/set btn btn-outline btn-sm justify-self-start aria-pressed:bg-selection aria-pressed:text-fg"
                 >
                   <span class="icon-check hidden text-status-normal group-aria-pressed/set:block"></span>
                   Show in samples

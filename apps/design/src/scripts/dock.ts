@@ -36,7 +36,7 @@ function openMenu(): void {
     ...offeredFormats().map((format) => {
       const item = document.createElement("button");
       item.type = "button";
-      item.className = "menu-item min-h-11";
+      item.className = "menu-item";
       item.setAttribute("role", "menuitemradio");
       item.setAttribute("aria-checked", String(format === chosen));
       // `copy.ts` hears this press and keeps the choice.

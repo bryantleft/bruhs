@@ -458,10 +458,30 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(region(html("/buttons"), "data-demo"), /<div\b[^>]*\sdata-scroll(?=[\s=>])[^>]*class="[^"]*\boverflow-x-auto\b/);
   });
 
+  /** The theme's classes that size themselves for a finger. */
+  const THEMED = ["btn", "input", "segmented-item", "menu-item"];
+
+  test("a control with a class of the theme's writes no height for a finger by hand", () => {
+    // The theme sizes it. A height written beside the class would grow a button that is meant to keep its look.
+    let seen = 0;
+    for (const page of pages) {
+      for (const [, names] of html(page.path).matchAll(/\sclass="([^"]*)"/g)) {
+        const list = names.split(" ");
+        if (!list.some((name) => THEMED.includes(name))) continue;
+        seen += 1;
+        const byHand = list.filter((name) => /^pointer-coarse:(?:min-h|h|size)-/.test(name));
+        assert.deepEqual(byHand, [], `${page.path}: "${names.slice(0, 90)}"`);
+      }
+    }
+    assert.ok(seen >= 200, `only ${seen} such controls in the build`);
+  });
+
   test("the site's own controls offer a finger a 44px target", () => {
     // Found small by measuring every control at 390px with touch. A specimen of the theme's component is not in
     // this list: it is shown at the size it ships.
-    const tall = (tag) => attribute(tag, "class").split(" ").some((name) => /^(?:pointer-coarse:)?(?:min-h-11|h-11|size-11)$/.test(name));
+    // A control with a class of the theme's leaves its size to the theme, which gives it 44px with a coarse pointer.
+    // tests/browser/touch.test.mjs measures that on every page.
+    const tall = (tag) => attribute(tag, "class").split(" ").some((name) => /^(?:pointer-coarse:)?(?:min-h-11|h-11|size-11)$/.test(name) || THEMED.includes(name));
     const wide = (tag) => attribute(tag, "class").split(" ").some((name) => /^(?:pointer-coarse:)?(?:min-w-11|w-11|size-11|w-full|flex-1)$/.test(name));
     const every = (path, pattern, least, check = tall) => {
       // Within the page itself: the shell around it is checked apart.
@@ -503,11 +523,14 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const coarse = (tag) => attribute(tag, "class").split(" ").filter((name) => name.startsWith("pointer-coarse:"));
     assert.ok(coarse(header.match(/<a\b[^>]*\shref="\/"[^>]*>/)[0]).includes("pointer-coarse:min-h-11"));
     assert.ok(coarse(header.match(/<button\b[^>]*\sdata-open-search\b[^>]*>/)[0]).includes("pointer-coarse:h-11"));
-    for (const [tag] of header.matchAll(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"));
-    for (const [tag] of header.matchAll(/<button\b[^>]*\sdata-set-theme\b[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11") && coarse(tag).includes("pointer-coarse:min-w-11"));
+    // Its links, its theme switch, and the toolbar's filter and formats carry a class of the theme's, which sizes
+    // them by the pointer too.
+    const themed = (tag) => attribute(tag, "class").split(" ").some((name) => THEMED.includes(name));
+    for (const [tag] of header.matchAll(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g)) assert.ok(themed(tag));
+    for (const [tag] of header.matchAll(/<button\b[^>]*\sdata-set-theme\b[^>]*>/g)) assert.ok(themed(tag), tag.slice(0, 80));
     const toolbar = region(html("/colors"), "data-toolbar");
-    assert.ok(coarse(toolbar.match(/<input\b[^>]*>/)[0]).includes("pointer-coarse:h-11"));
-    for (const [tag] of toolbar.matchAll(/<button\b[^>]*\sdata-set-format\b[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"));
+    assert.ok(themed(toolbar.match(/<input\b[^>]*>/)[0]));
+    for (const [tag] of toolbar.matchAll(/<button\b[^>]*\sdata-set-format\b[^>]*>/g)) assert.ok(themed(tag), tag.slice(0, 80));
     for (const [tag] of region(html("/roles"), "data-page-main").matchAll(/<button\b[^>]*\sdata-copy=[^>]*>/g)) assert.ok(coarse(tag).includes("pointer-coarse:min-h-11"), tag.slice(0, 80));
   });
 

@@ -84,7 +84,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 type="button"
                 aria-pressed={viewMode === "preview"}
                 onClick={() => setViewMode("preview")}
-                className="segmented-item pl-2 pointer-coarse:min-h-11"
+                className="segmented-item pl-2"
               >
                 <span className="icon-image" />
                 Preview
@@ -93,7 +93,7 @@ export default function LogoShowcase({ variants, colors, codeTemplate }: Props) 
                 type="button"
                 aria-pressed={viewMode === "code"}
                 onClick={() => setViewMode("code")}
-                className="segmented-item pl-2 pointer-coarse:min-h-11"
+                className="segmented-item pl-2"
               >
                 <span className="icon-code" />
                 Code

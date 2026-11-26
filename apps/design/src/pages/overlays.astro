@@ -57,7 +57,8 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
     <Section id="menu">
       <p class={p}>
         Use <code class="code-inline">popover</code> for the surface and <code class="code-inline">menu-item</code> for each row.
-        Rows highlight on hover or when marked as active. Add <code class="code-inline">menu-item-danger</code> to a destructive row.
+        The row under the pointer takes the plain fill, and so does the row the arrow keys are on: mark it with <code class="code-inline">data-highlighted</code>.
+        Add <code class="code-inline">menu-item-danger</code> to a destructive row.
         The example stays open to show the styles.
         In an app, use a <code class="code-inline">[popover]</code> element.
       </p>
@@ -69,6 +70,25 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
   <button type="button" class="menu-item" role="menuitem" aria-disabled="true">Share</button>
   <div class="my-1 border-t border-hairline" role="separator"></div>
   <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
+</div>`}
+      />
+      <p class="mt-8 mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
+        The row that is the choice made takes the selection tint, and keeps it under the pointer.
+        Mark it with the state its role has: <code class="code-inline">aria-checked</code>, <code class="code-inline">aria-selected</code>,
+        <code class="code-inline">aria-pressed</code> or <code class="code-inline">aria-current</code>.
+        Where none fits, <code class="code-inline">data-selected</code> does the same.
+        Say the choice with a mark as well, since the tint alone is gone in forced colors.
+      </p>
+      <Demo
+        previewClass="flex"
+        code={`<div class="popover w-64" role="menu" aria-label="Copy format">
+  <button type="button" class="menu-item" role="menuitemradio" aria-checked="true">
+    Class
+    <span class="icon-check ml-auto"></span>
+  </button>
+  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false" data-highlighted>Variable</button>
+  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Hex</button>
+  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false" disabled>Swift</button>
 </div>`}
       />
     </Section>

@@ -305,10 +305,12 @@ describe("the theme's own styles", () => {
     const rest = rule(/^\s*\.menu-item-danger\s*$/);
     assert.equal(rest.length, 1, "menu-item-danger has no resting rule");
     assert.match(rest[0].body, /color: var\(--role-status-critical\);/);
-    // Every state that highlights a row has its destructive counterpart, with the same selectors.
-    const plain = rule(/\.menu-item(?!-)[^{}]*(?:\[|:hover)/).filter((found) => found.body.includes("var(--role-fill-hover)"));
-    const danger = rule(/\.menu-item-danger[^{}]*(?:\[|:hover)/);
-    assert.ok(plain.length >= 2, "the plain row's highlight rules were not found");
+    // Every state that fills a row, highlighted or chosen, has its destructive counterpart, with the same selectors.
+    // A chosen destructive row keeps the danger pairing: the critical colour on the selection tint would not read.
+    const filled = (found: { selectors: string[]; body: string }) => /var\(--role-(?:fill-hover|selection)\)/.test(found.body);
+    const plain = rulesIn(components).filter((found) => found.selectors.some((selector) => /^\.menu-item(?!-)[^ ]*(?:\[|:hover)/.test(selector))).filter(filled);
+    const danger = rulesIn(components).filter((found) => found.selectors.some((selector) => /^\.menu-item-danger[^ ]*(?:\[|:hover)/.test(selector)));
+    assert.equal(plain.length, 3, "the plain row's highlighted, hovered and chosen rules were not found");
     assert.deepEqual(danger.map((found) => found.selectors), plain.map((found) => found.selectors.map((selector) => selector.replace(".menu-item", ".menu-item-danger"))));
     for (const { body } of danger) {
       assert.match(body, /background-color: var\(--role-danger-soft-hover\);/);
@@ -352,8 +354,23 @@ function block(css: string, prelude: string): { body: string; end: number } | nu
   return null;
 }
 
+/** The selectors of a list: split at its own commas, and not at those inside an :is() or a :not(), however deep. */
+function selectorsOf(list: string): string[] {
+  const out: string[] = [];
+  let [depth, from] = [0, 0];
+  for (let at = 0; at < list.length; at++) {
+    if (list[at] === "(") depth += 1;
+    else if (list[at] === ")") depth -= 1;
+    else if (list[at] === "," && depth === 0) {
+      out.push(list.slice(from, at).trim());
+      from = at + 1;
+    }
+  }
+  return [...out, list.slice(from).trim()];
+}
+
 /** Every innermost rule: its selectors and its declarations. */
-const rulesIn = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selectors: match[1].split(/,(?![^(]*\))/).map((part) => part.trim()), body: match[2] }));
+const rulesIn = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selectors: selectorsOf(match[1]), body: match[2] }));
 
 describe("in forced colours, the theme's own styles", () => {
   // Windows contrast themes: the browser paints its own palette and drops every box-shadow.
@@ -405,8 +422,10 @@ describe("in forced colours, the theme's own styles", () => {
   test("frame highlighted rows and the selected segment in the system's highlight colour", () => {
     // Told apart by tone alone, they would all be the canvas colour. The frame is a border on ::after, which leaves
     // the outline for the focus ring and touches nothing inside the row.
-    const states = [...new Set(rulesIn(outside).filter((rule) => /background-color: var\(--role-(?:fill-hover|danger-soft-hover|control-raised)\)/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => /^\.(?:menu-item|segmented-item)/.test(selector)).map((selector) => selector.replace(".menu-item-danger", ".menu-item")))];
-    assert.ok(states.length >= 6, `only ${states.length} highlight selectors were found`);
+    const states = [...new Set(rulesIn(outside).filter((rule) => /background-color: var\(--role-(?:fill-hover|selection|danger-soft-hover|control-raised)\)/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => /^\.(?:menu-item|segmented-item)/.test(selector)).map((selector) => selector.replace(".menu-item-danger", ".menu-item")))];
+    assert.ok(states.length >= 4, `only ${states.length} highlight selectors were found`);
+    // The row that is the choice made is among them, by all five of its marks.
+    assert.ok(states.some((selector) => selector.includes('[aria-checked="true"]') && selector.includes("[data-selected]")), "the chosen row was not found");
     const framed = selectorsHaving('content: "";', "position: absolute;", "inset: 0;", "border: 2px solid Highlight;", "border-radius: inherit;", "pointer-events: none;");
     for (const selector of states) assert.ok(framed.has(`${selector}::after`), `${selector} has no frame in forced colours`);
     const anchored = selectorsHaving("position: relative;");
@@ -421,7 +440,7 @@ describe("in forced colours, the theme's own styles", () => {
   });
   test("grey out what is disabled, at full opacity", () => {
     const faded = rulesIn(outside).filter((rule) => /opacity: 0\.[1-9]/.test(rule.body)).flatMap((rule) => rule.selectors);
-    assert.ok(faded.includes(".btn:disabled") && faded.includes('.menu-item[aria-disabled="true"]'), "the disabled rules were not found");
+    assert.ok(faded.includes(".btn:disabled") && faded.includes('.menu-item[aria-disabled="true"]') && faded.includes(".menu-item:disabled"), "the disabled rules were not found");
     const greyed = selectorsHaving("opacity: 1;", "color: GrayText;");
     for (const selector of faded) assert.ok(greyed.has(selector), `${selector} is faded, not greyed, in forced colours`);
     // What is inside keeps the colour the browser forces, so it is greyed too. A field holds nothing, and neither
@@ -457,6 +476,85 @@ describe("in forced colours, the theme's own styles", () => {
     const rules = rulesIn(bodies.join("\n"));
     assert.ok(rules.some((rule) => rule.selectors.includes(":focus-visible") && rule.body.includes("outline-color: Highlight;")), "the focus ring has no system colour");
     assert.ok(rules.some((rule) => rule.selectors.includes("*::-webkit-scrollbar-thumb") && rule.body.includes("background-color: CanvasText;")), "the scroll thumb has no system colour");
+  });
+});
+
+describe("a row in a menu", () => {
+  const CHOSEN = '.menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [data-selected]:not([data-selected="false"]))';
+  const HOVERED = '.menu-item:hover:not(:disabled, [aria-disabled="true"])';
+  test("takes the selection tint when it is the choice made, by any of five marks", () => {
+    const chosen = ruleOf(CHOSEN);
+    assert.ok(chosen.includes("background-color: var(--role-selection);") && chosen.includes("color: var(--role-text);"));
+  });
+  test("is not chosen by an attribute that says false, as a library writes on every row", () => {
+    // cmdk writes data-selected="false" and React writes a boolean out as a word.
+    assert.ok(CHOSEN.includes('[data-selected]:not([data-selected="false"])') && CHOSEN.includes('[aria-current]:not([aria-current="false"])'));
+    for (const name of ["aria-selected", "aria-pressed", "aria-checked"]) assert.ok(CHOSEN.includes(`[${name}="true"]`), name);
+  });
+  test("takes the plain fill under the pointer or the arrow keys", () => {
+    assert.ok(ruleOf(".menu-item[data-highlighted]").includes("background-color: var(--role-fill-hover);"));
+    assert.ok(components.includes(`@media (hover: hover) {\n    ${HOVERED} {\n      background-color: var(--role-fill-hover);`));
+  });
+  test("keeps its tint under the pointer: the chosen rule is as specific as the hovered one, and comes after it", () => {
+    assert.ok(components.indexOf(`${CHOSEN} {`) > components.indexOf(`${HOVERED} {`));
+    assert.ok(components.indexOf(`${CHOSEN} {`) > components.indexOf(".menu-item[data-highlighted] {"));
+  });
+  test("looks disabled as a disabled button too, and takes no fill under the pointer then", () => {
+    const off = ruleOf('.menu-item:disabled,\n  .menu-item[aria-disabled="true"]');
+    assert.ok(off.includes("opacity: 0.5;") && off.includes("cursor: not-allowed;"));
+    assert.ok(HOVERED.includes(":not(:disabled,"));
+  });
+});
+
+describe("under a finger", () => {
+  const found = block(components, "@media (pointer: coarse)");
+  const coarse = found?.body ?? "";
+  const rule = (selector: string): string => {
+    const at = coarse.indexOf(`\n    ${selector} {\n`);
+    assert.ok(at >= 0, `nothing sizes ${selector} for a coarse pointer`);
+    return coarse.slice(at, coarse.indexOf("\n    }", at));
+  };
+  const holds = (selector: string, ...lines: string[]) => {
+    for (const line of lines) assert.ok(rule(selector).includes(line), `${selector}: ${line}`);
+  };
+
+  test("the theme sizes its controls in one block, after the rules it changes and before forced colors", () => {
+    assert.ok(found, "components.css has no block for a coarse pointer");
+    assert.equal(components.match(/@media \(pointer: coarse\)/g)?.length, 1);
+    const at = components.indexOf("@media (pointer: coarse) {");
+    assert.ok(at > components.indexOf("\n  .prose "), "the block sits above rules it must win over");
+    assert.ok(at < components.indexOf("@media (forced-colors: active) {"));
+  });
+  test("a button keeps its look and takes a target 44px tall, and an icon button keeps its 48px square", () => {
+    holds(".btn::after", 'content: "";', "position: absolute;", "top: 50%;", "left: 0;", "width: 100%;", "height: max(100%, 2.75rem);", "translate: 0 -50%;");
+    holds(".btn-icon::after", "left: 50%;", "width: max(100%, 3rem);", "height: max(100%, 3rem);", "translate: -50% -50%;");
+    // Nothing a mouse meets: outside the block a button has no such part.
+    assert.equal(components.replace(coarse, "").includes(".btn::after"), false);
+    assert.equal(components.replace(coarse, "").includes(".btn-icon::after"), false);
+  });
+  test("a field is 44px tall, and a small one is set in type a phone does not zoom for", () => {
+    holds(".input,\n    .select > select", "min-height: 2.75rem;");
+    holds(".input-sm,\n    .select-sm > select", "font-size: 1rem;", "line-height: 1.6;");
+  });
+  test("a row in a stack grows to 44px", () => {
+    holds(".menu-item", "min-height: 2.75rem;");
+    holds(".segmented-item", "min-width: 2.75rem;", "min-height: 2.75rem;", "justify-content: center;");
+    // A choice keeps its control on its first line, so the room goes above and below its words.
+    holds(".choice", "padding-block: calc((2.75rem - 1lh) / 2);");
+  });
+  test("a checkbox and a radio are 20px, and a toggle 44 by 24", () => {
+    holds(".checkbox,\n    .radio", "width: 1.25rem;", "height: 1.25rem;");
+    holds(".toggle", "width: 2.75rem;", "height: 1.5rem;");
+    holds(".toggle::before", "width: 1.25rem;", "height: 1.25rem;");
+    holds(".toggle:checked::before", "translate: 1.25rem 0;");
+    holds(".choice > :is(.checkbox, .radio)", "margin-top: calc((1lh - 1.25rem) / 2);");
+    holds(".choice > .toggle", "margin-top: calc((1lh - 1.5rem) / 2);");
+  });
+  test("a choice control that stands alone takes a 44px target, and inside a choice the row is the target", () => {
+    holds(".checkbox::after,\n    .radio::after,\n    .toggle::after", 'content: "";', "position: absolute;", "top: 50%;", "left: 50%;", "width: max(100%, 2.75rem);", "height: max(100%, 2.75rem);", "translate: -50% -50%;");
+    holds(".choice > :is(.checkbox, .radio, .toggle)::after", "content: none;");
+    // The target sits against the control, which a checkbox and a radio must then be placed for.
+    assert.ok(ruleOf(".checkbox,\n  .radio").includes("position: relative;"));
   });
 });
 

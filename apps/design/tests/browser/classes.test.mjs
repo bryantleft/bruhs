@@ -266,3 +266,74 @@ describe("the form classes, in a browser", { skip }, () => {
     assert.equal(got.gap, "8px");
   });
 });
+
+describe("a menu's rows, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  const ROWS = [
+    ["plain", `<button type="button" class="menu-item transition-none" id="row-plain">Rename</button>`],
+    ["highlighted", `<button type="button" class="menu-item transition-none" data-highlighted>Duplicate</button>`],
+    ["checked", `<button type="button" class="menu-item transition-none" role="menuitemradio" aria-checked="true" id="row-checked">Hex</button>`],
+    ["selected", `<button type="button" class="menu-item transition-none" aria-selected="true">Coconut</button>`],
+    ["pressed", `<button type="button" class="menu-item transition-none" aria-pressed="true">Map</button>`],
+    ["current", `<a href="#" class="menu-item transition-none" aria-current="page">Colors</a>`],
+    ["marked", `<button type="button" class="menu-item transition-none" data-selected>Photos</button>`],
+    ["saidFalse", `<button type="button" class="menu-item transition-none" data-selected="false" aria-selected="false" aria-current="false">Movies</button>`],
+    ["off", `<button type="button" class="menu-item transition-none" disabled id="row-off">Share</button>`],
+    ["danger", `<button type="button" class="menu-item menu-item-danger transition-none" data-highlighted>Empty Trash</button>`],
+    ["dangerChosen", `<button type="button" class="menu-item menu-item-danger transition-none" aria-selected="true">Delete chat</button>`],
+  ];
+  before(async () => {
+    desk = await launch();
+    await desk.open("/overlays");
+    await desk.run(`(() => { const host = document.createElement("div"); host.id = "rows-probe"; host.className = "popover static w-64"; host.setAttribute("role", "menu"); host.innerHTML = ${JSON.stringify(ROWS.map(([, markup]) => markup).join("") + `<span class="aria-selected:bg-selection" aria-selected="true" id="tint"></span>`)}; document.querySelector("[data-page-main]").prepend(host); })()`);
+  });
+  after(() => desk?.close());
+
+  const fills = async () => {
+    const got = JSON.parse(await desk.run(`JSON.stringify([...document.querySelectorAll("#rows-probe > .menu-item")].map((row) => [getComputedStyle(row).backgroundColor, getComputedStyle(row).opacity]).concat([[getComputedStyle(document.getElementById("tint")).backgroundColor]]))`));
+    return { ...Object.fromEntries(ROWS.map(([name], index) => [name, got[index][0]])), tint: got.at(-1)[0], offOpacity: got[ROWS.findIndex(([name]) => name === "off")][1] };
+  };
+  const moveTo = async (selector) => {
+    const at = await desk.run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+    await desk.sleep(80);
+  };
+
+  test("the row that is the choice made takes the selection tint, by any of its five marks", async () => {
+    const fill = await fills();
+    for (const name of ["checked", "selected", "pressed", "current", "marked"]) assert.equal(fill[name], fill.tint, `${name} is ${fill[name]}`);
+  });
+
+  test("the row the arrow keys are on takes the plain fill, which is not the tint", async () => {
+    const fill = await fills();
+    assert.notEqual(fill.highlighted, fill.tint);
+    assert.notEqual(fill.highlighted, fill.plain);
+  });
+
+  test("a row whose attributes say false is not chosen", async () => {
+    const fill = await fills();
+    assert.equal(fill.saidFalse, fill.plain);
+  });
+
+  test("a destructive row keeps the danger fill when it is chosen", async () => {
+    const fill = await fills();
+    assert.equal(fill.dangerChosen, fill.danger);
+    assert.notEqual(fill.dangerChosen, fill.tint);
+  });
+
+  test("under the pointer a plain row takes the plain fill, and the chosen row keeps its tint", async () => {
+    await moveTo("#row-plain");
+    const over = await fills();
+    assert.equal(over.plain, over.highlighted);
+    await moveTo("#row-checked");
+    assert.equal((await fills()).checked, over.tint);
+  });
+
+  test("a row that is a disabled button looks disabled, and takes no fill under the pointer", async () => {
+    await moveTo("#row-off");
+    const fill = await fills();
+    assert.equal(fill.offOpacity, "0.5");
+    assert.equal(fill.off, "rgba(0, 0, 0, 0)");
+  });
+});

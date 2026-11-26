@@ -315,3 +315,23 @@ test("the form controls are classes in the guide, and no recipe is left that onl
   assert.ok(body("10.17 Toggle").includes('role="switch"') && body("10.17 Toggle").includes('class="toggle"'));
   assert.ok(body("10.2 Text input and textarea").includes("input-sm"));
 });
+
+test("the guide says what the theme does under a finger, and no longer sizes a control by the window's width", () => {
+  assert.equal(guide.includes("size-5 sm:size-4"), false, "the guide still sizes a choice control by the window");
+  assert.equal(guide.includes("w-11 sm:w-9"), false, "the guide still sizes a toggle by the window");
+  const body = sections(guide).find((section) => section.title === "Under a finger")?.body ?? "";
+  assert.ok(body, "the guide has no section on sizes under a finger");
+  // Each kind the theme sizes, and what it does to it.
+  for (const text of ["`btn`", "`btn-icon`", "`menu-item`", "`segmented-item`", "`choice`", "`input`", "`select`", "`input-sm`", "`checkbox`", "`radio`", "`toggle`", "44px", "48px", "20px", "44 by 24"]) assert.ok(body.includes(text), `the section lacks ${text}`);
+  // A control of an app's own still needs its size written, and by the pointer.
+  assert.ok(body.includes("pointer-coarse:min-h-11"));
+  // Stacked buttons: how far a small one's room reaches.
+  assert.match(body, /8px/);
+});
+
+test("the guide tells the row that is the choice made from the one the pointer or the keys are on", () => {
+  const body = sections(guide).find((section) => section.title === "10.5 Menu, listbox and command palette")?.body ?? "";
+  for (const text of ["`aria-selected`", "`aria-pressed`", "`aria-checked`", "`aria-current`", "`data-selected`", "`data-highlighted`", "selection tint", 'aria-checked="true"']) assert.ok(body.includes(text), `10.5 lacks ${text}`);
+  assert.match(body, /"false"/, "10.5 does not say an attribute that says false marks nothing");
+  assert.match(body, /`disabled`/, "10.5 does not say a disabled button is a disabled row");
+});
