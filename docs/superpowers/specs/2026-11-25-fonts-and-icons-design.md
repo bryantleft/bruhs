@@ -324,7 +324,7 @@ Both pages follow the shell's rules from project 2: keys, copying, touch sizes, 
 |---|---|---|
 | Stay on 1.101 | Nothing | Other scripts, arrows and box lines stay in the system's font. The programme asked for more. |
 | Swap 1.400 in whole | 385 KB becomes 1,496 KB for a page with three families. Every label moves 1px. Pith's name lookups and layout need redoing. | It pays on every page for characters most pages never show. Safari cannot be corrected. |
-| **Both, split by character** | Five more files in the package, 2.9 MB. About 500 KB for one family, once, on a page that shows a new character. | The pick. Nothing moves, and the new characters arrive. It gives up 1.400's new options for Latin letters, such as other zeros. |
+| **Both, split by character** | Five more files in the package, 2.9 MB, and as much again in the tarball, which carries the fonts twice: beside the theme and beside the bundle. About 500 KB for one family, once, on a page that shows a new character. | The pick. Nothing moves, and the new characters arrive. It gives up 1.400's new options for Latin letters, such as other zeros. |
 | Cut our own files from 1.400 | A build step with font tooling, files under a name of our own as the license requires, and upkeep at every release | Smaller downloads for the extended characters, at the price of maintaining a font. Worth a look only if those downloads prove heavy. |
 
 ### Icons
@@ -380,3 +380,17 @@ Claude made these. Each is open to a no.
 - **Pith gets no extended font files** in this project.
 - **File type logos in `apps/ai` stay on Iconify.**
 - **The earlier mockups' fonts were replaced.** Four cut-down copies of Monaspace sat in `2026-11-24-bruhs-complete-system/fonts/` under the font's own name, which its license does not allow. They are removed, and those pages now load the package's files.
+
+## Changed in the build
+
+The type half is built. A review of the build found these, and each is fixed. Each is open to a no.
+
+- **80 characters are left to the system, not 44.** A sign written with its selector fetched an extended file and showed the system's emoji. See Which Monaspace.
+- **A character Monaspace lacks is drawn 3% larger.** The key sign in a key hint comes from the fitted stand-in, at Monaspace's width. That goes against "no changed pixel outside italics and newly covered characters" inside the boxes of such signs, on purpose. Unfitted, the text beside it shifts when the font loads.
+- **Family classes end in the stand-ins.** `font-neon` set the family alone, so text with a family class and no role had no stand-in, the site's wordmark among it.
+- **Code takes the slant and the joined symbols of the text around it.** Tailwind's reset cuts `code`, `kbd`, `samp` and `pre` off from both. The design's line that no app sets either property missed that Tailwind does.
+- **An inline style that asks for italics gets the slant.** A highlighter writes one. `font-style: italic` in a stylesheet of an app's own still stands upright, and the guide says what to add.
+- **Consolas is fitted,** ahead of Courier New. Its files were on hand after all.
+- **Long text leaves a link or a list with a class of its own alone,** and a `pre` inside a `code-block`. A block inside a list item or a quote keeps half the text's space. A long word breaks in a heading as in a paragraph.
+- **The fonts' license ships beside them,** as `fonts/OFL.txt`.
+- **Pith's web folder is filled by one function,** which a test runs. The build's own copy of the public folder had brought the extended fonts in and tripped the guard.

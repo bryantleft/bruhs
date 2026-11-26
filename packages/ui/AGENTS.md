@@ -301,7 +301,7 @@ Monaspace can draw a run of symbols as one, for code. It has nine sets. All are 
 
 Add `font-ligatures` for all nine. Add `font-ligatures-none` to turn them off inside an element that turned them on.
 
-The classes add up. Two on one element give both sets, and a class on a child keeps what its parent set.
+The classes add up. Two on one element give both sets, and a class on a child keeps what its parent set. A class on a block reaches the code inside it.
 
 ```html
 <pre class="code-block font-ligatures"><code>const next = (a) => a !== b;</code></pre>
@@ -336,9 +336,9 @@ A utility on an element inside wins over `prose`, with one exception: a code blo
 
 ### Before the font loads
 
-Monaspace is wider than the monospace fonts systems carry. Until it loads, the theme shows a system font resized to Monaspace's width and line height. Text keeps its line breaks when Monaspace arrives. There is nothing to set.
+Monaspace is wider than the monospace fonts systems carry. Until it loads, the theme shows a system font resized to Monaspace's width and line height. Text keeps its line breaks when Monaspace arrives. There is nothing to set: every text role ends in the stand-ins, and so does a family class such as `font-krypton`.
 
-Safari resizes the width and not the height. There the lines hold and the text shifts by a pixel.
+Safari resizes the width and not the height. There the lines hold and the text shifts by a pixel. Safari before 17 resizes neither and shows the system font as it is.
 
 End a font stack of your own in the same stand-ins.
 

@@ -6,17 +6,20 @@ Type. Text that Monaspace already drew renders exactly as it did on 0.6.0. An ap
 
 ### Added
 
-- **More characters in Monaspace.** Greek, Cyrillic, the rest of Vietnamese, arrows, math signs, box lines and blocks. They come from Monaspace 1.400, in `fonts/extended/`. A page fetches one of those files only when it shows such a character, so a page that doesn't is no heavier. Emoji stay with the system. The 1.101 files are unchanged and still draw everything they have.
-- **A fitted stand-in.** Until Monaspace loads, text shows in a system font resized to Monaspace's width and line height, so a paragraph keeps its line breaks when the font arrives. `--font-fallback` holds the list, and every stack in the theme ends in it. Safari fits the width and not the height, so text there shifts by a pixel.
-- **Italics of the font's own.** `<em>`, `<i>`, `<cite>`, `<dfn>`, `<var>`, `<address>` and `italic` take Monaspace's 11 degree slant, with the letter shapes drawn for it. `not-italic` stands text upright again.
-- **`font-ss01` to `font-ss09`, `font-ligatures` and `font-ligatures-none`.** A class for each of the font's nine sets of joined symbols for code, one for all nine and one for none. All are off by default. They add up on an element and down the tree.
-- **`prose` and `prose-sm`.** One style for long text written as plain HTML: headings, paragraphs, lists, links, emphasis, code, quotes, rules, tables and pictures. `prose-sm` is the same in the small size, for chat and dense panels.
+- **More characters in Monaspace.** Greek, Cyrillic, the rest of Vietnamese, arrows, math signs, box lines and blocks. They come from Monaspace 1.400, in `fonts/extended/`. A page fetches one of those files only when it shows such a character, so a page that doesn't is no heavier. A file weighs 445 to 796 KB. Emoji stay with the system, and so does a sign that can be written as one, such as the warning sign. The 1.101 files are unchanged and still draw everything they have.
+- **A fitted stand-in.** Until Monaspace loads, text shows in a system font resized to Monaspace's width and line height, so a paragraph keeps its line breaks when the font arrives. `--font-fallback` holds the list, and every stack in the theme ends in it. Menlo, Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, Droid Sans Mono and Courier New are fitted. Safari fits the width and not the height, so text there shifts by a pixel.
+- **Italics of the font's own.** `<em>`, `<i>`, `<cite>`, `<dfn>`, `<var>`, `<address>` and `italic` take Monaspace's 11 degree slant, with the letter shapes drawn for it. `not-italic` stands text upright again. Text a highlighter sets italic with an inline style slants too.
+- **`font-ss01` to `font-ss09`, `font-ligatures` and `font-ligatures-none`.** A class for each of the font's nine sets of joined symbols for code, one for all nine and one for none. All are off by default. They add up on an element and down the tree, into the code inside a block.
+- **`prose` and `prose-sm`.** One style for long text written as plain HTML: headings, paragraphs, lists, links, emphasis, code, quotes, rules, tables and pictures. `prose-sm` is the same in the small size, for chat and dense panels. A link or a list with a class of its own is left as it is, so a button inside long text stays a button.
 - **`bruhs-theme-tokens fonts-css` and `fonts-bundle-css`.** They write every `@font-face` rule from the font files, each with `--check`.
 - **`fonts/SOURCES.json`.** Which release each font file is from, with its checksum. Every file is the release's own, byte for byte.
+- **`fonts/OFL.txt`.** The fonts' license, the SIL Open Font License, as Monaspace ships it. `bruhs-theme-fonts` copies it beside the fonts.
 
 ### Changed
 
-- **The browser no longer fakes a slant.** `font-synthesis-style` is `none` on `<html>`. In an app that sets a font of its own with no italic, text that was leaned over now stays upright.
+- **The browser no longer fakes a slant.** `font-synthesis-style` is `none` on `<html>`. In an app that sets a font of its own with no italic, text that was leaned over now stays upright. So does Monaspace under `font-style: italic` written in a stylesheet of your own: add `italic` to the element, or set `font-variation-settings: "slnt" -11` beside it.
+- **A family class ends in the stand-ins.** `font-neon` and the other four set the family and then `var(--font-fallback)`, where they set the family alone.
+- **Code takes the slant and the joined symbols of the text around it.** Tailwind's reset sets `font-feature-settings` and `font-variation-settings` to `normal` on `code`, `kbd`, `samp` and `pre`. The theme sets both to `inherit` there.
 - **`bruhs-theme-fonts` copies folders.** It copies `fonts/extended/` along with the files it copied before.
 - **A character Monaspace lacks is drawn at Monaspace's width.** A key sign such as ⌘ comes from the stand-in, 3% larger than the system font alone drew it.
 - **`font-variation-settings` and `font-feature-settings` are the theme's.** It sets the slant and the joined symbols there. A value of your own on the same element replaces them.

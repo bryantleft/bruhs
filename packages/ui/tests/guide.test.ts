@@ -110,6 +110,14 @@ test("the guide says what long text leaves alone and what it fixes", () => {
   assert.match(text, /`aria-label`/);
 });
 
+test("the guide says what has the stand-in and where it is not fitted", () => {
+  const before = typePart("Before the font loads");
+  // A family class ends in the stand-ins as a role does, so an author need not write the stack out.
+  assert.match(before, /`font-krypton`/);
+  // Safari fits the width from 17 on, and never the height.
+  assert.match(before, /Safari before 17/);
+});
+
 test("the readme says whose the fonts are and where their license is", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const license = readme.slice(readme.indexOf("## License"));
