@@ -20,7 +20,7 @@ import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
 import vscDarkPlus from "react-syntax-highlighter/dist/esm/styles/prism/vsc-dark-plus";
 import { langIcon } from "@/lib/data";
-import { cn, copyToClipboard } from "@/lib/utils";
+import { copyToClipboard } from "@/lib/utils";
 
 // Only the languages that have an icon in `langIcon`; anything else renders unhighlighted.
 const LANGUAGES = {
@@ -142,12 +142,11 @@ function CodeBlock({ lang, text }: { lang: string | undefined; text: string }) {
         >
           <span
             aria-hidden="true"
-            className={cn(
-              "iconify h-4 w-4",
+            className={
               isChecked
-                ? "lucide--check text-status-normal"
-                : "lucide--copy text-fg-secondary",
-            )}
+                ? "icon-check text-status-normal"
+                : "icon-copy text-fg-secondary"
+            }
           />
         </button>
       </div>

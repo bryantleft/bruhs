@@ -44,10 +44,7 @@ export default function Settings() {
           >
             Settings
           </span>
-          <span
-            aria-hidden="true"
-            className="iconify lucide--settings text-rambutan-200 h-4 w-4"
-          />
+          <span aria-hidden="true" className="icon-gear text-rambutan-200" />
         </button>
       </div>
 
@@ -130,10 +127,7 @@ function ApiKeyField({ model }: { model: Model }) {
               aria-label={`Remove the ${model.provider} API key`}
               className="btn btn-ghost btn-icon rounded-seed text-rambutan-400 hover:text-lychee-400 p-[5px]"
             >
-              <span
-                aria-hidden="true"
-                className="iconify lucide--trash h-3 w-3"
-              />
+              <span aria-hidden="true" className="icon-trash size-3" />
             </button>
           ) : (
             <button
@@ -143,10 +137,7 @@ function ApiKeyField({ model }: { model: Model }) {
               aria-label={`Save the ${model.provider} API key`}
               className="btn btn-primary btn-icon rounded-seed p-[5px]"
             >
-              <span
-                aria-hidden="true"
-                className="iconify lucide--lock-open h-3 w-3"
-              />
+              <span aria-hidden="true" className="icon-lock-open size-3" />
             </button>
           )}
         </div>

@@ -9,7 +9,7 @@ function TextIcon({ label }: { label: string }) {
     >
       <span
         aria-hidden="true"
-        className="iconify lucide--type text-rambutan-400 h-3 w-3"
+        className="icon-text-aa text-rambutan-400 size-3"
       />
     </span>
   );
@@ -29,7 +29,7 @@ export function ModelOption({ model }: { model: Model }) {
       <span className="flex items-center gap-1">{model.name}</span>
       <span aria-hidden="true" className="ml-auto flex items-center gap-1">
         {model.inputs.includes(InputType.TEXT) && <TextIcon label="Text in" />}
-        <span className="iconify lucide--arrow-right text-rambutan-500 h-3 w-3" />
+        <span className="icon-arrow-right text-rambutan-500 size-3" />
         {model.outputs.includes(OutputType.TEXT) && (
           <TextIcon label="Text out" />
         )}

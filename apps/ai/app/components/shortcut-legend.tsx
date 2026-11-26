@@ -62,7 +62,7 @@ export default function ShortcutLegend() {
           </span>
           <span
             aria-hidden="true"
-            className="iconify lucide--keyboard text-rambutan-200 h-4 w-4"
+            className="icon-keyboard text-rambutan-200"
           />
         </button>
       </div>

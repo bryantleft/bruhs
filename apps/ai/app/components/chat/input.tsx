@@ -93,7 +93,8 @@ export default function Input({ generating, onSend, onStop }: InputProps) {
               className="btn btn-primary btn-icon p-[5px]"
             >
               <span className="spinner size-4" />
-              <span className="iconify lucide--dot text-longan-950/60 absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2" />
+              {/* The mark at the spinner's middle: a shape, drawn as one, and no icon. */}
+              <span className="bg-longan-950/60 rounded-orb absolute top-1/2 left-1/2 size-0.5 -translate-x-1/2 -translate-y-1/2" />
             </button>
           ) : (
             <button
@@ -102,7 +103,7 @@ export default function Input({ generating, onSend, onStop }: InputProps) {
               disabled={input.trim().length === 0}
               className="btn btn-primary btn-icon p-[5px]"
             >
-              <span className="iconify lucide--arrow-up text-longan-950 h-4 w-4" />
+              <span className="icon-arrow-up text-longan-950" />
             </button>
           )}
         </div>

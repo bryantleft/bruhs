@@ -84,12 +84,11 @@ function BruhMessage({ content, error, selected = false }: BruhMessageProps) {
           >
             <span
               aria-hidden="true"
-              className={cn(
-                "iconify h-3 w-3",
+              className={
                 isCopied
-                  ? "lucide--check text-pandan-400"
-                  : "lucide--copy text-rambutan-400",
-              )}
+                  ? "icon-check text-pandan-400 size-3"
+                  : "icon-copy text-rambutan-400 size-3"
+              }
             />
             <span
               aria-hidden="true"
