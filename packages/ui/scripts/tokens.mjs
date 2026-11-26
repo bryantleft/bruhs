@@ -18,7 +18,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadTables } from "../src/lib/icons/table.mjs";
+import { loadTables } from "../src/lib/icons/load.mjs";
 import { emitIconsModule } from "./lib/emit-icons-module.mjs";
 import { load } from "./load.mjs";
 

@@ -2,7 +2,8 @@
  * The icon drawings and how to read them: Phosphor's table, Bruhs' own drawings, and the core list.
  *
  * Plain JavaScript, so Tailwind's plugin loader, the linter, a site's build and a page all take it as it is. Everything
- * here but `loadTables` is pure and runs anywhere, a browser included.
+ * here is pure and runs anywhere, a browser included. Reading the tables from disk is load.mjs's, which is Node's alone:
+ * kept here, a page's bundler followed it and shipped every file beside this one.
  */
 
 /** @typedef {{ box: number, paths: string[] }} Drawing A drawing on a square grid `box` units wide. */
@@ -12,17 +13,6 @@
  * @property {Record<string, Record<string, string[]>>} bruhs Bruhs' own drawings: for each name, the sizes it was drawn at ("16", "20", "24", and "fill-16" and so on), each on a grid of its own size.
  * @property {Record<string, string>} core The core list: each icon an app uses, with its SF Symbol.
  */
-
-/**
- * The three tables, read from beside this file. Node only: a page fetches what it needs instead.
- * @returns {Tables}
- */
-export function loadTables() {
-  // Asked for here, not imported at the top, so a page that imports the functions below never meets node:fs.
-  const { readFileSync } = process.getBuiltinModule("node:fs");
-  const read = (name) => JSON.parse(readFileSync(new URL(`./${name}`, import.meta.url), "utf8"));
-  return { phosphor: read("phosphor.json"), bruhs: read("bruhs.json"), core: read("core.json") };
-}
 
 /**
  * Every icon's name, from either table, sorted.
@@ -43,9 +33,10 @@ export function namesOf(tables) {
  * @returns {Drawing | undefined}
  */
 export function drawingOf(tables, name, size = 16, fill = false) {
-  const own = tables.bruhs[name]?.[`${fill ? "fill-" : ""}${size}`];
+  // A table is an object, and every object answers to "constructor" and "toString". Only a name of its own is an icon.
+  const own = Object.hasOwn(tables.bruhs, name) ? tables.bruhs[name][`${fill ? "fill-" : ""}${size}`] : undefined;
   if (own) return { box: size, paths: own };
-  const cuts = tables.phosphor[name];
+  const cuts = Object.hasOwn(tables.phosphor, name) ? tables.phosphor[name] : undefined;
   if (!cuts) return undefined;
   return { box: 256, paths: cuts[fill ? 2 : size === 16 ? 0 : 1] };
 }

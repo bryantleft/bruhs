@@ -15,8 +15,6 @@ export interface Tables {
   core: Record<string, string>;
 }
 
-/** The three tables, read from beside the module. Node only. */
-export function loadTables(): Tables;
 /** Every icon's name, from either table, sorted. */
 export function namesOf(tables: Pick<Tables, "phosphor" | "bruhs">): string[];
 /** An icon's drawing at a size: Bruhs' own where it has one, otherwise Phosphor's bold at 16, regular above, and fill when asked. */

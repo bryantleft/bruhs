@@ -10,7 +10,8 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
-import { loadTables, namesOf } from "../src/lib/icons/table.mjs";
+import { loadTables } from "../src/lib/icons/load.mjs";
+import { namesOf } from "../src/lib/icons/table.mjs";
 
 /** Every icon's name, and every name with -fill, read once and only when a file names an icon. */
 let iconNames;

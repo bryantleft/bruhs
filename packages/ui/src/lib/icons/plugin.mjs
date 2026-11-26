@@ -10,7 +10,8 @@
  * An icon is a mask of its drawing over a background in the text's color. That needs no script and no file, works in
  * plain HTML, and can sit in a ::before.
  */
-import { dataUrl, drawingOf, loadTables, namesOf, svgOf } from "./table.mjs";
+import { loadTables } from "./load.mjs";
+import { dataUrl, drawingOf, namesOf, svgOf } from "./table.mjs";
 
 /** Each size an icon comes in, as CSS writes it. */
 const SIZES = { 16: "1rem", 20: "1.25rem", 24: "1.5rem" };
@@ -39,9 +40,14 @@ export function iconPlugin(tables) {
             // forced on the text around it. And a background is left out of print unless the element asks.
             "forced-color-adjust": "preserve-parent-color",
             "print-color-adjust": "exact",
-            // Defaults, with no specificity: hidden, block, an alignment or size-3.5 on the same element wins whatever
-            // order the two compile in. A box of its own, on the middle of a line, that never shrinks in a row.
-            ":where(&)": { display: "inline-block", "flex-shrink": "0", "vertical-align": "middle", width: SIZES[size], height: SIZES[size] },
+            // That color is handed down only while the icon's own is inherited. A color class on the icon itself, as in
+            // icon-x text-fg-tertiary, would stay as written, so in forced colors the icon inherits whatever it was given.
+            "@media (forced-colors: active)": { color: "inherit !important" },
+            // Defaults, in a layer of their own. Written inside this rule, the layer lands inside the utilities' layer,
+            // and a layer inside another gives way to all the outer one says itself: hidden, block, an alignment or
+            // size-3.5 on the same element wins whatever order the two compile in. Unlike :where(), it also reaches an
+            // icon in a ::before. A box of its own, on the middle of a line, that never shrinks in a row.
+            "@layer icon-defaults": { display: "inline-block", "flex-shrink": "0", "vertical-align": "middle", width: SIZES[size], height: SIZES[size] },
           };
         },
       },

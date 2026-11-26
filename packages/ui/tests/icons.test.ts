@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { emitIcons, phosphorDir } from "../scripts/lib/emit-icons.ts";
 import { emitIconsModule } from "../scripts/lib/emit-icons-module.mjs";
 import iconsPlugin, { iconPlugin } from "../src/lib/icons/plugin.mjs";
-import { dataUrl, drawingOf, loadTables, namesOf, svgOf } from "../src/lib/icons/table.mjs";
+import { loadTables } from "../src/lib/icons/load.mjs";
+import { dataUrl, drawingOf, namesOf, svgOf } from "../src/lib/icons/table.mjs";
 import { compile } from "./compile.ts";
 
 const file = (name: string) => fileURLToPath(new URL(`../src/lib/icons/${name}`, import.meta.url));
@@ -66,16 +67,25 @@ test("an SVG of a drawing holds every path", () => {
   assert.equal(svgOf({ box: 16, paths: ["M1 1h2", "M3 3h2"] }), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M1 1h2"/><path d="M3 3h2"/></svg>');
 });
 
+test("the functions a page takes come from a file that can't read a disk", () => {
+  // A page imports svgOf and dataUrl from table.mjs. While the loader lived there too, a site's bundler followed its
+  // file read and shipped every file in the folder, the 1.8 MB table among them. The loader is load.mjs's alone.
+  const pure = readFileSync(file("table.mjs"), "utf8");
+  assert.doesNotMatch(pure, /^import |process\.|import\.meta|node:/m);
+  assert.match(readFileSync(file("load.mjs"), "utf8"), /^import \{ readFileSync \} from "node:fs";$/m);
+  assert.deepEqual(Object.keys(tables), ["phosphor", "bruhs", "core"]);
+});
+
 test("Phosphor's license ships beside the table", () => {
   assert.match(readFileSync(file("LICENSE-phosphor.txt"), "utf8"), /^MIT License\s+Copyright \(c\) 2023 Phosphor Icons/);
 });
 
 describe("a class for an icon", () => {
-  const compiled = compile("icon-copy icon-copy/20 icon-copy/24 icon-star-fill icon-star-fill/24 hover:icon-x icon-no-such-thing icon-copy/18 icon-copy/[18px] size-3.5");
+  const compiled = compile("icon-copy icon-copy/20 icon-copy/24 icon-star-fill icon-star-fill/24 hover:icon-x before:icon-copy icon-no-such-thing icon-copy/18 icon-copy/[18px] size-3.5");
   const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
   /** A class's rule as Tailwind wrote it, from its opening brace to the one that closes it, rules nested in it included. */
   function ruleOf(name: string): string {
-    const open = compiled.search(new RegExp(`\\.${escaped(name.replace("/", "\\/").replace(":", "\\:"))}(?::hover)? \\{`));
+    const open = compiled.search(new RegExp(`\\.${escaped(name.replace("/", "\\/").replace(":", "\\:"))}(?::hover|::before)? \\{`));
     assert.ok(open >= 0, `${name} compiled to nothing`);
     const from = compiled.indexOf("{", open);
     let depth = 0;
@@ -85,9 +95,13 @@ describe("a class for an icon", () => {
     }
     throw new Error(`${name}'s rule never closes`);
   }
-  /** What a class sets on its element itself, and what it sets under :where(), which any class outranks. */
-  const own = (name: string) => ruleOf(name).replace(/:where\(&\) \{[^}]*\}/, "");
-  const yielding = (name: string) => ruleOf(name).match(/:where\(&\) \{([^}]*)\}/)?.[1] ?? "";
+  /**
+   * What a class sets on its element outright, and what it sets in a layer of its own inside the utilities' layer. A
+   * layer inside another gives way to everything the outer layer says itself, so any utility outranks what is in it.
+   */
+  const own = (name: string) => ruleOf(name).replace(/@layer icon-defaults \{[^}]*\}/, "").replace(/@media \(forced-colors: active\) \{[^}]*\}/, "");
+  const yielding = (name: string) => ruleOf(name).match(/@layer icon-defaults \{([^}]*)\}/)?.[1] ?? "";
+  const forced = (name: string) => ruleOf(name).match(/@media \(forced-colors: active\) \{([^}]*)\}/)?.[1] ?? "";
   const maskOf = (name: string, size: 16 | 20 | 24 = 16, fill = false) => {
     const drawing = drawingOf(tables, name, size, fill);
     assert.ok(drawing, `${name} has no drawing`);
@@ -100,18 +114,39 @@ describe("a class for an icon", () => {
     assert.ok(rule.includes(`mask: ${maskOf("copy")} center / 100% 100% no-repeat;`), "the mask is not the bold drawing, whole and once");
   });
 
-  test("what an author may want to change sits under :where(), so hidden, block or a size on the same element wins", () => {
+  test("what an author may want to change sits in a layer under the utilities, so hidden, block or a size on the same element wins", () => {
     // Shown as a box of its own, on the middle of a line, never shrinking in a row narrower than its content. Each of
     // these is a default: a utility for the same property outranks it whatever order the two compile in.
     const defaults = yielding("icon-copy");
     for (const declaration of ["display: inline-block;", "flex-shrink: 0;", "vertical-align: middle;", "width: 1rem;", "height: 1rem;"]) assert.ok(defaults.includes(declaration), `${declaration} is not among the icon's defaults`);
     assert.doesNotMatch(own("icon-copy"), /(?:^|[\s;])(?:display|flex-shrink|vertical-align|width|height):/, "a default is set where a utility can't outrank it");
+    // The layer is written inside the rule, so it lands inside whatever layer the rule is in: the utilities' here.
+    assert.ok(compiled.indexOf("@layer utilities {") < compiled.indexOf("@layer icon-defaults {"), "the defaults are not inside the utilities' layer");
+    assert.doesNotMatch(compiled, /^@layer icon-defaults/m, "the defaults have a layer at the top, which would outrank the utilities");
+  });
+
+  test("an icon on a pseudo-element has its box too", () => {
+    // A selector that ends in ::before can't go inside :where(), so defaults written that way never reached one, and an
+    // icon in a ::before drew nothing. A layer has no such limit.
+    const rule = ruleOf("before:icon-copy");
+    assert.ok(rule.includes(`mask: ${maskOf("copy")} center / 100% 100% no-repeat;`));
+    for (const declaration of ["display: inline-block;", "width: 1rem;", "height: 1rem;"]) assert.ok(yielding("before:icon-copy").includes(declaration), `${declaration} doesn't reach an icon in a ::before`);
+    assert.doesNotMatch(compiled, /:where\(&\)|:where\(\)/, "an icon still writes a default under :where()");
   });
 
   test("it survives forced colors and print", () => {
     // A background is repainted as the page in forced colors, and left out of print, unless the element says otherwise.
     assert.match(own("icon-copy"), /forced-color-adjust: preserve-parent-color;/);
     assert.match(own("icon-copy"), /print-color-adjust: exact;/);
+  });
+
+  test("an icon with a color class of its own takes the forced color too", () => {
+    // preserve-parent-color hands down the color forced on the parent only while the icon's own color is inherited.
+    // icon-x text-fg-tertiary sets one, and it would stay as written, dim on whatever the system painted behind it.
+    for (const name of ["icon-copy", "icon-star-fill/24", "before:icon-copy"]) assert.match(forced(name), /^\s*color: inherit !important;\s*$/, `${name} keeps a color of its own in forced colors`);
+    // Under a variant that is itself a media query, Tailwind writes the same two rules beside the icon's, inside it.
+    assert.match(compiled, /@media \(forced-colors: active\) \{\s*\.hover\\:icon-x:hover \{\s*color: inherit !important;\s*\}/);
+    assert.match(compiled, /@layer icon-defaults \{\s*\.hover\\:icon-x:hover \{\s*display: inline-block;/);
   });
 
   test("the size picks the cut: bold at 16, regular at 20 and 24", () => {
@@ -123,8 +158,8 @@ describe("a class for an icon", () => {
     assert.equal(maskOf("copy", 20), maskOf("copy", 24));
   });
 
-  test("its own size has no specificity, so a size utility on the same element wins", () => {
-    // The width and the height sit under :where() and nowhere else, whatever order the two classes compile in.
+  test("its own size gives way, so a size utility on the same element wins", () => {
+    // The width and the height sit in the layer and nowhere else, whatever order the two classes compile in.
     for (const name of ["icon-copy", "icon-copy/24", "icon-star-fill"]) assert.doesNotMatch(own(name), /(?:^|[\s;])(?:width|height):/, `${name} sets a size a utility can't outrank`);
     assert.match(compiled, /\.size-3\\\.5 \{\s*width: calc\(var\(--spacing\) \* 3\.5\);/);
   });
@@ -139,6 +174,17 @@ describe("a class for an icon", () => {
     assert.ok(ruleOf("hover:icon-x").includes(maskOf("x")));
   });
 
+  test("a name every JavaScript object already has is no icon, and stops no build", () => {
+    // A table is an object, and an object answers to constructor and toString. Written in brackets, such a name reaches
+    // the plugin as it is, and the plugin read a function where it expected a drawing and threw.
+    for (const name of ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__"]) {
+      assert.equal(drawingOf(tables, name), undefined, name);
+      assert.equal(drawingOf({ phosphor: tables.phosphor, bruhs: {} }, name, 24, true), undefined, name);
+    }
+    const css = compile("icon-constructor icon-[constructor] icon-[toString] icon-[valueOf]/24 icon-[__proto__] icon-toString-fill");
+    assert.doesNotMatch(css, /\.icon-/);
+  });
+
   test("a name that is no icon, and a size that is no size, compile to nothing", () => {
     assert.ok(!compiled.includes("icon-no-such-thing"));
     assert.ok(!compiled.includes("icon-copy\\/18"), "a size the set has no cut for made a class");
@@ -146,10 +192,10 @@ describe("a class for an icon", () => {
   });
 
   test("a stylesheet holds the icons it was asked for and no others", () => {
-    assert.deepEqual([...new Set(compiled.match(/\.(?:hover\\:)?icon-[a-z0-9-]+(?:\\\/\d+)?/g))].sort(), [".hover\\:icon-x", ".icon-copy", ".icon-copy\\/20", ".icon-copy\\/24", ".icon-star-fill", ".icon-star-fill\\/24"]);
-    // Six icons cost six drawings, not the table.
+    assert.deepEqual([...new Set(compiled.match(/\.(?:(?:hover|before)\\:)?icon-[a-z0-9-]+(?:\\\/\d+)?/g))].sort(), [".before\\:icon-copy", ".hover\\:icon-x", ".icon-copy", ".icon-copy\\/20", ".icon-copy\\/24", ".icon-star-fill", ".icon-star-fill\\/24"]);
+    // Seven icons cost seven drawings, not the table.
     const bare = compile("size-3.5");
-    assert.ok(compiled.length - bare.length < 8_000, `six icons added ${compiled.length - bare.length} bytes`);
+    assert.ok(compiled.length - bare.length < 9_500, `seven icons added ${compiled.length - bare.length} bytes`);
   });
 
   test("a multi-path drawing is masked with every path", () => {
@@ -223,6 +269,23 @@ describe("the core icons, for a canvas", () => {
     assert.equal(source().match(/^export const [a-zA-Z0-9]+: Icon = /gm)?.length, Object.keys(core).length);
     assert.doesNotMatch(source(), /Record<string, Icon>|\[name\]/);
     assert.ok(source().length < 120_000, `the module is ${source().length} bytes`);
+  });
+
+  test("a drawing with several paths comes out of icon() whole", async () => {
+    // No core icon has one today, so the module is written for tables in which one does, as a drawing of Bruhs' own may.
+    const two = ["M3 7h10v7H3z", "M5 7V5a3 3 0 0 1 6 0v2"];
+    const three = ["M1 1h2", "M3 3h2", "M5 5h2"];
+    // In dist, which git ignores, and inside the package, so Node reads the TypeScript as it does the real module.
+    mkdirSync(fileURLToPath(new URL("../dist", import.meta.url)), { recursive: true });
+    const folder = mkdtempSync(fileURLToPath(new URL("../dist/.module-", import.meta.url)));
+    try {
+      writeFileSync(`${folder}/index.ts`, emitIconsModule({ ...tables, bruhs: { lock: { "16": two, "fill-16": three } } }));
+      const module = await import(pathToFileURL(`${folder}/index.ts`).href);
+      assert.deepEqual(module.icon(module.lock), { box: 16, paths: two });
+      assert.deepEqual(module.icon(module.lock, { fill: true }), { box: 16, paths: three });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   test("a Bruhs drawing of a core icon is what the module carries at the sizes it has", () => {
