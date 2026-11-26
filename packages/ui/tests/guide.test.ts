@@ -335,3 +335,41 @@ test("the guide tells the row that is the choice made from the one the pointer o
   assert.match(body, /"false"/, "10.5 does not say an attribute that says false marks nothing");
   assert.match(body, /`disabled`/, "10.5 does not say a disabled button is a disabled row");
 });
+
+test("the readme names the classes, the tones and the animations the package brings", () => {
+  const readme = read("README.md");
+  const classes = readme.match(/^- \*\*Component classes:\*\* (.*)$/m)?.[1] ?? "";
+  for (const name of ["btn", "input", "field", "select", "checkbox", "radio", "toggle", "choice", "badge", "link", "menu-item"]) assert.ok(classes.includes(`\`${name}\``), `the readme's classes lack ${name}`);
+  assert.match(classes, /finger|touch/, "the readme doesn't say the classes size themselves on a touch screen");
+  const tones = readme.match(/^- \*\*Tones:\*\* (.*)$/m)?.[1] ?? "";
+  assert.ok(tones.includes("`tone-pandan`") && tones.includes("`tone-critical`"), "the readme has no line on tones");
+  const animations = readme.match(/^- \*\*Animations:\*\* (.*)$/m)?.[1] ?? "";
+  assert.ok(animations.includes("`animate-fade-in`") && /reduced motion|less motion/.test(animations), "the readme has no line on the named animations");
+  const lint = readme.slice(readme.indexOf("### Lint"));
+  assert.match(lint, /recipe/, "the readme doesn't say the linter names the class for an old recipe");
+  assert.match(lint, /animation/, "the readme doesn't say the linter reports an animation");
+});
+
+test("the 0.8.0 entry reads as one entry: what was added, what changed, and what an app does about each", () => {
+  const changelog = read("CHANGELOG.md");
+  const entry = changelog.slice(changelog.indexOf("## 0.8.0"), changelog.indexOf("## 0.7.0"));
+  const [added, changed] = [entry.slice(entry.indexOf("### Added"), entry.indexOf("### Changed")), entry.slice(entry.indexOf("### Changed"))];
+  const lines = (part: string) => part.split("\n").filter((line) => line.startsWith("- **"));
+  const at = (part: string, text: string) => lines(part).findIndex((line) => line.includes(text));
+  // Added: the stylesheet without the components, the animations, the tones, the classes, then the linter's rules.
+  const order = ["`styles/base.css`", "`animate-fade-in`", "`tone-lychee`", "`badge`", "`link`", "`field`", "`select`", "`checkbox`", "`choice`", "`input-sm`", "`recipe`", "`animation`"].map((text) => at(added, `**${text}`) >= 0 ? at(added, `**${text}`) : at(added, text));
+  assert.ok(order.every((index) => index >= 0), `a part is missing from Added: ${order.join(", ")}`);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
+  // Every class, tone and animation is named where it was added.
+  for (const name of ["badge", "badge-outline", "link", "link-quiet", "field", "field-help", "field-error", "input-sm", "select", "select-sm", "checkbox", "radio", "toggle", "choice"]) assert.ok(added.includes(`\`${name}\``), `Added lacks ${name}`);
+  for (const name of ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "accent", "normal", "warning", "critical"]) assert.ok(added.includes(`\`tone-${name}\``), `Added lacks tone-${name}`);
+  for (const name of ["fade", "rise", "drop", "pop"]) assert.ok(added.includes(`\`animate-${name}-in\``), `Added lacks animate-${name}-in`);
+  // Changed: where the tokens are, chosen rows, disabled rows, sizes under a finger, the recipes, the names.
+  const moved = ["The tokens are in `styles/base.css`", "chosen row", "disabled button", "Under a finger", "recipes", "names are the theme's", "`animate-fade-in` and the other seven"].map((text) => at(changed, text));
+  assert.ok(moved.every((index) => index >= 0), `a part is missing from Changed: ${moved.join(", ")}`);
+  assert.deepEqual(moved, moved.toSorted((a, b) => a - b), "Changed is out of order");
+  // What an app that changes nothing gets: the same look, and a larger stylesheet. It says by how much.
+  const lead = entry.slice(0, entry.indexOf("### Added"));
+  assert.match(lead, /renders as it did on 0\.7\.0/);
+  assert.match(lead, /\d+ KB/, "the entry doesn't say how much larger a stylesheet is");
+});

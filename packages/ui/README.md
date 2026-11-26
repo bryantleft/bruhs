@@ -37,7 +37,9 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 - **Appearances:** dark by default, light with `data-theme="light"` or `"system"`, increased contrast when the system asks for it, and forced colors.
 - **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
 - **Document defaults:** canvas and text colors, Monaspace as the default family, and the focus ring, set in the base layer.
-- **Component classes:** `btn`, `input`, `surface-*`, `dialog`, `popover`, `menu-item`, `tooltip`, `segmented`, `kbd`, `code-block`, `spinner`, `empty-state`.
+- **Component classes:** `btn`, `input`, `field`, `select`, `checkbox`, `radio`, `toggle`, `choice`, `surface-*`, `dialog`, `popover`, `menu-item`, `tooltip`, `segmented`, `badge`, `link`, `kbd`, `code-block`, `spinner`, `empty-state`. Each reads its state from native attributes and ARIA, and sizes itself for a finger on a touch screen.
+- **Tones:** a fruit as four colors that follow the appearance: a soft fill, its text, an ink and a ring. One class sets them, such as `tone-pandan`, or `tone-critical` for what a color means. `badge tone-pandan` is a status label.
+- **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in`, each with an `-out`. None of them runs for someone who asked for reduced motion.
 - **Icons:** `icon-copy`, `icon-copy/20`, `icon-lock-fill`. An icon is one class, in the text's color. The 47 core icons are Bruhs' own drawings, and so are the Bruh's seven faces and the nine fruits, which no other set has. Every other Phosphor icon works too. The drawings of the core icons for a canvas, and the SF Symbol for each on the Mac. With no build, `bruhs.css` holds the 47 core icons, the seven faces and the nine fruits at the three sizes.
 
 ### Tokens in other forms
@@ -48,7 +50,7 @@ The command runs the same from a checkout and from an installed package.
 
 ### Lint
 
-`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. It also fails on an icon class that names no icon, and on Lucide or Heroicons however they are brought in. Put it in your `check` script. `--skip <rule,…>` turns rules off; a `bruhs-theme-ignore` comment exempts one line.
+`bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. It also fails on an icon class that names no icon, and on Lucide or Heroicons however they are brought in. Its `recipe` rule finds a badge or a form control drawn from the guide's old recipes and names the class that replaced it, and its `animation` rule reports one that does not stand still for reduced motion. Put it in your `check` script. `--skip <rule,…>` turns rules off; a `bruhs-theme-ignore` comment exempts one line.
 
 ### Mascot geometry
 

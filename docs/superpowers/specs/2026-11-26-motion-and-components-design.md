@@ -557,3 +557,48 @@ Pith's rows are left as they are. `PathRow` and the list beside it are shared wi
 | Six things the programme didn't name: `meter`, `sheet`, `input-sm` and `select-sm`, `choice`, `base.css`, and a dialog that closes on a press outside | Each has a user today: Pith's share bar, the site's sheet, the site's filter, every recipe's label, Outside's site, and both palettes | Each is one class or one file to leave out |
 | The component pages stay grouped | Lookups, and a short sidebar | One page a component |
 | Sorting and filtering a table stay the app's | A data grid is not in the programme | Nothing to undo |
+
+## Changed in the build
+
+The first of three plans is built: the stylesheet without the components, the named animations, the tones, the seven recipes as classes, chosen rows and sizes under a finger. These depart from this document or from `proto.css`. Each is open to a no.
+
+Tones:
+
+- **A tone is picked by two switches, and is not written out for each appearance.** Every appearance sets `--appearance-light` and `--appearance-more` to 100% or 0%, and a tone mixes its values by them. The switches are 0.5 KB in every stylesheet. A tone a page names is about 1.2 KB, and all eleven are 6.4 KB, or 0.75 KB compressed. This document asked for under 3 KB: a page that names every tone is over that before compression, and under it after. A browser without `color-mix()` gets no tone, and a badge there is neutral.
+- **A part of a tone that equals a role is that role.** Persimmon's three parts, lychee's three, and pandan's and durian's ink are the role's own variable, so a soft button and a badge of one fruit can't drift apart.
+- **A site that names nothing still carries about 0.8 KB:** the two switches, two keyframes and two variables. The failure list counts any growth for such a site. The switches have to sit in the appearance blocks, which every site gets.
+
+Badge and link:
+
+- **A badge does not thin its own padding beside an icon.** This document says the side an icon sits on "takes less padding by itself". CSS can't see whether bare words come before an icon or after it, so a badge takes `pl-1` or `pr-1`, as a button takes `pl-2`.
+- **An outline badge's edge is its tone's ring drawn twice,** about 36% where the prototype had a flat 40%. A flat percentage does not strengthen with increased contrast. This one reaches 75% there.
+
+Form controls:
+
+- **The check sits a sixteenth in from the edge of its box,** and it and a radio's dot follow the box when a utility sizes it. The prototype drew the check edge to edge, where its tip met the corner, and fixed both sizes.
+- **The small field and the small select are 30px tall,** as `btn-sm` is. The prototype's were 29px.
+- **The knob's slide and the check's growing stop for reduced motion,** and fade. The prototype eased both for everyone, and the failure list says nothing moves for someone who asked.
+- **The three choice controls print their state.** A browser leaves backgrounds out of a print, and a chosen radio printed as an empty one.
+- **A choice is as wide as its words.** A field stretches what it holds, and the empty space beside a short choice took a press.
+- **A fieldset that is a field may be narrower than the widest thing in it.** One holding something that scrolls sideways was 400px wide in a 120px box.
+- **In forced colors a toggle is a 20px square.** The system draws a box in the middle of whatever room it has, and the 36px track left it off its row's edge. A disabled select and a disabled choice control are grayed there at full opacity, and an invalid select takes the heavier edge.
+- **A select keeps a leading icon,** as the old recipe had one: an icon in the wrapper, and `pl-9` on the select.
+- **The linter also reports the old select and the old outline badge,** and finds the old toggle by its track, since its wrapper never held `appearance-none`.
+
+Chosen rows:
+
+- **`data-selected` marks a row only where it does not say "false".** cmdk writes `data-selected="false"` on every row, and React writes a boolean out as a word. Read by its presence, as the prototype read it, every row of `apps/ai`'s palette took the tint.
+- **A destructive row keeps its soft danger fill when it is the choice made.** The prototype's rule gave it the selection tint, where the critical color does not read.
+
+Under a finger:
+
+- **A choice gets its 44px from room above and below its words,** and its control stays on the first line. The prototype centered the control against the whole row, which put a checkbox between the two lines of a choice with a hint.
+- **A checkbox, a radio or a toggle outside a choice takes room 44px both ways,** as a button does. The table in this document gave it a size and no room.
+- **Two small buttons 8px apart share 6px of the gap between them.** What the test holds is that a press on a control lands on that control, on every page, on a phone and on a tablet on its side. The guide says to leave 8px.
+- **The site's theme switch stands 8px off its contrast button under a finger.** The button's 48px room reached 2px into the switch, and had before this project.
+
+The apps:
+
+- **`apps/www`'s page fades out one plan early,** on the theme's classes. Its old duration beside the new fade would have cut the page's entrance from 600ms to 250ms.
+- **An app that imports `index.css` carries every component class,** drawn or not. Pith's stylesheet is 112 KB where it was 100 KB, and 1.7 KB larger compressed. The failure list asks that a stylesheet not grow for a site that uses none of it. That holds for a site on `base.css`, and not for an app on `index.css`.
+- **A few pixels at the corners of `apps/domains`' cards differ from before,** by 36 levels of 255 at most. Their geometry and computed styles are the same, and the cause was not found. It can't be seen.
