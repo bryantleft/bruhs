@@ -44,12 +44,16 @@ test("the core list is the design's 47, each in the table, each with a symbol", 
   for (const name of Object.keys(core)) assert.ok(name in phosphor, `${name} is not a Phosphor icon`);
 });
 
-test("a drawing is bold at 16 and regular above, and fill when asked", () => {
-  assert.deepEqual(drawingOf(tables, "copy"), { box: 256, paths: phosphor.copy[0] });
-  assert.deepEqual(drawingOf(tables, "copy", 20), { box: 256, paths: phosphor.copy[1] });
-  assert.deepEqual(drawingOf(tables, "copy", 24), { box: 256, paths: phosphor.copy[1] });
-  assert.deepEqual(drawingOf(tables, "copy", 16, true), { box: 256, paths: phosphor.copy[2] });
-  assert.equal(drawingOf(tables, "no-such-icon"), undefined);
+test("a Phosphor drawing is bold at 16 and regular above, and fill when asked", () => {
+  // Read from Phosphor's table alone: with Bruhs' own beside it, a core icon has a drawing of its own at each size.
+  const theirs = { phosphor, bruhs: {} };
+  assert.deepEqual(drawingOf(theirs, "copy"), { box: 256, paths: phosphor.copy[0] });
+  assert.deepEqual(drawingOf(theirs, "copy", 20), { box: 256, paths: phosphor.copy[1] });
+  assert.deepEqual(drawingOf(theirs, "copy", 24), { box: 256, paths: phosphor.copy[1] });
+  assert.deepEqual(drawingOf(theirs, "copy", 16, true), { box: 256, paths: phosphor.copy[2] });
+  assert.equal(drawingOf(theirs, "no-such-icon"), undefined);
+  // An icon outside the core list is Phosphor's whichever tables are read.
+  assert.deepEqual(drawingOf(tables, "acorn", 24), { box: 256, paths: phosphor.acorn[1] });
 });
 
 test("a Bruhs drawing wins at the sizes it has, and Phosphor keeps the rest", () => {
@@ -81,7 +85,7 @@ test("Phosphor's license ships beside the table", () => {
 });
 
 describe("a class for an icon", () => {
-  const compiled = compile("icon-copy icon-copy/20 icon-copy/24 icon-star-fill icon-star-fill/24 hover:icon-x before:icon-copy icon-no-such-thing icon-copy/18 icon-copy/[18px] size-3.5");
+  const compiled = compile("icon-copy icon-copy/20 icon-copy/24 icon-acorn icon-acorn/20 icon-acorn/24 icon-star-fill icon-star-fill/24 hover:icon-x before:icon-copy icon-no-such-thing icon-copy/18 icon-copy/[18px] size-3.5");
   const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
   /** A class's rule as Tailwind wrote it, from its opening brace to the one that closes it, rules nested in it included. */
   function ruleOf(name: string): string {
@@ -150,12 +154,17 @@ describe("a class for an icon", () => {
   });
 
   test("the size picks the cut: bold at 16, regular at 20 and 24", () => {
-    for (const [name, rem, size] of [["icon-copy", "1rem", 16], ["icon-copy/20", "1.25rem", 20], ["icon-copy/24", "1.5rem", 24]] as const) {
-      assert.ok(own(name).includes(maskOf("copy", size)), `${name} is not the right cut`);
-      assert.match(yielding(name), new RegExp(`width: ${escaped(rem)};\\s*height: ${escaped(rem)};\\s*$`), name);
+    // On an icon Phosphor draws. A Bruhs drawing has one of its own for each size, on a grid of that size.
+    for (const icon of ["acorn", "copy"]) {
+      for (const [suffix, rem, size] of [["", "1rem", 16], ["/20", "1.25rem", 20], ["/24", "1.5rem", 24]] as const) {
+        const name = `icon-${icon}${suffix}`;
+        assert.ok(own(name).includes(maskOf(icon, size)), `${name} is not the right cut`);
+        assert.match(yielding(name), new RegExp(`width: ${escaped(rem)};\\s*height: ${escaped(rem)};\\s*$`), name);
+      }
     }
-    assert.notEqual(maskOf("copy", 16), maskOf("copy", 20));
-    assert.equal(maskOf("copy", 20), maskOf("copy", 24));
+    assert.ok(own("icon-acorn").includes(dataUrl(svgOf({ box: 256, paths: phosphor.acorn[0] }))), "icon-acorn is not Phosphor's bold cut");
+    assert.notEqual(maskOf("acorn", 16), maskOf("acorn", 20));
+    assert.equal(maskOf("acorn", 20), maskOf("acorn", 24));
   });
 
   test("its own size gives way, so a size utility on the same element wins", () => {
@@ -192,10 +201,10 @@ describe("a class for an icon", () => {
   });
 
   test("a stylesheet holds the icons it was asked for and no others", () => {
-    assert.deepEqual([...new Set(compiled.match(/\.(?:(?:hover|before)\\:)?icon-[a-z0-9-]+(?:\\\/\d+)?/g))].sort(), [".before\\:icon-copy", ".hover\\:icon-x", ".icon-copy", ".icon-copy\\/20", ".icon-copy\\/24", ".icon-star-fill", ".icon-star-fill\\/24"]);
-    // Seven icons cost seven drawings, not the table.
+    assert.deepEqual([...new Set(compiled.match(/\.(?:(?:hover|before)\\:)?icon-[a-z0-9-]+(?:\\\/\d+)?/g))].sort(), [".before\\:icon-copy", ".hover\\:icon-x", ".icon-acorn", ".icon-acorn\\/20", ".icon-acorn\\/24", ".icon-copy", ".icon-copy\\/20", ".icon-copy\\/24", ".icon-star-fill", ".icon-star-fill\\/24"]);
+    // Ten icons cost ten drawings, not the table.
     const bare = compile("size-3.5");
-    assert.ok(compiled.length - bare.length < 9_500, `seven icons added ${compiled.length - bare.length} bytes`);
+    assert.ok(compiled.length - bare.length < 14_000, `ten icons added ${compiled.length - bare.length} bytes`);
   });
 
   test("a multi-path drawing is masked with every path", () => {
@@ -259,9 +268,11 @@ describe("the core icons, for a canvas", () => {
   });
 
   test("a drawing shared by two sizes is written once", () => {
-    // Phosphor's regular cut serves 20 and 24, and its fill cut all three sizes. Written out for each, an importer would
-    // carry the same path data three times over.
-    for (const cut of [1, 2] as const) assert.equal(source().split(JSON.stringify(tables.phosphor.copy[cut][0])).length - 1, 1, `copy's cut ${cut} is written more than once`);
+    // Phosphor's fill cut serves all three sizes. Written out for each, an importer would carry it three times over.
+    assert.equal(source().split(JSON.stringify(tables.phosphor.copy[2][0])).length - 1, 1, "copy's fill cut is written more than once");
+    // And its regular cut serves 20 and 24, shown on tables with no drawing of Bruhs' own.
+    const theirs = emitIconsModule({ ...tables, bruhs: {} });
+    for (const cut of [1, 2] as const) assert.equal(theirs.split(JSON.stringify(tables.phosphor.copy[cut][0])).length - 1, 1, `copy's cut ${cut} is written more than once`);
   });
 
   test("each icon is a constant of its own, so a bundler can drop the ones an app doesn't import", () => {

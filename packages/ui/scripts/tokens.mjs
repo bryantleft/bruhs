@@ -9,6 +9,7 @@
  *   bruhs-theme-tokens fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css)
  *   bruhs-theme-tokens icons [file]       every Phosphor icon's drawing (default: src/lib/icons/phosphor.json). In a
  *                                         checkout only: it reads the @phosphor-icons/core development dependency
+ *   bruhs-theme-tokens icons-own [file]   Bruhs' own drawings, run at each size (default: src/lib/icons/bruhs.json)
  *   bruhs-theme-tokens icons-module [file]  the core icons as a module, for a canvas (default: src/lib/icons/index.ts)
  *   bruhs-theme-tokens swift <file>       colours, roles, radii and motion for native Mac apps
  *   bruhs-theme-tokens palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native
@@ -24,6 +25,7 @@ import { load } from "./load.mjs";
 
 const { emitFontFaces } = await load("scripts/lib/emit-font-faces");
 const { emitIcons, phosphorDir } = await load("scripts/lib/emit-icons");
+const { emitOwnIcons } = await load("scripts/lib/emit-own-icons");
 const { emitPaletteTs } = await load("scripts/lib/emit-palette-ts");
 const { emitRolesCss } = await load("scripts/lib/emit-roles-css");
 const { emitSwift } = await load("scripts/lib/emit-swift");
@@ -46,6 +48,7 @@ const TARGETS = {
   "fonts-css": { emit: () => emitFontFaces("/fonts/"), file: inPackage("src/styles/fonts.css") },
   "fonts-bundle-css": { emit: () => emitFontFaces("./fonts/"), file: inPackage("src/styles/fonts-bundle.css") },
   icons: { emit: () => emitIcons(phosphorDir()), file: inPackage("src/lib/icons/phosphor.json") },
+  "icons-own": { emit: () => emitOwnIcons(), file: inPackage("src/lib/icons/bruhs.json") },
   "icons-module": { emit: () => emitIconsModule(loadTables()), file: inPackage("src/lib/icons/index.ts") },
   swift: { emit: (theme) => emitSwift(theme) },
   "palette-ts": { emit: (theme) => emitPaletteTs(theme) },
