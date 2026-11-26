@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { emitSwift } from "../scripts/lib/emit-swift.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
@@ -19,4 +21,26 @@ test("emitSwift writes a mixed role as a literal colour and every role once", ()
   assert.ok(swift.includes("    static let surfaceFloating = appearanceColor(dark: NSColor(displayP3Red: 0.18027, green: 0.16235, blue: 0.14368, alpha: 1), light: BruhsPalette.rambutan50)"));
   assert.ok(swift.includes("    static let controlRaised = Color(nsColor: BruhsNSColor.controlRaised)"));
   assert.equal(swift.match(/static let \w+ = appearanceColor\(/g)?.length, 41);
+});
+
+const core: Record<string, string> = JSON.parse(readFileSync(new URL("../src/lib/icons/core.json", import.meta.url), "utf8"));
+const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+
+test("emitSwift names the SF Symbol for each core icon", () => {
+  const body = emitSwift(readTheme()).match(/\nenum BruhsSymbol \{\n([\s\S]*?)\n\}\n/)?.[1];
+  assert.ok(body !== undefined, "the Swift file has no BruhsSymbol");
+  // One line for each core icon, under the name its class takes on the web, in the list's order.
+  assert.deepEqual(body.split("\n"), Object.entries(core).map(([name, symbol]) => `    static let ${camel(name)} = ${JSON.stringify(symbol)}`));
+  assert.equal(body.split("\n").length, 47);
+  assert.ok(body.includes('    static let copy = "square.on.square"'));
+  assert.ok(body.includes('    static let magnifyingGlass = "magnifyingglass"'));
+});
+
+test("every symbol named is one this Mac draws", { skip: existsSync("/usr/bin/osascript") ? false : "no osascript: this is not a Mac" }, () => {
+  // AppKit is asked for each by name. A name it doesn't know would show as nothing in an app.
+  const script = `ObjC.import("AppKit"); JSON.parse(${JSON.stringify(JSON.stringify(Object.values(core)))}).filter((name) => $.NSImage.imageWithSystemSymbolNameAccessibilityDescription(name, $()).isNil()).join(",")`;
+  const control = `ObjC.import("AppKit"); ["no.such.symbol.at.all"].filter((name) => $.NSImage.imageWithSystemSymbolNameAccessibilityDescription(name, $()).isNil()).join(",")`;
+  const ask = (source: string) => execFileSync("/usr/bin/osascript", ["-l", "JavaScript", "-e", source], { encoding: "utf8" }).trim();
+  assert.equal(ask(control), "no.such.symbol.at.all", "AppKit said it has a symbol that doesn't exist, so this proves nothing");
+  assert.equal(ask(script), "");
 });

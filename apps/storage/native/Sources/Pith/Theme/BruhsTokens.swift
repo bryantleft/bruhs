@@ -223,6 +223,58 @@ enum BruhsMotion {
     static var exitTiming: CAMediaTimingFunction { CAMediaTimingFunction(controlPoints: 0.23, 1, 0.32, 1) }
 }
 
+/// The SF Symbol for each core icon, under the name its class takes on the web: `icon-magnifying-glass` there is
+/// `BruhsSymbol.magnifyingGlass` here. Use it with `Image(systemName:)`.
+enum BruhsSymbol {
+    static let archive = "archivebox"
+    static let arrowDown = "arrow.down"
+    static let arrowElbowLeftUp = "arrow.turn.left.up"
+    static let arrowLeft = "arrow.left"
+    static let arrowRight = "arrow.right"
+    static let arrowSquareOut = "arrow.up.right.square"
+    static let arrowUp = "arrow.up"
+    static let binary = "memorychip"
+    static let caretDown = "chevron.down"
+    static let caretRight = "chevron.right"
+    static let caretUpDown = "chevron.up.chevron.down"
+    static let check = "checkmark"
+    static let circleHalf = "circle.lefthalf.filled"
+    static let clockCounterClockwise = "clock.arrow.circlepath"
+    static let code = "chevron.left.forwardslash.chevron.right"
+    static let copy = "square.on.square"
+    static let dotsThree = "ellipsis"
+    static let file = "doc"
+    static let filmStrip = "film"
+    static let funnel = "line.3.horizontal.decrease"
+    static let gear = "gearshape"
+    static let hardDrive = "internaldrive"
+    static let hash = "number"
+    static let image = "photo"
+    static let info = "info.circle"
+    static let key = "key"
+    static let keyboard = "keyboard"
+    static let leaf = "leaf"
+    static let link = "link"
+    static let list = "list.bullet"
+    static let lock = "lock"
+    static let lockOpen = "lock.open"
+    static let magnifyingGlass = "magnifyingglass"
+    static let monitor = "display"
+    static let moon = "moon"
+    static let musicNotes = "music.note"
+    static let pause = "pause"
+    static let play = "play"
+    static let pulse = "waveform.path.ecg"
+    static let question = "questionmark"
+    static let shieldWarning = "exclamationmark.shield"
+    static let sun = "sun.max"
+    static let textAa = "textformat.size"
+    static let trash = "trash"
+    static let warning = "exclamationmark.triangle"
+    static let warningCircle = "exclamationmark.circle"
+    static let x = "xmark"
+}
+
 private func appearanceColor(dark: NSColor, light: NSColor, darkHighContrast: NSColor? = nil, lightHighContrast: NSColor? = nil) -> NSColor {
     NSColor(name: nil) { appearance in
         switch appearance.bestMatch(from: [.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua]) {
