@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
-import { coreTable, ICON_SIZES, iconClass, iconCopies, iconSvg, readMask } from "../src/site/icons.ts";
+import { drawnIcons, ICON_SIZES, iconClass, iconCopies, iconSvg, readMask } from "../src/site/icons.ts";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const tables = { phosphor: read("../../../packages/ui/src/lib/icons/phosphor.json"), bruhs: read("../../../packages/ui/src/lib/icons/bruhs.json"), core: read("../../../packages/ui/src/lib/icons/core.json") };
@@ -18,7 +18,8 @@ test("an icon comes in three sizes, and 16 is the class alone", () => {
 });
 
 test("an icon copies as its class, its markup, an SVG, its path data and its symbol", () => {
-  const drawing = drawingOf(tables, "copy", 20);
+  // Whatever drawing it is handed: here Phosphor's regular cut, which copy had before Bruhs drew its own.
+  const drawing = { box: 256, paths: tables.phosphor.copy[1] };
   assert.deepEqual(iconCopies("copy", 20, drawing, "square.on.square"), {
     class: "icon-copy/20",
     html: '<span class="icon-copy/20"></span>',
@@ -60,9 +61,19 @@ test("a drawn mask is read back as the drawing it was made from", () => {
   for (const other of ["none", "", "url(x.svg)", 'url("data:image/png;base64,AAAA")']) assert.equal(readMask(other), undefined, other);
 });
 
-test("the core table is the core icons' drawings and no others", () => {
-  const core = coreTable(tables);
+test("the drawn icons are the ones named, each as the theme draws it at each size", () => {
+  const core = drawnIcons(tables, Object.keys(tables.core));
   assert.deepEqual(Object.keys(core), Object.keys(tables.core));
-  assert.deepEqual(core.copy, tables.phosphor.copy);
-  assert.ok(JSON.stringify(core).length < 70_000, `${JSON.stringify(core).length} bytes`);
+  for (const name of Object.keys(tables.core)) for (const size of ICON_SIZES) assert.deepEqual(core[name][size], drawingOf(tables, name, size), `${name} at ${size}`);
+  assert.ok(JSON.stringify(core).length < 110_000, `${JSON.stringify(core).length} bytes`);
+});
+
+test("a drawing of Bruhs' own is what is drawn, at each size it has, and Phosphor's at the rest", () => {
+  const mixed = { phosphor: tables.phosphor, bruhs: { copy: { 16: ["M1 1h2"], 24: ["M2 2h4"] } } };
+  const { copy, acorn } = drawnIcons(mixed, ["copy", "acorn"]);
+  assert.deepEqual(copy[16], { box: 16, paths: ["M1 1h2"] });
+  assert.deepEqual(copy[20], { box: 256, paths: tables.phosphor.copy[1] });
+  assert.deepEqual(copy[24], { box: 24, paths: ["M2 2h4"] });
+  assert.deepEqual(acorn[16], { box: 256, paths: tables.phosphor.acorn[0] });
+  assert.throws(() => drawnIcons(mixed, ["no-such-icon"]), /no-such-icon/);
 });

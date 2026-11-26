@@ -8,7 +8,7 @@
 import { dataUrl, svgOf } from "@bruhs/theme/icons/table.mjs";
 import { onPage } from "@/scripts/page";
 import { ICON_SIZE_KEY, remember, remembered } from "@/site/appearance";
-import { ICON_SIZES, type IconSize, type IconTable, iconCopies, readMask } from "@/site/icons";
+import { type Drawing, type Drawn, ICON_SIZES, type IconSize, type IconTable, iconCopies, readMask } from "@/site/icons";
 
 function storage(): Storage | undefined {
   try {
@@ -30,37 +30,46 @@ function readSize(stored: unknown): IconSize {
 let chosen: IconSize | undefined;
 const chosenSize = (): IconSize => chosen ?? readSize(remembered(storage(), ICON_SIZE_KEY));
 
-/** A table of drawings at an address, fetched once. A failure is forgotten, so the next try fetches again. */
-const fetched = new Map<string, Promise<IconTable>>();
-function tableAt(url: string): Promise<IconTable> {
+/** What an address serves, fetched once. A failure is forgotten, so the next try fetches again. */
+const fetched = new Map<string, Promise<unknown>>();
+function fileAt<T>(url: string): Promise<T> {
   if (!fetched.has(url)) {
     fetched.set(
       url,
       fetch(url).then((response) => {
         if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<IconTable>;
+        return response.json() as Promise<unknown>;
       }),
     );
     fetched.get(url)?.catch(() => fetched.delete(url));
   }
-  return fetched.get(url) as Promise<IconTable>;
+  return fetched.get(url) as Promise<T>;
 }
 
-/** The core icons' drawings: small, and enough to draw them at any size. */
-export const coreDrawings = (): Promise<IconTable> => tableAt("/icons/core.json");
-const allDrawings = (): Promise<IconTable> => tableAt("/icons/phosphor.json");
+/** The core icons as they are drawn at each size, Bruhs' own among them: small, and all the page needs for them. */
+export const coreDrawings = (): Promise<Readonly<Record<string, Drawn>>> => fileAt("/icons/core.json");
+/** Phosphor's table: every other icon's bold, regular and fill cuts. */
+const allDrawings = (): Promise<IconTable> => fileAt("/icons/phosphor.json");
 
-/** An icon's drawing at a size, as a mask: the bold cut at 16 and the regular cut above. */
-function maskFor(table: IconTable, name: string, size: IconSize): string | undefined {
-  const cuts = table[name];
-  return cuts ? dataUrl(svgOf({ box: 256, paths: [...cuts[size === 16 ? 0 : 1]] })) : undefined;
+/** What the page has to draw from: the core icons as drawn, and Phosphor's table once it has been fetched. */
+interface Sources {
+  readonly core: Readonly<Record<string, Drawn>>;
+  readonly rest?: IconTable;
+}
+
+/** An icon's drawing at a size: as the theme draws a core icon there, or Phosphor's bold cut at 16 and regular above. */
+function drawingFor({ core, rest }: Sources, name: string, size: IconSize): Drawing | undefined {
+  const drawn = core[name]?.[size];
+  if (drawn) return drawn;
+  const cuts = rest?.[name];
+  return cuts ? { box: 256, paths: cuts[size === 16 ? 0 : 1] } : undefined;
 }
 
 /** Draws an element marked `data-draw` as an icon at a size. */
-function drawOn(element: HTMLElement, table: IconTable, name: string, size: IconSize): void {
-  const mask = maskFor(table, name, size);
-  if (!mask) return;
-  element.style.setProperty("--drawing", mask);
+function drawOn(element: HTMLElement, sources: Sources, name: string, size: IconSize): void {
+  const drawing = drawingFor(sources, name, size);
+  if (!drawing) return;
+  element.style.setProperty("--drawing", dataUrl(svgOf({ box: drawing.box, paths: [...drawing.paths] })));
   element.dataset.draw = String(size);
 }
 
@@ -101,7 +110,7 @@ async function show(size: IconSize): Promise<boolean> {
   // The page draws its core icons at 16 itself. Anything else needs the table: the core's rows of it, or all of it.
   const needed = tiles().some((tile) => readSize(drawnOf(tile)?.dataset.draw) !== size);
   if (!needed) return true;
-  let core: IconTable;
+  let core: Readonly<Record<string, Drawn>>;
   try {
     core = await coreDrawings();
   } catch {
@@ -113,7 +122,7 @@ async function show(size: IconSize): Promise<boolean> {
   for (const tile of tiles()) {
     const drawn = drawnOf(tile);
     const name = tile.dataset.icon;
-    if (drawn && name) drawOn(drawn, rest?.[name] ? rest : core, name, size);
+    if (drawn && name) drawOn(drawn, { core, rest }, name, size);
     // What it copied was read at the old size.
     if (document.activeElement === tile) tile.dataset.copy = copiesOf(tile);
   }
@@ -145,8 +154,8 @@ export function drawFound(root: ParentNode): void {
   const waiting = [...root.querySelectorAll<HTMLElement>("[data-icon-drawing]")];
   if (!waiting.length) return;
   void coreDrawings()
-    .then((table) => {
-      for (const element of waiting) if (element.isConnected) drawOn(element, table, element.dataset.iconDrawing ?? "", 16);
+    .then((core) => {
+      for (const element of waiting) if (element.isConnected) drawOn(element, { core }, element.dataset.iconDrawing ?? "", 16);
     })
     .catch(() => undefined);
 }
@@ -188,7 +197,7 @@ async function showAll(): Promise<void> {
     const label = tile.querySelector<HTMLElement>("[data-icon-name]");
     if (label) label.textContent = name;
     const drawn = drawnOf(tile);
-    if (drawn) drawOn(drawn, table, name, size);
+    if (drawn) drawOn(drawn, { core: {}, rest: table }, name, size);
     built.append(tile);
   }
   all.replaceChildren(built);

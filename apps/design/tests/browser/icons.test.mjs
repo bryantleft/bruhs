@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
+import { drawingOf } from "../../../../packages/ui/src/lib/icons/table.mjs";
 import { findChrome, launch } from "./drive.mjs";
 import { decode } from "./png.mjs";
 
@@ -10,6 +11,12 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
 const table = (name) => JSON.parse(readFileSync(new URL(`../../../../packages/ui/src/lib/icons/${name}.json`, import.meta.url), "utf8"));
 const phosphor = table("phosphor");
 const core = table("core");
+const tables = { phosphor, bruhs: table("bruhs") };
+/** An icon as the page copies it in SVG: what the theme draws at that size, sized, in the text's color. */
+const svgOf = (name, size) => {
+  const drawing = drawingOf(tables, name, size);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${drawing.box} ${drawing.box}" width="${size}" height="${size}" fill="currentColor">${drawing.paths.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
+};
 
 const fetchedTables = `performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname).filter((path) => path.startsWith('/icons/'))`;
 const shown = `[...document.querySelectorAll('[data-page-main] [data-icon]')].filter((tile) => tile.offsetParent !== null)`;
@@ -110,12 +117,13 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.click('[data-set-format="svg"]');
     await desk.click("#icon-copy");
     const svg = await desk.until("window.__copied.length === 3 && window.__copied.at(-1)");
-    assert.equal(svg, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="16" height="16" fill="currentColor"><path d="${phosphor.copy[0][0]}"/></svg>`);
+    // The drawing the class draws at 16, whoever drew it.
+    assert.equal(svg, svgOf("copy", 16));
     // It is an SVG a browser takes.
     assert.equal(await desk.run(`new DOMParser().parseFromString(window.__copied.at(-1), 'image/svg+xml').querySelector('parsererror') === null`), true);
     await desk.click('[data-set-format="path"]');
     await desk.click("#icon-copy");
-    assert.equal(await desk.until("window.__copied.length === 4 && window.__copied.at(-1)"), phosphor.copy[0][0]);
+    assert.equal(await desk.until("window.__copied.length === 4 && window.__copied.at(-1)"), drawingOf(tables, "copy", 16).paths.join(" "));
     await desk.click('[data-set-format="swift"]');
     await desk.click("#icon-copy");
     assert.equal(await desk.until("window.__copied.length === 5 && window.__copied.at(-1)"), "square.on.square");
@@ -135,7 +143,7 @@ describe("the Icons page, in a browser", { skip }, () => {
     assert.equal(await desk.until("window.__copied.at(-1)"), "icon-copy/24");
     await desk.click('[data-set-format="svg"]');
     await desk.click("#icon-copy");
-    assert.equal(await desk.until("window.__copied.length === 2 && window.__copied.at(-1)"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="24" height="24" fill="currentColor"><path d="${phosphor.copy[1][0]}"/></svg>`);
+    assert.equal(await desk.until("window.__copied.length === 2 && window.__copied.at(-1)"), svgOf("copy", 24));
     // The size is remembered, and the page comes back in it.
     await desk.open("/icons");
     await desk.until(`document.querySelector('#icon-copy [data-draw]').dataset.draw === '24'`);
@@ -145,7 +153,23 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.until(`document.querySelector('#icon-copy [data-draw]').dataset.draw === '16'`);
     await desk.click('[data-set-format="path"]');
     await desk.click("#icon-copy");
-    assert.equal(await desk.until("window.__copied.at(-1)"), phosphor.copy[0][0]);
+    assert.equal(await desk.until("window.__copied.at(-1)"), drawingOf(tables, "copy", 16).paths.join(" "));
+    await desk.run("localStorage.clear()");
+  });
+
+  test("a drawing of Bruhs' own is drawn at every size, on a grid of that size, and copied as drawn", async () => {
+    await open();
+    assert.equal(drawingOf(tables, "check", 24).box, 24, "check has no drawing of Bruhs' own at 24, so this proves nothing");
+    const mask = `getComputedStyle(document.querySelector('#icon-check [data-draw]')).maskImage`;
+    assert.match(await desk.run(mask), /viewBox='0 0 16 16'/);
+    for (const size of [20, 24]) {
+      await desk.click(`[data-set-icon-size="${size}"]`);
+      await desk.until(`document.querySelector('#icon-check [data-draw]').dataset.draw === '${size}'`);
+      assert.match(await desk.run(mask), new RegExp(`viewBox='0 0 ${size} ${size}'`), `at ${size} the page draws another drawing`);
+    }
+    await desk.click('[data-set-format="svg"]');
+    await desk.click("#icon-check");
+    assert.equal(await desk.until("window.__copied.at(-1)"), svgOf("check", 24));
     await desk.run("localStorage.clear()");
   });
 
@@ -213,6 +237,8 @@ describe("the Icons page, in a browser", { skip }, () => {
     await desk.until(row);
     // The row starts with the icon itself, once its drawing has arrived.
     await desk.until(`getComputedStyle(${row}.querySelector('[data-draw]')).maskImage.startsWith('url("data:image/svg+xml')`);
+    // The drawing the class draws: Bruhs' own, on its 16 grid.
+    assert.match(await desk.run(`getComputedStyle(${row}.querySelector('[data-draw]')).maskImage`), /viewBox='0 0 16 16'/);
     assert.deepEqual(await desk.run(fetchedTables), ["/icons/core.json"]);
     assert.equal(await desk.run(`${row}.getAttribute('aria-selected')`), "true");
     await desk.key("Enter");

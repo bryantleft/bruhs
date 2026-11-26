@@ -2,6 +2,7 @@
  * What the site knows of icons: the class that writes one, what one copies as, and how a drawn icon is read back.
  * Pure, and shared by the Icons page, search and the script that draws the icons the page fetches.
  */
+import { drawingOf } from "@bruhs/theme/icons/table.mjs";
 import type { Copies } from "./formats.ts";
 
 export type IconSize = 16 | 20 | 24;
@@ -13,8 +14,14 @@ export interface Drawing {
   readonly paths: readonly string[];
 }
 
-/** Each icon's bold, regular and fill cuts, as the theme's table holds them. */
+/** Each icon's bold, regular and fill cuts, as the theme's table of Phosphor's drawings holds them. */
 export type IconTable = Readonly<Record<string, readonly [readonly string[], readonly string[], readonly string[]]>>;
+
+/** Bruhs' own drawings: for each name, the sizes it was drawn at, each on a grid of its own size. */
+export type OwnTable = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+
+/** An icon as it is drawn at each size. */
+export type Drawn = Readonly<Record<IconSize, Drawing>>;
 
 /** The class that writes an icon at a size. 16 is the class alone. */
 export function iconClass(name: string, size: IconSize = 16): string {
@@ -60,13 +67,20 @@ export function readMask(mask: string): Drawing | undefined {
   return box > 0 && paths.length > 0 ? { box, paths } : undefined;
 }
 
-/** The core icons' rows of the table: what the page needs to draw them at any size without fetching the rest. */
-export function coreTable(tables: { readonly phosphor: IconTable; readonly core: Readonly<Record<string, string>> }): IconTable {
+/**
+ * The icons named, each as the theme draws it at each size: a drawing of Bruhs' own where there is one, on a grid of
+ * that size, and Phosphor's otherwise. It is what the page needs to draw them at any size without fetching the table.
+ */
+export function drawnIcons(tables: { readonly phosphor: IconTable; readonly bruhs: OwnTable }, names: readonly string[]): Record<string, Drawn> {
+  const all = tables as unknown as Parameters<typeof drawingOf>[0];
   return Object.fromEntries(
-    Object.keys(tables.core).map((name) => {
-      const cuts = tables.phosphor[name];
-      if (!cuts) throw new Error(`The core icon ${name} is not in the table of drawings.`);
-      return [name, cuts];
+    names.map((name) => {
+      const at = (size: IconSize): Drawing => {
+        const drawing = drawingOf(all, name, size);
+        if (!drawing) throw new Error(`The icon ${name} has no drawing at ${size}.`);
+        return drawing;
+      };
+      return [name, { 16: at(16), 20: at(20), 24: at(24) }];
     }),
   );
 }

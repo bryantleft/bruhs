@@ -1008,11 +1008,14 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.ok(!page().includes(tables.phosphor.copy[1][0].slice(0, 60)), "the page holds a regular cut, which the script fetches when a size asks for it");
   });
 
-  test("serves the table of drawings, and the core icons' rows of it on their own", () => {
+  test("serves the table of drawings, and the core icons on their own as they are drawn at each size", () => {
     assert.equal(readFileSync(new URL("icons/phosphor.json", OUT), "utf8"), read("../../../packages/ui/src/lib/icons/phosphor.json"));
     const core = JSON.parse(readFileSync(new URL("icons/core.json", OUT), "utf8"));
     assert.deepEqual(Object.keys(core), Object.keys(tables.core));
-    for (const name of Object.keys(core)) assert.deepEqual(core[name], tables.phosphor[name], name);
+    // Each is the drawing the class draws: Bruhs' own on a grid of its size where there is one, Phosphor's otherwise.
+    for (const name of Object.keys(core)) for (const size of [16, 20, 24]) assert.deepEqual(core[name][size], drawingOf(tables, name, size), `${name} at ${size}`);
+    assert.equal(core.check[16].box, 16);
+    assert.equal(core.check[24].box, 24);
   });
 
   test("ships the table once, where the page fetches it, and nothing a bundler picked up beside it", () => {
