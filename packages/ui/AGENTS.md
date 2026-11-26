@@ -814,6 +814,10 @@ A size utility on the same element wins. `icon-copy size-3.5` is the bold cut at
 
 Add `-fill` for the solid cut, at any size: `icon-lock-fill`, `icon-lock-fill/24`. Use it for a selected state, beside the outline for the unselected one.
 
+### On a pseudo-element
+
+An icon needs no element of its own. `before:icon-check` draws a check before an element's content. It takes a size and a color as any icon does, as in `before:size-3.5`.
+
 ### Color and alignment
 
 An icon takes the color of the text around it. Set it with a text color, such as `text-fg-secondary` or `text-accent`.
@@ -846,7 +850,9 @@ Place icons directly in the layout. Skip decorative boxes and circles behind the
 
 Use no other icon set. `bruhs-theme-lint` reports an import of one. It also reports an icon class that names no icon, which would otherwise draw nothing and say nothing.
 
-An icon keeps its color in forced colors and in print.
+`icon-` is the theme's prefix. Give a class of your own another name: one called `icon-list` would draw Phosphor's list.
+
+In forced colors an icon takes the color the system gives the text around it, whatever color class it carries. It prints in its own color.
 
 ### On a canvas
 
@@ -864,7 +870,7 @@ for (const d of paths) context.fill(new Path2D(d));
 
 ### Compiled CSS
 
-`dist/bruhs.css` holds the core icons at 16, 20 and 24. For any other icon, use the Tailwind setup.
+`dist/bruhs.css` holds the core icons at 16, 20 and 24, without the fill cut. For a fill cut or any other icon, use the Tailwind setup.
 
 ---
 
@@ -922,7 +928,7 @@ Use `longan-950` for the canvas and rambutan for foreground details. Keep pure b
 
 Let `.text-*` roles set their fonts. Use `font-semibold` or `font-medium` for emphasis instead of `font-bold`.
 
-Keep icons at their native sizes and place them directly in the layout.
+Use icons at 16, 20 or 24 and place them directly in the layout. A size between those goes on the 16px cut, as in `icon-copy size-3.5`.
 
 Keep body text at least `text-sm` on screens wider than `sm:`. Use `text-base` on mobile. Reserve `text-xs` for labels and annotations.
 

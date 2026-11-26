@@ -191,3 +191,32 @@ test("every example in the guide writes an icon as a class, and names a core ico
   const patterns = guide.slice(guide.indexOf("## 10. Component patterns"), guide.indexOf("## 11. Icons"));
   for (const written of ['<span class="icon-magnifying-glass"></span>', '<span class="icon-x"></span>', '<span class="icon-link-simple"></span>', '<span class="icon-pulse size-3.5"></span>']) assert.ok(patterns.includes(written), `section 10 has no ${written}`);
 });
+
+test("the guide says of icons only what the classes do", () => {
+  const icons = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12."));
+  // In forced colors an icon gives its color up for the one the system gives the text. "Keeps its color" was untrue.
+  assert.doesNotMatch(icons, /keeps its color in forced colors/);
+  assert.match(icons, /In forced colors an icon takes the color the system gives the text around it/);
+  // A class of the app's own named like an icon would draw one, so the prefix is the theme's and the guide says so.
+  assert.match(icons, /`icon-` is the theme's prefix/);
+  // An icon in a pseudo-element is a use the design names, and the class supports.
+  assert.match(icons, /`before:icon-check`/);
+  // The compiled stylesheet has the three sizes of each core icon and not the fill cut.
+  assert.match(icons.slice(icons.indexOf("### Compiled CSS")), /without the fill cut/);
+  // Sizes between the three are written all over the apps, so the rule elsewhere in the guide can't forbid them.
+  assert.doesNotMatch(guide, /Keep icons at their native sizes/);
+});
+
+test("the readme says what the compiled stylesheet holds of icons, and what the linter checks of them", () => {
+  const readme = read("README.md");
+  assert.match(readme, /`bruhs\.css` holds the 47 core icons/);
+  const lint = readme.slice(readme.indexOf("### Lint"), readme.indexOf("### Mascot geometry"));
+  assert.ok(lint.includes("Lucide") && lint.includes("Heroicons") && /names no icon/.test(lint), "the lint paragraph leaves the icon rules out");
+});
+
+test("the 0.7.0 entry warns that a class named for an icon now draws one", () => {
+  const changelog = read("CHANGELOG.md");
+  const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
+  assert.match(entry.slice(entry.indexOf("### Changed")), /`icon-` is the theme's prefix/);
+  assert.doesNotMatch(entry, /keeps its color in forced colors/);
+});
