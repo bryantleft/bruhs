@@ -168,7 +168,7 @@ Designed on 2026-11-25 in [Fonts and icons](2026-11-25-fonts-and-icons-design.md
 
 Built on 2026-11-25 and 2026-11-26 as three plans, each reviewed by a fresh reviewer and fixed: [type](../plans/2026-11-25-type.md), [icons from Phosphor](../plans/2026-11-25-icons.md) and [Bruhs' own drawings](../plans/2026-11-25-own-icons.md). The package is 0.7.0, not published. All 47 core icons are Bruhs' own at 16, 20 and 24, with none left to Phosphor, and the seven faces and nine fruits are classes too. The design's last section lists what each build changed after sign-off.
 
-Left over: Bryant's word on the [final icon sheet](2026-11-25-fonts-and-icons/final-icons.html), where any icon he turns down goes back to Phosphor. Pith's Swift build, its smoke test and the scanner's tests were not run, since the scanner held uncommitted work. The minors each review deferred are in the three plans' reports: the largest are that an icon imported for a canvas brings all three sizes with it, and that an arrow's head paints its two arms differently on a standard screen.
+Left over: Bryant's word on the [final icon sheet](2026-11-25-fonts-and-icons/final-icons.html), where any icon turned down goes back to Phosphor. Pith's Swift build, its smoke test and the scanner's tests were not run, since the scanner held uncommitted work. The minors each review deferred are in the three plans' reports: the largest are that an icon imported for a canvas brings all three sizes with it, and that an arrow's head paints its two arms differently on a standard screen.
 
 ### 4. Motion and components
 
