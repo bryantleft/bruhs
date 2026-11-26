@@ -58,7 +58,7 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
               return (
                 <li data-filter-row class="border-t border-hairline px-6 py-6 md:px-10">
                   <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                    <p class="text-display-lg text-fg" style={`font-family: var(--font-${key}), ui-monospace, Menlo, monospace`}>{family(key)}</p>
+                    <p class="text-display-lg text-fg" style={`font-family: var(--font-${key}), var(--font-fallback)`}>{family(key)}</p>
                     <button
                       type="button"
                       id={font.name}
@@ -71,7 +71,7 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
                       <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
                     </button>
                   </div>
-                  <p data-specimen class="mt-3 truncate text-h2 text-fg-secondary" style={`font-family: var(--font-${key}), ui-monospace, Menlo, monospace`}>{SAMPLE}</p>
+                  <p data-specimen class="mt-3 truncate text-h2 text-fg-secondary" style={`font-family: var(--font-${key}), var(--font-fallback)`}>{SAMPLE}</p>
                 </li>
               );
             })

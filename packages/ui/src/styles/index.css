@@ -143,8 +143,8 @@
 
   /* Tailwind's own families point at Monaspace too, so unstyled text and font-mono
    * stay in the system instead of falling back to the platform sans. */
-  --font-sans: var(--font-neon), ui-monospace, Menlo, monospace;
-  --font-mono: var(--font-neon), ui-monospace, Menlo, monospace;
+  --font-sans: var(--font-neon), var(--font-fallback);
+  --font-mono: var(--font-neon), var(--font-fallback);
 
   /* Fruit-named Radius Scale — sole vocabulary in Bruhs */
   --radius-seed: 0.25rem;
@@ -190,6 +190,12 @@
  */
 @layer base {
   :root {
+    /*
+     * What every font stack ends in: the stand-ins (fonts.css), each a system font fitted to Monaspace's width and
+     * height so text keeps its line breaks when Monaspace arrives, then the system's own monospace. It is a plain
+     * variable, not a theme token: an app never picks it.
+     */
+    --font-fallback: "Monaspace Fallback Menlo", "Monaspace Fallback Cascadia Mono", "Monaspace Fallback DejaVu Sans Mono", "Monaspace Fallback Liberation Mono", "Monaspace Fallback Droid Sans Mono", "Monaspace Fallback Courier New", ui-monospace, monospace;
     --z-raised: 10;
     --z-sticky: 20;
     --z-overlay: 40;
@@ -288,7 +294,7 @@
   line-height: 1.1;
   font-weight: 300;
   letter-spacing: -0.025em;
-  font-family: var(--font-krypton), ui-monospace, Menlo, monospace;
+  font-family: var(--font-krypton), var(--font-fallback);
 }
 
 @utility text-display-md {
@@ -296,7 +302,7 @@
   line-height: 1.1;
   font-weight: 400;
   letter-spacing: -0.02em;
-  font-family: var(--font-krypton), ui-monospace, Menlo, monospace;
+  font-family: var(--font-krypton), var(--font-fallback);
 }
 
 @utility text-display-sm {
@@ -304,7 +310,7 @@
   line-height: 1.15;
   font-weight: 400;
   letter-spacing: -0.015em;
-  font-family: var(--font-krypton), ui-monospace, Menlo, monospace;
+  font-family: var(--font-krypton), var(--font-fallback);
 }
 
 /* Headings — Xenon (slab-serif, structural) */
@@ -313,7 +319,7 @@
   line-height: 1.25;
   font-weight: 500;
   letter-spacing: -0.01em;
-  font-family: var(--font-xenon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-xenon), var(--font-fallback);
 }
 
 @utility text-h2 {
@@ -321,7 +327,7 @@
   line-height: 1.3;
   font-weight: 500;
   letter-spacing: -0.005em;
-  font-family: var(--font-xenon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-xenon), var(--font-fallback);
 }
 
 @utility text-h3 {
@@ -329,7 +335,7 @@
   line-height: 1.3;
   font-weight: 500;
   letter-spacing: 0;
-  font-family: var(--font-xenon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-xenon), var(--font-fallback);
 }
 
 @utility text-h4 {
@@ -337,7 +343,7 @@
   line-height: 1.4;
   font-weight: 500;
   letter-spacing: 0;
-  font-family: var(--font-xenon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-xenon), var(--font-fallback);
 }
 
 /* Body — Neon (neo-grotesque, most neutral mono) */
@@ -346,7 +352,7 @@
   line-height: 1.6;
   font-weight: 400;
   letter-spacing: 0;
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
 }
 
 @utility text-body {
@@ -354,7 +360,7 @@
   line-height: 1.6;
   font-weight: 400;
   letter-spacing: 0;
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
 }
 
 @utility text-body-sm {
@@ -362,7 +368,7 @@
   line-height: 1.5;
   font-weight: 400;
   letter-spacing: 0;
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
 }
 
 /* Labels — Argon (humanist, friendlier at small sizes) */
@@ -371,7 +377,7 @@
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: 0;
-  font-family: var(--font-argon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-argon), var(--font-fallback);
 }
 
 @utility text-label {
@@ -379,7 +385,7 @@
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: 0;
-  font-family: var(--font-argon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-argon), var(--font-fallback);
 }
 
 @utility text-label-sm {
@@ -387,7 +393,7 @@
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: 0.025em;
-  font-family: var(--font-argon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-argon), var(--font-fallback);
 }
 
 /* Code — Neon (same as body; code and prose share one voice).
@@ -397,7 +403,7 @@
   line-height: 1.6;
   font-weight: 400;
   letter-spacing: 0;
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
 }
 
 @utility text-code {
@@ -405,7 +411,7 @@
   line-height: 1.5;
   font-weight: 400;
   letter-spacing: 0;
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
 }
 
 @utility text-code-sm {
@@ -413,7 +419,7 @@
   line-height: 1.5;
   font-weight: 400;
   letter-spacing: 0;
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
 }
 
 /* Interactive — Argon (reads as a label, not prose) */
@@ -422,7 +428,7 @@
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: 0;
-  font-family: var(--font-argon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-argon), var(--font-fallback);
 }
 
 @utility text-button {
@@ -430,7 +436,7 @@
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: 0;
-  font-family: var(--font-argon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-argon), var(--font-fallback);
 }
 
 @utility text-button-sm {
@@ -438,7 +444,7 @@
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: 0.025em;
-  font-family: var(--font-argon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-argon), var(--font-fallback);
 }
 
 /* Callout — Radon (handwritten, reserved for pull quotes and asides) */
@@ -447,7 +453,7 @@
   line-height: 1.5;
   font-weight: 400;
   letter-spacing: 0;
-  font-family: var(--font-radon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-radon), var(--font-fallback);
 }
 
 /* Eyebrow — small uppercase label above a heading or group. Argon, like the labels. */
@@ -457,7 +463,7 @@
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-family: var(--font-argon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-argon), var(--font-fallback);
 }
 
 /* Stacking layers — use these instead of z-10 … z-50. Values live in :root above. */

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
+  canvasFont,
   type LabelFonts,
   paintBlockLabel,
   paintHeaderLabel,
@@ -174,5 +175,34 @@ describe("painting the map's labels", () => {
     ]);
     const padlock = calls.find((call) => call[0] === "translate");
     assert.equal(padlock?.[1], 10 + 4 + 18 + room + PADLOCK.gap);
+  });
+});
+
+describe("the font a canvas draws in", () => {
+  test("is the theme's family, then the theme's stand-ins", () => {
+    assert.equal(
+      canvasFont(
+        '"MonaspaceNeonVariable"',
+        '"Monaspace Fallback Menlo", ui-monospace, monospace',
+      ),
+      '"MonaspaceNeonVariable", "Monaspace Fallback Menlo", ui-monospace, monospace',
+    );
+  });
+  test("refuses a value CSS has not resolved, which a canvas would drop without a word", () => {
+    assert.throws(
+      () => canvasFont("var(--font-neon)", "monospace"),
+      /a canvas can't read a CSS variable/,
+    );
+    assert.throws(
+      () => canvasFont('"MonaspaceNeonVariable"', "var(--font-fallback)"),
+      /a canvas can't read a CSS variable/,
+    );
+  });
+  test("refuses a missing family or an empty list of stand-ins", () => {
+    assert.throws(() => canvasFont("", "monospace"), /has no family/);
+    assert.throws(
+      () => canvasFont('"MonaspaceNeonVariable"', " "),
+      /has no stand-in/,
+    );
   });
 });

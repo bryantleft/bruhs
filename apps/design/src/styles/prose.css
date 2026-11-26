@@ -9,7 +9,7 @@
 .prose h3 {
   margin-top: 2rem;
   color: var(--role-text);
-  font-family: var(--font-xenon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-xenon), var(--font-fallback);
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.3;
@@ -18,7 +18,7 @@
 .prose h4 {
   margin-top: 1.75rem;
   color: var(--role-text);
-  font-family: var(--font-xenon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-xenon), var(--font-fallback);
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.4;
@@ -27,7 +27,7 @@
 .prose p,
 .prose li {
   color: var(--role-text-secondary);
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
   font-size: 1rem;
   line-height: 1.6;
   text-wrap: pretty;
@@ -87,7 +87,7 @@
   border-radius: var(--radius-seed);
   background-color: var(--role-fill);
   color: var(--role-text);
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
   font-size: 0.875em;
 }
 
@@ -105,7 +105,7 @@
   padding-left: 1rem;
   border-left: 2px solid var(--role-accent-fill);
   color: var(--role-text-secondary);
-  font-family: var(--font-radon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-radon), var(--font-fallback);
 }
 
 .prose hr {
@@ -121,7 +121,7 @@
 
 .prose table {
   border-collapse: collapse;
-  font-family: var(--font-neon), ui-monospace, Menlo, monospace;
+  font-family: var(--font-neon), var(--font-fallback);
   font-size: 0.875rem;
 }
 

@@ -42,6 +42,23 @@ export const drawnBox = (tile: Tile): Drawn => ({
   h: tile.y1 - tile.y0 - GAP,
 });
 
+/**
+ * The font families a canvas draws labels in: the theme's family, then the theme's stand-ins, which keep a label the
+ * same width before Monaspace has loaded. Both are values CSS has already resolved. A canvas can't read a CSS
+ * variable, and it drops a font it can't parse without a word, which would leave every label in 10px sans-serif.
+ */
+export function canvasFont(family: string, fallback: string): string {
+  if (!family.trim()) throw new Error("The canvas font has no family.");
+  if (!fallback.trim()) throw new Error("The canvas font has no stand-in.");
+  const font = `${family.trim()}, ${fallback.trim()}`;
+  if (font.includes("var(")) {
+    throw new Error(
+      `The canvas font is "${font}", and a canvas can't read a CSS variable. Pass the computed value.`,
+    );
+  }
+  return font;
+}
+
 /** Paints `value` at `x`, `y` in `font` and `color`, aligned `align`, no wider than `room` CSS pixels. */
 function paintText(
   context: CanvasRenderingContext2D,

@@ -7,6 +7,7 @@
  * drift from them.
  */
 import path from "node:path";
+import { fallbackFamily, fitted, LOCAL_FONTS } from "./font-fallbacks.ts";
 import { extendedRange } from "./font-ranges.ts";
 import { packageRoot } from "./theme.ts";
 
@@ -31,6 +32,27 @@ function face(family: string, src: string, range?: readonly string[]): string {
   ].join("\n");
 }
 
+/** One face of a stand-in: a local font under a family of its own, resized to Monaspace's measurements. */
+function standIns(): string[] {
+  return LOCAL_FONTS.flatMap((font) => {
+    const fit = fitted(font);
+    return font.faces.map((local) =>
+      [
+        "@font-face {",
+        `  font-family: "${fallbackFamily(font)}";`,
+        `  font-style: ${local.style};`,
+        `  font-weight: ${local.weight};`,
+        `  src: ${local.local.map((name) => `local("${name}")`).join(", ")};`,
+        `  size-adjust: ${fit.sizeAdjust};`,
+        `  ascent-override: ${fit.ascentOverride};`,
+        `  descent-override: ${fit.descentOverride};`,
+        `  line-gap-override: ${fit.lineGapOverride};`,
+        "}",
+      ].join("\n"),
+    );
+  });
+}
+
 export function emitFontFaces(prefix: FontPrefix): string {
   const fonts = path.join(packageRoot(), "fonts");
   const file = (family: string) => `Monaspace${family}Variable`;
@@ -52,5 +74,11 @@ export function emitFontFaces(prefix: FontPrefix): string {
  * exactly what its file adds, less the characters that are emoji by default.
  */`,
     ...extended,
+    `/*
+ * The stand-ins: what shows for the moment before Monaspace has loaded. Each is a font the system already has, under a
+ * family of its own, resized so a character is as wide and a line as tall as Monaspace's. A paragraph then keeps its
+ * line breaks when Monaspace lands. A machine uses the first of these it has. They load no file.
+ */`,
+    ...standIns(),
   ].join("\n\n")}\n`;
 }

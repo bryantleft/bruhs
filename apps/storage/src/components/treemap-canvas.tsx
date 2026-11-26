@@ -52,6 +52,7 @@ import {
 import type { DirNode, TreeNode } from "~/lib/types";
 import { describe } from "./hover-card";
 import {
+  canvasFont,
   type Drawn,
   drawnBox,
   paintBlockLabel,
@@ -249,7 +250,7 @@ function resolvePalette(
     ink[category] = inks[inkFor(parseOklch(value), levels)];
     folderFill[category] = withAlpha(value, FOLDER_FILL_ALPHA);
   }
-  const font = `${variable("--font-neon")}, ui-monospace, Menlo, monospace`;
+  const font = canvasFont(variable("--font-neon"), variable("--font-fallback"));
   return { role, fill, ink, folderFill, font };
 }
 
