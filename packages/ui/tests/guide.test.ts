@@ -90,6 +90,14 @@ test("the guide says what an extended file costs and which signs never fetch one
   assert.match(characters, /selector/);
 });
 
+test("the guide says which italics take the slant and which stand upright", () => {
+  const italics = typePart("Italics");
+  // An inline style gets it, since that is how a highlighter asks. A rule in a stylesheet has to ask with the class.
+  assert.match(italics, /inline style/);
+  assert.match(italics, /`font-style: italic`/);
+  assert.match(italics, /stays upright/);
+});
+
 test("the guide and the readme say the extended fonts need serving too", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const adoption = guide.slice(guide.indexOf("## 1. Adoption"), guide.indexOf("## 2. Core philosophy"));

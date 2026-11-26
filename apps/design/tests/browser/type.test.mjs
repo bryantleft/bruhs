@@ -93,6 +93,15 @@ describe("type, in a browser", { skip }, () => {
     assert.ok(inkOf(heavy) > inkOf(plain) * 1.15, "semibold italic is no heavier than italic");
   });
 
+  test("text set italic by an inline style, as a highlighter writes it, takes the font's slant", async () => {
+    await desk.open("/typography");
+    // Both spellings: as a highlighter writes the attribute, and as a script that sets the style leaves it.
+    for (const style of ["color:#fff;font-style:italic", "font-style: italic;"]) {
+      const lean = leanOf(await pictureOf(stem(`<pre><code><span style="${style}">`, "</span></code></pre>")));
+      assert.ok(Math.abs(lean - 11) < 1, `style="${style}" leans ${lean.toFixed(1)} degrees`);
+    }
+  });
+
   test("not-italic inside an em stands upright", async () => {
     await desk.open("/typography");
     const lean = leanOf(await pictureOf(stem('<em><span class="not-italic">', "</span></em>")));

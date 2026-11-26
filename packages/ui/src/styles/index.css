@@ -224,6 +224,16 @@
   }
 
   /*
+   * A highlighter marks a comment or a keyword italic with a style attribute, and has no class to add. Text set that
+   * way takes the slant too, in both spellings: as a highlighter writes the attribute and as a script that sets the
+   * style leaves it. A rule in a stylesheet that says font-style: italic and no more is not reached, and stays
+   * upright: it needs the italic class or the slant set beside it.
+   */
+  :where([style*="font-style:italic"], [style*="font-style: italic"]) {
+    font-variation-settings: "slnt" -11;
+  }
+
+  /*
    * Code takes the slant and the joined symbols of the text it sits in. Tailwind's reset sets both properties to
    * normal on these four elements, which cuts them off from a class on anything above them: symbols asked for on a
    * block never reached the code inside it, and code inside emphasis stood upright. This has to come after the

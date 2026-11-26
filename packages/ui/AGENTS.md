@@ -277,9 +277,11 @@ Write `<em>`, or add `italic`. The text takes Monaspace's own slant, 11 degrees,
 
 `<i>`, `<cite>`, `<dfn>`, `<var>` and `<address>` slant the same way. Weight and width still come from `font-semibold` and the like.
 
-Leave `font-variation-settings` to the theme. The slant is set there, and a value of your own replaces it.
+Text a highlighter sets italic with an inline style takes the slant too.
 
-The browser never fakes a slant. A font with no italic of its own stays upright.
+The browser never fakes a slant. A font with no italic of its own stays upright. So does Monaspace under `font-style: italic` written in a stylesheet of your own: add `italic` to the element, or set `font-variation-settings: "slnt" -11` beside it.
+
+Leave `font-variation-settings` to the theme anywhere else. The slant is set there, and a value of your own replaces it.
 
 ### Joined symbols
 

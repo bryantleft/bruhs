@@ -141,6 +141,11 @@ describe("italics", () => {
     assert.match(compiled, /\.not-italic\s*\{[^}]*font-style:\s*normal/);
   });
 
+  test("reach text set italic by an inline style, as a highlighter writes it", () => {
+    // A highlighter marks a comment with style="font-style:italic". With no faked slant, that text would stand upright.
+    assert.match(compiled, /:where\(\[style\*="font-style:italic"\],\s*\[style\*="font-style: italic"\]\)\s*\{\s*font-variation-settings:\s*"slnt" -11;?\s*\}/);
+  });
+
   test("are not declared on any font face", () => {
     // Safari ignores a slant range declared there and Chrome doubles the slant.
     assert.equal(emitFontFaces("/fonts/").match(/font-style: oblique/g), null);
