@@ -96,7 +96,7 @@ test("icon-unknown: a class that names no icon fails, with the nearest name", ()
   assert.match(lines[0], /page\.html:1:\d+ {2}icon-unknown {2}"icon-magnifying-glas": no such icon\. Did you mean icon-magnifying-glass\?/);
   assert.match(lines[1], /"icon-star-filled": no such icon\. Did you mean icon-star-fill\?/);
   // Nothing is near this one, so it is pointed at the list.
-  assert.match(lines[2], /"icon-zzqqxx": no such icon\. Find one at design\.bruhs\.dev\/icons/);
+  assert.match(lines[2], /"icon-zzqqxx": no such icon\. icon- is the theme's prefix for icons: find one at design\.bruhs\.dev\/icons/);
 });
 
 test("icon-unknown: a size the set has no cut for fails, and says which sizes there are", () => {
@@ -127,6 +127,107 @@ test("icon-unknown: what only looks like an icon class passes", () => {
     ].join("\n"),
     "a.css": `.icon-browser { width: var(--icon-size); }\n.x { background: url(/img/icon-512.png); }\n`,
   });
+  assert.equal(out.status, 0, out.stderr);
+});
+
+test("icon-unknown: a word after icon- that is no class passes, wherever a class can't be", () => {
+  // Each of these failed a check before, some with a hint that named an icon nobody meant.
+  const out = lint({
+    "notes.ts": [
+      `// An icon-specific tweak for icon-heavy pages, and the icon-driven ones.`,
+      `/* An icon-heavy`,
+      ` * block of icon-driven words. */`,
+      `export const label = t("icon-label");`,
+      `export const field = document.getElementById("icon-heading");`,
+      "",
+    ].join("\n"),
+    "page.tsx": [
+      `export const Page = () => (`,
+      `  <section id="icon-heading" aria-labelledby="icon-title" data-testid="icon-save">`,
+      `    {/* icon-heavy, and icon-driven */}`,
+      `    <label htmlFor="icon-field">Name</label>`,
+      `    <p>An icon-heavy page reads slower than an icon-light one.</p>`,
+      `    <a href="#icon-wrapper">Jump</a>`,
+      `  </section>`,
+      `);`,
+      "",
+    ].join("\n"),
+    "page.html": `<!-- an icon-heavy page -->\n<p id="icon-gap">An icon-gap is the room beside one.</p>\n`,
+    "motion.css": `@keyframes icon-spin { to { rotate: 1turn; } }\n.mark { animation: icon-spin 1s linear infinite; view-transition-name: icon-hero; }\n#icon-heading { margin: 0; }\n`,
+  });
+  assert.equal(out.status, 0, out.stderr);
+});
+
+test("icon-unknown: a class of the app's own that starts with icon- passes when a stylesheet defines it", () => {
+  const files = { "page.html": `<div class="icon-wrapper"><span class="icon-copy"></span></div>\n` };
+  assert.equal(lint({ ...files, "app.css": `.icon-wrapper { display: grid; }\n` }).status, 0);
+  // With no stylesheet that defines it, it is a class that draws nothing. The hint names the prefix, not a far-off icon.
+  const out = lint(files);
+  assert.equal(out.status, 1);
+  const [line, ...more] = of("icon-unknown", out.stderr);
+  assert.deepEqual(more, []);
+  assert.match(line, /"icon-wrapper": no such icon\. icon- is the theme's prefix for icons: find one at design\.bruhs\.dev\/icons, or give a class of your own another name/);
+  assert.doesNotMatch(line, /Did you mean/);
+});
+
+test("icon-unknown: an unknown name fails wherever classes are written, and gets a hint only when one is near", () => {
+  const out = lint({
+    "app.tsx": [
+      `export const A = () => <span className="icon-heavy" />;`,
+      `export const B = () => <span className={cn("icon-save", open && "icon-serch")} />;`,
+      `export const C = () => <span class:list={["icon-nope"]} />;`,
+      "",
+    ].join("\n"),
+    "app.css": `.mark { @apply icon-gap; }\n`,
+  });
+  assert.equal(out.status, 1);
+  const lines = of("icon-unknown", out.stderr);
+  assert.equal(lines.length, 5, out.stderr);
+  // Two edits from "heart" is not near enough to offer for a five-letter word, and "axe" is no hint for "save".
+  for (const name of ["heavy", "save", "serch", "gap"]) assert.ok(lines.some((line) => line.includes(`"icon-${name}": no such icon. icon- is the theme's prefix`)), `icon-${name}: ${out.stderr}`);
+  assert.ok(lines.some((line) => line.includes(`"icon-nope": no such icon. Did you mean icon-note?`)), out.stderr);
+});
+
+test("icon-unknown: a slip in a real icon's name fails anywhere, since nothing else it could be", () => {
+  // A class kept in a variable or a table is in no class attribute. A name one letter from an icon's is still a slip.
+  const out = lint({
+    "marks.ts": [
+      `export const mark = "icon-magnifying-glas";`,
+      `export const rows = [{ written: "icon-arrow-elbow-left-upp" }, { written: "icon-Copy" }, { written: "icon-lock/20-fill" }, { written: "icon-copy/18" }];`,
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 1);
+  const lines = of("icon-unknown", out.stderr);
+  assert.equal(lines.length, 5, out.stderr);
+  assert.ok(lines.some((line) => line.includes(`"icon-magnifying-glas": no such icon. Did you mean icon-magnifying-glass?`)));
+  assert.ok(lines.some((line) => line.includes(`"icon-arrow-elbow-left-upp": no such icon. Did you mean icon-arrow-elbow-left-up?`)));
+  assert.ok(lines.some((line) => line.includes(`"icon-Copy": an icon's name is lowercase: icon-copy`)), out.stderr);
+  assert.ok(lines.some((line) => line.includes(`"icon-lock/20-fill": the cut comes before the size: icon-lock-fill/20`)), out.stderr);
+  assert.ok(lines.some((line) => line.includes(`"icon-copy/18": an icon is 16px as icon-copy`)));
+});
+
+test("icon-set: every way to bring Lucide or Heroicons in fails", () => {
+  const out = lint({
+    "a.tsx": [
+      `import dynamicIconImports from "lucide-react/dynamic";`,
+      `import { Camera } from "lucide-vue-next";`,
+      `import Copy from "@lucide/astro/icons/copy";`,
+      `import { createIcons } from "lucide";`,
+      `const solid = await import("lucide-solid");`,
+      `import { TrashIcon } from "@heroicons/vue/24/outline";`,
+      `export const A = () => <Icon icon="lucide:copy" />;`,
+      `export const B = () => <iconify-icon icon="heroicons:trash"></iconify-icon>;`,
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 1);
+  const lines = of("icon-set", out.stderr);
+  assert.equal(lines.length, 8, out.stderr);
+});
+
+test("icon-set: a word that only holds lucide passes", () => {
+  const out = lint({ "a.ts": `export const note = "a lucide explanation";\nexport const word = "elucidate";\nexport const set = "lucide";\n` });
   assert.equal(out.status, 0, out.stderr);
 });
 

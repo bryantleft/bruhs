@@ -36,21 +36,80 @@ function editsBetween(a, b, limit) {
   return row[b.length];
 }
 
-/** English words that follow "icon-" in a sentence or a comment: an icon-only button, the icon-set rule. None is an icon. */
-const ICON_WORDS = new Set(["only", "set", "sets", "unknown", "button", "buttons", "size", "sizes", "sized", "font", "fonts", "name", "names", "class", "classes", "like", "based", "first", "free", "plugin", "style", "styles"]);
-
-/** What is wrong with an `icon-…` class, or undefined when it names an icon at a size the set has. */
-function iconFault([whole, name, size]) {
-  if (ICON_WORDS.has(name)) return undefined;
-  const { plain, all } = icons();
-  const known = plain.has(name) || (name.endsWith("-fill") && plain.has(name.slice(0, -5)));
-  if (!known) {
-    // The nearest name within two edits, if there is one. A typo is the usual cause.
-    const near = all.map((candidate) => [candidate, editsBetween(name, candidate, 2)]).filter(([, edits]) => edits <= 2).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))[0];
-    return `"${whole}": no such icon. ${near ? `Did you mean icon-${near[0]}?` : "Find one at design.bruhs.dev/icons"}`;
+/** The same text with its comments blanked, line for line: a rule then reads what a file says, not what it mentions. */
+function withoutComments(source, extension) {
+  const blank = (comment) => comment.replace(/[^\n]/g, " ");
+  let text = source.replace(/\/\*[\s\S]*?\*\//g, blank);
+  if (extension !== ".css") {
+    // A line comment starts a line or follows a space or the end of a statement. The // of a URL follows a colon.
+    text = text.replace(/(^|[\s;{}(),])\/\/[^\n]*/gm, (whole, before) => before + " ".repeat(whole.length - before.length));
+    text = text.replace(/<!--[\s\S]*?-->/g, blank);
   }
-  if (size !== undefined && size !== "20" && size !== "24") return `"${whole}": an icon is 16px as icon-${name}, or icon-${name}/20 or icon-${name}/24`;
-  return undefined;
+  return text;
+}
+
+/** Where what opens just before `from` ends: a quote's partner, or the bracket that closes this one, strings inside skipped. */
+function closeOf(text, from, opener) {
+  if (opener === '"' || opener === "'" || opener === "`") {
+    for (let at = from; at < text.length; at++) {
+      if (text[at] === "\\") at++;
+      else if (text[at] === opener) return at;
+    }
+    return text.length;
+  }
+  const closer = opener === "{" ? "}" : ")";
+  let depth = 1;
+  for (let at = from; at < text.length; at++) {
+    const char = text[at];
+    if (char === '"' || char === "'" || char === "`") at = closeOf(text, at + 1, char);
+    else if (char === opener) depth++;
+    else if (char === closer && --depth === 0) return at;
+  }
+  return text.length;
+}
+
+/** Where classes are written: a class attribute's value, a call that joins class names, and @apply. */
+const CLASS_OPENERS = /(?<![\w-])(?:class|className|class:list|:class|v-bind:class|ngClass|\[ngClass\]|\[class\])\s*=\s*(["'`{])|(?<![\w.$])(?:cn|clsx|cx|cva|tv|twMerge|twJoin|classNames|classnames)\s*(\()|@apply\b|@source\s+inline(\()/g;
+/** Where a name is something else: an id or a reference to one, a data or ARIA attribute, a name CSS takes for itself. */
+const OTHER_OPENERS = /(?<![\w-])(?:id|for|htmlFor|href|name|key|aria-[\w-]+|data-[\w-]+)\s*=\s*(["'`{])|@keyframes\s|(?<![\w-])(?:animation(?:-name)?|view-transition-name|anchor-name|container(?:-name)?|grid-area)\s*:/g;
+
+/** Each stretch of a text that an opener starts, as where it begins and ends. */
+function stretches(text, openers) {
+  return [...text.matchAll(openers)].map((match) => {
+    const from = match.index + match[0].length;
+    const opener = match[1] ?? match[2] ?? match[3];
+    // With no bracket or quote to close, it runs to the end of the declaration or the start of a block.
+    const end = opener ? closeOf(text, from, opener) : text.slice(from).search(/[;{]/);
+    return [from, opener ? end : end < 0 ? text.length : from + end];
+  });
+}
+
+/** Every class starting icon- that a linted stylesheet defines: a class of the app's own, which is no icon and no slip. */
+const ownIconClasses = new Set();
+
+/**
+ * What is wrong with an `icon-…` name, or undefined when nothing is. A real icon's name is checked wherever it is
+ * written, and so is a slip in one. Any other name is judged only where classes are written, which is the one place it
+ * would be asked to draw.
+ */
+function iconFault([whole, name, size, late], where) {
+  const { plain, all } = icons();
+  const isIcon = (candidate) => plain.has(candidate) || (candidate.endsWith("-fill") && plain.has(candidate.slice(0, -5)));
+  if (isIcon(name)) {
+    if (late) return `"${whole}": the cut comes before the size: icon-${name}-fill/${size}`;
+    if (size !== undefined && size !== "20" && size !== "24") return `"${whole}": an icon is 16px as icon-${name}, or icon-${name}/20 or icon-${name}/24`;
+    return undefined;
+  }
+  const lower = name.toLowerCase();
+  if (lower !== name) return isIcon(lower) ? `"${whole}": an icon's name is lowercase: icon-${lower}` : undefined;
+  // The nearest name within two edits, if there is one.
+  const near = all.map((candidate) => [candidate, editsBetween(name, candidate, 2)]).filter(([, edits]) => edits <= 2).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))[0];
+  // A letter or two from a real icon's name, in a name too long to be a word of its own: a slip, wherever it is.
+  if (near && near[1] <= (name.length >= 12 ? 2 : name.length >= 6 ? 1 : 0) && !where.notClass) return `"${whole}": no such icon. Did you mean icon-${near[0]}?`;
+  if (!where.inClass || ownIconClasses.has(name)) return undefined;
+  // A hint only when it is near enough to be meant: "heart" is no help to someone who wrote "heavy".
+  const hint = near && near[1] <= (name.length >= 9 ? 2 : 1);
+  return `"${whole}": no such icon. ${hint ? `Did you mean icon-${near[0]}?` : "icon- is the theme's prefix for icons: find one at design.bruhs.dev/icons, or give a class of your own another name"}`;
 }
 
 const RULES = [
@@ -115,17 +174,21 @@ const RULES = [
     id: "icon-unknown",
     // A class that names no icon, or a size the set has no cut for. Tailwind writes nothing for either and says nothing,
     // so the icon is simply not there. Not a file name (icon-512.png), a variable (--icon-size), part of a longer
-    // word (btn-icon, data-icon-name), a class a stylesheet defines (.icon-grid) or a value in brackets.
-    pattern: /(?<![\w/.-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/(\d+))?(?![\w.[(/-])/g,
+    // word (btn-icon, data-icon-name), an id (#icon-copy), a selector (.icon-grid) or a value in brackets. A comment
+    // is words about the code, so it is not read.
+    pattern: /(?<![\w/.#-])icon-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?:\/(\d+)(-fill)?)?(?![\w.[(/-])/g,
+    skipComments: true,
     check: iconFault,
   },
   {
     id: "icon-set",
     // Another icon set: its package by name, or its Iconify classes. Iconify itself stays, for pictures Phosphor has
     // none of, such as file type logos.
-    pattern: /["'](?:lucide-react|@heroicons\/[\w/-]+|@iconify-json\/(?:lucide|heroicons[\w-]*))["']|(?<![\w-])(?:lucide|heroicons(?:-outline|-solid)?)--[a-z0-9-]+|(?<![\w-])i-(?:lucide|heroicons)[-:][a-z0-9-]+/g,
+    // A package of either set for any framework, with or without a path inside it; the bare package where it is
+    // imported; an Iconify name such as "lucide:copy"; and the classes Iconify and UnoCSS write for either.
+    pattern: /["'](?:lucide-[a-z-]+(?:\/[\w./-]+)?|@lucide\/[\w./-]+|@heroicons\/[\w./-]+|@iconify(?:-json|-icons)\/(?:lucide|heroicons[\w-]*)(?:\/[\w-]+)?|(?:lucide|heroicons(?:-outline|-solid)?):[a-z0-9-]+)["']|(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)["'](?:lucide|heroicons)["']|(?<![\w-])(?:lucide|heroicons(?:-outline|-solid)?)--[a-z0-9-]+|(?<![\w-])i-(?:lucide|heroicons)[-:][a-z0-9-]+/g,
     // A package is matched with its quotes, so that a word in a sentence is not. The message names it without them.
-    check: ([whole]) => `"${whole.replace(/^["']|["']$/g, "")}": Bruhs draws its icons from Phosphor: write a class such as icon-copy, and see design.bruhs.dev/icons`,
+    check: ([whole]) => `"${whole.match(/["']([^"']+)["']/)?.[1] ?? whole}": Bruhs draws its icons from Phosphor: write a class such as icon-copy, and see design.bruhs.dev/icons`,
   },
 ];
 
@@ -176,29 +239,58 @@ const { paths, skip, ignore, light } = parseArgs(process.argv.slice(2));
 const rules = RULES.filter((r) => !skip.has(r.id) && (light || !r.light));
 const findings = [];
 
+const files = [];
 for (const root of paths) {
   for (const file of walk(root)) {
     const shown = relative(process.cwd(), file);
     if (ignore.some((part) => part && shown.includes(part))) continue;
-    const isCss = extname(file) === ".css";
-    const source = readFileSync(file, "utf8");
-    const lines = source.split("\n");
-    // In CSS a comment is words, not values: "a white card" is no color. The comments are blanked for matching, line
-    // for line, and kept for the ignore mark, which lives in one.
-    const read = isCss ? source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " ")).split("\n") : lines;
-    read.forEach((line, index) => {
-      if (lines[index].includes(IGNORE_MARK) || lines[index - 1]?.includes(IGNORE_MARK)) return;
-      for (const rule of rules) {
-        if (rule.skipLine?.test(line)) continue;
-        const pattern = (isCss && rule.cssPattern) || rule.pattern;
-        for (const match of line.matchAll(pattern)) {
-          // A rule that needs more than a pattern says what is wrong itself, or that nothing is.
-          const said = rule.check ? rule.check(match) : `"${match[0]}": ${rule.fix}`;
-          if (said !== undefined) findings.push(`${shown}:${index + 1}:${match.index + 1}  ${rule.id}  ${said}`);
-        }
-      }
-    });
+    files.push({ shown, extension: extname(file), source: readFileSync(file, "utf8") });
   }
+}
+
+// A class a stylesheet here defines is the app's own, whatever it starts with. They are gathered before any file is read.
+for (const { extension, source } of files) {
+  const sheets = extension === ".css" ? [source] : [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
+  for (const sheet of sheets) for (const [, name] of withoutComments(sheet, ".css").matchAll(/\.icon-([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)(?![\w-])/g)) ownIconClasses.add(name);
+}
+
+for (const { shown, extension, source } of files) {
+  const isCss = extension === ".css";
+  const lines = source.split("\n");
+  // In CSS a comment is words, not values: "a white card" is no color. The comments are blanked for matching, line
+  // for line, and kept for the ignore mark, which lives in one. A rule may ask for the same in any file.
+  const blanked = withoutComments(source, extension);
+  const quiet = blanked.split("\n");
+  const read = isCss ? quiet : lines;
+  // Where each line starts in the file, for a rule that asks what a match sits inside.
+  const starts = [];
+  for (let at = 0, index = 0; index < quiet.length; at += quiet[index].length + 1, index++) starts.push(at);
+  let classes;
+  let others;
+  const inside = (found, offset) => found.some(([from, to]) => offset >= from && offset <= to);
+  const whereIs = (offset) => ({
+    get inClass() {
+      classes ??= stretches(blanked, CLASS_OPENERS);
+      return inside(classes, offset);
+    },
+    get notClass() {
+      others ??= stretches(blanked, OTHER_OPENERS);
+      return inside(others, offset);
+    },
+  });
+  read.forEach((line, index) => {
+    if (lines[index].includes(IGNORE_MARK) || lines[index - 1]?.includes(IGNORE_MARK)) return;
+    for (const rule of rules) {
+      const text = rule.skipComments ? quiet[index] : line;
+      if (rule.skipLine?.test(text)) continue;
+      const pattern = (isCss && rule.cssPattern) || rule.pattern;
+      for (const match of text.matchAll(pattern)) {
+        // A rule that needs more than a pattern says what is wrong itself, or that nothing is.
+        const said = rule.check ? rule.check(match, whereIs(starts[index] + match.index)) : `"${match[0]}": ${rule.fix}`;
+        if (said !== undefined) findings.push(`${shown}:${index + 1}:${match.index + 1}  ${rule.id}  ${said}`);
+      }
+    }
+  });
 }
 
 if (findings.length) {
