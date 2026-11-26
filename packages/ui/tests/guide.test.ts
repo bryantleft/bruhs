@@ -169,6 +169,17 @@ test("the readme and the changelog say what icons the package brings", () => {
   for (const text of ["`icon-<name>`", "`@bruhs/theme/icons`", "`BruhsSymbol`", "`icon-unknown`", "`icon-set`", "Phosphor"]) assert.ok(entry.includes(text), `the 0.7.0 entry doesn't have ${text}`);
 });
 
+test("the 0.7.0 entry tells an app that took the old guide's icon set what changes for it", () => {
+  const changelog = read("CHANGELOG.md");
+  const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
+  // 0.6.0's guide said to use Heroicons. An app that did fails `bruhs-theme-lint` on 0.7.0, so that is a change, and
+  // the entry may not say icons change nothing.
+  const changed = entry.slice(entry.indexOf("### Changed"));
+  assert.match(changed, /The guide names one icon set/);
+  assert.ok(changed.includes("Heroicons") && changed.includes("`icon-set`"), "the changes don't say what happens to an app on Heroicons");
+  assert.doesNotMatch(entry, /change nothing until an app writes one/);
+});
+
 test("every example in the guide writes an icon as a class, and names a core icon", () => {
   // A placeholder for an inline SVG says to paste a drawing in, which is what the Icons section says not to do.
   assert.deepEqual(guide.match(/<svg\b[^>]*>\s*<!-- icon -->\s*<\/svg>/g) ?? [], []);

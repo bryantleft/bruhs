@@ -395,3 +395,16 @@ The type half is built. A review of the build found these, and each is fixed. Ea
 - **The fonts' license ships beside them,** as `fonts/OFL.txt`.
 - **Pith's web folder is filled by one function,** which a test runs. The build's own copy of the public folder had brought the extended fonts in and tripped the guard.
 - **Four names on the core list changed,** and it is still 47. The list was made by meaning, and four names drew something other than what the apps show: the site's link, filter and page marks and its outward arrow are Phosphor's `link-simple`, `funnel-simple`, `file-text` and `arrow-up-right`, and the disk map's document glyph is a page with lines too. Those four replace `link`, `funnel`, `file` and `arrow-square-out`, so the site looks as it did.
+
+The icons half is built on Phosphor's drawings. These depart from the design, and each is open to a no.
+
+- **`icon()` takes the icon, not its name.** An app writes `import { icon, lock } from "@bruhs/theme/icons"` and `icon(lock, { fill: true })`. A lookup by name would carry every core drawing into an app that draws one. `CORE_ICONS` lists the names.
+- **An icon gives way to any utility.** Its size, display and alignment have no specificity, so `size-3.5`, `hidden` and `block` on the same element win. It is `vertical-align: middle`, so it sits right beside text outside a flex row too.
+- **The Icons page shows the core list as tiles,** each with its name and its SF Symbol. The 1,465 other Phosphor icons load when someone filters or asks for them. The page draws its tiles from the table, not with classes, which would have put 141 icon rules in the stylesheet every page loads. Search shows a core icon beside its name.
+- **The guide's examples and the site's demos name core icons only.** The compiled stylesheet is built from the guide and holds no others. So the button that read "New item" with a plus reads "Search" with a magnifying glass, since plus is not one of the 47.
+- **The dot in the chat's stop button is a shape,** a round 2px mark, and no icon. No core icon is a dot.
+- **The disk map's padlock sits in a 12px square,** and a header keeps 14px for it where it kept 12. The lock itself is the size it was.
+- **Four of the disk map's glyphs read alike at 14px.** In the fill cut, code, binary, image and film strip are filled rectangles with small cut-outs. The design asked for the fill cut and the build follows it. Bruhs' own drawings must each keep an outline of their own. Until they land, the bold cut would tell the kinds apart better.
+- **The list of kinds and the hover card build their pictures from the drawings the map fills,** so a kind can't show one glyph on the map and another beside its name.
+- **Pith's stylesheet no longer reads the web app's two controls.** It would have shipped four icons its page never shows. Pith's smoke test looks for Phosphor's copyright line where it looked for Heroicons'.
+- **The domains app has a test,** its first, which its check runs.

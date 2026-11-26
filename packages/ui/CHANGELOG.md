@@ -2,7 +2,7 @@
 
 ## 0.7.0 (2026-11-25)
 
-Type and icons. Text that Monaspace already drew renders exactly as it did on 0.6.0. An app that runs `bruhs-theme-fonts` has nothing to do. An app that hosts the fonts itself adds the `extended` folder beside them. Icons are new and change nothing until an app writes one.
+Type and icons. Text that Monaspace already drew renders exactly as it did on 0.6.0. An app that runs `bruhs-theme-fonts` has nothing to do. An app that hosts the fonts itself adds the `extended` folder beside them. Icons are new, and a page changes only when it writes one. An app that imports Heroicons or Lucide now fails `bruhs-theme-lint` until its icons are classes.
 
 ### Added
 
@@ -15,13 +15,14 @@ Type and icons. Text that Monaspace already drew renders exactly as it did on 0.
 - **`fonts/SOURCES.json`.** Which release each font file is from, with its checksum. Every file is the release's own, byte for byte.
 - **`fonts/OFL.txt`.** The fonts' license, the SIL Open Font License, as Monaspace ships it. `bruhs-theme-fonts` copies it beside the fonts.
 - **Icons as a class.** `icon-<name>` is 16px in the bold cut, `icon-<name>/20` and `icon-<name>/24` the regular cut, and `icon-<name>-fill` the solid cut. The names are Phosphor's, 2.1.1, and all 1,512 work. An icon is a mask in the text's color, needs no script and no file, and keeps its color in forced colors and in print. A Tailwind plugin the theme loads writes each class only when your source names it. `dist/bruhs.css` holds the 47 core icons at the three sizes.
-- **`@bruhs/theme/icons`.** The drawings of the core icons for a canvas: `icon(lock, { fill: true })` gives the grid and the paths. Import an icon by name and a bundler carries only that one.
+- **`@bruhs/theme/icons`.** The drawings of the core icons, for a canvas or an SVG you build yourself: `icon(lock, { fill: true })` gives the grid and the paths. Import an icon by name and a bundler carries only that one.
 - **`BruhsSymbol`.** `bruhs-theme-swift` writes the SF Symbol for each core icon, so a Mac app shows the same icon the web does.
 - **`icon-unknown` and `icon-set` in `bruhs-theme-lint`.** The first reports an icon class that names no icon, or a size the set has no cut for, and offers the nearest name. The second reports an import of Lucide or Heroicons, or an Iconify class for either.
 - **`bruhs-theme-tokens icons` and `icons-module`.** They write the table of drawings from the pinned Phosphor package and the module from the table, each with `--check`.
 
 ### Changed
 
+- **The guide names one icon set, the theme's.** It named Heroicons. Its component patterns write each icon as a class, where they showed an empty inline SVG to paste a drawing into. `bruhs-theme-lint` reports an import of Heroicons or Lucide through `icon-set`, so an app that took the old advice fails its check until each icon is a class. Section 11 of the guide has the names.
 - **The browser no longer fakes a slant.** `font-synthesis-style` is `none` on `<html>`. In an app that sets a font of its own with no italic, text that was leaned over now stays upright. So does Monaspace under `font-style: italic` written in a stylesheet of your own: add `italic` to the element, or set `font-variation-settings: "slnt" -11` beside it.
 - **A family class ends in the stand-ins.** `font-neon` and the other four set the family and then `var(--font-fallback)`, where they set the family alone.
 - **Code takes the slant and the joined symbols of the text around it.** Tailwind's reset sets `font-feature-settings` and `font-variation-settings` to `normal` on `code`, `kbd`, `samp` and `pre`. The theme sets both to `inherit` there.
