@@ -167,3 +167,12 @@ export function advanceOf(file: string, codePoint: number): number {
   // Glyphs past the last full entry share its advance.
   return table(font, "hmtx", file).readUInt16BE(Math.min(glyph, widths - 1) * 4);
 }
+
+/** The OpenType features a font offers for swapping glyphs, such as its stylistic sets: each tag once, in order. */
+export function featuresOf(file: string): string[] {
+  const gsub = table(readFont(file), "GSUB", file);
+  const list = gsub.readUInt16BE(6);
+  const tags = new Set<string>();
+  for (let i = 0; i < gsub.readUInt16BE(list); i++) tags.add(gsub.toString("latin1", list + 2 + i * 6, list + 6 + i * 6));
+  return [...tags].sort();
+}

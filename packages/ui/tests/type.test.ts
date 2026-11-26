@@ -6,7 +6,7 @@ import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { emitFontFaces } from "../scripts/lib/emit-font-faces.ts";
 import { fitted, LOCAL_FONTS, MONASPACE } from "../scripts/lib/font-fallbacks.ts";
-import { advanceOf, measurements } from "../scripts/lib/font-file.ts";
+import { advanceOf, featuresOf, measurements } from "../scripts/lib/font-file.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 
 const font = (name: string) => fileURLToPath(new URL(`../fonts/${name}`, import.meta.url));
@@ -30,7 +30,8 @@ function compile(classes: string): string {
   }
 }
 
-const compiled = compile("italic not-italic hover:italic");
+const SETS = ["ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09"];
+const compiled = compile(`italic not-italic hover:italic ${SETS.map((set) => `font-${set}`).join(" ")} md:font-ss02 font-ligatures font-ligatures-none`);
 
 describe("the stand-in font", () => {
   test("is fitted to measurements that are the font files' own", () => {
@@ -125,5 +126,45 @@ describe("italics", () => {
   test("are not declared on any font face", () => {
     // Safari ignores a slant range declared there and Chrome doubles the slant.
     assert.equal(emitFontFaces("/fonts/").match(/font-style: oblique/g), null);
+  });
+});
+
+describe("the joined-symbol classes", () => {
+  /** The one line every class restates, so two classes on an element, or one inside another, add up. */
+  const line = `font-feature-settings: ${SETS.map((set) => `"${set}" var(--font-${set}, 0)`).join(", ")}`;
+  const bodyOf = (name: string) => compiled.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+
+  test("each turn their own set on and restate all nine", () => {
+    for (const set of SETS) {
+      const body = bodyOf(`font-${set}`);
+      assert.match(body, new RegExp(`--font-${set}:\\s*1;`), `font-${set} doesn't turn its set on`);
+      assert.equal(body.match(/--font-ss\d\d:/g)?.length, 1, `font-${set} sets more than its own`);
+      assert.ok(body.replace(/\s+/g, " ").includes(line), `font-${set} doesn't restate the nine`);
+    }
+  });
+
+  test("have one that turns all nine on and one that turns all nine off", () => {
+    for (const [name, value] of [["font-ligatures", "1"], ["font-ligatures-none", "0"]] as const) {
+      const body = bodyOf(name);
+      for (const set of SETS) assert.match(body, new RegExp(`--font-${set}:\\s*${value};`), `${name} leaves ${set} alone`);
+      assert.ok(body.replace(/\s+/g, " ").includes(line), `${name} doesn't restate the nine`);
+    }
+  });
+
+  test("take a variant like any utility", () => {
+    assert.match(compiled, /\.md\\:font-ss02\s*\{[^}]*--font-ss02:\s*1;/);
+  });
+
+  test("name exactly the sets the font has", () => {
+    // Read from the font itself, so a class never names a set the font lacks, and no set goes without a class.
+    for (const family of ["Argon", "Krypton", "Neon", "Radon", "Xenon"]) {
+      assert.deepEqual(featuresOf(font(`Monaspace${family}Variable.woff2`)).filter((feature) => /^ss\d\d$/.test(feature)), SETS, family);
+    }
+  });
+
+  test("leave every set off until a class asks", () => {
+    // Nothing in the theme's own rules turns one on.
+    const own = strip(style("index.css")) + strip(style("components.css"));
+    assert.equal(own.replace(/@utility font-(?:ss\d\d|ligatures(?:-none)?) \{[^}]*\}/g, "").match(/font-feature-settings|--font-ss\d\d:/g), null);
   });
 });

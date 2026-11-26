@@ -24,6 +24,8 @@ const expected = [
   ...["dialog", "popover", "menu-item", "menu-item-danger", "tooltip", "kbd", "code-block", "code-inline", "spinner"],
   ...["segmented", "segmented-item", "empty-state"],
   ...["dither-rule", "braille-meter"],
+  ...["italic", "not-italic"],
+  ...["ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ligatures", "ligatures-none"].map((set) => `font-${set}`),
 ];
 
 const missing = expected.filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(css));

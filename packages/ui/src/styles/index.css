@@ -492,6 +492,95 @@
   font-variation-settings: "slnt" 0;
 }
 
+/*
+ * Joined symbols. Monaspace has nine sets that draw a run of symbols as one, for code: != as a struck equals, -> as an
+ * arrow. All are off unless a class asks. Each class sets a variable of its own and restates one
+ * font-feature-settings that reads all nine, so two classes on an element add up, and a class inside another keeps
+ * what its parent set. Texture healing, which evens out narrow and wide letters, is not one of these and stays on.
+ */
+
+/* Equal symbols. */
+@utility font-ss01 {
+  --font-ss01: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Comparisons. */
+@utility font-ss02 {
+  --font-ss02: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Arrows. */
+@utility font-ss03 {
+  --font-ss03: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* HTML tags. */
+@utility font-ss04 {
+  --font-ss04: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* F# shapes. */
+@utility font-ss05 {
+  --font-ss05: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Markdown strings. */
+@utility font-ss06 {
+  --font-ss06: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Centered colon. */
+@utility font-ss07 {
+  --font-ss07: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Centered period. */
+@utility font-ss08 {
+  --font-ss08: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Double arrows. */
+@utility font-ss09 {
+  --font-ss09: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* All nine. */
+@utility font-ligatures {
+  --font-ss01: 1;
+  --font-ss02: 1;
+  --font-ss03: 1;
+  --font-ss04: 1;
+  --font-ss05: 1;
+  --font-ss06: 1;
+  --font-ss07: 1;
+  --font-ss08: 1;
+  --font-ss09: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* None, inside something that turned them on. */
+@utility font-ligatures-none {
+  --font-ss01: 0;
+  --font-ss02: 0;
+  --font-ss03: 0;
+  --font-ss04: 0;
+  --font-ss05: 0;
+  --font-ss06: 0;
+  --font-ss07: 0;
+  --font-ss08: 0;
+  --font-ss09: 0;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
 @utility z-raised { z-index: var(--z-raised); }
 @utility z-sticky { z-index: var(--z-sticky); }
 @utility z-overlay { z-index: var(--z-overlay); }
