@@ -47,7 +47,8 @@ for (const [name, language] of Object.entries(LANGUAGES)) {
 }
 
 // Keep the theme's token colours, but let the `code-block` wrapper supply the
-// surface, font and base text colour.
+// surface, font and base text colour. A message is set in the theme's `prose`,
+// which frames any `pre`: this one sits in the wrapper's frame, so it takes none.
 const PRE = 'pre[class*="language-"]';
 const CODE = 'code[class*="language-"]';
 const inheritType = {
@@ -63,6 +64,9 @@ const codeStyle = {
     ...inheritType,
     background: "transparent",
     margin: 0,
+    boxShadow: "none",
+    borderRadius: 0,
+    outline: "none",
   },
   [CODE]: { ...vscDarkPlus[CODE], ...inheritType },
 };
@@ -82,17 +86,11 @@ export function TokenBlock({ token }: { token: Token }) {
     case "strong": {
       const { tokens, text } = token;
       const Tag = token.type === "strong" ? "strong" : "span";
-      return tokens ? (
-        <Tag>
-          <TokenList tokens={tokens} />
-        </Tag>
-      ) : (
-        <Tag className="text-rambutan-300">{text}</Tag>
-      );
+      return <Tag>{tokens ? <TokenList tokens={tokens} /> : text}</Tag>;
     }
     case "paragraph":
       return (
-        <p className="text-body-sm text-rambutan-300">
+        <p>
           <TokenList tokens={token.tokens} text={token.text} />
         </p>
       );
@@ -109,7 +107,7 @@ export function TokenBlock({ token }: { token: Token }) {
     case "heading":
       return <HeadingBlock text={token.text} />;
     default:
-      return <span className="text-rambutan-300">{token.raw}</span>;
+      return <span>{token.raw}</span>;
   }
 }
 
@@ -123,8 +121,8 @@ function CodeBlock({ lang, text }: { lang: string | undefined; text: string }) {
   }
 
   return (
-    <div className="code-block rounded-grape my-3 overflow-hidden p-0">
-      <div className="border-longan-800 flex justify-between border-b-[0.5px] px-2 py-2">
+    <div className="code-block rounded-grape overflow-hidden p-0">
+      <div className="border-hairline flex justify-between border-b-[0.5px] px-2 py-2">
         <div className="flex gap-x-1">
           {lang && (
             <span
@@ -132,7 +130,7 @@ function CodeBlock({ lang, text }: { lang: string | undefined; text: string }) {
               className={`${langIcon(highlightedLang)} text-mangosteen-400 h-4 w-4`}
             />
           )}
-          <span className="text-code-sm text-rambutan-500">
+          <span className="text-code-sm text-fg-tertiary">
             {highlightedLang}
           </span>
         </div>
@@ -147,8 +145,8 @@ function CodeBlock({ lang, text }: { lang: string | undefined; text: string }) {
             className={cn(
               "iconify h-4 w-4",
               isChecked
-                ? "lucide--check text-pandan-400"
-                : "lucide--copy text-rambutan-400",
+                ? "lucide--check text-status-normal"
+                : "lucide--copy text-fg-secondary",
             )}
           />
         </button>
@@ -166,25 +164,16 @@ function CodeSpanBlock({ text }: { text: string }) {
       type="button"
       title="Copy"
       onClick={() => copyToClipboard(text)}
-      className="code-inline text-mangosteen-400 cursor-pointer"
+      className="rounded-seed cursor-pointer"
     >
       <code>{text}</code>
     </button>
   );
 }
 
-function ListItemBlock({
-  tokens,
-  number,
-}: {
-  tokens: Token[];
-  number?: number;
-}) {
+function ListItemBlock({ tokens }: { tokens: Token[] }) {
   return (
     <li>
-      {number !== undefined && (
-        <span className="text-mangosteen-400 pr-1">{number}.</span>
-      )}
       {tokens.map((token, i) =>
         // marked 17+ emits `paragraph` tokens in loose list items where marked
         // 15 emitted inline `text` tokens; render them inline as before.
@@ -212,15 +201,14 @@ function ListBlock({
   start: number | "";
 }) {
   if (ordered) {
-    const first = start === "" ? 1 : start;
+    // The list numbers its own items, from where the answer starts it.
     return (
-      <ol>
+      <ol start={start === "" ? 1 : start}>
         {items.map((item, position) => (
           <ListItemBlock
             // biome-ignore lint/suspicious/noArrayIndexKey: tokens only append while streaming, so position is stable.
             key={`${position}-${item.type}`}
             tokens={item.tokens}
-            number={first + position}
           />
         ))}
       </ol>
@@ -228,7 +216,7 @@ function ListBlock({
   }
 
   return (
-    <ul className="text-body-sm text-mangosteen-400 list-disc pl-3">
+    <ul>
       {items.map((item, position) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: tokens only append while streaming, so position is stable.
         <ListItemBlock key={`${position}-${item.type}`} tokens={item.tokens} />
@@ -238,9 +226,5 @@ function ListBlock({
 }
 
 function HeadingBlock({ text }: { text: string }) {
-  return (
-    <h3 className="rounded-t-grape border-longan-800 bg-longan-900 text-body text-rambutan-300 border-[0.5px] px-3 py-1">
-      {text}
-    </h3>
-  );
+  return <h3>{text}</h3>;
 }

@@ -60,10 +60,13 @@ function BruhMessage({ content, error, selected = false }: BruhMessageProps) {
           width={20}
           height={20}
         />
-        {tokens.map((token, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: tokens only append while streaming, so position is stable.
-          <TokenBlock key={`${i}-${token.type}`} token={token} />
-        ))}
+        {/* An answer is long text, so the theme's prose sets it: paragraphs, lists, headings, emphasis and code. */}
+        <div className="prose prose-sm">
+          {tokens.map((token, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: tokens only append while streaming, so position is stable.
+            <TokenBlock key={`${i}-${token.type}`} token={token} />
+          ))}
+        </div>
         <div
           className={cn(
             "surface-floating rounded-grape absolute -right-3 -bottom-3 p-[3px]",
