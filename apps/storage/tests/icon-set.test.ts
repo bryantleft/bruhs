@@ -105,9 +105,10 @@ describe("each kind's glyph", () => {
     other: "question",
   };
 
-  test("is the theme's drawing of its core icon, in the bold cut its class draws at 16", () => {
-    // Not the fill cut: there code, image, film strip and binary are four filled rectangles with small cut-outs,
-    // and at the map's 14 px they read as one. The glyph is the cue for someone who can't go by color.
+  test("is the theme's drawing of its core icon, as its class draws it at 16", () => {
+    // Not the fill cut, which is Phosphor's: there code, image, film strip and binary are four filled rectangles
+    // with small cut-outs, and at the map's 14 px they read as one. The glyph is the cue for someone who can't go
+    // by color.
     assert.deepEqual(
       Object.keys(KIND_GLYPHS).sort(),
       Object.keys(KIND_ICON).sort(),
@@ -123,8 +124,8 @@ describe("each kind's glyph", () => {
   });
 
   test("is drawn on the theme's grid, whatever its width, by the map and by the list of kinds", () => {
-    // Phosphor draws on 256 units. A drawing of Bruhs' own may come on another grid, so nothing here may assume one.
-    assert.equal(KIND_GLYPHS.video.box, 256);
+    // Bruhs' own drawing at 16 comes on 16 units, where Phosphor's came on 256. Nothing here may assume either.
+    assert.equal(KIND_GLYPHS.video.box, 16);
     const marks = read(new URL("src/components/map-marks.ts", root));
     const legend = read(new URL("native-web/kind-legend.tsx", root));
     for (const source of [marks, legend]) {
