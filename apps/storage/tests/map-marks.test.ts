@@ -7,7 +7,7 @@ import {
   iconArrivals,
   iconPaint,
   type MapIcons,
-  PADLOCK_PATH,
+  PADLOCK_GLYPH,
   paintArrived,
 } from "../src/components/map-marks.ts";
 import { KIND_GLYPHS } from "../src/lib/kind-glyphs.ts";
@@ -285,13 +285,9 @@ describe("drawing marks", () => {
       ["save"],
       // 4 px of padding in, and centred on the first line, 10 px down: the 14 px square's top is 3 px down.
       ["translate", 14, 23],
-      ["scale", 14 / 16, 14 / 16],
-      ...KIND_GLYPHS.video.map(({ d, evenOdd }) => [
-        "fill",
-        d,
-        evenOdd ? "evenodd" : "nonzero",
-        "ink",
-      ]),
+      // The grid the theme drew the glyph on, 256 units across for one of Phosphor's, scaled to the 14 px square.
+      ["scale", 14 / KIND_GLYPHS.video.box, 14 / KIND_GLYPHS.video.box],
+      ...KIND_GLYPHS.video.paths.map((d) => ["fill", d, "nonzero", "ink"]),
       ["restore"],
     ]);
   });
@@ -365,16 +361,17 @@ describe("drawing marks", () => {
     ...(padlock ? { padlock } : {}),
   });
 
-  test("draws a header's padlock after its name, centred on the strip, in the page's own padlock path", () => {
+  test("draws a header's padlock after its name, centred on the strip, as the theme's lock", () => {
     const { calls, context } = recordingContext();
     // "Users" is 30 px wide in 6 px characters.
     drawPadlock(context, users(), metrics, 30, "ink");
     assert.deepEqual(calls, [
       ["save"],
-      // 4 px of padding, the 14 px icon and its 4 px gap, the name, then 3 px; centred on the 18 px strip's middle.
-      ["translate", 65, 25],
-      ["scale", 10 / 12, 10 / 12],
-      ["fill", PADLOCK_PATH, "nonzero", "ink"],
+      // 4 px of padding, the 14 px icon and its 4 px gap, the name, then 2 px; its 12 px square is centred on the
+      // 18 px strip's middle.
+      ["translate", 64, 24],
+      ["scale", 12 / PADLOCK_GLYPH.box, 12 / PADLOCK_GLYPH.box],
+      ...PADLOCK_GLYPH.paths.map((d) => ["fill", d, "nonzero", "ink"]),
       ["restore"],
     ]);
   });

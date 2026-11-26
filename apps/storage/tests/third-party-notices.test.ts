@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, test } from "node:test";
@@ -205,5 +211,70 @@ describe("a dependency's notice", () => {
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
+  });
+});
+
+/**
+ * The work by others that no build step installs is named by hand, in native/ThirdPartyNotices.txt, which heads the
+ * notices every build writes. The disk map's glyphs are Phosphor's, and they reach Pith through the theme.
+ */
+describe("the notices kept by hand", () => {
+  const kept = readFileSync(
+    new URL("../native/ThirdPartyNotices.txt", import.meta.url),
+    "utf8",
+  );
+  const theme = new URL("../../../packages/ui/", import.meta.url);
+
+  test("name Phosphor at the version the theme takes its drawings from, under the licence the theme carries", () => {
+    const { devDependencies } = JSON.parse(
+      readFileSync(new URL("package.json", theme), "utf8"),
+    );
+    const version = devDependencies["@phosphor-icons/core"];
+    assert.match(version, /^\d+\.\d+\.\d+$/, "the theme pins no one version");
+    assert.ok(
+      kept.includes("\n\n\nPhosphor Icons\nhttps://phosphoricons.com\n\n"),
+      "no notice headed Phosphor Icons",
+    );
+    assert.ok(
+      kept.includes(`Phosphor's fill icons, version ${version}`),
+      `the notice doesn't give version ${version}`,
+    );
+    // The theme keeps the file as Phosphor ships it, with Windows line endings. The notices end their lines as Unix does.
+    const licence = readFileSync(
+      new URL("src/lib/icons/LICENSE-phosphor.txt", theme),
+      "utf8",
+    )
+      .replaceAll("\r\n", "\n")
+      .trimEnd();
+    assert.match(
+      licence,
+      /^MIT License\n\nCopyright \(c\) 2023 Phosphor Icons\n/,
+    );
+    assert.ok(kept.includes(licence), "Phosphor's licence text isn't there");
+    assert.doesNotMatch(kept, /\r/);
+  });
+
+  test("no longer name Heroicons, whose glyphs the disk map has stopped drawing", () => {
+    assert.doesNotMatch(kept, /heroicons|Tailwind Labs/i);
+  });
+
+  test("still name Monaspace, after Phosphor", () => {
+    assert.ok(
+      kept.indexOf("\nMonaspace\n") > kept.indexOf("\nPhosphor Icons\n"),
+      "Monaspace doesn't follow Phosphor",
+    );
+    assert.match(kept, /SIL OPEN FONT LICENSE Version 1\.1/);
+  });
+
+  test("are what Pith's own smoke test looks for in the app it was built into", () => {
+    const smoke = readFileSync(
+      new URL("../native/Sources/Pith/SmokeTest.swift", import.meta.url),
+      "utf8",
+    );
+    assert.ok(
+      smoke.includes('notices?.contains("Copyright (c) 2023 Phosphor Icons")'),
+      "the smoke test doesn't look for Phosphor's copyright line",
+    );
+    assert.doesNotMatch(smoke, /Heroicons|Tailwind Labs/);
   });
 });

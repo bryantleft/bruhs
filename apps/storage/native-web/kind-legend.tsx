@@ -1,6 +1,6 @@
 import { kindLabel } from "../src/components/treemap-canvas";
 import { CATEGORY_VAR, type Category, formatBytes } from "../src/lib/format";
-import { GLYPH_BOX, KIND_GLYPHS } from "../src/lib/kind-glyphs";
+import { KIND_GLYPHS } from "../src/lib/kind-glyphs";
 import { KINDS, type Kind, type KindBytes } from "../src/lib/treemap-layout";
 
 interface Props {
@@ -23,19 +23,15 @@ const last = (kind: Kind) =>
 
 /** A kind's glyph, as the map draws it on that kind's blocks. Decorative: the kind's name follows it. */
 function KindGlyph({ kind }: { kind: Category }) {
+  const { box, paths } = KIND_GLYPHS[kind];
   return (
     <svg
       aria-hidden="true"
-      viewBox={`0 0 ${GLYPH_BOX} ${GLYPH_BOX}`}
+      viewBox={`0 0 ${box} ${box}`}
       className="size-4 shrink-0 fill-(--role-text-secondary)"
     >
-      {KIND_GLYPHS[kind].map(({ d, evenOdd }) => (
-        <path
-          key={d}
-          d={d}
-          fillRule={evenOdd ? "evenodd" : undefined}
-          clipRule={evenOdd ? "evenodd" : undefined}
-        />
+      {paths.map((d) => (
+        <path key={d} d={d} />
       ))}
     </svg>
   );

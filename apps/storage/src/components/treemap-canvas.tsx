@@ -64,8 +64,7 @@ import {
   iconArrivals,
   iconPaint,
   type MapIcons,
-  PADLOCK_BOX,
-  PADLOCK_PATH,
+  PADLOCK_GLYPH,
   paintArrived,
   type WaitingIcon,
 } from "./map-marks";
@@ -996,11 +995,13 @@ function LockGlyph() {
   return (
     <svg
       aria-hidden="true"
-      viewBox={`0 0 ${PADLOCK_BOX.width} ${PADLOCK_BOX.height}`}
-      className="size-2.5 shrink-0"
+      viewBox={`0 0 ${PADLOCK_GLYPH.box} ${PADLOCK_GLYPH.box}`}
+      className="size-3 shrink-0"
       fill="currentColor"
     >
-      <path d={PADLOCK_PATH} />
+      {PADLOCK_GLYPH.paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
     </svg>
   );
 }

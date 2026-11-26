@@ -1,4 +1,3 @@
-import { Trash2, TriangleAlert } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { formatBytes } from "~/lib/format";
 import { parseTrashResult } from "~/lib/protocol";
@@ -89,7 +88,7 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
       <div className="p-6">
         <div className="flex items-start gap-3">
           <span className="rounded-grape bg-lychee-500/15 text-lychee-300 flex size-9 shrink-0 items-center justify-center">
-            <TriangleAlert className="size-4 shrink-0" />
+            <span className="icon-warning" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="text-h4 text-rambutan-50 text-balance">
@@ -142,7 +141,7 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
             {busy ? (
               <span aria-hidden="true" className="spinner size-4" />
             ) : (
-              <Trash2 className="size-4 shrink-0" />
+              <span className="icon-trash" />
             )}
             Move to Trash
           </button>

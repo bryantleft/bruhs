@@ -148,8 +148,8 @@ describe("painting the map's labels", () => {
     };
     const label = headerLabel(tile, METRICS);
     assert.ok(label?.size === "2.00 GB");
-    // 191 px inside the padding: 18 for the icon and its gap, 12 for the padlock, then the size and a space.
-    const room = 191 - 18 - 12 - 8 * 6;
+    // 191 px inside the padding: 18 for the icon and its gap, 14 for the padlock and its gap, then the size and a space.
+    const room = 191 - 18 - 14 - 8 * 6;
     assert.ok(
       label.name.length * PAINTED > room,
       "the face painted runs past the room its cut gave it",

@@ -1,6 +1,9 @@
 @import "../src/styles.css";
 @source "./";
 @source "../src/components";
+/* The web app's own controls, which this page never loads. Each names icons, and a class read here is a rule shipped. */
+@source not "../src/components/scan-controls.tsx";
+@source not "../src/components/delete-dialog.tsx";
 /* Names each kind's colour (CATEGORY_VAR), so Tailwind emits them for the map canvas. */
 @source "../src/lib/format.ts";
 

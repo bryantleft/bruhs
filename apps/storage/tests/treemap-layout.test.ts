@@ -1465,7 +1465,8 @@ describe("padlocks", () => {
       name: "Users",
       size: null,
     });
-    assert.equal(padlockRoom(users(true)), 12);
+    // Its 12 px square and the 2 px before it.
+    assert.equal(padlockRoom(users(true)), 14);
     assert.equal(padlockRoom(users(false)), 0);
   });
 

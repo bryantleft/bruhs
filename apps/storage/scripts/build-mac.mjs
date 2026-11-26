@@ -83,8 +83,8 @@ try {
   cpSync(path.join(root, "native/Brand/StatusGlyph.svg"), path.join(resources, "StatusGlyph.svg"));
   // The licences of the work by others that Pith ships, written for this build from what it bundles: the npm packages
   // in pith.js, whose minifier drops their legal comments, by the bundler's own list of the modules it took in; the
-  // scanner's crates; and Sparkle. Heroicons, which the disk map draws its kinds' glyphs from, and the Monaspace fonts
-  // head it from native/ThirdPartyNotices.txt. A dependency whose licence can't be found stops the build.
+  // scanner's crates; and Sparkle. Phosphor's icons, which the disk map draws its kinds' glyphs from, and the Monaspace
+  // fonts head it from native/ThirdPartyNotices.txt. A dependency whose licence can't be found stops the build.
   writeNotices({ modulesFile: path.join(build, "web-modules.json"), out: path.join(resources, "ThirdPartyNotices.txt") });
   // Sparkle compares CFBundleVersion, so it carries the changelog's version too. A release also names its feed and key,
   // and turns on both of Sparkle's stricter checks: the feed must be signed, and so must an archive before it's unpacked.

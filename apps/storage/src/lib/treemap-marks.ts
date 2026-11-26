@@ -39,12 +39,13 @@ const MARK_GAP = 4;
 
 /**
  * The padlock after a header's name, for a folder that holds folders the scan couldn't read, which have no size to
- * draw: the hover card's padlock, 10 px high and 8⅓ wide, `gap` px after the name (`drawPadlock` in map-marks.ts).
+ * draw: the hover card's padlock, in a square `size` px across, `gap` px after the name (`drawPadlock` in
+ * map-marks.ts). The lock is about 10 px high in its square.
  */
-export const PADLOCK = { height: 10, width: 25 / 3, gap: 3 } as const;
+export const PADLOCK = { size: 12, gap: 2 } as const;
 
-/** The room a padlock takes in a header strip: its gap and its width, to the next whole pixel. */
-const PADLOCK_ROOM = Math.ceil(PADLOCK.gap + PADLOCK.width);
+/** The room a padlock takes in a header strip: its gap and its square. */
+const PADLOCK_ROOM = PADLOCK.gap + PADLOCK.size;
 
 /**
  * What a host draws at the start of labels, which the layout keeps room for, and the labels' `metrics`, which say

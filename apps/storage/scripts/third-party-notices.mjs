@@ -5,8 +5,9 @@
 // - the crates the scanner is built from, by `cargo metadata`'s dependency graph for the Mac it's built for, leaving
 //   out what runs only while it's built: build scripts' and procedural macros' crates, and dev-dependencies;
 // - Sparkle, from its SwiftPM checkout, whose licence covers the code it bundles too.
-// Heroicons and Monaspace aren't packages the build installs, so their notices are kept by hand in
-// native/ThirdPartyNotices.txt, which heads the file. A dependency whose licence text can't be found fails the build.
+// Phosphor's icons, which reach the page as drawings in the theme, and Monaspace aren't packages the build installs,
+// so their notices are kept by hand in native/ThirdPartyNotices.txt, which heads the file. A dependency whose licence
+// text can't be found fails the build.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";

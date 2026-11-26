@@ -6,8 +6,9 @@
  * late, or never, never moves a label. Nothing here needs React.
  */
 
+import { type Drawing, icon, lock } from "@bruhs/theme/icons";
 import type { Category } from "../lib/format.ts";
-import { GLYPH_BOX, KIND_GLYPHS } from "../lib/kind-glyphs.ts";
+import { KIND_GLYPHS } from "../lib/kind-glyphs.ts";
 import {
   type LabelMetrics,
   labelMiddle,
@@ -162,19 +163,15 @@ export function drawMark(
   }
 }
 
-/** The page's own padlock, the hover card's and the map's, as SVG path data in a 10 by 12 box (`PADLOCK_BOX`). */
-export const PADLOCK_PATH =
-  "M2 5V3.5a3 3 0 0 1 6 0V5h.5A1.5 1.5 0 0 1 10 6.5v4A1.5 1.5 0 0 1 8.5 12h-7A1.5 1.5 0 0 1 0 10.5v-4A1.5 1.5 0 0 1 1.5 5H2Zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0V5Z";
+/** The padlock, the hover card's and the map's: the theme's lock in its fill cut, which stays a padlock at 12 px. */
+export const PADLOCK_GLYPH: Drawing = icon(lock, { fill: true });
 
-/** The box `PADLOCK_PATH` is drawn in. */
-export const PADLOCK_BOX = { width: 10, height: 12 } as const;
-
-/** The padlock as a canvas path, made when first drawn. */
-let padlockPath: Path2D | null = null;
+/** The padlock as canvas paths, made when first drawn. */
+let padlockPaths: readonly Path2D[] | null = null;
 
 /**
  * Draws `tile`'s padlock, if its layout gave it one: after its name, `nameWidth` CSS pixels as drawn, in the room the
- * layout kept (`padlockRoom`), centred on its header strip, in `color`.
+ * layout kept (`padlockRoom`), its square centred on its header strip, in `color`.
  */
 export function drawPadlock(
   context: CanvasRenderingContext2D,
@@ -184,21 +181,21 @@ export function drawPadlock(
   color: string,
 ): void {
   if (tile.kind !== "folder" || !tile.padlock) return;
-  padlockPath ??= new Path2D(PADLOCK_PATH);
-  const scale = PADLOCK.height / PADLOCK_BOX.height;
+  padlockPaths ??= PADLOCK_GLYPH.paths.map((d) => new Path2D(d));
+  const scale = PADLOCK.size / PADLOCK_GLYPH.box;
   context.save();
   context.translate(
     tile.x0 + metrics.padX + markRoom(tile) + nameWidth + PADLOCK.gap,
-    Math.round(labelMiddle(tile, metrics) - PADLOCK.height / 2),
+    Math.round(labelMiddle(tile, metrics) - PADLOCK.size / 2),
   );
   context.scale(scale, scale);
   context.fillStyle = color;
-  context.fill(padlockPath, "nonzero");
+  for (const path of padlockPaths) context.fill(path, "nonzero");
   context.restore();
 }
 
 /** Each kind's glyph as canvas paths, made once each, when first drawn. */
-const glyphPaths = new Map<Category, readonly [Path2D, CanvasFillRule][]>();
+const glyphPaths = new Map<Category, readonly Path2D[]>();
 
 /** Draws `category`'s glyph, `size` CSS pixels across at `x`, `y`, in `color`. */
 export function drawGlyph(
@@ -209,18 +206,17 @@ export function drawGlyph(
   size: number,
   color: string,
 ): void {
+  const glyph = KIND_GLYPHS[category];
   let paths = glyphPaths.get(category);
   if (paths === undefined) {
-    paths = KIND_GLYPHS[category].map(({ d, evenOdd }) => [
-      new Path2D(d),
-      evenOdd ? "evenodd" : "nonzero",
-    ]);
+    paths = glyph.paths.map((d) => new Path2D(d));
     glyphPaths.set(category, paths);
   }
   context.save();
   context.translate(x, y);
-  context.scale(size / GLYPH_BOX, size / GLYPH_BOX);
+  // The glyph comes on the grid it was drawn on, and the theme says how wide that is.
+  context.scale(size / glyph.box, size / glyph.box);
   context.fillStyle = color;
-  for (const [path, rule] of paths) context.fill(path, rule);
+  for (const path of paths) context.fill(path, "nonzero");
   context.restore();
 }

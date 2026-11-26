@@ -1,13 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  ChevronRight,
-  CornerLeftUp,
-  HardDrive,
-  Info,
-  ShieldAlert,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { DeleteDialog } from "~/components/delete-dialog";
 import { LargestFiles } from "~/components/largest-files";
@@ -35,7 +26,7 @@ function Home() {
       <header className="border-longan-800/70 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b px-6 py-4">
         <div className="flex items-center gap-2.5">
           <span className="rounded-grape bg-blueberry-500/15 text-blueberry-300 flex size-7 items-center justify-center">
-            <HardDrive className="size-4 shrink-0" />
+            <span className="icon-hard-drive" />
           </span>
           <div>
             <h1 className="text-h4 text-rambutan-50">Storage</h1>
@@ -53,10 +44,7 @@ function Home() {
       </header>
 
       {state.status === "error" && (
-        <Banner
-          tone="danger"
-          icon={<TriangleAlert className="size-4 shrink-0" />}
-        >
+        <Banner tone="danger" icon={<span className="icon-warning" />}>
           {state.message}
         </Banner>
       )}
@@ -117,10 +105,7 @@ function ScanView({ result }: { result: ResultEvent }) {
     <>
       <StatStrip summary={summary} />
       {needsFda && (
-        <Banner
-          tone="warning"
-          icon={<ShieldAlert className="size-4 shrink-0" />}
-        >
+        <Banner tone="warning" icon={<span className="icon-shield-warning" />}>
           <span className="tabular-nums">
             {summary.errors.toLocaleString()}
           </span>{" "}
@@ -145,7 +130,7 @@ function ScanView({ result }: { result: ResultEvent }) {
                 title="Go up one level"
                 className="rounded-grape text-rambutan-400 hover:bg-longan-800 hover:text-rambutan-100 flex size-7 shrink-0 items-center justify-center"
               >
-                <CornerLeftUp className="size-4 shrink-0" />
+                <span className="icon-arrow-elbow-left-up" />
               </button>
             )}
             <nav
@@ -162,7 +147,7 @@ function ScanView({ result }: { result: ResultEvent }) {
                 return (
                   <span key={p} className="flex shrink-0 items-center gap-0.5">
                     {i > 0 && (
-                      <ChevronRight className="text-rambutan-700 size-3.5 shrink-0" />
+                      <span className="icon-caret-right text-rambutan-700 size-3.5" />
                     )}
                     <button
                       type="button"
@@ -204,7 +189,7 @@ function ScanView({ result }: { result: ResultEvent }) {
             />
           ) : (
             <div className="surface-well text-body-sm text-rambutan-400 flex shrink-0 items-start gap-2 p-3">
-              <Info className="text-rambutan-500 mt-0.5 size-4 shrink-0" />
+              <span className="icon-info text-rambutan-500 mt-0.5" />
               <p className="text-pretty">
                 Click a block to inspect or delete it. Double-click a folder to
                 zoom in.
@@ -290,14 +275,16 @@ function Banner({
 }) {
   const styles =
     tone === "danger"
-      ? "bg-lychee-500/10 text-lychee-100 ring-lychee-500/20 [&_svg]:text-lychee-400"
-      : "bg-durian-500/10 text-durian-100 ring-durian-500/20 [&_svg]:text-durian-400";
+      ? "bg-lychee-500/10 text-lychee-100 ring-lychee-500/20"
+      : "bg-durian-500/10 text-durian-100 ring-durian-500/20";
+  // The ink goes on what holds the icon, which is a flex box so the icon sits on no line of text.
+  const ink = tone === "danger" ? "text-lychee-400" : "text-durian-400";
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={`text-body-sm flex shrink-0 items-start gap-2.5 px-6 py-2.5 ring-1 ring-inset ${styles}`}
     >
-      <span className="mt-0.5">{icon}</span>
+      <span className={`mt-0.5 flex ${ink}`}>{icon}</span>
       <p className="text-pretty">{children}</p>
     </div>
   );
@@ -348,7 +335,7 @@ function SelectedCard({
           // No soft danger tone in the theme yet; restyle btn with the lychee soft-badge recipe.
           className="btn btn-soft-danger mt-3 w-full"
         >
-          <Trash2 className="size-4 shrink-0" /> Move to Trash
+          <span className="icon-trash" /> Move to Trash
         </button>
       )}
     </div>
@@ -365,7 +352,7 @@ function EmptyState({
   return (
     <div className="empty-state size-full">
       <span className="rounded-mango bg-blueberry-500/10 text-blueberry-300 ring-blueberry-500/20 flex size-14 items-center justify-center ring-1">
-        <HardDrive className="size-6 shrink-0" />
+        <span className="icon-hard-drive/24" />
       </span>
       <h2 className="text-h3 text-rambutan-100 mt-3 text-balance">
         {scanning ? "Scanning your disk…" : "Profile your disk"}
@@ -381,7 +368,7 @@ function EmptyState({
           onClick={onScan}
           className="btn btn-outline mt-4 pl-2"
         >
-          <HardDrive className="size-4 shrink-0" /> Scan whole disk
+          <span className="icon-hard-drive" /> Scan whole disk
         </button>
       )}
     </div>

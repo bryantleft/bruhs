@@ -1,4 +1,3 @@
-import { Search, X } from "lucide-react";
 import { formatBytes } from "~/lib/format";
 import type { ProgressEvent } from "~/lib/types";
 
@@ -48,7 +47,7 @@ export function ScanControls({ scanning, progress, onScan, onCancel }: Props) {
             onClick={onCancel}
             className="btn btn-outline pl-2"
           >
-            <X className="size-4 shrink-0" /> Cancel
+            <span className="icon-x" /> Cancel
           </button>
         </>
       ) : (
@@ -61,7 +60,7 @@ export function ScanControls({ scanning, progress, onScan, onCancel }: Props) {
             onClick={onScan}
             className="btn btn-primary pl-2"
           >
-            <Search className="size-4 shrink-0" /> Scan whole disk
+            <span className="icon-magnifying-glass" /> Scan whole disk
           </button>
         </>
       )}
