@@ -6,10 +6,10 @@ import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
 const tokens = JSON.parse(readFileSync(new URL("../../../packages/ui/src/lib/tokens.json", import.meta.url), "utf8"));
 
-test("lists 28 pages with unique paths and names", () => {
-  assert.equal(pages.length, 28);
-  assert.equal(new Set(pages.map((page) => page.path)).size, 28);
-  assert.equal(new Set(pages.map((page) => page.name)).size, 28);
+test("lists 29 pages with unique paths and names", () => {
+  assert.equal(pages.length, 29);
+  assert.equal(new Set(pages.map((page) => page.path)).size, 29);
+  assert.equal(new Set(pages.map((page) => page.name)).size, 29);
   for (const page of pages) assert.match(page.path, /^\/[a-z-]*$/, page.path);
 });
 

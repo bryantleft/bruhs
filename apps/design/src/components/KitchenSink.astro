@@ -200,6 +200,31 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     </details>
   </div>
 
+  <!-- A dense table that can be lit: two headings that sort, a chosen row, and a badge in each kind of row. -->
+  <div class="overflow-x-auto" role="region" aria-label={`Largest files, ${label}`} tabindex="0">
+    <table class="table table-hover table-compact">
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none"><button type="button">Name</button></th>
+          <th scope="col">Kind</th>
+          <th scope="col" aria-sort="descending" class="text-right"><button type="button">Size</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr aria-selected="true">
+          <td>Xcode</td>
+          <td><span class="badge tone-blueberry">Apps</span></td>
+          <td class="text-right tabular-nums">38.7 GB</td>
+        </tr>
+        <tr>
+          <td>node_modules</td>
+          <td><span class="badge">Code</span></td>
+          <td class="text-right tabular-nums">12.4 GB</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
   <pre class="code-block text-code-sm"><code>@import "@bruhs/theme/styles/index.css";</code></pre>
 
   <!-- Long text, in the small size: its text, emphasis, link and inline code each take a role. -->

@@ -311,7 +311,7 @@ describe("on a phone", { skip }, () => {
     await phone.open("/colors", { ...size, block: ["*/_astro/*.js"] });
     assert.equal(await phone.run("document.documentElement.hasAttribute('data-ready')"), false, "the script loaded, so this proves nothing");
     assert.notEqual(await phone.run("getComputedStyle(document.getElementById('pages')).display"), "none", "the list the dock leads to is hidden");
-    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 28);
+    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 29);
     await phone.click("[data-open-pages]", { touch: true });
     assert.equal(await phone.run("location.hash"), "#pages");
   });

@@ -1,0 +1,170 @@
+---
+import Demo from "@/components/Demo.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
+
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+
+/**
+ * The four files every table on the page lists: an icon, a name, a tone for the kind, the kind, when, how large.
+ * A class is written whole, so Tailwind reads it: one put together from a name here would write no rule.
+ */
+const FILES = [
+  ["icon-image", "Photos Library", "tone-dragonfruit", "Images", "Yesterday", "214.2 GB"],
+  ["icon-code", "Xcode", "tone-blueberry", "Apps", "3 days ago", "38.7 GB"],
+  ["icon-film-strip", "Final cut of the trip", "tone-mangosteen", "Movies", "Last month", "31.0 GB"],
+  ["icon-archive", "node_modules", "tone-pandan", "Code", "Last year", "12.4 GB"],
+] as const;
+
+const files = `<div class="overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Kind</th>
+        <th scope="col">Opened</th>
+        <th scope="col" class="text-right">Size</th>
+      </tr>
+    </thead>
+    <tbody>
+${FILES.map(
+  ([icon, name, tone, kind, opened, size]) => `      <tr>
+        <td class="whitespace-nowrap"><span class="flex items-center gap-2"><span class="${icon} text-fg-secondary"></span>${name}</span></td>
+        <td><span class="badge ${tone}">${kind}</span></td>
+        <td class="whitespace-nowrap text-fg-secondary">${opened}</td>
+        <td class="text-right whitespace-nowrap tabular-nums">${size}</td>
+      </tr>`,
+).join("\n")}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>4 items</td>
+        <td></td>
+        <td></td>
+        <td class="text-right whitespace-nowrap tabular-nums">296.3 GB</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>`;
+
+const kinds = `<div class="overflow-x-auto" role="region" aria-label="Space by kind" tabindex="0">
+  <table class="table table-compact">
+    <caption>Space by kind</caption>
+    <thead>
+      <tr>
+        <th scope="col">Kind</th>
+        <th scope="col" class="text-right">Files</th>
+        <th scope="col" class="text-right">Size</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Images</th>
+        <td class="text-right whitespace-nowrap tabular-nums">48,210</td>
+        <td class="text-right whitespace-nowrap tabular-nums">214.2 GB</td>
+      </tr>
+      <tr>
+        <th scope="row">Apps</th>
+        <td class="text-right whitespace-nowrap tabular-nums">112</td>
+        <td class="text-right whitespace-nowrap tabular-nums">38.7 GB</td>
+      </tr>
+      <tr>
+        <th scope="row">Movies</th>
+        <td class="text-right whitespace-nowrap tabular-nums">36</td>
+        <td class="text-right whitespace-nowrap tabular-nums">31.0 GB</td>
+      </tr>
+      <tr>
+        <th scope="row">Code</th>
+        <td class="text-right whitespace-nowrap tabular-nums">90,871</td>
+        <td class="text-right whitespace-nowrap tabular-nums">12.4 GB</td>
+      </tr>
+    </tbody>
+  </table>
+</div>`;
+
+const sorting = `<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col" aria-sort="none"><button type="button">Name</button></th>
+        <th scope="col" aria-sort="none"><button type="button">Kind</button></th>
+        <th scope="col" aria-sort="descending" class="text-right"><button type="button">Size</button></th>
+      </tr>
+    </thead>
+    <tbody>
+${FILES.map(
+  ([, name, , kind, , size]) => `      <tr>
+        <td>${name}</td>
+        <td>${kind}</td>
+        <td class="text-right whitespace-nowrap tabular-nums">${size}</td>
+      </tr>`,
+).join("\n")}
+    </tbody>
+  </table>
+</div>`;
+
+const choosing = `<div class="overflow-x-auto">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th scope="col"><span class="sr-only">Chosen</span></th>
+        <th scope="col">Name</th>
+        <th scope="col" class="text-right">Size</th>
+      </tr>
+    </thead>
+    <tbody>
+${FILES.map(
+  ([, name, , , , size], index) => `      <tr aria-selected="${index === 1}">
+        <td class="w-px p-0"><label class="choice px-3"><input type="checkbox" class="checkbox" aria-label="${name}"${index === 1 ? " checked" : ""} /></label></td>
+        <td>${name}</td>
+        <td class="text-right whitespace-nowrap tabular-nums">${size}</td>
+      </tr>`,
+).join("\n")}
+    </tbody>
+  </table>
+</div>`;
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Use <code class="code-inline">table</code> for rows a person compares.
+      The class goes on a native table, so a screen reader still reads each cell with its heading.
+    </Fragment>
+
+    <Section id="table">
+      <p class={p}>
+        Rows sit on hairlines, with no stripes. Numbers sit right, with <code class="code-inline">text-right tabular-nums</code> on their cells.
+        <code class="code-inline">table-hover</code> lights the row under the pointer, for rows that open something.
+        A wide table goes in a box that scrolls sideways, has a name and takes focus.
+        A number keeps its unit beside it with <code class="code-inline">whitespace-nowrap</code>.
+      </p>
+      <Demo previewClass="block" code={files} />
+      <p class={`${p} mt-10`}>
+        <code class="code-inline">table-compact</code> is the dense one. A <code class="code-inline">caption</code> names the table.
+        A row's own heading is a <code class="code-inline">th</code> with <code class="code-inline">scope="row"</code>, and reads as its first cell.
+      </p>
+      <Demo previewClass="block" code={kinds} />
+    </Section>
+
+    <Section id="sorting">
+      <p class={p}>
+        A column that sorts has a button in its heading and <code class="code-inline">aria-sort</code> on the heading.
+        The class draws the arrow from that: both ways for <code class="code-inline">none</code>, and up or down once the heading says which.
+        Sorting the rows is the app's. Here the page reorders them.
+        The box around this table needs no <code class="code-inline">tabindex</code>: its headings take focus, which brings the keyboard in.
+      </p>
+      <Demo previewClass="block" code={sorting} />
+    </Section>
+
+    <Section id="choosing-rows">
+      <p class={p}>
+        A row with <code class="code-inline">aria-selected="true"</code> takes the selection tint.
+        Say the choice some other way as well, as the checked box does here: the tint is gone in forced colors.
+        The box sits in a <code class="code-inline">choice</code>, which is its 44px under a finger.
+      </p>
+      <Demo previewClass="block" code={choosing} />
+    </Section>
+  </Page>
+</Shell>

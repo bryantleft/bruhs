@@ -581,7 +581,7 @@ With a coarse pointer the theme sizes its own controls. A touch screen is known 
 
 | Kind | What happens | Which |
 |------|--------------|-------|
-| A control that stands alone | Keeps its look. Room 44px tall sits around it and draws nothing. | `btn`, with `btn-sm`. `btn-icon` takes 48px both ways. |
+| A control that stands alone | Keeps its look. Room 44px tall sits around it and draws nothing. | `btn`, with `btn-sm`, and the button in a heading of a `table`. `btn-icon` takes 48px both ways. |
 | A row in a stack | Grows to 44px | `menu-item`, `tab`, `segmented-item`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
 | A field | 44px tall | `input`, `select`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
 | A choice control | 20px, from 16. A toggle is 44 by 24. | `checkbox`, `radio`, `toggle` |
@@ -598,7 +598,7 @@ Use `min-h-dvh` for full viewport height.
 
 Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
-Adjust dividers when the column count changes. See section 10.21.
+Adjust dividers when the column count changes. See section 10.22.
 
 ---
 
@@ -1062,7 +1062,55 @@ Several in a `disclosure-group` sit on hairlines. Give them one `name` and the b
 
 What a disclosure holds is set in the small body type, in the secondary color, and starts under the summary's words. Don't put in one anything a person must read to go on.
 
-### 10.21 Divided grid
+### 10.21 Table
+
+Put `table` on a native `table`. Rows sit on hairlines, with no stripes. Numbers sit right, with `text-right tabular-nums` on their cells. The class is written for the element. On a div the name is Tailwind's own utility, and draws nothing of this.
+
+```html
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th scope="col" aria-sort="none"><button type="button">Name</button></th>
+      <th scope="col">Kind</th>
+      <th scope="col" aria-sort="descending" class="text-right"><button type="button">Size</button></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr aria-selected="true">
+      <td>Xcode</td>
+      <td><span class="badge tone-blueberry">Apps</span></td>
+      <td class="text-right tabular-nums">38.7 GB</td>
+    </tr>
+    <tr>
+      <td>node_modules</td>
+      <td><span class="badge tone-pandan">Code</span></td>
+      <td class="text-right tabular-nums">12.4 GB</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+`table-hover` lights the row under the pointer. Use it where a row opens something. `table-compact` is the dense one. A `caption` names the table, and a `tfoot` holds its totals.
+
+A column that sorts has a button in its heading and `aria-sort` on the heading. The class draws the arrow from that: both ways for `none`, up for `ascending` and down for `descending`. In a heading set right, the arrow comes before the words, so the words end where the numbers do. Sorting the rows is the app's. On a press it reorders them and sets `aria-sort` on each heading.
+
+A row with `aria-selected="true"` takes the selection tint. Say the choice some other way as well, such as a checked box in the row. The tint alone is gone in forced colors, where the row takes a frame. A box that chooses a row goes in a `choice`, which is its 44px under a finger.
+
+A badge in a row that can be lit or chosen takes the stronger of its colors, as it does in a `menu-item`. Other text in such a row is secondary at most.
+
+A wide table goes in a box that scrolls sideways and can take focus. A number keeps its unit beside it with `whitespace-nowrap` on its cell.
+
+```html
+<div class="overflow-x-auto" role="region" aria-label="Largest files" tabindex="0">
+  <table class="table">…</table>
+</div>
+```
+
+The box is how the keyboard scrolls the table. Where the table holds something that takes focus, such as a heading that sorts or a box that chooses a row, focus already reaches inside and the box needs no `tabindex`, role or name.
+
+A table in long text keeps the look `prose` gives it. One that carries `table` keeps the class's look there.
+
+### 10.22 Divided grid
 
 ```html
 <ul role="list" class="grid grid-cols-3">

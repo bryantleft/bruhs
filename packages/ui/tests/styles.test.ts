@@ -522,12 +522,90 @@ describe("in forced colours, the theme's own styles", () => {
   });
 });
 
+/** The rule that strengthens a badge in a row: one list of selectors, for a menu's row and a table's. */
+const BADGE_IN_ROW = '.menu-item .badge,\n  table.table-hover tbody .badge,\n  table.table tr[aria-selected="true"] .badge';
+
+describe("a table", () => {
+  const tableRules = rulesIn(components).filter((rule) => rule.selectors.some((selector) => /\.table(?![\w])/.test(selector)));
+
+  test("every rule of the class starts from the element, since Tailwind has a utility by the same name", () => {
+    // `display: table` on a div carries the class too, and must draw no table.
+    assert.ok(tableRules.length >= 12, `${tableRules.length} rules name the table`);
+    for (const selector of tableRules.flatMap((rule) => rule.selectors).filter((found) => /\.table(?![\w])/.test(found))) assert.match(selector, /^table\.table(?:-hover|-compact)?(?![\w-])/, selector);
+  });
+  test("is the small body type, as wide as its box, with headings in the small label type", () => {
+    const table = ruleOf("table.table");
+    for (const line of ["width: 100%;", "border-collapse: collapse;", "color: var(--role-text);", "font-family: var(--font-neon), var(--font-fallback);", "font-size: 0.875rem;", "text-align: left;"]) assert.ok(table.includes(line), line);
+    // A caption starts where the cells' words do.
+    assert.ok(ruleOf("table.table caption").includes("padding: 0 --spacing(3) --spacing(2);"));
+    const heading = ruleOf("table.table th");
+    for (const line of ["color: var(--role-text-secondary);", "font-family: var(--font-argon), var(--font-fallback);", "font-size: 0.75rem;", "font-weight: 500;", "white-space: nowrap;", "border-bottom: 1px solid var(--role-hairline);"]) assert.ok(heading.includes(line), line);
+  });
+  test("sets its rows on hairlines, with no stripes and none under the last", () => {
+    assert.ok(ruleOf("table.table :is(td, tbody th)").includes("border-bottom: 1px solid color-mix(in oklab, var(--role-ring) var(--ring-5), transparent);"));
+    assert.ok(ruleOf("table.table tbody tr:last-child :is(td, th)").includes("border-bottom: 0;"));
+    for (const rule of tableRules) assert.doesNotMatch(rule.selectors.join(","), /nth-child/, "a table rule stripes its rows");
+    const foot = ruleOf("table.table tfoot td");
+    assert.ok(foot.includes("border-top: 1px solid var(--role-hairline);") && foot.includes("font-weight: 500;"));
+  });
+  test("the dense table tightens its cells", () => {
+    assert.ok(ruleOf("table.table-compact :is(td, tbody th)").includes("padding-block: --spacing(1.5);"));
+  });
+  test("a row's own heading reads as the row's first cell, at medium weight, and not as a column's heading", () => {
+    // <th scope="row"> is how a table names its rows. Left to the heading's rule it was 12px, gray and unwrapped.
+    const row = ruleOf("table.table tbody th");
+    for (const line of ["color: inherit;", "font-family: var(--font-neon), var(--font-fallback);", "font-size: inherit;", "font-weight: 500;", "letter-spacing: normal;", "white-space: normal;"]) assert.ok(row.includes(line), line);
+    assert.ok(ruleOf("table.table :is(td, tbody th)").includes("padding: --spacing(2.5) --spacing(3);"));
+  });
+  test("a heading that sorts draws the theme's own arrows from aria-sort", () => {
+    const button = ruleOf("table.table th > button");
+    for (const line of ["display: inline-flex;", "color: inherit;", "font: inherit;", "letter-spacing: inherit;", "cursor: pointer;"]) assert.ok(button.includes(line), line);
+    // Off the line's baseline: a flex box takes its own from its first part, which is the arrow in a column set right.
+    assert.ok(button.includes("vertical-align: top;"));
+    // Both ways, quietly, until the heading says which.
+    const both = ruleOf("table.table th > button::after");
+    for (const line of ["@apply icon-caret-up-down;", 'content: "";', "color: var(--role-text-tertiary);"]) assert.ok(both.includes(line), line);
+    assert.ok(ruleOf('table.table th:is([aria-sort="ascending"], [aria-sort="descending"])').includes("color: var(--role-text);"));
+    const up = ruleOf('table.table th[aria-sort="ascending"] > button::after');
+    assert.ok(up.includes("@apply icon-arrow-up;") && up.includes("color: inherit;"), up);
+    const down = ruleOf('table.table th[aria-sort="descending"] > button::after');
+    assert.ok(down.includes("@apply icon-arrow-down;") && down.includes("color: inherit;"), down);
+  });
+  test("a right-aligned heading puts its arrow before its words, so the words end where the numbers do", () => {
+    // By the utility on the heading, read as an attribute: a class selector would make `text-right` a class of the theme's.
+    assert.ok(ruleOf('table.table th:is([class~="text-right"], [class~="text-end"]) > button').includes("flex-direction: row-reverse;"));
+    assert.doesNotMatch(components, /\.text-(?:right|end)/);
+  });
+  test("a chosen row takes the selection tint, and a row under the pointer the plain fill where the table asks for it", () => {
+    assert.ok(ruleOf('table.table tbody tr[aria-selected="true"]').includes("background-color: var(--role-selection);"));
+    assert.ok(insideQuery("hover: hover", 'table.table-hover tbody tr:hover:not([aria-selected="true"])'), "a row's hover is not kept to a pointer that hovers");
+    assert.match(components, /table\.table-hover tbody tr:hover:not\(\[aria-selected="true"\]\) \{\s*background-color: var\(--role-fill-hover\);/);
+  });
+  test("a badge in a row that can be lit or chosen takes the stronger of its colors, as in a menu's row", () => {
+    assert.ok(ruleOf(BADGE_IN_ROW).includes("color: var(--tone-soft-text, var(--role-text));"));
+  });
+  test("comes after long text, so a table that carries the class keeps the class's look there", () => {
+    // `.prose table` is as specific as `table.table`: the later one wins.
+    assert.ok(components.indexOf("\n  table.table {") > components.indexOf("\n  .prose table {"), "long text's table rule comes after the class's");
+    assert.ok(components.indexOf("\n  table.table {") < components.indexOf("@media (pointer: coarse) {"));
+  });
+  test("under a finger a heading's button takes room 44px tall that draws nothing, as a button does", () => {
+    assert.ok(ruleOf("table.table th > button").includes("position: relative;"));
+    const room = coarseRule("table.table th > button::before");
+    for (const line of ['content: "";', "position: absolute;", "top: 50%;", "left: 0;", "width: 100%;", "height: max(100%, 2.75rem);", "translate: 0 -50%;"]) assert.ok(room.includes(line), line);
+    assert.equal(components.replace(coarseBlock, "").includes("table.table th > button::before"), false, "a mouse meets the room too");
+  });
+  test("in forced colors the chosen row is framed in the system's highlight", () => {
+    assert.ok(rulesIn(forced).some((rule) => rule.selectors.includes('table.table tbody tr[aria-selected="true"]') && rule.body.includes("outline: 2px solid Highlight;") && rule.body.includes("outline-offset: -2px;")), "a chosen row is told by its tint alone");
+  });
+});
+
 describe("a badge inside a row", () => {
   test("takes the stronger of its two colors, which reads on the row's fill", () => {
     // Secondary text on a neutral badge is 4.17:1 inside a chosen row, and a tone's ink 3.27:1. The token check
     // holds the soft text and the primary text there.
-    assert.ok(ruleOf(".menu-item .badge").includes("color: var(--tone-soft-text, var(--role-text));"));
-    assert.ok(components.indexOf("\n  .menu-item .badge {") > components.indexOf("\n  .badge-outline {"), "the rule sits above the badge's own and loses to it");
+    assert.ok(ruleOf(BADGE_IN_ROW).includes("color: var(--tone-soft-text, var(--role-text));"));
+    assert.ok(components.indexOf("\n  .menu-item .badge,") > components.indexOf("\n  .badge-outline {"), "the rule sits above the badge's own and loses to it");
   });
 });
 
@@ -593,6 +671,8 @@ describe("under a finger", () => {
     holds(".segmented-item", "min-width: 2.75rem;", "min-height: 2.75rem;", "justify-content: center;");
     // A choice keeps its control on its first line, so the room goes above and below its words.
     holds(".choice", "padding-block: calc((2.75rem - 1lh) / 2);");
+    // With no words, as in a table's row, a 20px box makes a line half a pixel short of the words' own.
+    holds(".choice", "min-height: 2.75rem;");
   });
   test("a checkbox and a radio are 20px, and a toggle 44 by 24", () => {
     holds(".checkbox,\n    .radio", "width: 1.25rem;", "height: 1.25rem;");

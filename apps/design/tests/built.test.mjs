@@ -131,6 +131,28 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.doesNotMatch(all, /icon-caret-right/);
   });
 
+  test("/tables has a section for the table, for sorting and for choosing rows", () => {
+    const markup = html("/tables");
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["table", "sorting", "choosing-rows"]);
+    const shown = demos(markup);
+    const all = shown.map((demo) => demo.code).join("\n");
+    for (const text of ['<table class="table table-hover">', 'class="table table-compact"', "<caption>", "<tfoot>", 'class="badge tone-', '<th scope="row">']) assert.ok(all.includes(text), text);
+    // A number sits right in figures of one width, and keeps its unit beside it.
+    const numbers = all.match(/<td class="[^"]*\btabular-nums\b[^"]*">/g) ?? [];
+    assert.ok(numbers.length >= 16, `${numbers.length} cells hold a number`);
+    for (const cell of numbers) assert.match(cell, /class="text-right whitespace-nowrap tabular-nums"/, cell);
+    // A heading that sorts: a button in it, and aria-sort on it, one of them saying which way.
+    assert.match(all, /<th scope="col" aria-sort="none"><button type="button">[^<]+<\/button><\/th>/);
+    assert.match(all, /<th scope="col" aria-sort="descending" class="text-right"><button type="button">[^<]+<\/button><\/th>/);
+    // A wide table sits in a box that scrolls sideways, has a name and takes focus.
+    assert.match(all, /<div class="overflow-x-auto" role="region" aria-label="[^"]+" tabindex="0">\s*<table class="table/);
+    // A chosen row, said twice: by the attribute and by a checked box in a label that is its target under a finger.
+    assert.match(all, /<tr aria-selected="true">\s*<td[^>]*><label class="choice[^"]*"><input type="checkbox"[^>]*\schecked[^>]*\/><\/label><\/td>/);
+    // Every heading cell says what it heads.
+    for (const cell of all.match(/<th\b[^>]*>/g) ?? []) assert.match(cell, /\sscope="(?:col|row)"/, cell);
+    for (const demo of shown) assert.doesNotMatch(demo.code, FRUIT, "a table demo names a raw color");
+  });
+
   test("/roles shows the eleven tones, each drawn in dark and in light by its own class", () => {
     const markup = html("/roles");
     assert.ok(headings(markup).some((heading) => heading.id === "tones"), "no Tones section");
@@ -922,6 +944,22 @@ describe("the site's own icons", () => {
     const written = new Set([...stylesheets().matchAll(/\.icon-([a-z0-9-]+(?:\\\/\d+)?)(?=[{:,\s])/g)].map((match) => match[1].replace("\\/", "/")));
     assert.ok(written.size >= 20, `only ${written.size} icons were found in the site's CSS`);
     for (const name of written) assert.ok(named.has(name), `the site's CSS holds icon-${name}, which nothing under src names`);
+  });
+
+  test("on a page are each in the site's CSS: a class put together from parts writes no rule", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+    // Tailwind writes a rule for a class it reads whole. `icon-${name}` in a page's script is no class to it, and the
+    // icon then takes no room and draws nothing: two rows of the Tables page once had none.
+    const written = new Set([...stylesheets().matchAll(/\.icon-([a-z0-9-]+(?:\\\/\d+)?)(?=[{:,\s])/g)].map((match) => match[1].replace("\\/", "/")));
+    let drawn = 0;
+    for (const path of MOVED) {
+      for (const [, list] of html(path).matchAll(/<[a-z][^>]*\sclass="([^"]*)"/g)) {
+        for (const name of list.split(/\s+/).filter((token) => /^icon-[a-z0-9-]+(?:\/(?:20|24))?$/.test(token))) {
+          drawn += 1;
+          assert.ok(written.has(name.slice("icon-".length)), `${path} draws ${name}, which the site's CSS does not hold`);
+        }
+      }
+    }
+    assert.ok(drawn >= 200, `only ${drawn} icons were found on the pages`);
   });
 
   test("drawn from the table take everything the theme's class declares", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {

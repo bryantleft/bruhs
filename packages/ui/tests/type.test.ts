@@ -206,7 +206,8 @@ describe("code inside text", () => {
 describe("long text", () => {
   const components = strip(style("components.css"));
   const start = style("components.css").indexOf("/* Long text");
-  const prose = strip(style("components.css").slice(start, style("components.css").indexOf("Forced colours, as Windows contrast themes set them")));
+  // Long text's rules end where the next class begins: the table, which follows it so that it wins there.
+  const prose = strip(style("components.css").slice(start, style("components.css").indexOf("* Table. The class goes on a native table")));
   const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   test("is a section of the theme's components", () => {

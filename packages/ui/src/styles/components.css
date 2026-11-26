@@ -805,7 +805,9 @@
    * In a row that can be highlighted or chosen, a badge takes the stronger of its two colors. On the row's fill the
    * secondary text of a neutral one is 4.17:1 and the ink of an outline one 3.27:1. The token check holds these.
    */
-  .menu-item .badge {
+  .menu-item .badge,
+  table.table-hover tbody .badge,
+  table.table tr[aria-selected="true"] .badge {
     color: var(--tone-soft-text, var(--role-text));
   }
 
@@ -1219,6 +1221,114 @@
   }
 
   /*
+   * Table. The class goes on a native table, and every rule starts from the element: Tailwind has a utility by the
+   * same name, and `display: table` on a div must draw none of this. Rows sit on hairlines, with no stripes. Numbers
+   * sit right with `text-right tabular-nums` on their cells. It comes after long text, whose own rule for a table is
+   * as specific as this one, so a table that carries the class keeps the class's look there.
+   */
+  table.table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+  }
+  /* A caption starts where the cells' words do. */
+  table.table caption {
+    padding: 0 --spacing(3) --spacing(2);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-weight: 500;
+    text-align: left;
+  }
+  table.table th {
+    padding: --spacing(2) --spacing(3);
+    border-bottom: 1px solid var(--role-hairline);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+  }
+  table.table :is(td, tbody th) {
+    padding: --spacing(2.5) --spacing(3);
+    border-bottom: 1px solid color-mix(in oklab, var(--role-ring) var(--ring-5), transparent);
+    vertical-align: middle;
+  }
+  /* A row's own heading, `<th scope="row">`, reads as the row's first cell and not as a column's heading. */
+  table.table tbody th {
+    color: inherit;
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: inherit;
+    font-weight: 500;
+    letter-spacing: normal;
+    white-space: normal;
+  }
+  table.table tbody tr:last-child :is(td, th) {
+    border-bottom: 0;
+  }
+  table.table tfoot td {
+    border-top: 1px solid var(--role-hairline);
+    border-bottom: 0;
+    font-weight: 500;
+  }
+  table.table-compact :is(td, tbody th) {
+    padding-block: --spacing(1.5);
+  }
+  table.table tbody tr[aria-selected="true"] {
+    background-color: var(--role-selection);
+  }
+  @media (hover: hover) {
+    table.table-hover tbody tr:hover:not([aria-selected="true"]) {
+      background-color: var(--role-fill-hover);
+    }
+  }
+  /*
+   * A column that sorts: a button in its heading, and `aria-sort` on the heading says which way. The button stands
+   * off the line's baseline: a flex box takes its own from its first part, which is the arrow in a column set right,
+   * and that heading then sat higher than the rest in a taller row.
+   */
+  table.table th > button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: top;
+    gap: --spacing(1);
+    border-radius: var(--radius-seed);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  /* Both ways, quietly, until the heading says which. */
+  table.table th > button::after {
+    @apply icon-caret-up-down;
+    content: "";
+    color: var(--role-text-tertiary);
+  }
+  table.table th:is([aria-sort="ascending"], [aria-sort="descending"]) {
+    color: var(--role-text);
+  }
+  table.table th[aria-sort="ascending"] > button::after {
+    @apply icon-arrow-up;
+    color: inherit;
+  }
+  table.table th[aria-sort="descending"] > button::after {
+    @apply icon-arrow-down;
+    color: inherit;
+  }
+  /*
+   * In a column of numbers the arrow comes before the words, so the words end where the numbers do. The heading says
+   * so with the utility that sets it right, read here as an attribute: a class would make the utility the theme's.
+   */
+  table.table th:is([class~="text-right"], [class~="text-end"]) > button {
+    flex-direction: row-reverse;
+  }
+
+  /*
    * Under a finger. A button keeps its look and takes room around it, 44px tall, that draws nothing. A row in a
    * stack grows to 44px instead: room that reached over the next row would send a press to the wrong one. A field
    * is 44px tall, and a small one is set in type a phone does not zoom the page for.
@@ -1266,6 +1376,16 @@
       min-height: 2.75rem;
       justify-content: center;
     }
+    /* A heading's button keeps its look, as a button does. Its arrow is its ::after, so the room is its ::before. */
+    table.table th > button::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: max(100%, 2.75rem);
+      translate: 0 -50%;
+    }
     .checkbox,
     .radio {
       width: 1.25rem;
@@ -1289,6 +1409,8 @@
      */
     .choice {
       width: auto;
+      /* With no words, as in a table's row, the box alone makes a line half a pixel short. */
+      min-height: 2.75rem;
       padding-block: calc((2.75rem - 1lh) / 2);
     }
     .choice > :is(.checkbox, .radio) {
@@ -1424,6 +1546,12 @@
     /* The mark under the chosen tab is a border, which keeps its place and takes the system's highlight. */
     .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after {
       border-bottom-color: Highlight;
+    }
+
+    /* A chosen row is told by its tint, which is gone here. An outline frames it: a row takes no border of its own. */
+    table.table tbody tr[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
 
     /* The focus ring is an outline too, so everything that took one above gets its focus ring back. */

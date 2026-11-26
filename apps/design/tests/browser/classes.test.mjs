@@ -537,3 +537,211 @@ describe("tabs, breadcrumb and disclosure, in a browser", { skip }, () => {
     assert.deepEqual(got.lines, ["0px", "1px"]);
   });
 });
+
+describe("a table, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  const inPage = (markup, expression) =>
+    desk
+      .run(`(() => {
+        const host = document.createElement("div");
+        host.innerHTML = ${JSON.stringify(markup)};
+        document.querySelector("[data-page-main]").append(host);
+        const out = (${expression});
+        host.remove();
+        return JSON.stringify(out);
+      })()`)
+      .then(JSON.parse);
+  const BODY = `<thead><tr><th scope="col">Name</th><th scope="col">Size</th></tr></thead><tbody><tr><td>Xcode</td><td>38.7 GB</td></tr></tbody>`;
+
+  test("a div that carries the name is Tailwind's own utility, and takes nothing of the class's", async () => {
+    await desk.open("/tables");
+    const got = await inPage(`<div class="table">Not a table</div><table class="table">${BODY}</table>`, `[host.querySelector("div"), host.querySelector("table")].map((found) => { const style = getComputedStyle(found); return [style.fontSize, style.borderCollapse, style.fontFamily === getComputedStyle(host).fontFamily]; })`);
+    assert.deepEqual(got[1].slice(0, 2), ["14px", "collapse"]);
+    assert.deepEqual(got[0].slice(1), ["separate", true], "a div named table was drawn as the class draws a table");
+    assert.notEqual(got[0][0], "14px");
+  });
+
+  test("in long text a table that carries the class keeps the class's look, and a plain one keeps long text's", async () => {
+    await desk.open("/tables");
+    const got = await inPage(
+      `<div class="prose"><table class="table">${BODY}</table><table>${BODY}</table></div>`,
+      `[...host.querySelectorAll("table")].map((table) => { const [th, td] = [table.querySelector("th"), table.querySelector("td")]; return { size: getComputedStyle(table).fontSize, cell: getComputedStyle(td).padding, align: getComputedStyle(td).verticalAlign, head: getComputedStyle(th).fontSize, wide: Math.round(table.getBoundingClientRect().width) === Math.round(host.querySelector(".prose").getBoundingClientRect().width) }; })`,
+    );
+    assert.deepEqual(got[0], { size: "14px", cell: "10px 12px", align: "middle", head: "12px", wide: true });
+    assert.deepEqual([got[1].cell, got[1].align], ["8px 14px", "top"]);
+  });
+
+  test("a heading that sorts draws the caret both ways, and an arrow once it says which way", async () => {
+    await desk.open("/tables");
+    const got = await inPage(
+      `<table class="table"><thead><tr><th scope="col" aria-sort="none"><button type="button">Name</button></th><th scope="col" aria-sort="ascending"><button type="button">Kind</button></th><th scope="col" aria-sort="descending" class="text-right"><button type="button">Size</button></th><th scope="col">Plain</th></tr></thead><tbody><tr><td>a</td><td>b</td><td class="text-right">c</td><td>d</td></tr></tbody></table>`,
+      `(() => {
+        const heads = [...host.querySelectorAll("th")];
+        const words = (button) => { const range = document.createRange(); range.selectNodeContents(button); return range.getBoundingClientRect(); };
+        return heads.map((head) => {
+          const button = head.querySelector("button");
+          if (!button) return { plain: getComputedStyle(head).color };
+          const mark = getComputedStyle(button, "::after");
+          const [box, text] = [button.getBoundingClientRect(), words(button)];
+          return { mask: mark.maskImage.slice(0, 200), size: [mark.width, mark.height], markColor: mark.backgroundColor, color: getComputedStyle(head).color, wordsAtLeft: Math.abs(text.left - box.left) < 1, wordsAtRight: Math.abs(text.right - box.right) < 1, endsAtCell: Math.abs(box.right - (head.getBoundingClientRect().right - parseFloat(getComputedStyle(head).paddingRight))) < 1 };
+        });
+      })()`,
+    );
+    const [none, up, down, plain] = got;
+    assert.equal(new Set([none.mask, up.mask, down.mask]).size, 3, "the three states draw the same mark");
+    for (const head of [none, up, down]) assert.deepEqual(head.size, ["16px", "16px"]);
+    // Unsorted, the heading is as quiet as one that does not sort, and its caret quieter. Sorted, both take the text color.
+    assert.equal(none.color, plain.plain);
+    assert.notEqual(none.markColor, none.color);
+    assert.notEqual(up.color, none.color);
+    assert.equal(up.markColor, up.color);
+    assert.equal(down.markColor, down.color);
+    // The arrow follows the words, and leads them in a column set right, so the words end where the numbers do.
+    assert.deepEqual([none.wordsAtLeft, up.wordsAtLeft], [true, true]);
+    assert.deepEqual([down.wordsAtRight, down.endsAtCell], [true, true]);
+  });
+
+  test("a heading with a button is as tall as one without, and its words sit on the same line whichever side the arrow is on", async () => {
+    // The button is a flex box on a line of text. Set on the line's baseline it took its own from its arrow where
+    // the arrow came first, which raised that heading and made the whole row 5px taller.
+    await desk.open("/tables");
+    const got = await inPage(
+      `<table class="table"><thead><tr><th scope="col">Plain</th><th scope="col" aria-sort="none"><button type="button">Name</button></th><th scope="col" aria-sort="descending" class="text-right"><button type="button">Size</button></th></tr></thead><tbody><tr><td>a</td><td>b</td><td class="text-right">c</td></tr></tbody></table><table class="table"><thead><tr><th scope="col">Plain</th></tr></thead><tbody><tr><td>a</td></tr></tbody></table>`,
+      `(() => {
+        const words = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+        const [sorting, plain] = host.querySelectorAll("table");
+        const tops = [...sorting.querySelectorAll("th")].map((head) => Math.round((words(head.querySelector("button") ?? head).top - head.getBoundingClientRect().top) * 100) / 100);
+        return { tops, heights: [sorting.querySelector("th").getBoundingClientRect().height, plain.querySelector("th").getBoundingClientRect().height] };
+      })()`,
+    );
+    assert.equal(got.heights[0], got.heights[1], `a row of headings that sort is ${got.heights[0]}px tall, and one of plain headings ${got.heights[1]}px`);
+    assert.deepEqual(got.tops, [got.tops[0], got.tops[0], got.tops[0]], "the words of the three headings sit at different heights");
+  });
+
+  test("a caption starts where the words of the first column do", async () => {
+    await desk.open("/tables");
+    const got = await inPage(
+      `<table class="table"><caption>Space by kind</caption><thead><tr><th scope="col">Kind</th></tr></thead><tbody><tr><td>Images</td></tr></tbody></table>`,
+      `(() => { const left = (node) => { const range = document.createRange(); range.selectNodeContents(node); return Math.round(range.getBoundingClientRect().left * 100) / 100; }; return [left(host.querySelector("caption")), left(host.querySelector("th")), left(host.querySelector("td"))]; })()`,
+    );
+    assert.deepEqual(got, [got[1], got[1], got[1]]);
+  });
+
+  test("a chosen row is tinted, a row under the pointer is lit only where the table asks, and a chosen row keeps its tint there", async () => {
+    await desk.open("/tables");
+    const got = JSON.parse(
+      await desk.run(`(async () => {
+        const host = document.createElement("div");
+        host.innerHTML = '<table class="table table-hover"><tbody><tr><td>one</td></tr><tr aria-selected="true"><td>two</td></tr></tbody></table><table class="table"><tbody><tr><td>three</td></tr></tbody></table>';
+        document.querySelector("[data-page-main]").prepend(host);
+        host.scrollIntoView({ block: "center", behavior: "instant" });
+        const rows = [...host.querySelectorAll("tr")];
+        window.__rows = rows;
+        return JSON.stringify(rows.map((row) => { const box = row.getBoundingClientRect(); return { x: box.left + 20, y: box.top + box.height / 2, fill: getComputedStyle(row).backgroundColor }; }));
+      })()`),
+    );
+    const fills = [];
+    for (const row of got) {
+      await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: row.x, y: row.y });
+      await desk.sleep(80);
+      fills.push(await desk.run(`getComputedStyle(window.__rows[${got.indexOf(row)}]).backgroundColor`));
+    }
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
+    await desk.run(`window.__rows[0].closest("div").remove()`);
+    const clear = "rgba(0, 0, 0, 0)";
+    assert.deepEqual([got[0].fill, got[2].fill], [clear, clear]);
+    assert.notEqual(got[1].fill, clear, "a chosen row has no tint");
+    assert.notEqual(fills[0], clear, "a row of a table-hover is not lit under the pointer");
+    assert.notEqual(fills[0], got[1].fill, "a lit row looks chosen");
+    assert.equal(fills[1], got[1].fill, "a chosen row lost its tint under the pointer");
+    assert.equal(fills[2], clear, "a row of a plain table is lit under the pointer");
+  });
+
+  test("pressing a heading sorts the demo's rows and says which way, by the keyboard", async () => {
+    await desk.open("/tables");
+    const read = () => desk.run(`(() => { const table = window.__table; return JSON.stringify({ sorts: [...table.querySelectorAll("th")].map((head) => head.getAttribute("aria-sort")), sizes: [...table.tBodies[0].rows].map((row) => parseFloat(row.cells[row.cells.length - 1].textContent)) }); })()`).then(JSON.parse);
+    // The Sorting section's table: the one demo whose headings hold buttons.
+    await desk.run(`(() => { window.__table = document.querySelector('section[aria-labelledby="sorting"] [data-demo-preview] table.table'); [...window.__table.querySelectorAll("th[aria-sort] > button")].at(-1).focus(); })()`);
+    const before = await read();
+    assert.equal(before.sorts.at(-1), "descending");
+    assert.deepEqual(before.sizes, before.sizes.toSorted((a, b) => b - a), "the demo's rows do not start largest first");
+    await desk.key("Enter");
+    const up = await read();
+    assert.equal(up.sorts.at(-1), "ascending");
+    assert.deepEqual(up.sizes, before.sizes.toSorted((a, b) => a - b));
+    assert.equal(await desk.run(`document.activeElement === [...window.__table.querySelectorAll("th[aria-sort] > button")].at(-1)`), true, "focus left the heading that was pressed");
+    // Another column: it takes the mark, and the first goes back to both ways.
+    await desk.run(`window.__table.querySelector("th[aria-sort] > button").click()`);
+    const other = await read();
+    assert.equal(other.sorts[0], "ascending");
+    assert.equal(other.sorts.at(-1), "none");
+  });
+
+  test("checking a row's box chooses the row, and unchecking lets it go", async () => {
+    await desk.open("/tables");
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const table = [...document.querySelectorAll("[data-demo-preview] table.table")].find((found) => found.querySelector("tbody input[type=checkbox]"));
+        const rows = [...table.tBodies[0].rows];
+        const before = rows.map((row) => [row.getAttribute("aria-selected"), row.querySelector("input").checked]);
+        const free = rows.find((row) => !row.querySelector("input").checked);
+        free.querySelector("input").click();
+        const chosen = [free.getAttribute("aria-selected"), getComputedStyle(free).backgroundColor];
+        free.querySelector("input").click();
+        return JSON.stringify({ before, chosen, after: [free.getAttribute("aria-selected"), getComputedStyle(free).backgroundColor], labelled: rows.every((row) => row.querySelector("input").getAttribute("aria-label")), inChoice: rows.every((row) => row.querySelector("label.choice > input")) });
+      })()`),
+    );
+    for (const [selected, checked] of got.before) assert.equal(selected === "true", checked);
+    assert.ok(got.before.some(([, checked]) => checked), "no row starts chosen");
+    assert.equal(got.chosen[0], "true");
+    assert.notEqual(got.chosen[1], "rgba(0, 0, 0, 0)");
+    assert.deepEqual(got.after, ["false", "rgba(0, 0, 0, 0)"]);
+    assert.equal(got.labelled, true, "a row's box has no name");
+    assert.equal(got.inChoice, true);
+  });
+
+  test("on the narrowest phone no table of the page is cut off, and no number is parted from its unit", async () => {
+    await desk.open("/tables", { width: 320, height: 640 });
+    const got = JSON.parse(
+      await desk.run(`JSON.stringify([...document.querySelectorAll("[data-demo-preview] table.table")].map((table) => {
+        const preview = table.closest("[data-demo-preview]").getBoundingClientRect();
+        const box = table.parentElement;
+        const scrolls = /auto|scroll/.test(getComputedStyle(box).overflowX);
+        const lines = (cell) => { const range = document.createRange(); range.selectNodeContents(cell); return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size; };
+        return {
+          name: table.caption?.textContent ?? table.querySelector("th:not(:empty)").textContent.trim(),
+          fits: table.getBoundingClientRect().right <= preview.right - parseFloat(getComputedStyle(table.closest("[data-demo-preview]")).paddingRight) + 0.5,
+          scrolls,
+          // The keyboard gets into a box that scrolls through something in it that takes focus, or through the box.
+          reached: !scrolls || box.scrollWidth <= box.clientWidth || box.tabIndex === 0 || Boolean(table.querySelector("button, input, a[href]")),
+          parted: [...table.querySelectorAll("td.tabular-nums")].filter((cell) => lines(cell) > 1).length,
+        };
+      }))`),
+    );
+    assert.equal(got.length, 4);
+    for (const table of got) {
+      assert.ok(table.fits || table.scrolls, `the table that starts "${table.name}" is cut off by its panel`);
+      assert.equal(table.reached, true, `the table that starts "${table.name}" scrolls where the keyboard cannot go`);
+      assert.equal(table.parted, 0, `the table that starts "${table.name}" breaks ${table.parted} numbers from their units`);
+    }
+    const [wide, window] = JSON.parse(await desk.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])"));
+    assert.ok(wide <= window, `the page is ${wide}px wide in a ${window}px window`);
+  });
+
+  test("a wide table scrolls inside its box on a phone, the box takes focus, and the page stays still", async () => {
+    await desk.open("/tables", { width: 390, height: 844 });
+    const got = JSON.parse(
+      await desk.run(`JSON.stringify((() => { const box = document.querySelector('[data-demo-preview] [role="region"][tabindex="0"]'); return { name: box.getAttribute("aria-label"), box: [box.scrollWidth, box.clientWidth], page: [document.documentElement.scrollWidth, document.documentElement.clientWidth], tab: box.tabIndex }; })())`),
+    );
+    assert.ok(got.name);
+    assert.ok(got.box[0] > got.box[1], `the table is ${got.box[0]}px wide in a ${got.box[1]}px box and does not scroll`);
+    assert.ok(got.page[0] <= got.page[1], `the page is ${got.page[0]}px wide in a ${got.page[1]}px window`);
+    assert.equal(got.tab, 0);
+  });
+});

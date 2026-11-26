@@ -16,7 +16,7 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
  * a radio or a toggle inside a choice is reached through the row. A press lands on a control when it meets the
  * control, something inside it, or the label around it.
  */
-const KINDS = [".btn", ".menu-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
+const KINDS = [".btn", ".menu-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a", "table.table th > button"];
 /** The kinds that are rows in a stack: under a finger each is itself 44px tall. */
 const ROWS = [".menu-item", ".segmented-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
 
@@ -28,7 +28,9 @@ const measure = (within) => `(async () => {
     const row = control.matches(".checkbox, .radio, .toggle") ? control.closest("label.choice") : null;
     const box = (row ?? control).getBoundingClientRect();
     const out = { top: box.top, bottom: box.bottom, left: box.left, right: box.right, room: false };
-    const extra = getComputedStyle(control, "::after");
+    // Room is a part placed over the control that draws nothing. A heading's button keeps its arrow in ::after, so
+    // its room is its ::before.
+    const extra = [getComputedStyle(control, "::after"), getComputedStyle(control, "::before")].find((part) => part.content !== "none" && part.position === "absolute") ?? getComputedStyle(control, "::after");
     if (!row && extra.content !== "none" && extra.position === "absolute") {
       const [width, height] = [parseFloat(extra.width), parseFloat(extra.height)];
       const [dx = "0", dy = "0"] = extra.translate === "none" ? [] : extra.translate.split(" ");
@@ -118,6 +120,14 @@ for (const [what, size] of [
       }
     });
 
+    test("the button in a table's heading keeps its look, and takes the room around it", () => {
+      for (const control of of(controls, "table.table th > button")) {
+        assert.ok(control.height <= 18.5, `${named(control)} grew to ${control.height}px`);
+        assert.equal(control.room, true, `${named(control)} takes no room around it`);
+        assert.ok(control.reach >= 43.99, `${named(control)} is reached through ${control.reach}px`);
+      }
+    });
+
     test("a field and a row in a stack are themselves 44px tall", () => {
       for (const kind of [".input", ".select", ...ROWS]) {
         for (const control of of(controls, kind)) assert.ok(control.height >= 43.99, `${named(control)} is ${control.height}px tall`);
@@ -154,6 +164,18 @@ for (const [what, size] of [
         })()`),
       );
       for (const control of got) assert.deepEqual(control, { room: false, lands: [true, true, true] });
+    });
+
+    test("a choice with no words beside its box, as a table's row has, is still 44px tall", async () => {
+      const tall = await phone.run(`(() => {
+        const host = document.createElement("div");
+        host.innerHTML = '<label class="choice"><input type="checkbox" class="checkbox" aria-label="Row" /></label><label class="choice"><input type="checkbox" role="switch" class="toggle" aria-label="Row" /></label>';
+        document.querySelector("[data-page-main]").append(host);
+        const out = [...host.querySelectorAll(".choice")].map((row) => row.getBoundingClientRect().height);
+        host.remove();
+        return JSON.stringify(out);
+      })()`);
+      for (const height of JSON.parse(tall)) assert.ok(height >= 43.99, `a choice with no words is ${height}px tall`);
     });
 
     test("a choice in a field is the whole row, so a press beside its words reaches it", async () => {
@@ -200,6 +222,8 @@ describe("under a mouse", { skip }, () => {
     // A tab and a summary: 14px type at 1.5, with 10px above and below. A breadcrumb's link: the same type with 2px.
     for (const kind of [".tab", ".disclosure > summary"]) for (const control of of(controls, kind)) assert.equal(control.height, 41, named(control));
     for (const control of of(controls, ".breadcrumb a")) assert.equal(control.height, 25, named(control));
+    // The button in a table's heading: 12px type at 1.5.
+    for (const control of of(controls, "table.table th > button")) assert.equal(control.height, 18, named(control));
   });
 
   test("no control takes room it does not draw", () => {

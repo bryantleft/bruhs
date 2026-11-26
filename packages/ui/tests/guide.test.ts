@@ -442,3 +442,28 @@ test("the readme and the changelog name tabs, breadcrumb and disclosure", () => 
   const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
   for (const name of ["tabs", "tab", "breadcrumb", "disclosure", "disclosure-group"]) assert.ok(names.includes(`\`${name}\``), `Changed does not say ${name} is the theme's`);
 });
+
+test("the table is a class in the guide, and sorting stays the app's", () => {
+  assert.match(guide, titled("10.21 Table"));
+  const body = bodyOf("10.21 Table");
+  for (const text of ['class="table table-hover"', "`table-compact`", '<th scope="col"', 'aria-sort="none"', 'aria-sort="descending"', '<button type="button">', 'aria-selected="true"', "text-right tabular-nums", 'class="overflow-x-auto" role="region"', 'tabindex="0"', "`prose`"]) assert.ok(body.includes(text), `10.21 lacks ${text}`);
+  assert.match(body, /Sorting the rows is the app's/);
+  // A number stays with its unit, and a box that scrolls needs a tab stop only when nothing in it takes one.
+  assert.ok(body.includes("`whitespace-nowrap`"), "10.21 does not say how a number keeps its unit");
+  assert.match(body, /needs no `tabindex`/);
+  // A div with the name is Tailwind's utility, and draws nothing of the class's.
+  assert.match(body, /native `table`/);
+});
+
+test("the readme and the changelog name the table", () => {
+  assert.ok(readmeClasses.includes("`table`"), "the readme's classes lack table");
+  const lines = added080.split("\n").filter((line) => line.startsWith("- **"));
+  const at = (text: string): number => lines.findIndex((line) => line.startsWith(`- **${text}`));
+  const order = ["`disclosure` and `disclosure-group`", "`table`, `table-hover` and `table-compact`", "`recipe`"].map(at);
+  assert.ok(order.every((index) => index >= 0), `a part is missing from Added: ${order.join(", ")}`);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
+  const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
+  for (const name of ["table", "table-hover", "table-compact"]) assert.ok(names.includes(`\`${name}\``), `Changed does not say ${name} is the theme's`);
+  // Tailwind's own `table` utility is the one name an app may already write.
+  assert.match(names, /Tailwind/);
+});
