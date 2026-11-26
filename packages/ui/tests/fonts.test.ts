@@ -46,12 +46,25 @@ test("the extended files are the 1.400 release's own", () => {
   assert.equal(codePoints(path.join(fonts, "extended/MonaspaceNeonVariable.woff2")).length, 2460);
 });
 
+test("the fonts travel with their license", () => {
+  // The SIL Open Font License asks that each copy of the fonts carries the copyright notice and the license. This is
+  // upstream's own LICENSE file, the same bytes at both releases.
+  const file = path.join(fonts, "OFL.txt");
+  assert.ok(existsSync(file), "fonts/OFL.txt is missing");
+  assert.equal(sha256Of(file), "0e84e5f7dd6f05e74a00f2fb828ca43e489d954f5509ff0fa439ea18c0d35fe9");
+  const text = readFileSync(file, "utf8");
+  assert.match(text, /^Copyright \(c\) 2023, GitHub https:\/\/github\.com\/githubnext\/monaspace\nwith Reserved Font Name "Monaspace"/);
+  assert.match(text, /SIL OPEN FONT LICENSE Version 1\.1/);
+});
+
 test("bruhs-theme-fonts copies the extended folder, and nothing on a second run", () => {
   const target = mkdtempSync(path.join(tmpdir(), "bruhs-fonts-"));
   try {
     const run = () => execFileSync(process.execPath, [script, target], { encoding: "utf8" });
-    assert.match(run(), /copied 15 file\(s\)/);
+    assert.match(run(), /copied 16 file\(s\)/);
     assert.ok(existsSync(path.join(target, "MonaspaceNeonVariable.woff2")));
+    // The license goes wherever the fonts go.
+    assert.ok(existsSync(path.join(target, "OFL.txt")), "the fonts were copied without their license");
     assert.ok(existsSync(path.join(target, "extended/MonaspaceNeonVariable.woff2")));
     assert.ok(!existsSync(path.join(target, "SOURCES.json")), "the list of sources is the package's own business");
     assert.equal(run(), "");

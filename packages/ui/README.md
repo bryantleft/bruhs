@@ -64,3 +64,5 @@ The live docs site is at [design.bruhs.dev](https://design.bruhs.dev). Raw markd
 ## License
 
 MIT © Bryant Le
+
+The fonts in `fonts/` are Monaspace, by GitHub Next, under the SIL Open Font License 1.1. They are the release's own files, unchanged. `fonts/OFL.txt` holds the license, and `bruhs-theme-fonts` copies it beside the fonts.

@@ -1,5 +1,5 @@
 {
-  "note": "Monaspace, as GitHub Next released it. Each file here is the release's own file, byte for byte, under this package's file name. Its license (SIL OFL 1.1) reserves the name Monaspace for unmodified files, so none of them may be cut down, merged or changed. tests/fonts.test.ts holds every file to the checksum below.",
+  "note": "Monaspace, as GitHub Next released it. Each file here is the release's own file, byte for byte, under this package's file name. Its license (SIL OFL 1.1) reserves the name Monaspace for unmodified files, so none of them may be cut down, merged or changed. tests/fonts.test.ts holds every file to the checksum below. OFL.txt is the license itself, with the copyright notice: the LICENSE file of the repository, the same bytes at both tags. It goes wherever the fonts go.",
   "releases": {
     "v1.101": {
       "published": "2024-05-09",
@@ -91,6 +91,11 @@
       "release": "v1.400",
       "from": "Variable Web Fonts/Monaspace Xenon/Monaspace Xenon Var.woff2",
       "sha256": "eea00c02f4c00f09fd50e80efdb8341975f9eb8c82720ce50f44c19a962996c5"
+    },
+    "OFL.txt": {
+      "release": "v1.400",
+      "from": "LICENSE in the repository at the tag, not in the archive. The same file at v1.101",
+      "sha256": "0e84e5f7dd6f05e74a00f2fb828ca43e489d954f5509ff0fa439ea18c0d35fe9"
     }
   }
 }

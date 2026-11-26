@@ -110,6 +110,14 @@ test("the guide says what long text leaves alone and what it fixes", () => {
   assert.match(text, /`aria-label`/);
 });
 
+test("the readme says whose the fonts are and where their license is", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const license = readme.slice(readme.indexOf("## License"));
+  // The package is MIT. The fonts in it are not: they are GitHub Next's, under the SIL Open Font License.
+  assert.match(license, /SIL Open Font License/);
+  assert.match(license, /`fonts\/OFL\.txt`/);
+});
+
 test("the guide and the readme say the extended fonts need serving too", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const adoption = guide.slice(guide.indexOf("## 1. Adoption"), guide.indexOf("## 2. Core philosophy"));
