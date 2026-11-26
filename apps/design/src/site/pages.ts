@@ -56,7 +56,7 @@ export const pages: readonly PageEntry[] = [
   },
   { path: "/roles", name: "Roles", group: "Foundations", kind: "specimen", line: "What each color is for, in dark and in light", guide: ["color-vocabulary/roles"], sections: sections("Surfaces", "Text", "Lines and fills", "Accents", "Danger", "Status", "Scroll bars") },
   { path: "/appearance", name: "Appearance", group: "Foundations", kind: "specimen", line: "Dark, light and increased contrast", guide: ["color-vocabulary/appearance", "color-vocabulary/paper", "color-vocabulary/forced-colors"], sections: sections("Every component", "Choosing an appearance", "Paper and forced colors") },
-  { path: "/typography", name: "Typography", group: "Foundations", kind: "specimen", line: "A Monaspace family for each text role", guide: ["typography/*"], renders: ["typography/rules"], sections: sections("Families", "Scale", "Long text") },
+  { path: "/typography", name: "Typography", group: "Foundations", kind: "specimen", line: "A Monaspace family for each text role", guide: ["typography/*"], renders: ["typography/rules"], sections: sections("Families", "Scale", "Characters", "Italics", "Joined symbols", "Long text", "Before the font loads") },
   { path: "/icons", name: "Icons", group: "Foundations", kind: "specimen", line: "Heroicons at their native sizes", guide: ["icons/*"], sections: sections("Sizing", "Rules") },
   { path: "/radius", name: "Radius", group: "Foundations", kind: "specimen", line: "Six corner sizes named after fruit", guide: ["radius-vocabulary/*"], sections: sections("Scale", "Concentric nesting", "Rules") },
   { path: "/spacing", name: "Spacing", group: "Foundations", kind: "specimen", line: "Spacing for each layout", guide: ["spacing/*"], sections: sections("Common values", "Rules") },

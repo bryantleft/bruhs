@@ -2,10 +2,12 @@
 import GuideBlocks from "@/components/GuideBlocks.astro";
 import Icon from "@/components/Icon.astro";
 import Page from "@/components/Page.astro";
+import Prose from "@/components/Prose.astro";
 import Section from "@/components/Section.astro";
 import Toolbar from "@/components/Toolbar.astro";
 import Shell from "@/layouts/Shell.astro";
-import { tokenFile } from "@/site/load";
+import { expand } from "@/site/guide";
+import { guide, tokenFile } from "@/site/load";
 import { pageAt } from "@/site/pages";
 import { fontRows, typeRows } from "@/site/tokens";
 
@@ -34,6 +36,51 @@ function size(value: string): string {
   return value.endsWith("rem") ? `${points(value)}px` : value;
 }
 const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
+
+/** The guide's own words for one part of its Typography section, shown under that part's specimen. */
+const words = (part: string) => expand([`typography/${part}`], guide.blocks)[0].markdown;
+/** The same, less its tables: for a part whose specimen is the table, with each row drawn. */
+const wordsWithoutTables = (part: string) =>
+  words(part)
+    .split("\n")
+    .filter((line) => !line.startsWith("|"))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n");
+
+/** What the extended font files draw. Every sample is set in Neon, so the page fetches Neon's file and no other. */
+const CHARACTERS = [
+  { name: "Greek", sample: "λ = α + β · π" },
+  { name: "Cyrillic", sample: "Привет, мир" },
+  { name: "Vietnamese", sample: "Tiếng Việt" },
+  { name: "Arrows and math", sample: "⇒ ⇔ ⟶ ↦ ∩ ∪ ⊆ ∅ ℝ ✓" },
+];
+const TREE = "src/\n├── styles/\n│   └── index.css\n└── lib/";
+
+/** Monaspace's nine sets of joined symbols, by the font's own names. The class is written out, so Tailwind finds it. */
+const SETS = [
+  { set: "ss01", cls: "font-ss01", name: "Equal symbols", sample: "!= === =~" },
+  { set: "ss02", cls: "font-ss02", name: "Comparisons", sample: ">= <=" },
+  { set: "ss03", cls: "font-ss03", name: "Arrows", sample: "-> <- -->" },
+  { set: "ss04", cls: "font-ss04", name: "HTML tags", sample: "</ /> </>" },
+  { set: "ss05", cls: "font-ss05", name: "F# shapes", sample: "|> <| [|" },
+  { set: "ss06", cls: "font-ss06", name: "Markdown strings", sample: "### +++" },
+  { set: "ss07", cls: "font-ss07", name: "Centered colon", sample: ":: :=" },
+  { set: "ss08", cls: "font-ss08", name: "Centered period", sample: "..= ..<" },
+  { set: "ss09", cls: "font-ss09", name: "Double arrows", sample: "=> <=>" },
+];
+
+/**
+ * One line, three ways: in Monaspace, in the stand-in that shows before it loads, and in a system font as it comes.
+ * Digits, so a column that drifts shows. The mark at each line's end stands where Monaspace's does only when the
+ * font is as wide.
+ */
+const RULER = "0123456789 0123456789 0123456789";
+const STAND_INS = [
+  { name: "Monaspace", stack: "var(--font-neon), var(--font-fallback)" },
+  { name: "The stand-in", stack: "var(--font-fallback)" },
+  // A system font as it comes, to show what the stand-in corrects.
+  { name: "A system font, not fitted", stack: "Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" },
+];
 ---
 
 <Shell>
@@ -45,7 +92,7 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
     </Fragment>
     <Toolbar slot="toolbar" filter="Filter type" formats={["class", "variable"]} />
 
-    <div data-rove>
+    <div data-rove data-type-sets>
       <Section id="families">
         <div data-needs-script class="mb-6 max-w-md">
           <label for="type-tester" class="mb-2 block text-label text-fg">Try your own text</label>
@@ -118,12 +165,87 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
       </Section>
     </div>
 
+    <Section id="characters">
+      <div data-specimen-of="characters" class="surface-panel divide-y divide-hairline overflow-hidden">
+        {
+          CHARACTERS.map((row) => (
+            <div class="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline">
+              <span class="text-label text-fg-secondary">{row.name}</span>
+              <span class="text-body-lg text-fg">{row.sample}</span>
+            </div>
+          ))
+        }
+        <div class="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[13rem_minmax(0,1fr)]">
+          <span class="text-label text-fg-secondary">Box lines</span>
+          <pre class="text-code text-fg">{TREE}</pre>
+        </div>
+      </div>
+      <div class="mt-6"><Prose markdown={words("characters")} /></div>
+    </Section>
+
+    <Section id="italics">
+      <div data-specimen-of="italics" class="surface-panel divide-y divide-hairline overflow-hidden">
+        <ul role="list" class="flex flex-wrap items-baseline gap-x-10 gap-y-3 px-5 py-6">
+          {
+            families.map((font) => {
+              const key = font.name.replace("font-", "");
+              return (
+                <li>
+                  <p class="text-h1 text-fg" style={`font-family: var(--font-${key}), var(--font-fallback)`}>
+                    <em>{family(key)}</em>
+                  </p>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <div class="px-5 py-6">
+          <p class="text-h3 text-fg"><em>Persimmon</em> is the accent</p>
+          <p class="mt-2 max-w-[65ch] text-body text-pretty text-fg-secondary">
+            Use it for <em>one</em> thing a screen wants done. <span class="font-semibold italic text-fg">Semibold emphasis</span> keeps its weight, and
+            <em>a phrase can hold <span class="not-italic">an upright word</span> inside it</em>.
+          </p>
+        </div>
+      </div>
+      <div class="mt-6"><Prose markdown={words("italics")} /></div>
+    </Section>
+
+    <Section id="joined-symbols">
+      <div data-specimen-of="joined-symbols">
+        <p data-needs-script class="mb-4 max-w-[65ch] text-body-sm text-pretty text-fg-secondary">Show a set in the families and the scale above. Type some code there to see it.</p>
+        <ul role="list" class="surface-panel divide-y divide-hairline overflow-hidden">
+          {
+            SETS.map(({ set, cls, name, sample }) => (
+              <li class="grid items-center gap-x-6 gap-y-2 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)_auto]">
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-code text-fg">{cls}</span>
+                  <span class="text-body-sm text-fg-secondary">{name}</span>
+                </span>
+                <span class="flex flex-wrap items-baseline gap-x-8 gap-y-1 text-code-lg whitespace-pre">
+                  <span class="font-ligatures-none text-fg-secondary">{sample}</span>
+                  <span class:list={[cls, "text-fg"]}>{sample}</span>
+                </span>
+                <button
+                  type="button"
+                  data-needs-script
+                  data-type-set={set}
+                  aria-pressed="false"
+                  aria-label={`Show in samples, ${name.toLowerCase()}`}
+                  class="group/set btn btn-outline btn-sm justify-self-start aria-pressed:bg-selection aria-pressed:text-fg pointer-coarse:min-h-11"
+                >
+                  <Icon name="check" class="hidden text-status-normal group-aria-pressed/set:block" />
+                  Show in samples
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="mt-6"><Prose markdown={wordsWithoutTables("joined-symbols")} /></div>
+    </Section>
+
     <Section id="long-text">
-      <p class="mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
-        Put <code class="code-inline">prose</code> on the element that holds a guide, an article or an answer, and write plain HTML inside. Add
-        <code class="code-inline">prose-sm</code> for chat and dense panels.
-      </p>
-      <div class="grid gap-6 lg:grid-cols-2">
+      <div data-specimen-of="long-text" class="grid gap-6 lg:grid-cols-2">
         <figure class="surface-panel min-w-0 p-6">
           <figcaption class="mb-5 text-code text-fg-secondary">prose</figcaption>
           <div class="prose">
@@ -164,6 +286,23 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
           </div>
         </figure>
       </div>
+      <div class="mt-6"><Prose markdown={words("long-text")} /></div>
+    </Section>
+
+    <Section id="before-the-font-loads">
+      <div data-specimen-of="before-the-font-loads" class="surface-panel divide-y divide-hairline overflow-hidden">
+        {
+          STAND_INS.map(({ name, stack }) => (
+            <div class="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[13rem_minmax(0,1fr)] md:items-baseline">
+              <span class="text-label text-fg-secondary">{name}</span>
+              <span class="min-w-0 overflow-hidden">
+                <span class="inline-block border-r border-accent text-body-sm whitespace-pre text-fg" style={`font-family: ${stack}`}>{RULER}</span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="mt-6"><Prose markdown={words("before-the-font-loads")} /></div>
     </Section>
 
     <GuideBlocks addresses={pageAt("/typography").renders ?? []} />

@@ -783,3 +783,61 @@ describe("long text", () => {
     assert.match(css, /\.prose em\{[^}]*font-style:italic/);
   });
 });
+
+describe("Typography", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+  const SETS = ["ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09"];
+  const ADDED = ["characters", "italics", "joined-symbols", "long-text", "before-the-font-loads"];
+  /** A section of a page, by the id of its heading, through to its closing tag. */
+  const sectionOf = (page, id) => {
+    const open = page.indexOf(`<section aria-labelledby="${id}"`);
+    assert.ok(open >= 0, `no section ${id}`);
+    const tags = /<(\/?)section\b[^>]*>/g;
+    tags.lastIndex = open;
+    for (let depth = 0, tag = tags.exec(page); tag; tag = tags.exec(page)) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) return page.slice(open, tags.lastIndex);
+    }
+    throw new Error(`section ${id} never closes`);
+  };
+
+  test("has its sections in order: what the page had, what type now does, then the rules", () => {
+    const ids = [...region(html("/typography"), "data-page-main").matchAll(/<h2\b[^>]*\sid="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(ids, ["families", "scale", ...ADDED, "rules"]);
+  });
+
+  test("shows a specimen and the guide's own words in each new section", () => {
+    for (const id of ADDED) {
+      const section = sectionOf(html("/typography"), id);
+      assert.match(section, new RegExp(`\\sdata-specimen-of="${id}"`), `${id} has no specimen`);
+      assert.match(section, /<div class="prose"/, `${id} doesn't say what to do`);
+    }
+  });
+
+  test("names in the guide's words what each new section's specimen shows", () => {
+    const text = (id) => sectionOf(html("/typography"), id).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+    assert.match(text("characters"), /Greek/);
+    assert.match(text("characters"), /Привет/);
+    assert.match(text("italics"), /11 degrees/);
+    assert.match(text("joined-symbols"), /font-ligatures-none/);
+    assert.match(text("long-text"), /prose-sm/);
+    assert.match(text("before-the-font-loads"), /line breaks/);
+  });
+
+  test("has a switch for each of the nine sets, off to begin with", () => {
+    const switches = [...sectionOf(html("/typography"), "joined-symbols").matchAll(/<button\b[^>]*\sdata-type-set="([^"]+)"[^>]*>/g)];
+    assert.deepEqual(switches.map((match) => match[1]), SETS);
+    for (const [tag] of switches) {
+      assert.match(tag, /\saria-pressed="false"/);
+      assert.match(tag, /\stype="button"/);
+    }
+    // The samples the switches act on are the families and the scale.
+    assert.match(html("/typography"), /<div\b[^>]*\sdata-type-sets(?=[\s=>])/);
+  });
+
+  test("keeps the characters of its specimen to one family, so one extended file is fetched", () => {
+    const specimen = region(sectionOf(html("/typography"), "characters"), "data-specimen-of");
+    assert.match(specimen, /λ/);
+    assert.match(specimen, /├──/);
+    assert.match(specimen, /Tiếng Việt/);
+  });
+});
