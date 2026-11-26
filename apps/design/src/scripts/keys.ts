@@ -5,7 +5,7 @@
  */
 import { currentFormat, copyOf, offeredFormats, setFormat } from "@/scripts/copy";
 import { onPage } from "@/scripts/page";
-import { KEYS_KEY, remember, remembered } from "@/site/appearance";
+import { KEYS_KEY, readTheme, remember, remembered } from "@/site/appearance";
 import { nextFormat } from "@/site/formats";
 import { actionFor, neighbour } from "@/site/keys";
 
@@ -159,6 +159,10 @@ document.addEventListener("change", (event) => {
 onPage(() => {
   tabStops();
   showFormat();
+  // The theme is said by an event, and the first one is said before this script is listening: the script that says it
+  // loads first. So the bar reads the page's own theme when it starts, and the event keeps it right from there.
+  const theme = bar("theme");
+  if (theme) theme.textContent = title(readTheme(document.documentElement.dataset.theme));
   const box = document.querySelector<HTMLInputElement>("[data-single-keys]");
   if (box) box.checked = singleKeys();
   // The key beside K is Command on an Apple keyboard and Control elsewhere.

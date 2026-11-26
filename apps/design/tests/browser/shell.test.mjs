@@ -243,6 +243,18 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.run("localStorage.clear(); sessionStorage.clear()");
   });
 
+  test("the bar at the foot names the theme the page opened in", async () => {
+    // The theme is said by an event when the page starts. The bar's script loads after the one that says it.
+    await desk.open("/colors", { storage: { "bruhs-theme": "light" } });
+    assert.equal(await desk.run("document.documentElement.dataset.theme"), "light");
+    assert.equal(await desk.until(`document.querySelector('[data-bar-theme]').textContent.trim()`), "Light");
+    // And still after the router brings another page in.
+    await desk.click('[data-sidebar] a[href="/roles"]');
+    await desk.until("location.pathname === '/roles'");
+    assert.equal(await desk.run(`document.querySelector('[data-bar-theme]').textContent.trim()`), "Light");
+    await desk.run("localStorage.clear(); sessionStorage.clear()");
+  });
+
   test("with script off, nothing that needs it is on show", async () => {
     await desk.open("/colors", { script: false });
     const shown = await desk.run(`${visible("[data-header] [data-open-search], [data-toolbar] [data-filter-input], [data-toolbar] kbd, [data-toolbar] svg")}.length`);
