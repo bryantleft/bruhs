@@ -118,6 +118,54 @@ const family = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
       </Section>
     </div>
 
+    <Section id="long-text">
+      <p class="mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
+        Put <code class="code-inline">prose</code> on the element that holds a guide, an article or an answer, and write plain HTML inside. Add
+        <code class="code-inline">prose-sm</code> for chat and dense panels.
+      </p>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <figure class="surface-panel min-w-0 p-6">
+          <figcaption class="mb-5 text-code text-fg-secondary">prose</figcaption>
+          <div class="prose">
+            <h3>Roles, not shades</h3>
+            <p>
+              Write the <em>job</em> a color does and let the theme pick the shade. <code>text-fg-secondary</code> reads the same on dark, on light and on
+              <a href="/appearance#paper-and-forced-colors">paper</a>, where a raw shade would not.
+            </p>
+            <ul>
+              <li>Roles follow the appearance the reader chose.</li>
+              <li>A raw shade is right only inside a <strong>recipe that is always dark</strong>.</li>
+            </ul>
+            <pre><code>&lt;p class="text-fg-secondary"&gt;Saved 2 minutes ago&lt;/p&gt;</code></pre>
+            <div data-scroll>
+              <table>
+                <thead>
+                  <tr><th>Role</th><th>Use it for</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>fg</code></td><td>Text that carries the meaning</td></tr>
+                  <tr><td><code>fg-secondary</code></td><td>Text that supports it</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </figure>
+        <figure class="surface-panel min-w-0 p-6">
+          <figcaption class="mb-5 text-code text-fg-secondary">prose prose-sm</figcaption>
+          <div class="prose prose-sm">
+            <h4>It fits, with room to spare</h4>
+            <p>The disk has <strong>84 GB</strong> free and the folder is 12 GB. Copying it takes about <em>four minutes</em> over USB.</p>
+            <ol>
+              <li>Plug the disk in and wait for it to show in the sidebar.</li>
+              <li>Drag <code>~/Projects</code> onto it.</li>
+            </ol>
+            <blockquote>Keep the disk plugged in until the copy says it is done.</blockquote>
+            <pre><code>rsync -a ~/Projects /Volumes/Backup</code></pre>
+          </div>
+        </figure>
+      </div>
+    </Section>
+
     <GuideBlocks addresses={pageAt("/typography").renders ?? []} />
   </Page>
 </Shell>

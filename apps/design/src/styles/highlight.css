@@ -11,7 +11,6 @@
   --shiki-token-punctuation: var(--role-text-tertiary);
   --shiki-token-comment: var(--role-text-tertiary);
   --shiki-token-link: var(--role-accent);
-  margin: 0;
   font-family: var(--font-neon), var(--font-fallback);
   tab-size: 2;
 }

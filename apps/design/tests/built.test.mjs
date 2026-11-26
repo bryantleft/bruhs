@@ -767,3 +767,19 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     });
   }
 });
+
+describe("long text", () => {
+  test("is the theme's: the site keeps no stylesheet of its own for it", () => {
+    assert.ok(!existsSync(new URL("../src/styles/prose.css", import.meta.url)), "src/styles/prose.css is back");
+    assert.ok(!read("../src/styles/global.css").includes("prose.css"), "global.css imports a prose stylesheet");
+  });
+
+  test("still sets the guide's pages", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+    const css = readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
+    for (const path of ["/start", "/changelog"]) assert.match(html(path), /<div class="prose"/, `${path} has no long text`);
+    // Once, from the theme's components: a second copy would mean the site's own rules came back.
+    assert.equal(css.match(/\.prose>:first-child\{margin-top:0\}/g)?.length, 1);
+    assert.match(css, /\.prose pre\{[^}]*overflow-x:auto/);
+    assert.match(css, /\.prose em\{[^}]*font-style:italic/);
+  });
+});

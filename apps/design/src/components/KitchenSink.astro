@@ -117,6 +117,14 @@ const { label } = Astro.props;
 
   <pre class="code-block text-code-sm"><code>@import "@bruhs/theme/styles/index.css";</code></pre>
 
+  <!-- Long text, in the small size: its text, emphasis, link and inline code each take a role. -->
+  <div class="prose prose-sm">
+    <p>
+      The scan found <strong>214 GB</strong> in <code>~/Library</code>. <em>Most</em> of it is caches, which are
+      <a href="/typography#long-text">safe to clear</a>.
+    </p>
+  </div>
+
   <div class="surface-well">
     <div class="empty-state py-8">
       <p class="text-eyebrow text-fg-tertiary">No scans yet</p>

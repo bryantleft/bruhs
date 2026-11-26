@@ -168,3 +168,66 @@ describe("the joined-symbol classes", () => {
     assert.equal(own.replace(/@utility font-(?:ss\d\d|ligatures(?:-none)?) \{[^}]*\}/g, "").match(/font-feature-settings|--font-ss\d\d:/g), null);
   });
 });
+
+describe("long text", () => {
+  const components = strip(style("components.css"));
+  const start = style("components.css").indexOf("/* Long text");
+  const prose = strip(style("components.css").slice(start, style("components.css").indexOf("Forced colours, as Windows contrast themes set them")));
+  const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  test("is a section of the theme's components", () => {
+    assert.ok(start > 0, "components.css has no section that opens with /* Long text");
+    assert.ok(prose.includes(".prose {") && prose.includes(".prose-sm {"));
+  });
+
+  test("takes every color from a role and every family from the theme", () => {
+    assert.equal(prose.match(/var\(--color-/g), null);
+    const families = prose.match(/font-family: [^;]+;/g) ?? [];
+    assert.ok(families.length >= 3, "long text sets no families");
+    for (const family of families) assert.match(family, /^font-family: var\(--font-(?:neon|xenon|radon)\), var\(--font-fallback\);$/);
+  });
+
+  test("covers what a guide or an answer holds", () => {
+    for (const part of ["h1", "h2", "h3", "h4", "p", "ul", "ol", "li", "a", "strong", "em", ":not(pre) > code", "pre", "blockquote", "hr", "table", "th", "td", "img", "[data-scroll]", "ul ul", "ol ol"]) {
+      assert.ok(new RegExp(`\\.prose (?:[^{]*,\\s*\\.prose )?${escaped(part)}[\\s,{:]`).test(prose), `.prose has no rule for ${part}`);
+    }
+  });
+
+  test("has no space above its first part or below its last", () => {
+    assert.match(prose, /\.prose > :first-child \{\s*margin-top: 0;\s*\}/);
+    assert.match(prose, /\.prose > :last-child \{\s*margin-bottom: 0;\s*\}/);
+  });
+
+  test("has a small size that restates sizes and nothing else", () => {
+    const small = prose.match(/\.prose-sm \{([^}]*)\}/)?.[1] ?? "";
+    assert.ok(small.includes("--prose-body: 0.875rem;"));
+    const lines = small.split(";").map((line) => line.trim()).filter(Boolean);
+    for (const line of lines) assert.match(line, /^--prose-[a-z0-9-]+: /, `${line} is not a size`);
+    // Every size the regular one sets, the small one sets too.
+    const regular = [...(prose.match(/\.prose \{([^}]*)\}/)?.[1] ?? "").matchAll(/(--prose-[a-z0-9-]+):/g)].map((match) => match[1]);
+    assert.deepEqual(lines.map((line) => line.split(":")[0]).sort(), [...regular].sort());
+  });
+
+  test("sets its headings as the type roles do", () => {
+    const sizes = { h1: "clamp(1.5rem, 1.5vw + 0.75rem, 2rem)", h2: "1.5rem", h3: "1.25rem", h4: "1.125rem" };
+    const regular = prose.match(/\.prose \{([^}]*)\}/)?.[1] ?? "";
+    for (const [heading, size] of Object.entries(sizes)) {
+      assert.ok(regular.includes(`--prose-${heading}: ${size};`), `${heading} is not text-${heading}'s size`);
+      assert.match(prose, new RegExp(`\\.prose ${heading} \\{[^}]*font-size: var\\(--prose-${heading}\\);`));
+    }
+  });
+
+  test("keeps a code block and inline code visible in forced colors, and focusable", () => {
+    const forced = components.slice(components.indexOf("@media (forced-colors: active)"));
+    const outlined = forced.match(/([^{}]*)\{\s*outline: 1px solid CanvasText;\s*outline-offset: -1px;\s*\}/)?.[1] ?? "";
+    for (const selector of [".prose pre", ".prose :not(pre) > code"]) {
+      assert.ok(outlined.split(",").map((part) => part.trim()).includes(selector), `${selector} has no outline in forced colors`);
+      assert.ok(forced.includes(`${selector}:focus-visible`), `${selector} loses its focus ring in forced colors`);
+    }
+  });
+});
+
+test("a table in long text keeps the tighter line of the small text roles", () => {
+  const components = readFileSync(new URL("../src/styles/components.css", import.meta.url), "utf8");
+  assert.match(components, /\.prose table \{[^}]*line-height: 1\.5;/);
+});

@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "@bruhs/theme/styles/index.css";
 @import "./highlight.css";
-@import "./prose.css";
 
 /*
  * This site draws every shade by its variable: the bands, a shade's sample, a search result's swatch. Tailwind leaves

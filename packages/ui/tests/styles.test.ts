@@ -137,7 +137,8 @@ describe("in forced colours, the theme's own styles", () => {
     const outlined = selectorsHaving("outline: 1px solid CanvasText;", "outline-offset: -1px;");
     const focus = having("outline: 2px solid Highlight;").flatMap((rule) => rule.selectors).join(", ");
     assert.ok(outlined.size > 0 && focus.length > 0, "no focus rule in forced colours");
-    for (const selector of outlined) assert.match(focus, new RegExp(`${selector.replace(".", "\\.")}(?![\\w-])[^,]*:focus-visible`), `${selector} loses its focus ring in forced colours`);
+    // Every character of the selector is taken as written: one may hold a :not() or a child sign.
+    for (const selector of outlined) assert.match(focus, new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])[^,]*:focus-visible`), `${selector} loses its focus ring in forced colours`);
   });
   test("name a system colour for every focus ring the rules above colour", () => {
     // A more specific rule above keeps its outline colour, a role the browser then replaces with a colour of its

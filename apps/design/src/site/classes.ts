@@ -27,4 +27,5 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/feedback#empty-state", "empty-state"),
   ...at("/dither#rule", "dither-rule"),
   ...at("/dither#level-meter", "braille-meter"),
+  ...at("/typography#long-text", "prose", "prose-sm"),
 ]);

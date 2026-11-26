@@ -496,6 +496,196 @@
     color: var(--role-text-secondary);
   }
 
+  /* Long text: a guide, an article, a chat answer. Put `prose` on the element that holds it and write plain HTML
+   * inside. `prose-sm` beside it sets the same in the small size, for dense panels and chat. Colors are roles, so it
+   * follows the appearance. Being a component, it gives way to any utility on an element inside it. */
+  .prose {
+    --prose-body: 1rem;
+    --prose-leading: 1.6;
+    --prose-code: 0.8125rem;
+    --prose-gap: 1.25rem;
+    --prose-h1: clamp(1.5rem, 1.5vw + 0.75rem, 2rem);
+    --prose-h2: 1.5rem;
+    --prose-h3: 1.25rem;
+    --prose-h4: 1.125rem;
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: var(--prose-body);
+    line-height: var(--prose-leading);
+  }
+  .prose-sm {
+    --prose-body: 0.875rem;
+    --prose-leading: 1.5;
+    --prose-code: 0.75rem;
+    --prose-gap: 1rem;
+    --prose-h1: 1.5rem;
+    --prose-h2: 1.25rem;
+    --prose-h3: 1.125rem;
+    --prose-h4: 1rem;
+  }
+  .prose > * + * {
+    margin-top: var(--prose-gap);
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Headings take the type roles' sizes: h1 as text-h1 down to h4 as text-h4, and one step smaller in prose-sm. */
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    color: var(--role-text);
+    font-family: var(--font-xenon), var(--font-fallback);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .prose h1 {
+    margin-top: calc(var(--prose-gap) * 2);
+    font-size: var(--prose-h1);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .prose h2 {
+    margin-top: calc(var(--prose-gap) * 1.8);
+    font-size: var(--prose-h2);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+  .prose h3 {
+    margin-top: calc(var(--prose-gap) * 1.6);
+    font-size: var(--prose-h3);
+    line-height: 1.3;
+  }
+  .prose h4 {
+    margin-top: calc(var(--prose-gap) * 1.4);
+    font-size: var(--prose-h4);
+    line-height: 1.4;
+  }
+
+  .prose p,
+  .prose li {
+    text-wrap: pretty;
+    /* A name too long for its line, such as a path, breaks instead of widening the page. */
+    overflow-wrap: break-word;
+  }
+  .prose p,
+  .prose ul,
+  .prose ol {
+    max-width: 72ch;
+  }
+  .prose strong {
+    color: var(--role-text);
+    font-weight: 600;
+  }
+  .prose em {
+    color: var(--role-text);
+    font-style: italic;
+  }
+  .prose a {
+    color: var(--role-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--role-accent) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+  .prose a:hover {
+    text-decoration-color: var(--role-accent);
+  }
+
+  .prose ul,
+  .prose ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    padding-left: 1.25rem;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  /* A list inside a list sits closer to its item and takes a lighter mark. */
+  .prose ul ul,
+  .prose ul ol,
+  .prose ol ul,
+  .prose ol ol {
+    margin-top: 0.5em;
+  }
+  .prose ul ul {
+    list-style: circle;
+  }
+  .prose li::marker {
+    color: var(--role-text-tertiary);
+  }
+
+  .prose :not(pre) > code {
+    padding: 0.125em 0.375em;
+    border-radius: var(--radius-seed);
+    background-color: var(--role-fill);
+    color: var(--role-text);
+    font-size: 0.875em;
+  }
+  .prose pre {
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lychee);
+    /* Important, because a highlighter writes its own background on the element. */
+    background-color: var(--role-surface) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-5), transparent);
+    color: var(--role-text);
+    font-size: var(--prose-code);
+    line-height: 1.6;
+    tab-size: 2;
+  }
+  .prose blockquote {
+    padding-left: 1rem;
+    border-left: 2px solid var(--role-accent-fill);
+    font-family: var(--font-radon), var(--font-fallback);
+  }
+  .prose hr {
+    margin-block: calc(var(--prose-gap) * 1.6);
+    border: 0;
+    border-top: 1px solid var(--role-hairline);
+  }
+  .prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-grape);
+  }
+
+  /* A table's box scrolls sideways. The table inside stays a table, as wide as its cells need. */
+  .prose [data-scroll] {
+    overflow-x: auto;
+  }
+  .prose table {
+    border-collapse: collapse;
+    font-size: 0.875em;
+    /* Rows of short cells, not running text: the tighter line the small text roles use. */
+    line-height: 1.5;
+  }
+  .prose thead {
+    text-align: left;
+  }
+  .prose th {
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--role-hairline);
+    color: var(--role-text);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .prose td {
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--role-ring) var(--ring-5), transparent);
+    vertical-align: top;
+  }
+  .prose tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
   /*
    * Forced colours, as Windows contrast themes set them. The browser paints its own palette over every colour above
    * and drops box-shadows, which is how the rings are drawn. So an outline stands in for each ring, a state told by
@@ -521,6 +711,8 @@
     .kbd,
     .code-block,
     .code-inline,
+    .prose pre,
+    .prose :not(pre) > code,
     .segmented {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
@@ -619,6 +811,8 @@
     .kbd:focus-visible,
     .code-block:focus-visible,
     .code-inline:focus-visible,
+    .prose pre:focus-visible,
+    .prose :not(pre) > code:focus-visible,
     .segmented:focus-visible,
     .segmented-item:focus-visible {
       outline: 2px solid Highlight;
