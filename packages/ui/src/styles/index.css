@@ -1,6 +1,8 @@
 @import "./roles.css";
 @import "./components.css";
 @import "./fonts.css";
+/* Icons: icon-copy, icon-copy/20, icon-star-fill. Each is one class, written only when an app's source names it. */
+@plugin "../lib/icons/plugin.mjs";
 
 @theme {
   /* Bruh Colors */

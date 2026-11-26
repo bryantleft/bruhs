@@ -58,3 +58,13 @@ export function drawingOf(tables, name, size = 16, fill = false) {
 export function svgOf(drawing) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${drawing.box} ${drawing.box}">${drawing.paths.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
 }
+
+/**
+ * An SVG document as a CSS url() of a data URL, for a mask. Only what a URL in a stylesheet can't hold as it is gets
+ * encoded, which keeps a drawing near the size of its path data.
+ * @param {string} svg
+ * @returns {string}
+ */
+export function dataUrl(svg) {
+  return `url("data:image/svg+xml,${svg.replace(/%/g, "%25").replace(/#/g, "%23").replace(/</g, "%3C").replace(/>/g, "%3E").replace(/"/g, "'")}")`;
+}

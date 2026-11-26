@@ -23,3 +23,5 @@ export function namesOf(tables: Pick<Tables, "phosphor" | "bruhs">): string[];
 export function drawingOf(tables: Pick<Tables, "phosphor" | "bruhs">, name: string, size?: 16 | 20 | 24, fill?: boolean): Drawing | undefined;
 /** A drawing as an SVG document, with no fill named. */
 export function svgOf(drawing: Drawing): string;
+/** An SVG document as a CSS `url()` of a data URL, for a mask. */
+export function dataUrl(svg: string): string;

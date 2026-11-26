@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { emitIcons, phosphorDir } from "../scripts/lib/emit-icons.ts";
-import { drawingOf, loadTables, namesOf, svgOf } from "../src/lib/icons/table.mjs";
+import iconsPlugin, { iconPlugin } from "../src/lib/icons/plugin.mjs";
+import { dataUrl, drawingOf, loadTables, namesOf, svgOf } from "../src/lib/icons/table.mjs";
+import { compile } from "./compile.ts";
 
 const file = (name: string) => fileURLToPath(new URL(`../src/lib/icons/${name}`, import.meta.url));
 const tables = loadTables();
@@ -65,4 +67,118 @@ test("an SVG of a drawing holds every path", () => {
 
 test("Phosphor's license ships beside the table", () => {
   assert.match(readFileSync(file("LICENSE-phosphor.txt"), "utf8"), /^MIT License\s+Copyright \(c\) 2023 Phosphor Icons/);
+});
+
+describe("a class for an icon", () => {
+  const compiled = compile("icon-copy icon-copy/20 icon-copy/24 icon-star-fill icon-star-fill/24 hover:icon-x icon-no-such-thing icon-copy/18 icon-copy/[18px] size-3.5");
+  const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  /** A class's rule as Tailwind wrote it, from its opening brace to the one that closes it, rules nested in it included. */
+  function ruleOf(name: string): string {
+    const open = compiled.search(new RegExp(`\\.${escaped(name.replace("/", "\\/").replace(":", "\\:"))}(?::hover)? \\{`));
+    assert.ok(open >= 0, `${name} compiled to nothing`);
+    const from = compiled.indexOf("{", open);
+    let depth = 0;
+    for (let at = from; at < compiled.length; at++) {
+      if (compiled[at] === "{") depth += 1;
+      else if (compiled[at] === "}" && --depth === 0) return compiled.slice(from + 1, at);
+    }
+    throw new Error(`${name}'s rule never closes`);
+  }
+  /** What a class sets on its element itself, and what it sets under :where(), which any class outranks. */
+  const own = (name: string) => ruleOf(name).replace(/:where\(&\) \{[^}]*\}/, "");
+  const yielding = (name: string) => ruleOf(name).match(/:where\(&\) \{([^}]*)\}/)?.[1] ?? "";
+  const maskOf = (name: string, size: 16 | 20 | 24 = 16, fill = false) => {
+    const drawing = drawingOf(tables, name, size, fill);
+    assert.ok(drawing, `${name} has no drawing`);
+    return dataUrl(svgOf(drawing));
+  };
+
+  test("an icon is a mask of its drawing, filled with the text's color", () => {
+    const rule = own("icon-copy");
+    assert.match(rule, /background-color: currentColor;/i);
+    assert.ok(rule.includes(`mask: ${maskOf("copy")} center / 100% 100% no-repeat;`), "the mask is not the bold drawing, whole and once");
+    assert.match(rule, /display: inline-block;/);
+    // In a row narrower than its content, an icon keeps its size and the text gives way.
+    assert.match(rule, /flex-shrink: 0;/);
+    assert.match(rule, /vertical-align: middle;/);
+  });
+
+  test("it survives forced colors and print", () => {
+    // A background is repainted as the page in forced colors, and left out of print, unless the element says otherwise.
+    assert.match(own("icon-copy"), /forced-color-adjust: preserve-parent-color;/);
+    assert.match(own("icon-copy"), /print-color-adjust: exact;/);
+  });
+
+  test("the size picks the cut: bold at 16, regular at 20 and 24", () => {
+    for (const [name, rem, size] of [["icon-copy", "1rem", 16], ["icon-copy/20", "1.25rem", 20], ["icon-copy/24", "1.5rem", 24]] as const) {
+      assert.ok(own(name).includes(maskOf("copy", size)), `${name} is not the right cut`);
+      assert.match(yielding(name), new RegExp(`^\\s*width: ${escaped(rem)};\\s*height: ${escaped(rem)};\\s*$`), name);
+    }
+    assert.notEqual(maskOf("copy", 16), maskOf("copy", 20));
+    assert.equal(maskOf("copy", 20), maskOf("copy", 24));
+  });
+
+  test("its own size has no specificity, so a size utility on the same element wins", () => {
+    // The width and the height sit under :where() and nowhere else, whatever order the two classes compile in.
+    for (const name of ["icon-copy", "icon-copy/24", "icon-star-fill"]) assert.doesNotMatch(own(name), /(?:^|[\s;])(?:width|height):/, `${name} sets a size a utility can't outrank`);
+    assert.match(compiled, /\.size-3\\\.5 \{\s*width: calc\(var\(--spacing\) \* 3\.5\);/);
+  });
+
+  test("fill is the fill cut, at any size", () => {
+    assert.ok(own("icon-star-fill").includes(maskOf("star", 16, true)));
+    assert.ok(own("icon-star-fill/24").includes(maskOf("star", 24, true)));
+    assert.match(yielding("icon-star-fill/24"), /width: 1\.5rem;/);
+  });
+
+  test("a variant works as on any utility", () => {
+    assert.ok(ruleOf("hover:icon-x").includes(maskOf("x")));
+  });
+
+  test("a name that is no icon, and a size that is no size, compile to nothing", () => {
+    assert.ok(!compiled.includes("icon-no-such-thing"));
+    assert.ok(!compiled.includes("icon-copy\\/18"), "a size the set has no cut for made a class");
+    assert.ok(!compiled.includes("18px"), "a size in brackets made a class");
+  });
+
+  test("a stylesheet holds the icons it was asked for and no others", () => {
+    assert.deepEqual([...new Set(compiled.match(/\.(?:hover\\:)?icon-[a-z0-9-]+(?:\\\/\d+)?/g))].sort(), [".hover\\:icon-x", ".icon-copy", ".icon-copy\\/20", ".icon-copy\\/24", ".icon-star-fill", ".icon-star-fill\\/24"]);
+    // Six icons cost six drawings, not the table.
+    const bare = compile("size-3.5");
+    assert.ok(compiled.length - bare.length < 8_000, `six icons added ${compiled.length - bare.length} bytes`);
+  });
+
+  test("a multi-path drawing is masked with every path", () => {
+    const [name, cuts] = Object.entries(phosphor).find(([, [, , fill]]) => fill.length > 1) ?? [];
+    assert.ok(name && cuts);
+    const css = compile(`icon-${name}-fill`);
+    for (const d of cuts[2]) assert.ok(css.includes(d.replace(/"/g, "'")), `${name}'s fill cut lost a path`);
+  });
+
+  test("a Bruhs drawing is the mask where it exists, on its own grid, and a size it lacks makes no class", () => {
+    const mixed = { ...tables, bruhs: { copy: { "16": ["M1 1h14v14H1z"] }, bruh: { "16": ["M0 0h16v16H0z"], "20": ["M0 0h20v20H0z"] } } };
+    // The plugin's own function, given other tables, and asked the way Tailwind asks.
+    const calls: { utilities: Record<string, (value: string, extra: { modifier: string | null }) => Record<string, unknown>>; options: { values: Record<string, string>; modifiers: Record<string, string> } }[] = [];
+    iconPlugin(mixed)({ matchUtilities: (utilities: never, options: never) => calls.push({ utilities, options }) });
+    assert.equal(calls.length, 1);
+    const [{ utilities, options }] = calls;
+    assert.deepEqual(options.modifiers, { 20: "20", 24: "24" });
+    assert.ok("bruh" in options.values && "bruh-fill" in options.values && "copy" in options.values && "x-fill" in options.values);
+    assert.equal(utilities.icon("copy", { modifier: null }).mask, `${dataUrl(svgOf({ box: 16, paths: ["M1 1h14v14H1z"] }))} center / 100% 100% no-repeat`);
+    assert.ok(String(utilities.icon("copy", { modifier: "20" }).mask).includes(phosphor.copy[1][0]), "Phosphor does not keep the size Bruhs did not draw");
+    assert.ok(String(utilities.icon("bruh", { modifier: "20" }).mask).includes("M0 0h20v20H0z"));
+    // Nothing declared: Tailwind then writes no rule.
+    assert.deepEqual(utilities.icon("bruh", { modifier: "24" }), {});
+    assert.deepEqual(utilities.icon("bruh-fill", { modifier: null }), {});
+    assert.deepEqual(utilities.icon("copy", { modifier: "18" }), {});
+  });
+
+  test("the plugin the theme loads is that function on the package's own tables", () => {
+    const calls: { values: Record<string, string> }[] = [];
+    iconsPlugin({ matchUtilities: (_: never, options: never) => calls.push(options) });
+    assert.equal(Object.keys(calls[0].values).length, 1512 * 2);
+  });
+
+  test("the theme loads the plugin itself, so an app adds no line for icons", () => {
+    assert.match(readFileSync(new URL("../src/styles/index.css", import.meta.url), "utf8"), /^@plugin "\.\.\/lib\/icons\/plugin\.mjs";$/m);
+  });
 });

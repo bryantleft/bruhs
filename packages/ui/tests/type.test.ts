@@ -1,34 +1,16 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import path from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { emitFontFaces } from "../scripts/lib/emit-font-faces.ts";
 import { fitted, LOCAL_FONTS, MONASPACE } from "../scripts/lib/font-fallbacks.ts";
 import { advanceOf, featuresOf, measurements } from "../scripts/lib/font-file.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
+import { compile } from "./compile.ts";
 
 const font = (name: string) => fileURLToPath(new URL(`../fonts/${name}`, import.meta.url));
 const style = (name: string) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), "utf8");
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-
-/**
- * The theme compiled by Tailwind with the classes named, as an app would get it. It is written inside the package's
- * dist folder, which git ignores, because Tailwind resolves its own import from where the stylesheet sits.
- */
-function compile(classes: string): string {
-  const root = fileURLToPath(new URL("..", import.meta.url));
-  const folder = path.join(root, "dist", ".type-test");
-  mkdirSync(folder, { recursive: true });
-  try {
-    writeFileSync(path.join(folder, "in.css"), `@import "tailwindcss" source(none);\n@import "../../src/styles/index.css";\n@source inline("${classes}");\n`);
-    execFileSync(path.join(root, "node_modules/.bin/tailwindcss"), ["-i", path.join(folder, "in.css"), "-o", path.join(folder, "out.css")], { cwd: root, stdio: "pipe" });
-    return readFileSync(path.join(folder, "out.css"), "utf8");
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
-}
 
 const SETS = ["ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09"];
 const FAMILIES = ["argon", "krypton", "neon", "radon", "xenon"];
