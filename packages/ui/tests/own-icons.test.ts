@@ -258,7 +258,7 @@ describe("the icons no library has", () => {
       assert.ok(!(name in tables.core), `${name} is on the core list`);
     }
     // The fruits are the nine the palette is named for.
-    const palette = readFileSync(new URL("../src/styles/index.css", import.meta.url), "utf8");
+    const palette = readFileSync(new URL("../src/styles/base.css", import.meta.url), "utf8");
     for (const name of FRUIT_NAMES) assert.match(palette, new RegExp(`--color-${name}-500:`), `${name} is no color of the theme`);
   });
 

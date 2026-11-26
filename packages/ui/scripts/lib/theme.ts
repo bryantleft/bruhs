@@ -1,5 +1,5 @@
 /**
- * The theme's tokens, read once from the `@theme` block of `src/styles/index.css`. The palette lives in CSS because
+ * The theme's tokens, read once from the `@theme` block of `src/styles/base.css`. The palette lives in CSS because
  * Tailwind apps import that file directly; every other form of the tokens is written from what this returns.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -106,5 +106,5 @@ export function packageRoot(): string {
 }
 
 export function readTheme(): Theme {
-  return parseTheme(readFileSync(path.join(packageRoot(), "src", "styles", "index.css"), "utf8"));
+  return parseTheme(readFileSync(path.join(packageRoot(), "src", "styles", "base.css"), "utf8"));
 }

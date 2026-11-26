@@ -80,7 +80,7 @@ describe("the stand-in font", () => {
 });
 
 describe("the theme's font stacks", () => {
-  const theme = strip(style("index.css")) + strip(style("components.css"));
+  const theme = strip(style("base.css")) + strip(style("components.css"));
 
   test("all end in the stand-ins", () => {
     assert.equal(theme.match(/ui-monospace, Menlo, monospace/g), null);
@@ -183,7 +183,7 @@ describe("the joined-symbol classes", () => {
 
   test("leave every set off until a class asks", () => {
     // Nothing in the theme's own rules turns one on. Code handing on what it inherits is not turning one on.
-    const own = strip(style("index.css")) + strip(style("components.css"));
+    const own = strip(style("base.css")) + strip(style("components.css"));
     assert.equal(own.replace(/@utility font-(?:ss\d\d|ligatures(?:-none)?) \{[^}]*\}/g, "").match(/font-feature-settings:(?!\s*inherit;)|--font-ss\d\d:/g), null);
   });
 });
@@ -270,7 +270,7 @@ describe("long text", () => {
 
   test("sets its headings as the type roles do", () => {
     // Each size is read from the role, so a role that changes takes the test with it until long text follows.
-    const index = strip(style("index.css"));
+    const index = strip(style("base.css"));
     const regular = prose.match(/\.prose \{([^}]*)\}/)?.[1] ?? "";
     for (const heading of ["h1", "h2", "h3", "h4"]) {
       const size = index.match(new RegExp(`@utility text-${heading} \\{[^}]*?font-size: ([^;]+);`))?.[1];

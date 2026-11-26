@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 (2026-11-26)
+
+Motion and components. An app that imports `index.css` renders as it did on 0.7.0, apart from what is listed under Changed.
+
+### Added
+
+- **`styles/base.css`.** The theme without its component classes: the tokens, the roles, the fonts, the utilities and the icons. A site that shares only the tokens imports it in place of `index.css`, and its stylesheet carries no class it didn't ask for. `index.css` is that file and then `components.css`, so an app that imports `index.css` gets what it always got.
+
+### Changed
+
+- **The tokens are in `styles/base.css`.** The `@theme` block moved there from `index.css`. Nothing changes for a stylesheet that imports `index.css`. A script that read the palette out of `index.css` as text finds none there now: read `@bruhs/theme/tokens.json`, or `base.css`.
+
 ## 0.7.0 (2026-11-25)
 
 Type and icons. Text that Monaspace already drew renders exactly as it did on 0.6.0. An app that runs `bruhs-theme-fonts` has nothing to do. An app that hosts the fonts itself adds the `extended` folder beside them. Icons are new, and a page changes only when it writes one. An app that imports Heroicons or Lucide now fails `bruhs-theme-lint` until its icons are classes.

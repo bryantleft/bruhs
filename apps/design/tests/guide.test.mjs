@@ -61,7 +61,7 @@ test("a page renders only blocks it covers", () => {
 test("a guide page's outline nests the guide's headings", () => {
   const start = outlineOf(pageAt("/start"), guide.blocks);
   assert.deepEqual(start.map((entry) => entry.id), ["adoption", "global-document-setup"]);
-  assert.deepEqual(start[0].children.map((child) => child.title), ["Option A: Tailwind v4 (preferred)", "Keep it in the vocabulary", "Option B: Compiled CSS", "Option C: Host the files"]);
+  assert.deepEqual(start[0].children.map((child) => child.title), ["Option A: Tailwind v4 (preferred)", "Tokens without the components", "Keep it in the vocabulary", "Option B: Compiled CSS", "Option C: Host the files"]);
 });
 
 test("a guide page on one section lists that section's parts, not the section", () => {

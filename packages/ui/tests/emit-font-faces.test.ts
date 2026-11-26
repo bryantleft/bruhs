@@ -82,10 +82,12 @@ test("the stylesheets on disk are what the files give", () => {
 });
 
 test("the theme and the bundle load the rules and write none of their own", () => {
-  const index = readFileSync(style("index.css"), "utf8");
+  // The theme's own rules are in base.css, which index.css starts from.
+  const base = readFileSync(style("base.css"), "utf8");
   const bundle = readFileSync(style("bundle.css"), "utf8");
-  assert.match(index, /^@import "\.\/roles\.css";\n@import "\.\/components\.css";\n@import "\.\/fonts\.css";\n/);
-  assert.ok(!strip(index).includes("@font-face"));
+  assert.match(strip(base), /^\s*@import "\.\/roles\.css";\n@import "\.\/fonts\.css";\n/);
+  assert.ok(!strip(base).includes("@font-face"));
+  assert.ok(!strip(readFileSync(style("index.css"), "utf8")).includes("@font-face"));
   assert.ok(!strip(bundle).includes("@font-face"));
   // Straight after the theme, so the bundle's rules come later and win over the theme's.
   assert.match(strip(bundle), /@import "\.\/index\.css";\s+@import "\.\/fonts-bundle\.css";/);

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { contrast, fromRgb, mix, over, parseColorTokens, toClippedHex, toHex, toRgb } from "../src/lib/oklch.ts";
 
-const tokens = parseColorTokens(readFileSync(new URL("../src/styles/index.css", import.meta.url), "utf8"));
+const tokens = parseColorTokens(readFileSync(new URL("../src/styles/base.css", import.meta.url), "utf8"));
 const t = (name: string) => tokens.get(name)!;
 const close = (actual: number, expected: number, within: number) => assert.ok(Math.abs(actual - expected) <= within, `${actual} is not within ${within} of ${expected}`);
 

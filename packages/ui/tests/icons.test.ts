@@ -244,7 +244,7 @@ describe("a class for an icon", () => {
   });
 
   test("the theme loads the plugin itself, so an app adds no line for icons", () => {
-    assert.match(readFileSync(new URL("../src/styles/index.css", import.meta.url), "utf8"), /^@plugin "\.\.\/lib\/icons\/plugin\.mjs";$/m);
+    assert.match(readFileSync(new URL("../src/styles/base.css", import.meta.url), "utf8"), /^@plugin "\.\.\/lib\/icons\/plugin\.mjs";$/m);
   });
 });
 

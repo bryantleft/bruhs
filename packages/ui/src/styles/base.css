@@ -1,0 +1,630 @@
+/*
+ * The Bruhs theme without its component classes: the tokens, the roles, the fonts, the utilities and the icons.
+ * index.css is this file and then components.css. A site that shares only the tokens imports this one, and gets no
+ * class it didn't ask for.
+ */
+@import "./roles.css";
+@import "./fonts.css";
+/* Icons: icon-copy, icon-copy/20, icon-star-fill. Each is one class, written only when an app's source names it. */
+@plugin "../lib/icons/plugin.mjs";
+
+@theme {
+  /* Bruh Colors */
+  --color-bruh-eye: oklch(0.146 0.000 0);
+  --color-bruh-mouth: oklch(0.666 0.175 27.34);
+  --color-bruh-base: oklch(0.8924 0.1454 94.78);
+
+  /* Dragonfruit Colors (Pink) */
+  --color-dragonfruit-50: oklch(0.969 0.019 342.5);
+  --color-dragonfruit-100: oklch(0.936 0.035 342.7);
+  --color-dragonfruit-200: oklch(0.866 0.073 342.7);
+  --color-dragonfruit-300: oklch(0.765 0.123 342.6);
+  --color-dragonfruit-400: oklch(0.650 0.180 342.5);
+  --color-dragonfruit-500: oklch(0.561 0.215 342.5);
+  --color-dragonfruit-600: oklch(0.468 0.223 342.6);
+  --color-dragonfruit-700: oklch(0.389 0.186 342.6);
+  --color-dragonfruit-800: oklch(0.325 0.155 342.7);
+  --color-dragonfruit-900: oklch(0.278 0.133 342.6);
+  --color-dragonfruit-950: oklch(0.157 0.076 342.7);
+  --color-dragonfruit: var(--color-dragonfruit-500);
+
+  /* Lychee Colors (Red) */
+  --color-lychee-50: oklch(0.972 0.015 25.6);
+  --color-lychee-100: oklch(0.938 0.033 25.6);
+  --color-lychee-200: oklch(0.874 0.058 25.5);
+  --color-lychee-300: oklch(0.786 0.094 25.3);
+  --color-lychee-400: oklch(0.679 0.135 25.1);
+  --color-lychee-500: oklch(0.589 0.173 25.0);
+  --color-lychee-600: oklch(0.506 0.197 24.9);
+  --color-lychee-700: oklch(0.422 0.187 25.2);
+  --color-lychee-800: oklch(0.364 0.166 25.2);
+  --color-lychee-900: oklch(0.305 0.139 25.3);
+  --color-lychee-950: oklch(0.163 0.075 25.3);
+  --color-lychee: var(--color-lychee-600);
+
+  /* Persimmon Colors (Orange) */
+  --color-persimmon-50: oklch(0.972 0.016 87.89);
+  --color-persimmon-100: oklch(0.943 0.032 85.76);
+  --color-persimmon-200: oklch(0.893 0.064 80.31);
+  --color-persimmon-300: oklch(0.831 0.096 72.45);
+  --color-persimmon-400: oklch(0.741 0.130 61.34);
+  --color-persimmon-500: oklch(0.670 0.151 55.28);
+  --color-persimmon-600: oklch(0.583 0.145 50.42);
+  --color-persimmon-700: oklch(0.496 0.121 46.85);
+  --color-persimmon-800: oklch(0.418 0.094 45.21);
+  --color-persimmon-900: oklch(0.362 0.073 43.87);
+  --color-persimmon-950: oklch(0.203 0.040 42.15);
+  --color-persimmon: var(--color-persimmon-300);
+
+  /* Durian Colors (Yellow) */
+  --color-durian-50: oklch(0.996 0.011 106.23);
+  --color-durian-100: oklch(0.992 0.021 104.85);
+  --color-durian-200: oklch(0.980 0.043 102.14);
+  --color-durian-300: oklch(0.956 0.071 98.47);
+  --color-durian-400: oklch(0.913 0.098 95.12);
+  --color-durian-500: oklch(0.876 0.110 92.85);
+  --color-durian-600: oklch(0.705 0.101 86.29);
+  --color-durian-700: oklch(0.563 0.084 76.84);
+  --color-durian-800: oklch(0.475 0.070 68.42);
+  --color-durian-900: oklch(0.411 0.058 62.15);
+  --color-durian-950: oklch(0.234 0.034 55.87);
+  --color-durian: var(--color-durian-500);
+
+  /* Pandan Colors (Green) */
+  --color-pandan-50: oklch(0.976 0.018 146.32);
+  --color-pandan-100: oklch(0.955 0.036 142.85);
+  --color-pandan-200: oklch(0.919 0.072 138.94);
+  --color-pandan-300: oklch(0.856 0.115 135.12);
+  --color-pandan-400: oklch(0.741 0.152 131.89);
+  --color-pandan-500: oklch(0.665 0.139 130.24);
+  --color-pandan-600: oklch(0.557 0.117 128.95);
+  --color-pandan-700: oklch(0.444 0.092 128.12);
+  --color-pandan-800: oklch(0.366 0.073 127.45);
+  --color-pandan-900: oklch(0.309 0.058 126.98);
+  --color-pandan-950: oklch(0.172 0.032 126.12);
+  --color-pandan: var(--color-pandan-400);
+
+  /* Blueberry Colors (Blue) */
+  --color-blueberry-50: oklch(0.969 0.016 259.45);
+  --color-blueberry-100: oklch(0.936 0.033 258.89);
+  --color-blueberry-200: oklch(0.892 0.058 258.34);
+  --color-blueberry-300: oklch(0.836 0.089 257.89);
+  --color-blueberry-400: oklch(0.762 0.125 257.45);
+  --color-blueberry-500: oklch(0.686 0.152 257.12);
+  --color-blueberry-600: oklch(0.597 0.170 256.89);
+  --color-blueberry-700: oklch(0.497 0.148 256.67);
+  --color-blueberry-800: oklch(0.428 0.118 256.45);
+  --color-blueberry-900: oklch(0.371 0.089 256.23);
+  --color-blueberry-950: oklch(0.253 0.058 256.12);
+  --color-blueberry: var(--color-blueberry-800);
+
+  /* Mangosteen Colors (Purple) */
+  --color-mangosteen-50: oklch(0.975 0.013 303.45);
+  --color-mangosteen-100: oklch(0.945 0.025 301.28);
+  --color-mangosteen-200: oklch(0.900 0.050 298.76);
+  --color-mangosteen-300: oklch(0.838 0.078 295.12);
+  --color-mangosteen-400: oklch(0.743 0.109 290.34);
+  --color-mangosteen-500: oklch(0.670 0.121 287.45);
+  --color-mangosteen-600: oklch(0.616 0.118 285.67);
+  --color-mangosteen-700: oklch(0.497 0.099 284.12);
+  --color-mangosteen-800: oklch(0.429 0.084 282.89);
+  --color-mangosteen-900: oklch(0.364 0.070 281.95);
+  --color-mangosteen-950: oklch(0.245 0.048 280.73);
+  --color-mangosteen: var(--color-mangosteen-600);
+
+  /* Rambutan Colors (Foreground/Gray/Neutral) */
+  --color-rambutan-50: oklch(0.971 0.006 68.42);
+  --color-rambutan-100: oklch(0.951 0.012 65.23);
+  --color-rambutan-200: oklch(0.917 0.018 62.15);
+  --color-rambutan-300: oklch(0.863 0.024 58.94);
+  --color-rambutan-400: oklch(0.767 0.031 55.87);
+  --color-rambutan-500: oklch(0.697 0.026 52.34);
+  --color-rambutan-600: oklch(0.597 0.022 48.76);
+  --color-rambutan-700: oklch(0.517 0.018 45.21);
+  --color-rambutan-800: oklch(0.449 0.015 42.15);
+  --color-rambutan-900: oklch(0.396 0.012 39.87);
+  --color-rambutan-950: oklch(0.227 0.006 36.12);
+  --color-rambutan: var(--color-rambutan-500);
+
+  /* Longan Colors (Background/Brown/Neutral — warm-dark, never pure gray) */
+  --color-longan-50: oklch(0.966 0.008 78.94);
+  --color-longan-100: oklch(0.918 0.015 76.32);
+  --color-longan-200: oklch(0.853 0.023 73.45);
+  --color-longan-300: oklch(0.757 0.032 70.12);
+  --color-longan-400: oklch(0.677 0.028 67.23);
+  --color-longan-500: oklch(0.620 0.024 64.87);
+  --color-longan-600: oklch(0.533 0.020 62.15);
+  --color-longan-700: oklch(0.477 0.017 59.76);
+  --color-longan-800: oklch(0.265 0.012 65);
+  --color-longan-900: oklch(0.220 0.011 65);
+  --color-longan-950: oklch(0.180 0.010 65);
+  --color-longan: var(--color-longan-700);
+
+  /* Font Variables */
+  --font-argon: "MonaspaceArgonVariable";
+  --font-krypton: "MonaspaceKryptonVariable";
+  --font-neon: "MonaspaceNeonVariable";
+  --font-radon: "MonaspaceRadonVariable";
+  --font-xenon: "MonaspaceXenonVariable";
+
+  /* Tailwind's own families point at Monaspace too, so unstyled text and font-mono
+   * stay in the system instead of falling back to the platform sans. */
+  --font-sans: var(--font-neon), var(--font-fallback);
+  --font-mono: var(--font-neon), var(--font-fallback);
+
+  /* Fruit-named Radius Scale — sole vocabulary in Bruhs */
+  --radius-seed: 0.25rem;
+  --radius-grape: 0.5rem;
+  --radius-lychee: 0.875rem;
+  --radius-mango: 1.375rem;
+  --radius-pomelo: 2.25rem;
+  --radius-orb: 9999px;
+
+  /* Elevation — rings and tone steps, not drop shadows. Bloom is reserved for focus/active accents. */
+  --shadow-bloom: 0 0 24px -4px oklch(0.670 0.151 55.28 / 0.45);
+
+  /* Motion — opinionated durations and easing curves */
+  --duration-blink: 80ms;
+  --duration-fast: 150ms;
+  --duration-standard: 250ms;
+  --duration-slow: 400ms;
+  --duration-bloom: 600ms;
+
+  /* Tailwind builds duration-* from this namespace, not --duration-*. Without these
+   * aliases duration-fast and friends generate no CSS. */
+  --transition-duration-blink: var(--duration-blink);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-standard: var(--duration-standard);
+  --transition-duration-slow: var(--duration-slow);
+  --transition-duration-bloom: var(--duration-bloom);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-entrance: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-bloom: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Default transition for any element that just says `transition` */
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-standard);
+}
+
+/*
+ * Document defaults, so an app gets the system without restating it on <body>. Colours are
+ * roles (roles.css), which also set color-scheme: dark by default, light by opting in.
+ * Stacking layers are ordering only: overlay sits under modal, popovers and tooltips
+ * stay above a modal so they still work inside one.
+ */
+@layer base {
+  :root {
+    /*
+     * What every font stack ends in: the stand-ins (fonts.css), each a system font fitted to Monaspace's width and
+     * height so text keeps its line breaks when Monaspace arrives, then the system's own monospace. It is a plain
+     * variable, not a theme token: an app never picks it.
+     */
+    --font-fallback: "Monaspace Fallback Menlo", "Monaspace Fallback Cascadia Mono", "Monaspace Fallback Consolas", "Monaspace Fallback DejaVu Sans Mono", "Monaspace Fallback Liberation Mono", "Monaspace Fallback Droid Sans Mono", "Monaspace Fallback Courier New", ui-monospace, monospace;
+    --z-raised: 10;
+    --z-sticky: 20;
+    --z-overlay: 40;
+    --z-modal: 50;
+    --z-popover: 60;
+    --z-toast: 70;
+    --z-tooltip: 80;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* A browser never leans upright letters over to fake an italic. Monaspace has a slant of its own (below), and a
+     * font without one stays upright. */
+    font-synthesis-style: none;
+  }
+
+  /*
+   * Italics. Every Monaspace family slants by an axis, to 11 degrees, with the letter shapes drawn for it. The axis is
+   * set here, on whatever asks for italics, and not declared on the font: Safari ignores a slant range declared in
+   * @font-face and Chrome adds a faked slant on top of it. Weight and width still come from font-weight and
+   * font-stretch. No specificity, so any class still wins.
+   */
+  :where(em, i, cite, dfn, var, address) {
+    font-variation-settings: "slnt" -11;
+  }
+
+  /*
+   * A highlighter marks a comment or a keyword italic with a style attribute, and has no class to add. Text set that
+   * way takes the slant too, in both spellings: as a highlighter writes the attribute and as a script that sets the
+   * style leaves it. A rule in a stylesheet that says font-style: italic and no more is not reached, and stays
+   * upright: it needs the italic class or the slant set beside it.
+   */
+  :where([style*="font-style:italic"], [style*="font-style: italic"]) {
+    font-variation-settings: "slnt" -11;
+  }
+
+  /*
+   * Code takes the slant and the joined symbols of the text it sits in. Tailwind's reset sets both properties to
+   * normal on these four elements, which cuts them off from a class on anything above them: symbols asked for on a
+   * block never reached the code inside it, and code inside emphasis stood upright. This has to come after the
+   * reset, which it does when Tailwind is imported before the theme.
+   */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+  }
+
+  body {
+    background-color: var(--role-canvas);
+    color: var(--role-text);
+  }
+
+  /*
+   * An island: an element that sets data-theme inside a page of another appearance. Text colour inherits as a
+   * colour, not as a variable, so the island sets it again. No specificity, so any class still wins. The island
+   * paints no background; give it bg-canvas or a surface class.
+   */
+  :where([data-theme]) {
+    color: var(--role-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--role-accent);
+    outline-offset: 2px;
+  }
+
+  /* Forced colours: the browser picks the ring's colour unless a system colour is named. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+/* Bruhs Scrollbar — thin, neutral, on no track */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--role-scrollbar) transparent;
+  }
+
+  *:hover {
+    scrollbar-color: var(--role-scrollbar-hover) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--role-scrollbar);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: var(--radius-orb);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--role-scrollbar-hover);
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Forced colours turn scrollbar-color back to the system's. Where only the rules above draw the thumb, it would
+   * be the canvas colour. */
+  @media (forced-colors: active) {
+    *::-webkit-scrollbar-thumb {
+      background-color: CanvasText;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: Highlight;
+    }
+  }
+}
+
+/* Monaspace Typography — all-mono system with role-assigned variants.
+ * Using @utility (not @layer utilities) so variants work: hover:text-h1, lg:text-body, etc. */
+
+/* Display — Krypton (geometric, imposing) */
+@utility text-display-lg {
+  font-size: clamp(2.5rem, 4vw + 1rem, 4.5rem);
+  line-height: 1.1;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  font-family: var(--font-krypton), var(--font-fallback);
+}
+
+@utility text-display-md {
+  font-size: clamp(2rem, 3.2vw + 0.8rem, 3.5rem);
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-family: var(--font-krypton), var(--font-fallback);
+}
+
+@utility text-display-sm {
+  font-size: clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem);
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-family: var(--font-krypton), var(--font-fallback);
+}
+
+/* Headings — Xenon (slab-serif, structural) */
+@utility text-h1 {
+  font-size: clamp(1.5rem, 1.5vw + 0.75rem, 2rem);
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-family: var(--font-xenon), var(--font-fallback);
+}
+
+@utility text-h2 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  font-family: var(--font-xenon), var(--font-fallback);
+}
+
+@utility text-h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-family: var(--font-xenon), var(--font-fallback);
+}
+
+@utility text-h4 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-family: var(--font-xenon), var(--font-fallback);
+}
+
+/* Body — Neon (neo-grotesque, most neutral mono) */
+@utility text-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: var(--font-neon), var(--font-fallback);
+}
+
+@utility text-body {
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: var(--font-neon), var(--font-fallback);
+}
+
+@utility text-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: var(--font-neon), var(--font-fallback);
+}
+
+/* Labels — Argon (humanist, friendlier at small sizes) */
+@utility text-label-lg {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-family: var(--font-argon), var(--font-fallback);
+}
+
+@utility text-label {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-family: var(--font-argon), var(--font-fallback);
+}
+
+@utility text-label-sm {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  font-family: var(--font-argon), var(--font-fallback);
+}
+
+/* Code — Neon (same as body; code and prose share one voice).
+ * Apply to block-level containers. For inline <code>, use a background pill pattern instead. */
+@utility text-code-lg {
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: var(--font-neon), var(--font-fallback);
+}
+
+@utility text-code {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: var(--font-neon), var(--font-fallback);
+}
+
+@utility text-code-sm {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: var(--font-neon), var(--font-fallback);
+}
+
+/* Interactive — Argon (reads as a label, not prose) */
+@utility text-button-lg {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-family: var(--font-argon), var(--font-fallback);
+}
+
+@utility text-button {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-family: var(--font-argon), var(--font-fallback);
+}
+
+@utility text-button-sm {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  font-family: var(--font-argon), var(--font-fallback);
+}
+
+/* Callout — Radon (handwritten, reserved for pull quotes and asides) */
+@utility text-callout {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-family: var(--font-radon), var(--font-fallback);
+}
+
+/* Eyebrow — small uppercase label above a heading or group. Argon, like the labels. */
+@utility text-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-argon), var(--font-fallback);
+}
+
+/*
+ * A family class ends in the stand-ins, as every role does. Tailwind writes font-neon as the family alone, so text set
+ * that way had nothing to show in until Monaspace came but the browser's serif, at another width. This adds to
+ * Tailwind's class for a family the theme names, and of two declarations in one rule the later applies. Weights and
+ * values in brackets are left to Tailwind.
+ */
+@utility font-* {
+  font-family: --value(--font-*), var(--font-fallback);
+}
+
+/* Tailwind's italic and not-italic, with the font's own slant. Each adds to Tailwind's utility of the same name, so
+ * variants such as hover:italic follow. */
+@utility italic {
+  font-style: italic;
+  font-variation-settings: "slnt" -11;
+}
+
+@utility not-italic {
+  font-style: normal;
+  font-variation-settings: "slnt" 0;
+}
+
+/*
+ * Joined symbols. Monaspace has nine sets that draw a run of symbols as one, for code: != as a struck equals, -> as an
+ * arrow. All are off unless a class asks. Each class sets a variable of its own and restates one
+ * font-feature-settings that reads all nine, so two classes on an element add up, and a class inside another keeps
+ * what its parent set. Texture healing, which evens out narrow and wide letters, is not one of these and stays on.
+ */
+
+/* Equal symbols. */
+@utility font-ss01 {
+  --font-ss01: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Comparisons. */
+@utility font-ss02 {
+  --font-ss02: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Arrows. */
+@utility font-ss03 {
+  --font-ss03: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* HTML tags. */
+@utility font-ss04 {
+  --font-ss04: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* F# shapes. */
+@utility font-ss05 {
+  --font-ss05: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Markdown strings. */
+@utility font-ss06 {
+  --font-ss06: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Centered colon. */
+@utility font-ss07 {
+  --font-ss07: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Centered period. */
+@utility font-ss08 {
+  --font-ss08: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Double arrows. */
+@utility font-ss09 {
+  --font-ss09: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* All nine. */
+@utility font-ligatures {
+  --font-ss01: 1;
+  --font-ss02: 1;
+  --font-ss03: 1;
+  --font-ss04: 1;
+  --font-ss05: 1;
+  --font-ss06: 1;
+  --font-ss07: 1;
+  --font-ss08: 1;
+  --font-ss09: 1;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* None, inside something that turned them on. */
+@utility font-ligatures-none {
+  --font-ss01: 0;
+  --font-ss02: 0;
+  --font-ss03: 0;
+  --font-ss04: 0;
+  --font-ss05: 0;
+  --font-ss06: 0;
+  --font-ss07: 0;
+  --font-ss08: 0;
+  --font-ss09: 0;
+  font-feature-settings: "ss01" var(--font-ss01, 0), "ss02" var(--font-ss02, 0), "ss03" var(--font-ss03, 0), "ss04" var(--font-ss04, 0), "ss05" var(--font-ss05, 0), "ss06" var(--font-ss06, 0), "ss07" var(--font-ss07, 0), "ss08" var(--font-ss08, 0), "ss09" var(--font-ss09, 0);
+}
+
+/* Stacking layers — use these instead of z-10 … z-50. Values live in :root above. */
+@utility z-raised { z-index: var(--z-raised); }
+@utility z-sticky { z-index: var(--z-sticky); }
+@utility z-overlay { z-index: var(--z-overlay); }
+@utility z-modal { z-index: var(--z-modal); }
+@utility z-popover { z-index: var(--z-popover); }
+@utility z-toast { z-index: var(--z-toast); }
+@utility z-tooltip { z-index: var(--z-tooltip); }

@@ -13,7 +13,7 @@ import {
 
 const tokens = parseColorTokens(
   readFileSync(
-    new URL(import.meta.resolve("@bruhs/theme/styles/index.css")),
+    new URL(import.meta.resolve("@bruhs/theme/styles/base.css")),
     "utf8",
   ),
 );

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * bruhs-theme-tokens — writes each form of the bruhs tokens from the theme's stylesheet (src/styles/index.css), its
+ * bruhs-theme-tokens — writes each form of the bruhs tokens from the theme's stylesheet (src/styles/base.css), its
  * role table (src/lib/semantic.ts), its font files (fonts/) and, in a checkout, the icon set it pins.
  *
  *   bruhs-theme-tokens roles-css [file]   the roles as CSS variables (default: src/styles/roles.css in the package)

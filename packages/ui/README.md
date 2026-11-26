@@ -20,6 +20,8 @@ pnpm add @bruhs/theme
 
 Copy `node_modules/@bruhs/theme/fonts/` into your `public/fonts/`, with its `extended` folder, so the `@font-face` URLs resolve. The package ships a helper for this: run `bruhs-theme-fonts` (optionally with a target directory) before your dev server and build.
 
+A site with a look of its own imports `@bruhs/theme/styles/base.css` in place of `index.css`: the same theme without its component classes.
+
 ### Zero-build (any language, any framework)
 
 ```html

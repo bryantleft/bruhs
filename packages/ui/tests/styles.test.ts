@@ -4,19 +4,39 @@ import { describe, test } from "node:test";
 import { roleUtility, roleVariable } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { semanticColors, type SemanticColor } from "../src/lib/semantic.ts";
+import { compile } from "./compile.ts";
 
 const read = (name: string) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), "utf8");
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const components = strip(read("components.css"));
 const index = strip(read("index.css"));
-const baseLayers = [...index.matchAll(/@layer base \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
+const base = strip(read("base.css"));
+const baseLayers = [...base.matchAll(/@layer base \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
 const roles = Object.keys(semanticColors) as SemanticColor[];
+
+describe("the stylesheet without the components", () => {
+  test("holds the tokens and the utilities, and no component class", () => {
+    const css = compile("btn text-h1 bg-persimmon-500", { sheet: "base" });
+    assert.match(css, /\.text-h1 \{/);
+    assert.match(css, /--color-persimmon-500:/);
+    for (const name of ["btn", "dialog", "prose"]) assert.doesNotMatch(css, new RegExp(`\\.${name}[ ,{:]`), `base.css carries .${name}`);
+  });
+  test("is what the whole theme starts from", () => {
+    assert.match(compile("btn text-h1 bg-persimmon-500", { sheet: "index" }), /\.btn \{/);
+    assert.deepEqual(index.split("\n").map((line) => line.trim()).filter(Boolean), ['@import "./base.css";', '@import "./components.css";']);
+  });
+  test("carries the theme block and the icons, and leaves the components out", () => {
+    assert.match(base, /@theme \{/);
+    assert.match(base, /^@plugin "\.\.\/lib\/icons\/plugin\.mjs";$/m);
+    assert.doesNotMatch(base, /components\.css/);
+  });
+});
 
 describe("the theme's own styles", () => {
   test("take every colour from a role", () => {
     // No --color- variable at all: an app may define one with a role's utility name, and components must not follow it.
     const colourFunctions = /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/g;
-    for (const [file, css] of [["components.css", components], ["index.css base layers", baseLayers]] as const) {
+    for (const [file, css] of [["components.css", components], ["base.css base layers", baseLayers]] as const) {
       assert.deepEqual(css.match(/var\(--color-[\w-]*/g) ?? [], [], `${file} reads a --color- variable`);
       assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [], [], `${file} has a hex colour`);
       assert.deepEqual(css.match(/\b(?:white|black)\b(?!-space)/g) ?? [], [], `${file} names a colour`);
@@ -48,7 +68,7 @@ describe("the theme's own styles", () => {
     for (const role of roles.filter((r) => "internal" in semanticColors[r])) assert.ok(components.includes(roleVariable(role)), `${role} is unused`);
   });
   test("import the roles and leave color-scheme to them", () => {
-    assert.ok(index.includes('@import "./roles.css";'));
+    assert.ok(base.includes('@import "./roles.css";'));
     assert.equal(baseLayers.includes("color-scheme"), false);
   });
   test("give an island its text colour, at no specificity", () => {
@@ -202,7 +222,7 @@ describe("in forced colours, the theme's own styles", () => {
       bodies.push(found.body);
       rest = rest.slice(found.end);
     }
-    assert.ok(bodies.length > 0, "index.css has no forced-colours rules in its base layer");
+    assert.ok(bodies.length > 0, "base.css has no forced-colours rules in its base layer");
     const rules = rulesIn(bodies.join("\n"));
     assert.ok(rules.some((rule) => rule.selectors.includes(":focus-visible") && rule.body.includes("outline-color: Highlight;")), "the focus ring has no system colour");
     assert.ok(rules.some((rule) => rule.selectors.includes("*::-webkit-scrollbar-thumb") && rule.body.includes("background-color: CanvasText;")), "the scroll thumb has no system colour");

@@ -11,14 +11,14 @@ const root = fileURLToPath(new URL("..", import.meta.url));
  * and test files run side by side.
  *
  * `css` is added after the theme's import, and `files` are written beside the stylesheet first, for a test that brings a
- * plugin of its own.
+ * plugin of its own. `sheet` picks the whole theme or the one without its component classes.
  */
-export function compile(classes: string, { css = "", files = {} }: { css?: string; files?: Record<string, string> } = {}): string {
+export function compile(classes: string, { css = "", files = {}, sheet = "index" }: { css?: string; files?: Record<string, string>; sheet?: "index" | "base" } = {}): string {
   mkdirSync(path.join(root, "dist"), { recursive: true });
   const folder = mkdtempSync(path.join(root, "dist", ".compile-"));
   try {
     for (const [name, content] of Object.entries(files)) writeFileSync(path.join(folder, name), content);
-    writeFileSync(path.join(folder, "in.css"), `@import "tailwindcss" source(none);\n@import "../../src/styles/index.css";\n${css}\n@source inline("${classes}");\n`);
+    writeFileSync(path.join(folder, "in.css"), `@import "tailwindcss" source(none);\n@import "../../src/styles/${sheet}.css";\n${css}\n@source inline("${classes}");\n`);
     execFileSync(path.join(root, "node_modules/.bin/tailwindcss"), ["-i", path.join(folder, "in.css"), "-o", path.join(folder, "out.css")], { cwd: root, stdio: "pipe" });
     return readFileSync(path.join(folder, "out.css"), "utf8");
   } finally {

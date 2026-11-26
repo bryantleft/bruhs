@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Pith's logo: the bruh mascot as a lemon slice. Everything here is generated from the bruhs
- * colour tokens (packages/ui/src/styles/index.css) and the shared mascot geometry
+ * colour tokens (packages/ui/src/styles/base.css) and the shared mascot geometry
  * (packages/ui/src/lib/logo.ts), so the icon can't drift from the brand.
  *
  *   node scripts/brand.mjs          write native/Brand/
@@ -15,12 +15,12 @@ import { parseColorTokens, toRgb } from "../../../packages/ui/src/lib/oklch.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const out = path.join(root, "native/Brand");
-const css = readFileSync(path.join(root, "../../packages/ui/src/styles/index.css"), "utf8");
+const css = readFileSync(path.join(root, "../../packages/ui/src/styles/base.css"), "utf8");
 
 const tokens = parseColorTokens(css);
 function rgb(name, space) {
   const token = tokens.get(name);
-  if (!token) throw new Error(`Brand colour --color-${name} is missing from index.css.`);
+  if (!token) throw new Error(`Brand colour --color-${name} is missing from base.css.`);
   return toRgb(token, space);
 }
 const hex = (name) => `#${rgb(name, "srgb").map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("")}`;

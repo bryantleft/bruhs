@@ -26,6 +26,17 @@ The import sets the page colors and Monaspace Neon as the default font. It also 
 
 Leave Tailwind's `prefix()` off. The roles read the palette as `--color-*`, which a prefix renames.
 
+### Tokens without the components
+
+A site with a look of its own imports `base.css` in place of `index.css`.
+
+```css
+@import "tailwindcss";
+@import "@bruhs/theme/styles/base.css";
+```
+
+It gets the colors, the roles, the type, the utilities and the icons, and none of the classes in section 10. `index.css` is `base.css` and then those classes.
+
 ### Keep it in the vocabulary
 
 Add `bruhs-theme-lint` to your `check` script. It checks the rules in section 14 and rejects raw values that bypass the tokens.

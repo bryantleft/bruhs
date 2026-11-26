@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@bruhs/theme/styles/index.css";
+@import "@bruhs/theme/styles/base.css";
 
 /* The game's type: Pixelify Sans for display and body, Silkscreen for small caps labels.
    Font files come from the game and are declared in BaseLayout. */

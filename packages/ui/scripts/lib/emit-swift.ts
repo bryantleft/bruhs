@@ -16,7 +16,7 @@ const seconds = (ms: string) => Number.parseFloat(ms) / 1000;
 
 function scale(theme: Theme, kind: "radius" | "duration" | "ease", name: string): string {
   const value = theme[kind][name];
-  if (!value) throw new Error(`--${kind}-${name} is missing from packages/ui/src/styles/index.css.`);
+  if (!value) throw new Error(`--${kind}-${name} is missing from packages/ui/src/styles/base.css.`);
   return value;
 }
 
