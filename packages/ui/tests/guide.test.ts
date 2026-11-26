@@ -56,3 +56,22 @@ test("the guide, the readme and the changelog spell color one way", () => {
     assert.deepEqual(lines, []);
   }
 });
+
+test("the guide names every type class the theme has, and none it lacks", () => {
+  const section = guide.slice(guide.indexOf("## 5. Typography"), guide.indexOf("## 6. Elevation"));
+  for (const heading of ["### Characters", "### Italics", "### Joined symbols", "### Long text", "### Before the font loads"]) assert.ok(section.includes(`\n${heading}\n`), `section 5 has no ${heading}`);
+  for (const name of ["font-ss01", "font-ss02", "font-ss03", "font-ss04", "font-ss05", "font-ss06", "font-ss07", "font-ss08", "font-ss09", "font-ligatures", "font-ligatures-none", "prose", "prose-sm", "italic", "not-italic"]) {
+    assert.ok(section.includes(`\`${name}\``), `section 5 doesn't name ${name}`);
+  }
+  for (const named of section.match(/`font-ss\d\d`/g) ?? []) assert.match(named, /^`font-ss0[1-9]`$/, `${named} is not a set the font has`);
+  // A stack an app writes for itself ends in the stand-ins, as the theme's do.
+  assert.equal(guide.match(/ui-monospace, Menlo, monospace/g), null);
+  assert.ok(section.includes("var(--font-fallback)"));
+});
+
+test("the guide and the readme say the extended fonts need serving too", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const adoption = guide.slice(guide.indexOf("## 1. Adoption"), guide.indexOf("## 2. Core philosophy"));
+  assert.ok((adoption.match(/extended/g)?.length ?? 0) >= 2, "section 1 doesn't name the extended folder for both ways of hosting");
+  assert.ok(readme.includes("extended"), "the readme doesn't name the extended folder");
+});

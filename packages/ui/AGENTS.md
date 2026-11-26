@@ -20,7 +20,7 @@ This guide is also a site at [design.bruhs.dev](https://design.bruhs.dev). Each 
 @import "@bruhs/theme/styles/index.css";
 ```
 
-Serve fonts at `/fonts/*`. Copy `@bruhs/theme/fonts/*` into `public/fonts/` at build time, or link them through your bundler. The CSS uses relative font paths.
+Serve the fonts at `/fonts/`, where the theme loads them from. Run `bruhs-theme-fonts` before your dev server and your build. It copies `@bruhs/theme/fonts/` into `public/fonts/`, with its `extended` folder. See Characters in section 5.
 
 The import sets the page colors and Monaspace Neon as the default font. It also sets the `font-mono` family and persimmon focus ring. See section 12 for document defaults.
 
@@ -48,7 +48,7 @@ Add this stylesheet to any HTML document. The CDN serves the compiled utilities 
 
 ### Option C: Host the files
 
-Download `dist/bruhs.css` and the `fonts/` directory from the package. Serve both from your own host.
+Download `dist/bruhs.css` and the `dist/fonts/` directory from the package, with its `extended` folder. Serve both from your own host, the fonts beside the stylesheet.
 
 ---
 
@@ -260,6 +260,83 @@ Keep the heading role's line height. Add `text-balance` to headings and `text-pr
 Limit prose width with `max-w-[65ch]` or `max-w-[72ch]`. Use `tabular-nums` for changing numbers.
 
 Let inline elements inherit their parent's text role. A color class such as `text-fg` is fine on inline code. Reserve `text-code-*` roles for block code.
+
+### Characters
+
+Monaspace draws Latin, Greek, Cyrillic and Vietnamese, with arrows, math signs, box lines and blocks.
+
+The fonts come in two folders. The five files in `fonts/` hold the characters most pages use. The five in `fonts/extended/` hold the rest, and a page fetches one only when it shows a character from it. Serve both folders.
+
+Emoji stay with the system's emoji font. Chinese, Japanese and Korean stay with the system's font.
+
+### Italics
+
+Write `<em>`, or add `italic`. The text takes Monaspace's own slant, 11 degrees, with the letter shapes drawn for it. Add `not-italic` to stand text upright inside emphasis.
+
+`<i>`, `<cite>`, `<dfn>`, `<var>` and `<address>` slant the same way. Weight and width still come from `font-semibold` and the like.
+
+Leave `font-variation-settings` to the theme. The slant is set there, and a value of your own replaces it.
+
+The browser never fakes a slant. A font with no italic of its own stays upright.
+
+### Joined symbols
+
+Monaspace can draw a run of symbols as one, for code. It has nine sets. All are off until a class asks.
+
+| Class | Set | Joins |
+|-------|-----|-------|
+| `font-ss01` | Equal symbols | `!=` `===` `=~` |
+| `font-ss02` | Comparisons | `>=` `<=` |
+| `font-ss03` | Arrows | `->` `<-` `-->` |
+| `font-ss04` | HTML tags | `</` `/>` |
+| `font-ss05` | F# shapes | `\|>` `<\|` |
+| `font-ss06` | Markdown strings | `###` `+++` |
+| `font-ss07` | Centered colon | `::` `:=` |
+| `font-ss08` | Centered period | `..=` `..<` |
+| `font-ss09` | Double arrows | `=>` `<=>` |
+
+Add `font-ligatures` for all nine. Add `font-ligatures-none` to turn them off inside an element that turned them on.
+
+The classes add up. Two on one element give both sets, and a class on a child keeps what its parent set.
+
+```html
+<pre class="code-block font-ligatures"><code>const next = (a) => a !== b;</code></pre>
+```
+
+Leave `font-feature-settings` to the theme, as with the slant.
+
+### Long text
+
+Put `prose` on the element that holds a guide, an article or a chat answer. Write plain HTML inside it.
+
+```html
+<article class="prose">
+  <h2>Roles, not shades</h2>
+  <p>Write the <em>job</em> a color does and let the theme pick the shade.</p>
+</article>
+```
+
+`prose` sets headings, paragraphs, lists, links, emphasis, inline code, code blocks, quotes, rules, tables and pictures. `h1` to `h4` take the sizes of `text-h1` to `text-h4`. Start at the level the page needs.
+
+Add `prose-sm` beside it for chat answers and dense panels. It sets the same in the small size.
+
+Wrap a table in an element with `data-scroll`. A wide table then scrolls sideways inside its box.
+
+A utility on an element inside wins over `prose`. Keep a highlighter's own stylesheet in a layer, or its rules outrank the spacing here.
+
+### Before the font loads
+
+Monaspace is wider than the monospace fonts systems carry. Until it loads, the theme shows a system font resized to Monaspace's width and line height. Text keeps its line breaks when Monaspace arrives. There is nothing to set.
+
+Safari resizes the width and not the height. There the lines hold and the text shifts by a pixel.
+
+End a font stack of your own in the same stand-ins.
+
+```css
+font-family: var(--font-neon), var(--font-fallback);
+```
+
+A character no Monaspace file has, such as a key sign, is drawn by the stand-in at Monaspace's width.
 
 ---
 
@@ -729,7 +806,7 @@ Use `btn btn-icon` with an `aria-label`. On touch screens, it adds an invisible 
 
 ## 12. Global document setup
 
-The theme sets font smoothing on `<html>`. It sets the `canvas` and `fg` roles on `<body>`. The roles set `color-scheme`: dark unless the page opts in to light. See Appearance in section 3.
+The theme sets font smoothing on `<html>` and turns off faked italics there. It sets the `canvas` and `fg` roles on `<body>`. The roles set `color-scheme`: dark unless the page opts in to light. See Appearance in section 3.
 
 Monaspace Neon is the default `font-sans` and `font-mono` family. Every `:focus-visible` element gets a 2px outline in the `accent` role at a 2px offset.
 
