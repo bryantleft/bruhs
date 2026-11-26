@@ -41,10 +41,26 @@ const promised = {
   "the outline utility for forced colours": ".forced-colors\\:outline{",
   "the outline offset utility for forced colours": ".forced-colors\\:-outline-offset-1{",
   "the system colour utility for a mark in forced colours": ".forced-colors\\:bg-\\[CanvasText\\]{",
+  "the extended fonts beside the bundle": "url(./fonts/extended/MonaspaceNeonVariable.woff2)",
+  "a range on the extended fonts, so a page fetches one only for a character it needs": "unicode-range:U+129,",
 };
 const dropped = Object.entries(promised).filter(([, needle]) => !css.includes(needle)).map(([name]) => name);
 if (dropped.length) {
   console.error(`dist/bruhs.css is missing ${dropped.join(", ")}`);
   process.exit(1);
 }
+// The bundle holds the theme's font rules, which load from /fonts/, and then its own, which load from beside it. A
+// browser uses the last rule that covers a character, so the bundle's must all come after the theme's.
+if (css.lastIndexOf("url(/fonts/") > css.indexOf("url(./fonts/")) {
+  console.error("dist/bruhs.css has a font rule that loads from /fonts/ after one that loads from ./fonts/. Import fonts-bundle.css straight after index.css in bundle.css.");
+  process.exit(1);
+}
+// Within each set, a file with a range comes after every file without one, or the file without would draw its characters.
+for (const prefix of ["url(/fonts/", "url(./fonts/"]) {
+  if (css.lastIndexOf(`${prefix}Monaspace`) > css.indexOf(`${prefix}extended/`)) {
+    console.error(`dist/bruhs.css has a main font rule (${prefix}Monaspace…) after an extended one. The extended rules must come last.`);
+    process.exit(1);
+  }
+}
+
 console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes`);

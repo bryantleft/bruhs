@@ -1,5 +1,6 @@
 @import "./roles.css";
 @import "./components.css";
+@import "./fonts.css";
 
 @theme {
   /* Bruh Colors */
@@ -179,57 +180,6 @@
   /* Default transition for any element that just says `transition` */
   --default-transition-duration: var(--duration-fast);
   --default-transition-timing-function: var(--ease-standard);
-}
-
-/* Font Face Declarations - Fonts are copied to public/fonts by build script */
-@font-face {
-  font-family: "MonaspaceArgonVariable";
-  font-stretch: 100% 125%;
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("/fonts/MonaspaceArgonVariable.woff2") format("woff2"),
-    url("/fonts/MonaspaceArgonVariable.woff") format("woff");
-}
-
-@font-face {
-  font-family: "MonaspaceKryptonVariable";
-  font-stretch: 100% 125%;
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("/fonts/MonaspaceKryptonVariable.woff2") format("woff2"),
-    url("/fonts/MonaspaceKryptonVariable.woff") format("woff");
-}
-
-@font-face {
-  font-family: "MonaspaceNeonVariable";
-  font-stretch: 100% 125%;
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("/fonts/MonaspaceNeonVariable.woff2") format("woff2"),
-    url("/fonts/MonaspaceNeonVariable.woff") format("woff");
-}
-
-@font-face {
-  font-family: "MonaspaceRadonVariable";
-  font-stretch: 100% 125%;
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("/fonts/MonaspaceRadonVariable.woff2") format("woff2"),
-    url("/fonts/MonaspaceRadonVariable.woff") format("woff");
-}
-
-@font-face {
-  font-family: "MonaspaceXenonVariable";
-  font-stretch: 100% 125%;
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("/fonts/MonaspaceXenonVariable.woff2") format("woff2"),
-    url("/fonts/MonaspaceXenonVariable.woff") format("woff");
 }
 
 /*

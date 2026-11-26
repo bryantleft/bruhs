@@ -95,7 +95,7 @@ export function parseTheme(css: string): Theme {
  * The package's folder: the nearest one above this file that has a package.json. Counted from the file rather than
  * written as a relative path, because this module also runs as a copy compiled into dist/tokens.
  */
-function packageRoot(): string {
+export function packageRoot(): string {
   let folder = path.dirname(fileURLToPath(import.meta.url));
   while (!existsSync(path.join(folder, "package.json"))) {
     const above = path.dirname(folder);
