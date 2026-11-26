@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * bruhs-theme-tokens — writes each form of the bruhs tokens from the theme's stylesheet (src/styles/index.css), its
- * role table (src/lib/semantic.ts) and its font files (fonts/).
+ * role table (src/lib/semantic.ts), its font files (fonts/) and, in a checkout, the icon set it pins.
  *
  *   bruhs-theme-tokens roles-css [file]   the roles as CSS variables (default: src/styles/roles.css in the package)
  *   bruhs-theme-tokens json [file]        every token as JSON (default: src/lib/tokens.json in the package)
  *   bruhs-theme-tokens fonts-css [file]   every @font-face rule, loading from /fonts/ (default: src/styles/fonts.css)
  *   bruhs-theme-tokens fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css)
+ *   bruhs-theme-tokens icons [file]       every Phosphor icon's drawing (default: src/lib/icons/phosphor.json). In a
+ *                                         checkout only: it reads the @phosphor-icons/core development dependency
  *   bruhs-theme-tokens swift <file>       colours, roles, radii and motion for native Mac apps
  *   bruhs-theme-tokens palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native
  *
@@ -18,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { load } from "./load.mjs";
 
 const { emitFontFaces } = await load("scripts/lib/emit-font-faces");
+const { emitIcons, phosphorDir } = await load("scripts/lib/emit-icons");
 const { emitPaletteTs } = await load("scripts/lib/emit-palette-ts");
 const { emitRolesCss } = await load("scripts/lib/emit-roles-css");
 const { emitSwift } = await load("scripts/lib/emit-swift");
@@ -39,6 +42,7 @@ const TARGETS = {
   json: { emit: (theme) => emitTokensJson(theme, version()), file: inPackage("src/lib/tokens.json") },
   "fonts-css": { emit: () => emitFontFaces("/fonts/"), file: inPackage("src/styles/fonts.css") },
   "fonts-bundle-css": { emit: () => emitFontFaces("./fonts/"), file: inPackage("src/styles/fonts-bundle.css") },
+  icons: { emit: () => emitIcons(phosphorDir()), file: inPackage("src/lib/icons/phosphor.json") },
   swift: { emit: (theme) => emitSwift(theme) },
   "palette-ts": { emit: (theme) => emitPaletteTs(theme) },
 };
@@ -59,6 +63,7 @@ if (!spec || !file || unknown || rest.length > (named ? 1 : 0) + (check ? 1 : 0)
       "  json [file]        every token as JSON (default: src/lib/tokens.json in the package)",
       "  fonts-css [file]   every @font-face rule, loading from /fonts/ (default: src/styles/fonts.css in the package)",
       "  fonts-bundle-css [file]  the same, loading from ./fonts/ (default: src/styles/fonts-bundle.css in the package)",
+      "  icons [file]       every Phosphor icon's drawing (default: src/lib/icons/phosphor.json in the package), in a checkout only",
       "  swift <file>       colours, roles, radii and motion for native Mac apps",
       "  palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native",
     ].join("\n"),
