@@ -39,16 +39,21 @@ export const CONTROLS: Record<string, Draw> = {
   },
 
   keyboard: (p) => {
-    const { c, w, size } = p;
+    const { c, w, size, pick } = p;
     const m = size / 2;
-    const top = c(3);
-    // A board, a row of three keys, and the long key under them. The rows are a stroke and a half apart, so a whole
-    // row of pixels is empty between them on a standard screen.
+    // A board, a row of three keys, and the long key under them. Each size is set by hand, so that every gap holds a
+    // whole pixel on a standard screen: between two keys, between the two rows, and between a key and the board.
+    const top = pick(2.5, 4, 4.5);
     p.frame(c(1.5), top, size - c(1.5), size - top, 2);
-    // The two rows sit in the middle of the board, whatever its height.
-    const row = Math.round((size / 2 - (2 * w + 1.5) / 2) * 2) / 2;
-    for (const [from, to] of [[m - c(4), m - c(2)], [m - c(1), m + c(1)], [m + c(2), m + c(4)]]) p.rect(from, row, to, row + w);
-    p.rect(m - c(3), row + w + 1.5, m + c(3), row + w + 1.5 + w);
+    const row = pick(5.5, 8, 10);
+    const keys: readonly (readonly [number, number])[] = pick(
+      [[4, 6], [7, 9], [10, 12]],
+      [[5, 7.5], [9, 11], [12.5, 15]],
+      [[6, 9], [10.5, 13.5], [15, 18]],
+    );
+    for (const [from, to] of keys) p.rect(from, row, to, row + w);
+    const long = row + w + pick(2, 1.5, 1.5);
+    p.rect(m - c(3), long, m + c(3), long + w);
   },
 
   "text-aa": (p) => {
@@ -90,13 +95,16 @@ export const CONTROLS: Record<string, Draw> = {
   },
 
   "clock-counter-clockwise": (p) => {
-    const { c, l, r, axis } = p;
-    // A corner at the top left, where the hand of an arrow would be, and the face running on round from it.
-    const [x, y] = [l(2), r(7.5)];
-    p.stroke([[x, c(3)], [x, y], [c(6.5), y]]);
-    const radius = Math.hypot(axis - x, axis - y);
-    const from = (Math.atan2(y - axis, x - axis) * 180) / Math.PI + 360;
-    p.arc(axis, axis, radius, 250, from + 360);
+    const { c, l, r, o, u, axis } = p;
+    // The face: a ring open on its left, from the top of the opening round over the top to the foot of it.
+    const radius = o(5.5);
+    p.arc(axis, axis, radius, 225, 495);
+    // An arrow's head at the top of the opening, pointing back the way the ring came: a corner with one arm up and
+    // one to the right, and the ring's end running on into it along its own slant.
+    const [x, y] = [l(1.5), r(7)];
+    p.stroke([[x, c(3)], [x, y], [c(6), y]]);
+    const end = axis - radius * Math.SQRT1_2;
+    p.stroke([[end, end], [end - u(1.6), end + u(1.6)]]);
     // The hands: up, and to the right.
     p.stroke([[axis, c(5)], [axis, axis], [c(11.5), axis]]);
   },

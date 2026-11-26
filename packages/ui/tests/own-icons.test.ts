@@ -9,7 +9,7 @@ import { emitOwnIcons } from "../scripts/lib/emit-own-icons.ts";
 import { loadTables } from "../src/lib/icons/load.mjs";
 import { dataUrl, drawingOf, fillNamesOf, svgOf } from "../src/lib/icons/table.mjs";
 import { compile } from "./compile.ts";
-import { apart, areaOf, inked, outline, winding } from "./raster.ts";
+import { apart, areaOf, inked, outline, shapeOf, smears, winding } from "./raster.ts";
 
 const SIZES: readonly Size[] = [16, 20, 24];
 const tables = loadTables();
@@ -111,6 +111,59 @@ describe("Bruhs' own drawings", () => {
       const plain = inked(adds.map((run) => `M${run.map(([x, y]) => `${x} ${y}`).join("L")}Z`).join(""), size, size, 4);
       for (let i = 0; i < ink.cover.length; i++) assert.ok(ink.cover[i] <= plain.cover[i] + 1e-6, `${name} at ${size}`);
       assert.ok(ink.cover.reduce((sum, share) => sum + share, 0) > size, `${name} at ${size} has almost no ink`);
+    }
+  });
+
+  test("leave a whole clear pixel in a gap between two parts, at every size", () => {
+    // A 1px gap whose sides sit on half pixels is two grey rows on a standard screen, and the parts read as joined:
+    // the stem and the dot of a warning's mark, the two ribs of a bin. The grid test passes such a gap, since both
+    // of its edges are on the grid.
+    const smeared: string[] = [];
+    for (const [name, size, d] of all()) for (const gap of smears(d, size)) smeared.push(`${name} at ${size}: ${gap}`);
+    assert.deepEqual(smeared, []);
+  });
+
+  test("have the pieces and the hollows they are drawn with, at every size", () => {
+    // Each drawing's separate pieces of ink and the hollows its ink closes off. A hollow that fills, a cut wound as
+    // ink, two parts that touch at one size and not at another: each changes a count here.
+    const SHAPES: Record<string, [pieces: number, hollows: number]> = {
+      check: [1, 0], x: [1, 0], "caret-down": [1, 0], "caret-right": [1, 0], "caret-up-down": [2, 0],
+      "arrow-right": [1, 0], "arrow-left": [1, 0], "arrow-down": [1, 0], "arrow-up": [1, 0], "arrow-up-right": [1, 0],
+      "magnifying-glass": [1, 1], copy: [2, 1], "link-simple": [3, 0], "file-text": [3, 1], trash: [3, 2], gear: [2, 2],
+      warning: [3, 1], lock: [2, 2], archive: [2, 2], binary: [4, 2], code: [3, 0], "film-strip": [1, 7], image: [2, 2],
+      "music-notes": [1, 0], question: [3, 1], "hard-drive": [2, 1], hash: [1, 1], "arrow-elbow-left-up": [1, 0],
+      "funnel-simple": [3, 0], list: [3, 0], "dots-three": [3, 0], keyboard: [5, 1], "text-aa": [2, 2], play: [1, 1],
+      pause: [2, 2], "clock-counter-clockwise": [2, 0], pulse: [1, 0], leaf: [1, 1], key: [1, 1], info: [3, 1],
+      "warning-circle": [3, 1], "shield-warning": [3, 1], "lock-open": [2, 1], "circle-half": [1, 1], monitor: [2, 1],
+      moon: [1, 1], sun: [9, 1], "lock-fill": [1, 2],
+      bruh: [1, 3], "bruh-happy": [1, 3], "bruh-sad": [1, 3], "bruh-surprised": [1, 3], "bruh-wink": [1, 3], "bruh-asleep": [1, 3], "bruh-dead": [1, 3],
+      lychee: [1, 1], persimmon: [1, 1], durian: [1, 1], pandan: [1, 0], blueberry: [2, 1], mangosteen: [1, 1], dragonfruit: [1, 1], rambutan: [1, 1], longan: [2, 1],
+    };
+    const drawn = new Set<string>();
+    for (const [name, size, d] of all()) {
+      drawn.add(name);
+      assert.ok(name in SHAPES, `${name} has no shape to hold it to`);
+      assert.deepEqual(shapeOf(d, size), SHAPES[name], `${name} at ${size}: its pieces and hollows`);
+    }
+    assert.deepEqual([...drawn].sort(), Object.keys(SHAPES).sort());
+    // A cut wound as ink fills its hollow, and the count sees it: the glass of a magnifying glass, wound the wrong way.
+    const glass = pathOf(CORE["magnifying-glass"], 16);
+    const filled = glass.replace(/A([\d.]+) ([\d.]+) 0 1 0 /g, "A$1 $2 0 1 1 ");
+    assert.notEqual(filled, glass);
+    assert.deepEqual(shapeOf(filled, 16), [1, 0]);
+  });
+
+  test("the clock that runs back has its arrow's head where the ring opens, on the left", () => {
+    // Phosphor's reads as an arrow turning back: the ring opens on its left, and the head is at the top of the
+    // opening. With the ring closed on the left and open above the head, it read as a clock with a bar across it.
+    for (const size of SIZES) {
+      const { axis, o } = pen(size);
+      const { runs } = outline(pathOf(CORE["clock-counter-clockwise"], size));
+      const on = (degrees: number): boolean => winding(runs, axis + o(5.5) * Math.cos((degrees * Math.PI) / 180), axis + o(5.5) * Math.sin((degrees * Math.PI) / 180)) !== 0;
+      // Clockwise from three o'clock: the ring runs over the top, down the right and under, and stops short of the left.
+      for (const degrees of [240, 270, 0, 90, 120]) assert.ok(on(degrees), `at ${size} the ring has no ink at ${degrees} degrees`);
+      // Below the head, which sits at the top of the opening and takes the ring's place there.
+      for (const degrees of [150, 165, 180]) assert.ok(!on(degrees), `at ${size} the ring is closed at ${degrees} degrees, where it opens`);
     }
   });
 
@@ -227,8 +280,15 @@ describe("the icons no library has", () => {
     }
   });
 
-  test("a fruit is an outline, in the set's stroke", () => {
-    for (const name of FRUIT_NAMES) for (const size of SIZES) assert.ok(share(pathOf(FRUITS[name], size), size) < 0.45, `${name} at ${size} inks ${share(pathOf(FRUITS[name], size), size).toFixed(2)} of its box`);
+  test("a fruit is an outline: its ink closes a hollow, all but the pandan's three blades", () => {
+    // Filled in, a fruit would be a blob of ink with no hollow. A blade 3px wide has no room for one.
+    for (const name of FRUIT_NAMES) {
+      for (const size of SIZES) {
+        const [pieces, hollows] = shapeOf(pathOf(FRUITS[name], size), size);
+        assert.ok(pieces >= 1);
+        assert.equal(hollows >= 1, name !== "pandan", `${name} at ${size} closes ${hollows} hollows`);
+      }
+    }
   });
 
   test("each is a class like any icon, at each size", () => {

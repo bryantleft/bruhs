@@ -5,22 +5,25 @@ import { mark, shackle, sign } from "./shapes.ts";
 export const STATES: Record<string, Draw> = {
   info: (p) => {
     sign(p);
-    mark(p, p.c(4.5), p.c(4), true);
+    // The dot ends on a whole pixel, so the gap under it is one clear row.
+    mark(p, p.pick(4.5, 5.5, 7.5), p.c(4), true);
   },
 
   "warning-circle": (p) => {
     sign(p);
-    mark(p, p.c(4.5), p.c(4));
+    // The stem starts and ends on whole pixels: every row of it is fully inked, and the row under it is clear.
+    mark(p, p.pick(5, 6, 8), p.c(4));
   },
 
   "shield-warning": (p) => {
     const { c, l, axis, size } = p;
     // A shield: a level top, two sides, and a point at the foot on 45 degrees.
-    const top = l(2);
+    const top = l(1.5);
     const half = axis - l(2.5);
     const turn = c(8);
     p.stroke([[axis, top], [axis - half, top], [axis - half, turn], [axis, turn + half], [axis + half, turn], [axis + half, top], [axis, top]], { clip: { maxY: size - c(1.5) } });
-    mark(p, c(5), c(3.5));
+    // The mark sits high, where the shield is wide: its dot stays well clear of the sides as they close to the point.
+    mark(p, c(4), p.pick(3, 5, 7));
   },
 
   "lock-open": (p) => {
@@ -43,8 +46,8 @@ export const STATES: Record<string, Draw> = {
 
   monitor: (p) => {
     const { c, w, size } = p;
-    // A screen, and its foot 1px below.
-    const foot = size - c(2);
+    // A screen, and its foot 1px below. The foot's top is on a whole pixel, so the row between the two is clear.
+    const foot = size - p.pick(1.5, 2.5, 2.5);
     p.frame(c(1.5), c(2), size - c(1.5), foot - w - 1, 2);
     p.rect(c(5), foot - w, size - c(5), foot);
   },

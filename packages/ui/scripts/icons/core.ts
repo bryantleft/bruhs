@@ -13,7 +13,7 @@
 import { CONTROLS } from "./controls.ts";
 import { KINDS } from "./kinds.ts";
 import type { Draw } from "./pen.ts";
-import { arrow, chevron, type Point, shackle } from "./shapes.ts";
+import { after, arrow, before, chevron, type Point, shackle } from "./shapes.ts";
 import { STATES } from "./states.ts";
 
 const FIRST: Record<string, Draw> = {
@@ -78,8 +78,8 @@ const FIRST: Record<string, Draw> = {
     p.frame(margin, margin + shift, margin + side, margin + shift + side, R);
     // The back one is high and right, and stops 1px short of the front one where it passes behind.
     const [x1, y1, x2, y2] = [margin + shift, margin, margin + shift + side, margin + side];
-    const gx = margin + side + 1;
-    const gy = margin + shift - 1;
+    const gx = after(margin + side);
+    const gy = before(margin + shift);
     p.raw(
       `M${x1} ${gy}L${x1} ${y1 + R}A${R} ${R} 0 0 1 ${x1 + R} ${y1}L${x2 - R} ${y1}A${R} ${R} 0 0 1 ${x2} ${y1 + R}L${x2} ${y2 - R}A${R} ${R} 0 0 1 ${x2 - R} ${y2}L${gx} ${y2}L${gx} ${y2 - w}L${x2 - w - r} ${y2 - w}A${r} ${r} 0 0 0 ${x2 - w} ${y2 - w - r}L${x2 - w} ${y1 + w + r}A${r} ${r} 0 0 0 ${x2 - w - r} ${y1 + w}L${x1 + w + r} ${y1 + w}A${r} ${r} 0 0 0 ${x1 + w} ${y1 + w + r}L${x1 + w} ${gy}Z`,
     );
@@ -117,24 +117,28 @@ const FIRST: Record<string, Draw> = {
     p.poly([[x2 - fold, y1], [x2, y1 + fold], [x2 - fold, y1 + fold]]);
     // Two lines of text, 1px clear of the page's sides. A stroke and a half apart, so a whole row of pixels is empty
     // between them on a standard screen, where a 1px gap between two 1.5px lines would be two grey rows.
-    const [left, right] = [x1 + w + 1, x2 - w - 1];
+    const [left, right] = [after(x1 + w), before(x2 - w)];
     const low = y2 - w - 1.5;
     p.rect(left, low - w, right, low);
     p.rect(left, low - w - 1.5 - w, right, low - w - 1.5);
   },
 
   trash: (p) => {
-    const { c, w, size } = p;
+    const { c, w, size, pick } = p;
     const middle = size / 2;
-    const lid = c(3.5);
+    // The lid sits a clear row under the handle's bar.
+    const lid = Math.max(c(3.5), after(c(1) + w));
     const foot = size - c(1.5);
     // The handle, the lid, the can and its two ribs.
     p.frame(middle - c(2.5), c(1), middle + c(2.5), lid + w, [1.5, 1.5, 0, 0]);
     p.rect(c(1.5), lid, size - c(1.5), lid + w);
-    p.frame(c(3), lid, size - c(3), foot, [0, 0, 2, 2]);
-    const rib = c(2) - w / 2;
-    p.vline(middle - rib, lid + w + 2, foot - w - 1);
-    p.vline(middle + rib, lid + w + 2, foot - w - 1);
+    // At 16 the can's walls stand on half pixels, so that its inside is a whole number of pixels wide: two ribs and
+    // three clear columns then fit it. A rib stops a clear row short of the floor.
+    const wall = pick(2.5, c(3), c(3));
+    p.frame(wall, lid, size - wall, foot, [0, 0, 2, 2]);
+    const rib = pick(1.75, 1.75, 2.25);
+    p.vline(middle - rib, lid + w + 2, before(foot - w));
+    p.vline(middle + rib, lid + w + 2, before(foot - w));
   },
 
   gear: (p) => {
@@ -152,17 +156,19 @@ const FIRST: Record<string, Draw> = {
   },
 
   warning: (p) => {
-    const { c, o, w, axis } = p;
-    // A triangle, its three corners cut flat where they would run past the picture's bounds.
-    const [top, foot] = [c(1.5), c(14.5)];
+    const { c, o, w, axis, pick } = p;
+    // A triangle, its three corners cut flat where they would run past the picture's bounds. At 16 it stands a
+    // half pixel taller, since the mark inside it needs the room.
+    const [top, foot] = [pick(1, c(1.5), c(1.5)), c(14.5)];
     const reach = o(6.75);
     const base = foot - w / 2;
     const corner = reach - 0.6;
     p.stroke([[axis, base], [axis - corner, base], [axis, top + 1.7], [axis + corner, base], [axis, base]], { clip: { minX: axis - reach, maxX: axis + reach, minY: top, maxY: foot } });
-    // The mark: a stem and a dot, 1px apart, the dot 1px clear of the base.
-    const dot = foot - w - 1;
+    // The mark: a dot a clear row above the base, and a stem a clear row above the dot. The stem starts where the
+    // sides have opened three quarters of a pixel clear of it, so it does not close the triangle's top.
+    const dot = before(foot - w);
     p.rect(axis - w / 2, dot - w, axis + w / 2, dot);
-    p.vline(axis, c(6), dot - w - 1);
+    p.vline(axis, pick(7, 8, 8.5), before(dot - w));
   },
 
   lock: (p) => {

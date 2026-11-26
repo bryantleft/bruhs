@@ -4,14 +4,15 @@
  * lidded box, digits and a ringed mark.
  */
 import type { Draw } from "./pen.ts";
-import { chevron } from "./shapes.ts";
+import { before, chevron } from "./shapes.ts";
 
 export const KINDS: Record<string, Draw> = {
   archive: (p) => {
     const { c, w, size } = p;
     // A lid, a box under it, and the slot a label slides into.
     const lid = c(2.5);
-    const under = lid + 2 * w + 1;
+    // The lid's hollow is one clear row at 16. Above that it is a row and a half, since the lid starts on a whole pixel.
+    const under = lid + 2 * w + p.pick(1, 1.5, 1.5);
     p.frame(c(1.5), lid, size - c(1.5), under, 1.5);
     p.frame(c(2.5), under - w, size - c(2.5), size - c(1.5), [0, 0, 2, 2]);
     p.rect(c(6), under + 2, size - c(6), under + 2 + w);
@@ -91,7 +92,8 @@ export const KINDS: Record<string, Draw> = {
     const radius = o(1.75);
     p.arc(axis, cy, radius, 180, 450);
     const dot = c(10.5);
-    p.rect(axis - w / 2, cy + radius - w / 2, axis + w / 2, dot - 1);
+    // The stem ends on a whole pixel, so a clear row parts it from the dot.
+    p.rect(axis - w / 2, cy + radius - w / 2, axis + w / 2, before(dot));
     p.rect(axis - w / 2, dot, axis + w / 2, dot + w);
   },
 

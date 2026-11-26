@@ -796,7 +796,7 @@ The class comes with the theme. There is nothing to install and nothing to impor
 
 ### Whose drawing
 
-The 47 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and section 18 lists them. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen.
+The 47 core icons are Bruhs' own drawings. They are the icons the Bruhs apps use, and section 18 lists them. Each is drawn at 16, 20 and 24 in one 1.5px stroke, with its straight edges on the pixel grid and its ends cut flat, so it stays sharp on a standard screen. A gap between two parts holds a whole pixel there.
 
 Phosphor draws every other icon. The names are those of [Phosphor Icons](https://phosphoricons.com) 2.1.1, and all 1,512 work: `icon-magnifying-glass`, `icon-arrow-right`, `icon-x`. A core icon has the name Phosphor gives the same thing, so a name works whoever drew it.
 

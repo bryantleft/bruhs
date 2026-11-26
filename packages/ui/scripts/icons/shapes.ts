@@ -51,10 +51,23 @@ export function sign(p: Pen): void {
   p.ring(p.axis, p.size / 2, p.c(6.5));
 }
 
-/** An exclamation mark or an i on the axis: a stem and a dot, 1px apart. `dotFirst` puts the dot on top, as an i has it. */
+/**
+ * Where a part may start below an edge, or to the right of one, so that a whole pixel is clear between the two: 1px on
+ * when the edge is on a whole pixel, and 1.5px on when it is on a half. A 1px gap between two half pixels is two grey
+ * rows on a standard screen, and the parts read as one.
+ */
+export const after = (edge: number): number => Math.ceil(edge + 1);
+/** The same, for a part that ends above an edge or to the left of one. */
+export const before = (edge: number): number => Math.floor(edge - 1);
+
+/**
+ * An exclamation mark or an i on the axis: a stem and a dot, with a whole clear pixel between them. `dotFirst` puts
+ * the dot on top, as an i has it.
+ */
 export function mark(p: Pen, top: number, stem: number, dotFirst = false): void {
   const { w, axis } = p;
-  const [dotTop, stemTop] = dotFirst ? [top, top + w + 1] : [top + stem + 1, top];
-  p.rect(axis - w / 2, dotTop, axis + w / 2, dotTop + w);
-  p.vline(axis, stemTop, stemTop + stem);
+  const [first, second] = dotFirst ? [w, stem] : [stem, w];
+  const next = after(top + first);
+  p.rect(axis - w / 2, top, axis + w / 2, top + first);
+  p.rect(axis - w / 2, next, axis + w / 2, next + second);
 }
