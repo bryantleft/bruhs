@@ -4,6 +4,8 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -14,6 +16,7 @@ import {
   buildArchitecture,
   inPithFonts,
   macTargets,
+  stagePithWeb,
   verifyArchitectures,
   verifyDeploymentTarget,
 } from "../scripts/mac-targets.mjs";
@@ -43,6 +46,73 @@ describe("the fonts Pith carries", () => {
     } finally {
       rmSync(from, { recursive: true, force: true });
       rmSync(to, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("Pith's web folder", () => {
+  /** A build as it is on disk: Vite copies the web app's whole public folder beside the script, every font with it. */
+  function tree() {
+    const root = mkdtempSync(path.join(tmpdir(), "pith-web-"));
+    for (const folder of [
+      "built/fonts/extended",
+      "public/fonts/extended",
+      "page",
+    ])
+      mkdirSync(path.join(root, folder), { recursive: true });
+    writeFileSync(path.join(root, "built/pith.js"), "script");
+    writeFileSync(path.join(root, "built/pith.css"), "styles");
+    for (const from of ["built", "public"]) {
+      writeFileSync(
+        path.join(root, from, "fonts/MonaspaceNeonVariable.woff2"),
+        "core",
+      );
+      writeFileSync(
+        path.join(root, from, "fonts/extended/MonaspaceNeonVariable.woff2"),
+        "extended",
+      );
+    }
+    writeFileSync(path.join(root, "page/index.html"), "page");
+    return {
+      root,
+      parts: {
+        built: path.join(root, "built"),
+        page: path.join(root, "page/index.html"),
+        fonts: path.join(root, "public/fonts"),
+        to: path.join(root, "bundle/web"),
+      },
+    };
+  }
+
+  test("holds the page, its script and styles, and the fonts without the extended folder", () => {
+    const { root, parts } = tree();
+    try {
+      stagePithWeb(parts);
+      assert.deepEqual(readdirSync(parts.to).sort(), [
+        "fonts",
+        "index.html",
+        "pith.css",
+        "pith.js",
+      ]);
+      assert.deepEqual(readdirSync(path.join(parts.to, "fonts")), [
+        "MonaspaceNeonVariable.woff2",
+      ]);
+      assert.equal(
+        readFileSync(path.join(parts.to, "index.html"), "utf8"),
+        "page",
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("stops the build when the extended folder is in the bundle some other way", () => {
+    const { root, parts } = tree();
+    try {
+      mkdirSync(path.join(parts.to, "fonts/extended"), { recursive: true });
+      assert.throws(() => stagePithWeb(parts), /holds fonts\/extended/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });

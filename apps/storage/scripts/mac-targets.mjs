@@ -1,3 +1,4 @@
+import { cpSync, existsSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -7,6 +8,20 @@ import path from "node:path";
  */
 export function inPithFonts(source) {
   return path.basename(source) !== "extended";
+}
+
+/**
+ * Fills Pith's web folder: what the page's build wrote, then the page itself, then the fonts. `built` is the folder the
+ * build wrote, `page` the page's file, `fonts` the web app's fonts and `to` the folder in the bundle.
+ *
+ * The build copies the web app's whole public folder beside the script, the extended fonts with it, so that copy leaves
+ * the folder out as the fonts' own copy does. The last line stops the build if the folder is there some other way.
+ */
+export function stagePithWeb({ built, page, fonts, to }) {
+  cpSync(built, to, { recursive: true, filter: inPithFonts });
+  cpSync(page, path.join(to, "index.html"));
+  cpSync(fonts, path.join(to, "fonts"), { recursive: true, filter: inPithFonts });
+  if (existsSync(path.join(to, "fonts/extended"))) throw new Error("Pith's bundle holds fonts/extended, which this build leaves out. See inPithFonts in scripts/mac-targets.mjs.");
 }
 
 /** Build targets shared by packaging and its architecture checks. */
