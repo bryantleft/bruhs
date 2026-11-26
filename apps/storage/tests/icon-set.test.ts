@@ -105,7 +105,9 @@ describe("each kind's glyph", () => {
     other: "question",
   };
 
-  test("is the theme's drawing of its core icon, in the fill cut", () => {
+  test("is the theme's drawing of its core icon, in the bold cut its class draws at 16", () => {
+    // Not the fill cut: there code, image, film strip and binary are four filled rectangles with small cut-outs,
+    // and at the map's 14 px they read as one. The glyph is the cue for someone who can't go by color.
     assert.deepEqual(
       Object.keys(KIND_GLYPHS).sort(),
       Object.keys(KIND_ICON).sort(),
@@ -114,8 +116,8 @@ describe("each kind's glyph", () => {
       assert.ok(theme.CORE_ICONS.includes(name), `${name} is not a core icon`);
       assert.deepEqual(
         KIND_GLYPHS[kind as Category],
-        drawingOf(name, true),
-        `${kind} doesn't draw icon-${name}-fill`,
+        drawingOf(name),
+        `${kind} doesn't draw icon-${name}`,
       );
     }
   });
@@ -144,6 +146,17 @@ describe("the padlock", () => {
     const canvas = read(new URL("src/components/treemap-canvas.tsx", root));
     assert.match(canvas, /PADLOCK_GLYPH/);
     assert.doesNotMatch(canvas, /PADLOCK_PATH|PADLOCK_BOX/);
+  });
+});
+
+describe("the web app's stylesheet", () => {
+  test("leaves the tests unread, where a file's name reads as an icon", () => {
+    // Tailwind reads every file in the app for class names. tests/icon-control.swift names a control, and
+    // "icon-control" is Phosphor's Control key, so the app's CSS carried a drawing no page shows.
+    assert.match(
+      read(new URL("src/styles.css", root)),
+      /^@source not "\.\.\/tests";$/m,
+    );
   });
 });
 

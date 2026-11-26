@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@bruhs/theme/styles/index.css";
 
+/* Tailwind writes a rule for every class it reads. A test file's name reads as an icon's class, so tests are left unread. */
+@source not "../tests";
+
 /* Disk-map kinds whose colour depends on the appearance (CATEGORY_TOKEN in src/lib/format.ts). This app is dark. */
 :root {
   --kind-other: var(--color-longan-600);

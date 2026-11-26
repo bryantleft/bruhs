@@ -6,7 +6,7 @@ Pith includes the following work by others, under the licences below.
 Phosphor Icons
 https://phosphoricons.com
 
-Pith's disk map draws each file kind's glyph, and its padlock, from Phosphor's fill icons, version 2.1.1.
+Pith's disk map draws each file kind's glyph, and its padlock, from Phosphor's icons, version 2.1.1.
 
 MIT License
 

@@ -1446,7 +1446,7 @@ describe("padlocks", () => {
       y1: 100,
       ...(padlock ? { padlock } : {}),
     });
-    // 111 px inside the padding: 18 characters, or 16 after the padlock's 12 px.
+    // 111 px inside the padding: 18 characters, or 16 after the padlock's 14 px.
     assert.deepEqual(headerLabel(users(false), METRICS), {
       name: "Users",
       size: "6.00 KB",

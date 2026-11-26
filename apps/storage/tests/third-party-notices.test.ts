@@ -236,7 +236,7 @@ describe("the notices kept by hand", () => {
       "no notice headed Phosphor Icons",
     );
     assert.ok(
-      kept.includes(`Phosphor's fill icons, version ${version}`),
+      kept.includes(`from Phosphor's icons, version ${version}`),
       `the notice doesn't give version ${version}`,
     );
     // The theme keeps the file as Phosphor ships it, with Windows line endings. The notices end their lines as Unix does.
