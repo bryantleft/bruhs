@@ -1,0 +1,1188 @@
+/*
+ * proto.css: the classes this design proposes, written out so the mockups are drawn by real CSS on the real theme.
+ *
+ * It is a prototype, not the package's stylesheet. The build moves each rule into packages/ui, where the generator
+ * writes the tones and the icon masks that build.mjs hands this file as variables. Read it as the design's own
+ * statement of what each class does: the design document names the classes and the markup, and this is their look.
+ *
+ * Every color is a role. Every radius is a fruit. Nothing has a drop shadow.
+ */
+
+/*
+ * Motion. Four named pairs. Each is one class to enter and one to leave, and leaving is entering in reverse, sooner.
+ * A named animation takes `duration-*` and `ease-*` as a transition does, because it reads the two variables those
+ * utilities set. With reduced motion none of them runs: the new state lands at once, as the dialog's does today.
+ */
+@utility animate-fade-in {
+  --motion-y: 0;
+  --motion-scale: 1;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-rise-in {
+  --motion-y: var(--motion-distance);
+  --motion-scale: 1;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-drop-in {
+  --motion-y: calc(var(--motion-distance) * -1);
+  --motion-scale: 1;
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-pop-in {
+  --motion-y: 0;
+  --motion-scale: var(--motion-pop);
+  animation: bruhs-in var(--tw-duration, var(--duration-standard)) var(--tw-ease, var(--ease-entrance)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-fade-out {
+  --motion-y: 0;
+  --motion-scale: 1;
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-rise-out {
+  --motion-y: var(--motion-distance);
+  --motion-scale: 1;
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-drop-out {
+  --motion-y: calc(var(--motion-distance) * -1);
+  --motion-scale: 1;
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-pop-out {
+  --motion-y: 0;
+  --motion-scale: var(--motion-pop);
+  animation: bruhs-out var(--tw-duration, var(--duration-fast)) var(--tw-ease, var(--ease-exit)) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes bruhs-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-y, 0);
+    scale: var(--motion-scale, 1);
+  }
+}
+@keyframes bruhs-out {
+  to {
+    opacity: 0;
+    translate: 0 var(--motion-y, 0);
+    scale: var(--motion-scale, 1);
+  }
+}
+/* A skeleton breathes, as Pith's does: one second each way. */
+@keyframes bruhs-breathe {
+  from {
+    opacity: 0.45;
+  }
+}
+/* A bar with no value: a part of it crosses the track. */
+@keyframes bruhs-cross {
+  from {
+    background-position: -80% 0;
+  }
+  to {
+    background-position: 180% 0;
+  }
+}
+
+@layer base {
+  :root {
+    /* How far a rise or a drop travels, and the size a pop starts from. The dialog already starts from this size. */
+    --motion-distance: 0.5rem;
+    --motion-pop: 0.96;
+  }
+  /* A tone's ring is its ink at the strength of a soft button's ring, so increased contrast strengthens it too. */
+  [class*="tone-"] {
+    --tone-ring: color-mix(in oklab, var(--tone-ink) var(--ring-20), transparent);
+  }
+}
+
+@layer components {
+  /*
+   * Badge. Soft by default, in the neutral tone: Pith's badge. A tone class beside it sets the fruit.
+   * `badge-outline` drops the fill, for a badge on a surface that is already tinted.
+   */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1);
+    padding: --spacing(1) --spacing(2);
+    border-radius: var(--radius-grape);
+    background-color: var(--tone-soft, var(--role-fill));
+    box-shadow: inset 0 0 0 1px var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-10), transparent));
+    color: var(--tone-soft-text, var(--role-text-secondary));
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+  }
+  /* The side an icon sits on takes the padding above and below it, so the icon is as far from the edge all round. */
+  .badge:has(> [class*="icon-"]:first-child) {
+    padding-left: --spacing(1);
+  }
+  .badge:has(> [class*="icon-"]:last-child) {
+    padding-right: --spacing(1);
+  }
+  .badge-outline {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone-ink, var(--role-ring)) 40%, transparent);
+    color: var(--tone-ink, var(--role-text));
+  }
+
+  /* Link. A text link outside long text, where `prose` already draws one. A tone class gives it a fruit. */
+  .link {
+    border-radius: var(--radius-seed);
+    color: var(--tone-ink, var(--role-accent));
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition-property: color, text-decoration-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .link > [class*="icon-"] {
+    margin-left: 0.25em;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  /* In the color of the words around it: a footer, a note under a field. */
+  .link-quiet {
+    color: inherit;
+  }
+  @media (hover: hover) {
+    .link-quiet:hover {
+      color: var(--role-text);
+    }
+  }
+
+  /* Field: a control with its label above and its help or its error below. */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(2);
+  }
+  .field > label:not([class]),
+  .field > legend {
+    color: var(--role-text);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  /* A fieldset's gap never reaches its legend, so the legend keeps the space itself. */
+  .field > legend {
+    margin-bottom: --spacing(2);
+  }
+  .field-help,
+  .field-error {
+    display: block;
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 400;
+    text-wrap: pretty;
+  }
+  .field-help {
+    color: var(--role-text-secondary);
+  }
+  .field-error {
+    color: var(--role-status-critical);
+  }
+
+  /* The small field, beside a small button. On a touch screen it is a full-size one: smaller type would zoom the page. */
+  .input-sm {
+    padding: --spacing(1) --spacing(2.5);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /*
+   * Select. The class goes on a wrapper, which draws the field and the caret: a select has no pseudo-elements to
+   * draw one on. The native control inside keeps its own menu, its keyboard and its place in a form.
+   */
+  .select {
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+    border-radius: var(--radius-grape);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+    color: var(--role-text);
+  }
+  .select > select {
+    grid-area: 1 / 1;
+    width: 100%;
+    appearance: none;
+    padding: --spacing(2) --spacing(8) --spacing(2) --spacing(3);
+    border: 0;
+    border-radius: inherit;
+    background-color: transparent;
+    color: inherit;
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 1rem;
+    line-height: 1.6;
+    cursor: pointer;
+  }
+  .select > select:focus-visible {
+    outline: none;
+  }
+  .select::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: end;
+    width: 1rem;
+    height: 1rem;
+    margin-right: --spacing(2.5);
+    background-color: var(--role-text-secondary);
+    mask: var(--bruhs-mask-caret-down) center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  .select:has(> select:focus-visible) {
+    outline: 2px solid var(--role-accent);
+    outline-offset: -1px;
+  }
+  .select:has(> select[aria-invalid="true"]) {
+    background-color: color-mix(in oklab, var(--role-status-critical) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-status-critical) 40%, transparent);
+  }
+  .select:has(> select[aria-invalid="true"]:focus-visible) {
+    outline-color: var(--role-status-critical);
+  }
+  .select:has(> select:disabled) {
+    opacity: 0.6;
+  }
+  .select > select:disabled {
+    cursor: not-allowed;
+  }
+  .select-sm > select {
+    padding: --spacing(1) --spacing(7) --spacing(1) --spacing(2.5);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .select-sm::after {
+    margin-right: --spacing(2);
+  }
+
+  /*
+   * Checkbox and radio. One class on the native input. Its mark is the theme's own check, drawn in the color a
+   * primary button's label takes.
+   */
+  .checkbox,
+  .radio {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    appearance: none;
+    place-content: center;
+    border-radius: var(--radius-seed);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    vertical-align: middle;
+    cursor: pointer;
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .radio {
+    border-radius: var(--radius-orb);
+  }
+  .checkbox::before,
+  .radio::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--role-on-accent-fill);
+    opacity: 0;
+    scale: 0.6;
+    transition-property: opacity, scale;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .checkbox::before {
+    mask: var(--bruhs-mask-check) center / 100% 100% no-repeat;
+  }
+  .checkbox:indeterminate::before {
+    mask: linear-gradient(#000, #000) center / 0.5rem 0.125rem no-repeat;
+  }
+  .radio::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--radius-orb);
+  }
+  .checkbox:checked,
+  .checkbox:indeterminate,
+  .radio:checked {
+    background-color: var(--role-accent-fill);
+    box-shadow: inset 0 0 0 1px var(--role-accent-fill);
+  }
+  .checkbox:checked::before,
+  .checkbox:indeterminate::before,
+  .radio:checked::before {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (hover: hover) {
+    :is(.checkbox, .radio, .toggle):hover:not(:disabled, :checked, :indeterminate) {
+      background-color: var(--role-fill-hover);
+    }
+  }
+  :is(.checkbox, .radio)[aria-invalid="true"]:not(:checked, :indeterminate) {
+    box-shadow: inset 0 0 0 1px var(--role-status-critical);
+  }
+  :is(.checkbox, .radio, .toggle):disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /*
+   * Toggle. One class on a native checkbox, with role="switch". Off, its knob is light on a quiet track. On, the
+   * track takes the accent and the knob the color of a primary button's label, as the check mark does.
+   */
+  .toggle {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    appearance: none;
+    border-radius: var(--radius-orb);
+    background-color: var(--role-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    vertical-align: middle;
+    cursor: pointer;
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .toggle::before {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-orb);
+    background-color: var(--bruhs-knob);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    transition-property: translate, background-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .toggle:checked {
+    background-color: var(--role-accent-fill);
+    box-shadow: inset 0 0 0 1px var(--role-accent-fill);
+  }
+  .toggle:checked::before {
+    translate: 1rem 0;
+    background-color: var(--role-on-accent-fill);
+    box-shadow: none;
+  }
+
+  /* A choice with its words: the control, then a label that a press anywhere on the row reaches. */
+  .choice {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: --spacing(2);
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  /* The control sits on the middle of the first line of its words. */
+  .choice > :is(.checkbox, .radio) {
+    margin-top: 0.15625rem;
+  }
+  .choice > .toggle {
+    margin-top: 0.03125rem;
+  }
+  .choice:has(:disabled) {
+    color: var(--role-text-secondary);
+    cursor: not-allowed;
+  }
+
+  /*
+   * Tabs. The list is `tabs` and each tab is `tab`. The chosen one is marked by `aria-selected` on a tab that swaps
+   * a panel, or by `aria-current` on a link that is a page.
+   */
+  .tabs {
+    position: relative;
+    display: flex;
+    gap: --spacing(5);
+    overflow-x: auto;
+    box-shadow: inset 0 -1px 0 var(--role-hairline);
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --spacing(1.5);
+    padding: --spacing(2.5) --spacing(0.5);
+    border-radius: var(--radius-seed);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .tab:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .tab:hover:not(:disabled, [aria-disabled="true"]) {
+      color: var(--role-text);
+    }
+  }
+  .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+    color: var(--role-text);
+  }
+  /* The mark is a border, which forced colors keep. */
+  .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    border-bottom: 2px solid var(--role-accent-fill);
+  }
+  .tab:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Table. Rows on hairlines, with no stripes. Numbers sit right with `text-right tabular-nums` on their cells. */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .table caption {
+    padding-bottom: --spacing(2);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-weight: 500;
+    text-align: left;
+  }
+  .table th {
+    padding: --spacing(2) --spacing(3);
+    border-bottom: 1px solid var(--role-hairline);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+  }
+  .table td {
+    padding: --spacing(2.5) --spacing(3);
+    border-bottom: 1px solid color-mix(in oklab, var(--role-ring) var(--ring-5), transparent);
+    vertical-align: middle;
+  }
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .table tfoot td {
+    border-top: 1px solid var(--role-hairline);
+    border-bottom: 0;
+    font-weight: 500;
+  }
+  .table-compact td {
+    padding-block: --spacing(1.5);
+  }
+  .table tbody tr[aria-selected="true"] {
+    background-color: var(--role-selection);
+  }
+  @media (hover: hover) {
+    .table-hover tbody tr:hover:not([aria-selected="true"]) {
+      background-color: var(--role-fill-hover);
+    }
+  }
+  /* A column that sorts: a button in its heading, and `aria-sort` on the heading says which way. */
+  .table th > button {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1);
+    border-radius: var(--radius-seed);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  .table th > button::after {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--role-text-tertiary);
+    mask: var(--bruhs-mask-caret-up-down) center / 100% 100% no-repeat;
+  }
+  .table th:is([aria-sort="ascending"], [aria-sort="descending"]) {
+    color: var(--role-text);
+  }
+  .table th[aria-sort="ascending"] > button::after {
+    background-color: currentColor;
+    mask-image: var(--bruhs-mask-arrow-up);
+  }
+  .table th[aria-sort="descending"] > button::after {
+    background-color: currentColor;
+    mask-image: var(--bruhs-mask-arrow-down);
+  }
+  .table th.text-right > button {
+    flex-direction: row-reverse;
+  }
+
+  /* Breadcrumb. The class goes on the list. A caret is drawn between its items, so none is written or read out. */
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --spacing(0.5);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .breadcrumb > li {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: --spacing(0.5);
+  }
+  .breadcrumb > li + li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--role-text-tertiary);
+    mask: var(--bruhs-mask-caret-right) center / 100% 100% no-repeat;
+  }
+  .breadcrumb :is(a, button, [aria-current]) {
+    max-width: 15rem;
+    overflow: hidden;
+    padding: --spacing(0.5) --spacing(1.5);
+    border-radius: var(--radius-seed);
+    color: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .breadcrumb :is(a, button) {
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .breadcrumb :is(a, button):hover {
+      background-color: var(--role-fill-hover);
+      color: var(--role-text);
+    }
+  }
+  .breadcrumb [aria-current]:not([aria-current="false"]) {
+    color: var(--role-text);
+    font-weight: 500;
+  }
+
+  /* Disclosure: a native <details>. Its caret is drawn before the words and turns as it opens. */
+  .disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: --spacing(2);
+    padding: --spacing(2.5) 0;
+    border-radius: var(--radius-seed);
+    color: var(--role-text);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--role-text-secondary);
+    mask: var(--bruhs-mask-caret-right) center / 100% 100% no-repeat;
+    transition: rotate var(--duration-fast) var(--ease-standard);
+  }
+  .disclosure[open] > summary::before {
+    rotate: 90deg;
+  }
+  .disclosure > :not(summary) {
+    padding: 0 0 --spacing(4) --spacing(6);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  /* Several in a list, on hairlines. Give them one `name` and the browser keeps one open. */
+  .disclosure-group > .disclosure + .disclosure {
+    border-top: 1px solid var(--role-hairline);
+  }
+
+  /*
+   * Alert: a message that stays on the page. Neutral unless a tone says what it is: `tone-critical`, `tone-warning`,
+   * `tone-normal`. Its icon and its words say the same thing its color does.
+   */
+  .alert {
+    display: grid;
+    gap: --spacing(2.5) --spacing(3);
+    padding: --spacing(3) --spacing(4);
+    border-radius: var(--radius-lychee);
+    background-color: var(--tone-soft, var(--role-fill));
+    box-shadow: inset 0 0 0 1px var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-10), transparent));
+    color: var(--tone-soft-text, var(--role-text-secondary));
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  /* With an icon it has two columns, and everything after the icon lines up with the words. */
+  .alert:has(> [class*="icon-"]:first-child) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .alert:has(> [class*="icon-"]:first-child) > :not(:first-child) {
+    grid-column: 2;
+  }
+  .alert > [class*="icon-"]:first-child {
+    margin-top: 0.15625rem;
+  }
+  .alert > :is(button, a, .btn) {
+    justify-self: start;
+  }
+  .alert-title {
+    color: var(--tone-soft-text, var(--role-text));
+    font-family: var(--font-argon), var(--font-fallback);
+    font-weight: 500;
+  }
+
+  /*
+   * Toast: a message that leaves by itself. The script makes and queues them. `toaster` is the corner they stack
+   * in. A toast floats, so it is a floating surface and its tone is carried by its icon alone.
+   */
+  .toaster {
+    position: fixed;
+    right: --spacing(4);
+    bottom: calc(--spacing(4) + env(safe-area-inset-bottom));
+    z-index: var(--z-toast);
+    display: flex;
+    width: min(24rem, 100% - --spacing(8));
+    flex-direction: column;
+    align-items: flex-end;
+    gap: --spacing(2);
+    pointer-events: none;
+  }
+  @media (width < 40rem) {
+    .toaster {
+      left: --spacing(4);
+      width: auto;
+      align-items: stretch;
+    }
+  }
+  .toast {
+    display: flex;
+    max-width: 100%;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: --spacing(2.5);
+    padding: --spacing(1.5) --spacing(1.5) --spacing(1.5) --spacing(3);
+    border-radius: var(--radius-lychee);
+    background-color: var(--role-surface-floating);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    pointer-events: auto;
+    --role-scrollbar: var(--role-scrollbar-raised);
+  }
+  .toast:not(:has(> :is(button, a, form):last-child)) {
+    padding-right: --spacing(3);
+  }
+  .toast > [class*="icon-"]:first-child {
+    color: var(--tone-ink, var(--role-text-secondary));
+  }
+  .toast > p {
+    min-width: 0;
+    flex: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .toast {
+      --motion-y: var(--motion-distance);
+      animation: bruhs-in var(--duration-standard) var(--ease-entrance) both;
+    }
+    .toast[data-leaving] {
+      animation: bruhs-out var(--duration-fast) var(--ease-exit) both;
+    }
+  }
+
+  /*
+   * Progress and meter: the native elements, in one look. A progress with no value has a part that crosses its
+   * track. A meter with `low`, `high` or `optimum` takes the status colors as the browser judges its value.
+   */
+  .progress,
+  .meter {
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    overflow: hidden;
+    appearance: none;
+    border: 0;
+    border-radius: var(--radius-orb);
+    background-color: var(--role-fill);
+    color: var(--tone-ink, var(--role-accent));
+  }
+  .progress::-webkit-progress-bar,
+  .meter::-webkit-meter-bar {
+    height: 0.5rem;
+    border: 0;
+    border-radius: var(--radius-orb);
+    background: transparent;
+  }
+  .progress::-webkit-progress-value {
+    border-radius: var(--radius-orb);
+    background-color: currentColor;
+    transition: inline-size var(--duration-standard) var(--ease-standard);
+  }
+  .progress::-moz-progress-bar,
+  .meter::-moz-meter-bar {
+    border-radius: var(--radius-orb);
+    background: currentColor;
+  }
+  .meter::-webkit-meter-optimum-value,
+  .meter::-webkit-meter-suboptimum-value,
+  .meter::-webkit-meter-even-less-good-value {
+    border-radius: var(--radius-orb);
+    background: currentColor;
+  }
+  .meter:is([low], [high], [optimum])::-webkit-meter-optimum-value {
+    background: var(--role-status-normal);
+  }
+  .meter::-webkit-meter-suboptimum-value {
+    background: var(--role-status-warning);
+  }
+  .meter::-webkit-meter-even-less-good-value {
+    background: var(--role-status-critical);
+  }
+  .meter:is([low], [high], [optimum]):-moz-meter-optimum::-moz-meter-bar {
+    background: var(--role-status-normal);
+  }
+  .meter:-moz-meter-sub-optimum::-moz-meter-bar {
+    background: var(--role-status-warning);
+  }
+  .meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+    background: var(--role-status-critical);
+  }
+  .progress:indeterminate {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 50% 0;
+    background-size: 38% 100%;
+    background-repeat: no-repeat;
+  }
+  .progress:indeterminate::-moz-progress-bar {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .progress:indeterminate {
+      animation: bruhs-cross 1.2s var(--ease-standard) infinite;
+    }
+  }
+
+  /* Skeleton: where something is still loading. It breathes, and holds still with reduced motion. */
+  .skeleton {
+    display: block;
+    border-radius: var(--radius-seed);
+    background-color: var(--role-fill-hover);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton {
+      animation: bruhs-breathe 1s ease-in-out infinite alternate;
+    }
+  }
+
+  /*
+   * Command palette: `palette` beside `dialog`. A field, a list of `menu-item` rows under headings, a line for when
+   * nothing matches, and the keys that work in it.
+   */
+  .palette {
+    width: min(40rem, 100% - --spacing(8));
+    margin-top: --spacing(24);
+    margin-bottom: auto;
+    padding: 0;
+    overflow: hidden;
+  }
+  .palette[open] {
+    display: flex;
+    max-height: min(34rem, 100dvh - --spacing(32));
+    flex-direction: column;
+  }
+  @media (width < 40rem) {
+    .palette {
+      margin-top: --spacing(4);
+    }
+  }
+  .palette-field {
+    display: flex;
+    height: 3.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --spacing(3);
+    padding: 0 --spacing(2) 0 --spacing(4);
+    border-bottom: 1px solid var(--role-hairline);
+    color: var(--role-text-tertiary);
+  }
+  .palette-field > input {
+    min-width: 0;
+    height: 100%;
+    flex: 1;
+    border: 0;
+    background-color: transparent;
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .palette-field > input::placeholder {
+    color: var(--role-text-tertiary);
+  }
+  .palette-field > input:focus-visible {
+    outline: none;
+  }
+  .palette-list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: --spacing(2);
+  }
+  .palette-list:empty,
+  .palette-status:empty {
+    display: none;
+  }
+  .palette-heading {
+    display: flex;
+    align-items: baseline;
+    gap: --spacing(2);
+    padding: --spacing(3) --spacing(3) --spacing(1);
+    color: var(--role-text-tertiary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+  }
+  .palette-heading:first-child {
+    padding-top: --spacing(1);
+  }
+  .palette-list .menu-item {
+    min-height: 2.5rem;
+    gap: --spacing(3);
+    padding-inline: --spacing(3);
+    scroll-margin-block: --spacing(2);
+  }
+  .palette-status {
+    padding: --spacing(6) --spacing(5);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .palette-keys {
+    display: none;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --spacing(5);
+    padding: 0 --spacing(4);
+    border-top: 1px solid var(--role-hairline);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+  }
+  @media (pointer: fine) {
+    .palette-keys {
+      display: flex;
+    }
+  }
+  .palette-keys > span {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1.5);
+  }
+
+  /*
+   * What changes in classes the theme already has.
+   *
+   * A row that is the choice made, by `aria-selected`, `aria-pressed`, `aria-checked` or `aria-current`, takes the
+   * selection tint. A row the pointer or the arrow keys are on keeps the plain fill. Until now both took the fill,
+   * and three apps wrote the tint themselves.
+   */
+  .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
+    background-color: var(--role-selection);
+    color: var(--role-text);
+  }
+  @media (hover: hover) {
+    .menu-item:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])):hover:not([aria-disabled="true"]) {
+      background-color: var(--role-selection);
+    }
+  }
+  /* A row that is a disabled button looked like any other. */
+  .menu-item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .menu-item:disabled:hover {
+      background-color: transparent;
+    }
+  }
+
+  /*
+   * Under a finger. A control that stands alone keeps its look and takes a target 44px tall around it. A row in a
+   * stack grows to 44px, since targets that overlap their neighbors would send a press to the wrong row.
+   */
+  @media (pointer: coarse) {
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: max(100%, 2.75rem);
+      translate: 0 -50%;
+    }
+    .btn-icon::after {
+      left: 50%;
+      width: max(100%, 3rem);
+      height: max(100%, 3rem);
+      translate: -50% -50%;
+    }
+    .input,
+    .select > select {
+      min-height: 2.75rem;
+    }
+    .input-sm,
+    .select-sm > select {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .menu-item,
+    .tab,
+    .disclosure > summary {
+      min-height: 2.75rem;
+    }
+    .segmented-item {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      justify-content: center;
+    }
+    .breadcrumb :is(a, button) {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+    }
+    .checkbox,
+    .radio {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .checkbox::before {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .radio::before {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
+    .choice > :is(.checkbox, .radio) {
+      margin-top: 0.03125rem;
+    }
+    .toggle {
+      width: 2.75rem;
+      height: 1.5rem;
+    }
+    .toggle::before {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .toggle:checked::before {
+      translate: 1.25rem 0;
+    }
+    .choice {
+      min-height: 2.75rem;
+      align-items: center;
+    }
+    .choice > :is(.checkbox, .radio, .toggle) {
+      margin-top: 0;
+    }
+  }
+
+  /*
+   * Polish that newer browsers add and older ones leave out. The mark under the chosen tab, and the raised part of
+   * a segmented control, slide to the next choice. They are tied to the chosen item by anchor positioning, which
+   * needs no script and no measuring.
+   */
+  @supports (anchor-scope: --bruhs-on) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tabs,
+      .segmented {
+        anchor-scope: --bruhs-on;
+      }
+      .segmented {
+        position: relative;
+      }
+      .segmented-item {
+        position: relative;
+      }
+      .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+      .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+        anchor-name: --bruhs-on;
+      }
+      .tabs:has(> .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))) > .tab::after {
+        content: none;
+      }
+      .tabs:has(> .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])))::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: anchor(--bruhs-on left);
+        right: anchor(--bruhs-on right);
+        border-bottom: 2px solid var(--role-accent-fill);
+        pointer-events: none;
+        transition-property: left, right;
+        transition-duration: var(--duration-standard);
+        transition-timing-function: var(--ease-standard);
+      }
+      .segmented:has(> .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"])) > .segmented-item {
+        background-color: transparent;
+        box-shadow: none;
+      }
+      .segmented:has(> .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]))::before {
+        content: "";
+        position: absolute;
+        top: anchor(--bruhs-on top);
+        right: anchor(--bruhs-on right);
+        bottom: anchor(--bruhs-on bottom);
+        left: anchor(--bruhs-on left);
+        border-radius: var(--radius-seed);
+        background-color: var(--role-control-raised);
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+        pointer-events: none;
+        transition-property: top, right, bottom, left;
+        transition-duration: var(--duration-standard);
+        transition-timing-function: var(--ease-standard);
+      }
+    }
+  }
+
+  /* A disclosure eases open and shut where the browser can size to "auto". Elsewhere it opens at once. */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .disclosure {
+        interpolate-size: allow-keywords;
+      }
+      .disclosure::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--duration-standard) var(--ease-standard),
+          content-visibility var(--duration-standard) allow-discrete;
+      }
+      .disclosure[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  /* Forced colors: an outline stands in for each ring, and a state told by fill gets the system's highlight. */
+  @media (forced-colors: active) {
+    .badge,
+    .select,
+    .alert,
+    .toast,
+    .progress,
+    .meter,
+    .skeleton {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .checkbox,
+    .radio,
+    .toggle {
+      appearance: auto;
+    }
+    .checkbox::before,
+    .radio::before,
+    .toggle::before {
+      content: none;
+    }
+    .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after,
+    .tabs::after {
+      border-bottom-color: Highlight;
+    }
+    .table tbody tr[aria-selected="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+    .select::after,
+    .breadcrumb > li + li::before,
+    .disclosure > summary::before,
+    .table th > button::after {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
