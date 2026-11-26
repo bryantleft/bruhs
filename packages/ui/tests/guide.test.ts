@@ -401,3 +401,44 @@ test("the guide's sizes and promises are the ones the stylesheet keeps", () => {
   // What an entrance leaves behind, and what moves with an element that moves.
   assert.match(body("Enter and leave"), /fixed/);
 });
+
+const bodyOf = (title: string): string => sections(guide).find((section) => section.title === title)?.body ?? "";
+const titled = (title: string): RegExp => new RegExp(`^### ${title.replace(".", "\\.")}$`, "m");
+const readme = read("README.md");
+const entry080 = ((changelog: string) => changelog.slice(changelog.indexOf("## 0.8.0"), changelog.indexOf("## 0.7.0")))(read("CHANGELOG.md"));
+const added080 = entry080.slice(entry080.indexOf("### Added"), entry080.indexOf("### Changed"));
+const changed080 = entry080.slice(entry080.indexOf("### Changed"));
+const readmeClasses = readme.match(/^- \*\*Component classes:\*\* (.*)$/m)?.[1] ?? "";
+
+test("the divided grid closes the component patterns, and what points at it carries its number", () => {
+  const titles = [...guide.matchAll(/^### (10\.\d+) (.+)$/gm)].map((match) => [match[1], match[2]]);
+  assert.deepEqual(titles.map(([number]) => number), titles.map((_, index) => `10.${index + 1}`), "section 10's numbers skip or repeat");
+  const [number, title] = titles.at(-1) ?? [];
+  // It is a pattern with no class of its own, so the classes come before it.
+  assert.equal(title, "Divided grid");
+  assert.ok(guide.includes(`See section ${number}.`), `nothing points at section ${number}`);
+});
+
+test("tabs, breadcrumb and disclosure are classes in the guide, after the form controls", () => {
+  for (const title of ["10.18 Tabs", "10.19 Breadcrumb", "10.20 Disclosure"]) assert.match(guide, titled(title), title);
+  for (const text of ['class="tabs"', 'role="tablist"', 'class="tab"', 'role="tab"', "aria-controls", 'aria-selected="true"', 'tabindex="-1"', 'role="tabpanel"', "hidden", 'aria-current="page"', "`segmented`"]) assert.ok(bodyOf("10.18 Tabs").includes(text), `10.18 lacks ${text}`);
+  for (const text of ['class="breadcrumb"', 'aria-label="Breadcrumb"', 'role="list"', 'aria-current="page"', "15rem"]) assert.ok(bodyOf("10.19 Breadcrumb").includes(text), `10.19 lacks ${text}`);
+  for (const text of ['class="disclosure"', 'class="disclosure-group"', 'name="', "<details", "<summary>"]) assert.ok(bodyOf("10.20 Disclosure").includes(text), `10.20 lacks ${text}`);
+});
+
+test("the guide says what a tab, a disclosure and a breadcrumb do under a finger", () => {
+  for (const text of ["`tab`", "`disclosure`", "`breadcrumb`"]) assert.ok(bodyOf("Under a finger").includes(text), `the section lacks ${text}`);
+});
+
+test("the readme and the changelog name tabs, breadcrumb and disclosure", () => {
+  for (const name of ["tabs", "tab", "breadcrumb", "disclosure"]) assert.ok(readmeClasses.includes(`\`${name}\``), `the readme's classes lack ${name}`);
+  const lines = added080.split("\n").filter((line) => line.startsWith("- **"));
+  const at = (text: string): number => lines.findIndex((line) => line.startsWith(`- **${text}`));
+  // After the form classes and before the linter's rules, in the order they were built.
+  const order = ["`input-sm`", "`tabs` and `tab`", "`breadcrumb`", "`disclosure` and `disclosure-group`", "`recipe`"].map(at);
+  assert.ok(order.every((index) => index >= 0), `a part is missing from Added: ${order.join(", ")}`);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
+  // Each name is the theme's now, which an app with a class of its own by that name must hear.
+  const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
+  for (const name of ["tabs", "tab", "breadcrumb", "disclosure", "disclosure-group"]) assert.ok(names.includes(`\`${name}\``), `Changed does not say ${name} is the theme's`);
+});

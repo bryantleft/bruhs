@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { roleUtility, roleVariable } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
-import { semanticColors, type SemanticColor } from "../src/lib/semantic.ts";
+import { contrastChecks, semanticColors, type SemanticColor, surfaceRoles } from "../src/lib/semantic.ts";
 import { loadTables } from "../src/lib/icons/load.mjs";
 import { dataUrl, drawingOf, svgOf } from "../src/lib/icons/table.mjs";
 import { compile } from "./compile.ts";
@@ -404,6 +404,9 @@ function selectorsOf(list: string): string[] {
 /** Every innermost rule: its selectors and its declarations. */
 const rulesIn = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selectors: selectorsOf(match[1]), body: match[2] }));
 
+/** A shadow that draws one side alone: a hairline under a list, where a ring is drawn on every side. */
+const ONE_SIDE = /box-shadow: inset 0 -1px 0 /;
+
 describe("in forced colours, the theme's own styles", () => {
   // Windows contrast themes: the browser paints its own palette and drops every box-shadow.
   const forced = block(components, "@media (forced-colors: active)");
@@ -419,7 +422,8 @@ describe("in forced colours, the theme's own styles", () => {
   });
   test("draw an outline wherever a ring was a box-shadow", () => {
     // A class that rests with a ring. States are held by the tests below.
-    const ringed = rulesIn(outside).filter((rule) => rule.body.includes("box-shadow:")).flatMap((rule) => rule.selectors).filter((selector) => /^\.[\w-]+$/.test(selector));
+    // A shadow along one side is a hairline, not a ring: the test below gives it back as a border.
+    const ringed = rulesIn(outside).filter((rule) => rule.body.includes("box-shadow:") && !ONE_SIDE.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => /^\.[\w-]+$/.test(selector));
     assert.ok(ringed.includes(".surface-card") && ringed.includes(".input") && ringed.includes(".btn-outline"), "the ringed classes were not found");
     const outlined = selectorsHaving("outline: 1px solid CanvasText;", "outline-offset: -1px;");
     // A control handed back to the system is drawn by it, edge and all. An outline would frame it twice.
@@ -428,6 +432,13 @@ describe("in forced colours, the theme's own styles", () => {
     for (const selector of ringed.filter((found) => !systems.has(found))) assert.ok(outlined.has(selector), `${selector} has a ring and no outline in forced colours`);
     // And it draws no mark of the theme's over the system's own.
     assert.deepEqual([...selectorsHaving("content: none;")], [...systems].map((selector) => `${selector}::before`));
+  });
+  test("give a hairline drawn as a shadow back as a border", () => {
+    // The tab list's line is a shadow so the chosen tab's mark can sit over it. Forced colors drop it.
+    const lined = rulesIn(outside).filter((rule) => ONE_SIDE.test(rule.body)).flatMap((rule) => rule.selectors);
+    assert.deepEqual(lined, [".tabs"]);
+    const bordered = selectorsHaving("border-bottom: 1px solid CanvasText;");
+    for (const selector of lined) assert.ok(bordered.has(selector), `${selector} loses its hairline in forced colours`);
   });
   test("give focus back to everything that took an outline", () => {
     // The outline that stands in for a ring would otherwise replace the focus ring, which is an outline too.
@@ -599,6 +610,115 @@ describe("under a finger", () => {
   test("a choice is the whole row under a finger, where with a mouse it ends at its words", () => {
     assert.ok(ruleOf(".choice").includes("width: fit-content;"));
     holds(".choice", "width: auto;");
+  });
+});
+
+/** The block for a coarse pointer, and a rule inside it by its whole selector. */
+const coarseBlock = block(components, "@media (pointer: coarse)")?.body ?? "";
+const coarseRule = (selector: string): string => {
+  const at = coarseBlock.indexOf(`\n    ${selector} {\n`);
+  assert.ok(at >= 0, `nothing sizes ${selector} for a coarse pointer`);
+  return coarseBlock.slice(at, coarseBlock.indexOf("\n    }", at));
+};
+/** Whether a rule sits inside a media query's block, anywhere in the stylesheet. */
+const insideQuery = (query: string, selector: string): boolean => {
+  for (let rest = components, found = block(rest, `@media (${query})`); found; found = block(rest, `@media (${query})`)) {
+    if (found.body.includes(`${selector} {`)) return true;
+    rest = rest.slice(found.end);
+  }
+  return false;
+};
+const CHOSEN_TAB = '.tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))';
+
+describe("tabs", () => {
+  test("the list is a row on a hairline that scrolls sideways, with no scrollbar drawn", () => {
+    const tabs = ruleOf(".tabs");
+    for (const line of ["display: flex;", "overflow-x: auto;", "box-shadow: inset 0 -1px 0 var(--role-hairline);", "scrollbar-width: none;"]) assert.ok(tabs.includes(line), line);
+    assert.ok(ruleOf(".tabs::-webkit-scrollbar").includes("display: none;"));
+  });
+  test("a tab is the label type in the secondary color, and never wraps or shrinks", () => {
+    const tab = ruleOf(".tab");
+    for (const line of ["color: var(--role-text-secondary);", "font-family: var(--font-argon), var(--font-fallback);", "font-size: 0.875rem;", "font-weight: 500;", "white-space: nowrap;", "flex-shrink: 0;", "text-decoration: none;"]) assert.ok(tab.includes(line), line);
+  });
+  test("the chosen tab takes the text color and a 2px mark in the accent, by aria-selected or by aria-current", () => {
+    assert.ok(ruleOf(CHOSEN_TAB).includes("color: var(--role-text);"));
+    const mark = ruleOf(`${CHOSEN_TAB}::after`);
+    // A border, which forced colors keep.
+    for (const line of ['content: "";', "position: absolute;", "bottom: 0;", "border-bottom: 2px solid var(--role-accent);"]) assert.ok(mark.includes(line), line);
+  });
+  test("the mark is a color the token check holds at 3:1 on every surface", () => {
+    // The accent fill, a button's color, is 2.46:1 on a light panel. The accent is a mark's color: 3:1 or more.
+    const held = contrastChecks.filter((check) => check.ink === "accent" && check.on === null && check.min >= 3);
+    assert.deepEqual(held.flatMap((check) => check.surfaces).toSorted(), [...surfaceRoles].toSorted());
+    assert.doesNotMatch(ruleOf(`${CHOSEN_TAB}::after`), /accent-fill/);
+  });
+  test("a disabled tab is at half strength, and takes no color under the pointer", () => {
+    const disabled = ruleOf('.tab:is(:disabled, [aria-disabled="true"])');
+    assert.ok(disabled.includes("opacity: 0.5;") && disabled.includes("cursor: not-allowed;"));
+    assert.ok(insideQuery("hover: hover", '.tab:hover:not(:disabled, [aria-disabled="true"])'), "a tab's hover is not kept to a pointer that hovers");
+  });
+  test("a tab's focus ring sits inside it, where the list's own scrolling can't cut it", () => {
+    assert.ok(ruleOf(".tab:focus-visible").includes("outline-offset: -2px;"));
+  });
+  test("under a finger a tab is a row 44px tall", () => {
+    assert.ok(coarseRule(".tab,\n    .disclosure > summary").includes("min-height: 2.75rem;"));
+  });
+  test("in forced colors the mark is the system's highlight, and a disabled tab is grayed at full strength", () => {
+    const rules = rulesIn(forced);
+    assert.ok(rules.some((rule) => rule.selectors.includes(`${CHOSEN_TAB}::after`) && rule.body.includes("border-bottom-color: Highlight;")), "the chosen tab's mark keeps a role's color");
+    assert.ok(rules.some((rule) => rule.selectors.includes('.tab:is(:disabled, [aria-disabled="true"])') && rule.body.includes("color: GrayText;") && rule.body.includes("opacity: 1;")));
+  });
+});
+
+describe("a breadcrumb", () => {
+  test("draws the theme's own caret between its items, so none is written or read out", () => {
+    const caret = ruleOf(".breadcrumb > li + li::before");
+    for (const line of ["@apply icon-caret-right;", 'content: "";', "color: var(--role-text-tertiary);"]) assert.ok(caret.includes(line), line);
+    // The icon's own drawing, not a mask variable of the prototype's.
+    assert.doesNotMatch(components, /--bruhs-mask-/);
+  });
+  test("is the small body type in the secondary color, and wraps", () => {
+    const list = ruleOf(".breadcrumb");
+    for (const line of ["display: flex;", "flex-wrap: wrap;", "color: var(--role-text-secondary);", "font-family: var(--font-neon), var(--font-fallback);", "font-size: 0.875rem;"]) assert.ok(list.includes(line), line);
+  });
+  test("cuts a long name at 15rem", () => {
+    const item = ruleOf(".breadcrumb :is(a, button),\n  .breadcrumb [aria-current]");
+    for (const line of ["max-width: 15rem;", "overflow: hidden;", "text-overflow: ellipsis;", "white-space: nowrap;", "color: inherit;", "text-decoration: none;"]) assert.ok(item.includes(line), line);
+  });
+  test("the current place takes the text color at medium weight, and a link takes the plain fill under the pointer", () => {
+    const current = ruleOf('.breadcrumb [aria-current]:not([aria-current="false"])');
+    assert.ok(current.includes("color: var(--role-text);") && current.includes("font-weight: 500;"));
+    assert.ok(insideQuery("hover: hover", ".breadcrumb :is(a, button):hover"));
+  });
+  test("under a finger a link is 44px tall, by room above and below its words, so a long name still ends in an ellipsis", () => {
+    // A flex box draws no ellipsis: the room is padding, as a choice's is.
+    const link = coarseRule(".breadcrumb :is(a, button)");
+    assert.ok(link.includes("padding-block: calc((2.75rem - 1lh) / 2);"), link);
+    assert.doesNotMatch(link, /display:/);
+    // The rule that pads a link at rest must not outweigh this one: an attribute inside its :is() would.
+    assert.doesNotMatch(components, /\.breadcrumb :is\([^)]*\[aria-current\][^)]*\) \{/);
+  });
+});
+
+describe("a disclosure", () => {
+  test("draws the theme's own caret before its words, in place of the browser's marker", () => {
+    const summary = ruleOf(".disclosure > summary");
+    for (const line of ["display: flex;", "align-items: center;", "list-style: none;", "cursor: pointer;", "color: var(--role-text);", "font-family: var(--font-argon), var(--font-fallback);", "font-weight: 500;"]) assert.ok(summary.includes(line), line);
+    assert.ok(ruleOf(".disclosure > summary::-webkit-details-marker").includes("display: none;"));
+    const caret = ruleOf(".disclosure > summary::before");
+    for (const line of ["@apply icon-caret-right;", 'content: "";', "color: var(--role-text-secondary);"]) assert.ok(caret.includes(line), line);
+  });
+  test("turns the caret a quarter when it opens, and eases the turn only for someone who has not asked for less motion", () => {
+    assert.ok(ruleOf(".disclosure[open] > summary::before").includes("rotate: 90deg;"));
+    assert.doesNotMatch(ruleOf(".disclosure > summary::before"), /transition/);
+    assert.ok(insideQuery("prefers-reduced-motion: no-preference", ".disclosure > summary::before"), "the caret's turn is eased for everyone");
+  });
+  test("sets what it holds under the words, in the secondary color", () => {
+    const held = ruleOf(".disclosure > :not(summary)");
+    for (const line of ["padding: 0 0 --spacing(4) --spacing(6);", "color: var(--role-text-secondary);", "font-family: var(--font-neon), var(--font-fallback);"]) assert.ok(held.includes(line), line);
+  });
+  test("several in a group sit on hairlines", () => {
+    assert.ok(ruleOf(".disclosure-group > .disclosure + .disclosure").includes("border-top: 1px solid var(--role-hairline);"));
   });
 });
 

@@ -114,11 +114,21 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(all.includes('class="badge"'), "no neutral badge");
   });
 
-  test("/navigation exists, with a section for the link", () => {
+  test("/navigation has a section for the link, the tabs, the breadcrumb and the disclosure", () => {
     const markup = html("/navigation");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link", "tabs", "breadcrumb", "disclosure"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     for (const text of ['class="link"', 'class="link link-quiet"', 'class="link tone-']) assert.ok(all.includes(text), text);
+    // Tabs that swap a panel, with one that is hidden, and tabs that are pages.
+    for (const text of ['class="tabs" role="tablist"', 'role="tab"', "aria-controls=", 'aria-selected="true"', 'tabindex="-1"', 'role="tabpanel"', " hidden", '<nav class="tabs"', 'class="tab" aria-current="page"']) assert.ok(all.includes(text), text);
+    // Each tab names a panel that is on the page, and each panel the tab it belongs to.
+    const controls = [...all.matchAll(/aria-controls="([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(controls.length >= 3, `${controls.length} tabs name a panel`);
+    for (const id of controls) assert.match(all, new RegExp(`role="tabpanel" id="${id}" aria-labelledby="[^"]+"`), id);
+    for (const text of ['<nav aria-label="Breadcrumb">', '<ol role="list" class="breadcrumb">', 'aria-current="page"']) assert.ok(all.includes(text), text);
+    for (const text of ['<details class="disclosure"', 'class="disclosure-group"', 'name="', "<summary>"]) assert.ok(all.includes(text), text);
+    // The carets are the class's: none is written.
+    assert.doesNotMatch(all, /icon-caret-right/);
   });
 
   test("/roles shows the eleven tones, each drawn in dark and in light by its own class", () => {

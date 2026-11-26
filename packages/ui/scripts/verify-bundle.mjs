@@ -28,6 +28,7 @@ const expected = [
   ...["dither-rule", "braille-meter"],
   ...["badge", "badge-outline", "link", "link-quiet"],
   ...["field", "field-help", "field-error", "input-sm", "select", "select-sm", "checkbox", "radio", "toggle", "choice"],
+  ...["tabs", "tab", "breadcrumb", "disclosure", "disclosure-group"],
   ...["italic", "not-italic"],
   ...["prose", "prose-sm"],
   ...["ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ligatures", "ligatures-none"].map((set) => `font-${set}`),

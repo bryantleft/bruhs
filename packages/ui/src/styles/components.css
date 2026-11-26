@@ -837,6 +837,168 @@
     }
   }
 
+  /*
+   * Tabs. The list is `tabs` and each tab is `tab`. The chosen one is marked by `aria-selected` on a tab that swaps
+   * a panel, or by `aria-current` on a link that is a page. A list that does not fit scrolls sideways.
+   */
+  .tabs {
+    position: relative;
+    display: flex;
+    gap: --spacing(5);
+    overflow-x: auto;
+    box-shadow: inset 0 -1px 0 var(--role-hairline);
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --spacing(1.5);
+    padding: --spacing(2.5) --spacing(0.5);
+    border-radius: var(--radius-seed);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  /* Inside the tab: the list scrolls, and would cut a ring that stood outside it. */
+  .tab:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .tab:hover:not(:disabled, [aria-disabled="true"]) {
+      color: var(--role-text);
+    }
+  }
+  .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+    color: var(--role-text);
+  }
+  /*
+   * The mark is a border, which forced colors keep. It sits over the list's hairline. Its color is the accent, a
+   * mark's color, which is 3:1 or more on every surface. The accent fill is a button's, and 2.46:1 on a light panel.
+   */
+  .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    border-bottom: 2px solid var(--role-accent);
+  }
+  .tab:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Breadcrumb. The class goes on the list. A caret is drawn between its items, so none is written or read out. */
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --spacing(0.5);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .breadcrumb > li {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: --spacing(0.5);
+  }
+  .breadcrumb > li + li::before {
+    @apply icon-caret-right;
+    content: "";
+    color: var(--role-text-tertiary);
+  }
+  /*
+   * A long name is cut, with an ellipsis. Two selectors, not one :is(): a link's must stay as light as the rule that
+   * gives it room under a finger, which an attribute inside the :is() would outweigh.
+   */
+  .breadcrumb :is(a, button),
+  .breadcrumb [aria-current] {
+    max-width: 15rem;
+    overflow: hidden;
+    padding: --spacing(0.5) --spacing(1.5);
+    border-radius: var(--radius-seed);
+    color: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .breadcrumb :is(a, button) {
+    cursor: pointer;
+    transition-property: color, background-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .breadcrumb :is(a, button):hover {
+      background-color: var(--role-fill-hover);
+      color: var(--role-text);
+    }
+  }
+  .breadcrumb [aria-current]:not([aria-current="false"]) {
+    color: var(--role-text);
+    font-weight: 500;
+  }
+
+  /* Disclosure: a native <details>. Its caret is drawn before the words and turns as it opens. */
+  .disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: --spacing(2);
+    padding: --spacing(2.5) 0;
+    border-radius: var(--radius-seed);
+    color: var(--role-text);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary::before {
+    @apply icon-caret-right;
+    content: "";
+    color: var(--role-text-secondary);
+  }
+  .disclosure[open] > summary::before {
+    rotate: 90deg;
+  }
+  /* The turn is eased only for someone who has not asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .disclosure > summary::before {
+      transition: rotate var(--duration-fast) var(--ease-standard);
+    }
+  }
+  /* What it holds starts under the words, past the caret. */
+  .disclosure > :not(summary) {
+    padding: 0 0 --spacing(4) --spacing(6);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  /* Several in a list, on hairlines. Give them one `name` and the browser keeps one open. */
+  .disclosure-group > .disclosure + .disclosure {
+    border-top: 1px solid var(--role-hairline);
+  }
+
   /* Long text: a guide, an article, a chat answer. Put `prose` on the element that holds it and write plain HTML
    * inside. `prose-sm` beside it sets the same in the small size, for dense panels and chat. Colors are roles, so it
    * follows the appearance. Being a component, it gives way to any utility on an element inside it.
@@ -1091,6 +1253,14 @@
     .menu-item {
       min-height: 2.75rem;
     }
+    .tab,
+    .disclosure > summary {
+      min-height: 2.75rem;
+    }
+    /* Room above and below its words, as a choice has. A flex box would draw no ellipsis on a long name. */
+    .breadcrumb :is(a, button) {
+      padding-block: calc((2.75rem - 1lh) / 2);
+    }
     .segmented-item {
       min-width: 2.75rem;
       min-height: 2.75rem;
@@ -1198,7 +1368,8 @@
     .select:has(> select:disabled),
     :is(.checkbox, .radio, .toggle):disabled,
     .menu-item:disabled,
-    .menu-item[aria-disabled="true"] {
+    .menu-item[aria-disabled="true"],
+    .tab:is(:disabled, [aria-disabled="true"]) {
       opacity: 1;
       color: GrayText;
       outline-color: GrayText;
@@ -1212,7 +1383,8 @@
     .btn[aria-disabled="true"] *,
     .select:has(> select:disabled) *,
     .menu-item:disabled *,
-    .menu-item[aria-disabled="true"] * {
+    .menu-item[aria-disabled="true"] *,
+    .tab:is(:disabled, [aria-disabled="true"]) * {
       color: GrayText !important;
     }
 
@@ -1243,6 +1415,15 @@
         border-radius: inherit;
         pointer-events: none;
       }
+    }
+
+    /* The tab list's hairline was a shadow. As a border it comes back, and the chosen tab's mark sits on it. */
+    .tabs {
+      border-bottom: 1px solid CanvasText;
+    }
+    /* The mark under the chosen tab is a border, which keeps its place and takes the system's highlight. */
+    .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after {
+      border-bottom-color: Highlight;
     }
 
     /* The focus ring is an outline too, so everything that took one above gets its focus ring back. */

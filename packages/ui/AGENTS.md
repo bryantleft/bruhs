@@ -582,7 +582,7 @@ With a coarse pointer the theme sizes its own controls. A touch screen is known 
 | Kind | What happens | Which |
 |------|--------------|-------|
 | A control that stands alone | Keeps its look. Room 44px tall sits around it and draws nothing. | `btn`, with `btn-sm`. `btn-icon` takes 48px both ways. |
-| A row in a stack | Grows to 44px | `menu-item`, `segmented-item`, `choice` |
+| A row in a stack | Grows to 44px | `menu-item`, `tab`, `segmented-item`, the summary of a `disclosure`, the links of a `breadcrumb`, `choice` |
 | A field | 44px tall | `input`, `select`. `input-sm` and `select-sm` are set in 16px type, which a phone does not zoom the page for. |
 | A choice control | 20px, from 16. A toggle is 44 by 24. | `checkbox`, `radio`, `toggle` |
 
@@ -598,7 +598,7 @@ Use `min-h-dvh` for full viewport height.
 
 Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
-Adjust dividers when the column count changes. See section 10.18.
+Adjust dividers when the column count changes. See section 10.21.
 
 ---
 
@@ -988,7 +988,81 @@ Its knob is a quiet gray when it is off, and the color of a primary button's lab
 
 Use a toggle for a setting that takes effect at once. Use a checkbox for one that waits for a Save. With no words beside it, give it an `aria-label`.
 
-### 10.18 Divided grid
+### 10.18 Tabs
+
+Put `tabs` on the list and `tab` on each tab. The chosen tab takes the text color and a line under it in the accent. A list that does not fit scrolls sideways.
+
+Tabs that swap a panel are buttons with `role="tab"`. The chosen one carries `aria-selected="true"`. Every other one carries `tabindex="-1"`, so Tab reaches the list once and the arrow keys move inside it. Each names its panel with `aria-controls`, and a panel that is not shown is `hidden`.
+
+```html
+<div class="tabs" role="tablist" aria-label="Scan">
+  <button type="button" class="tab" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="true">By size</button>
+  <button type="button" class="tab" role="tab" id="tab-kind" aria-controls="panel-kind" aria-selected="false" tabindex="-1">By kind</button>
+</div>
+<div role="tabpanel" id="panel-size" aria-labelledby="tab-size" tabindex="0">…</div>
+<div role="tabpanel" id="panel-kind" aria-labelledby="tab-kind" tabindex="0" hidden>…</div>
+```
+
+Choosing a tab takes script. On a press, and on Left, Right, Home and End, it sets `aria-selected`, `tabindex` and `hidden`. Without script, leave `hidden` off and every panel shows.
+
+Tabs that are pages are links in a `nav`, and need no script. Mark the page with `aria-current="page"`.
+
+```html
+<nav class="tabs" aria-label="Settings">
+  <a href="/settings" class="tab" aria-current="page">General</a>
+  <a href="/settings/scans" class="tab">Scans</a>
+</nav>
+```
+
+A count inside a tab is plain text in the tertiary color, as in `<span class="text-fg-tertiary">12</span>`. A tab that can't be chosen takes `disabled`, or `aria-disabled="true"` when it is a link.
+
+Use tabs for views that each fill the space under them. For two to four views of the same thing in one place, `segmented` stays the choice.
+
+### 10.19 Breadcrumb
+
+Put `breadcrumb` on the list, inside a `nav` named "Breadcrumb". The class draws the carets between the items, so none is written and none is read out. The current place carries `aria-current="page"` and is no link.
+
+```html
+<nav aria-label="Breadcrumb">
+  <ol role="list" class="breadcrumb">
+    <li><a href="/">Macintosh HD</a></li>
+    <li><a href="/library">Library</a></li>
+    <li><span aria-current="page">Caches</span></li>
+  </ol>
+</nav>
+```
+
+A long name is cut at 15rem with an ellipsis. A screen reader still reads all of it. A place that script opens is a `button` in place of a link.
+
+### 10.20 Disclosure
+
+Put `disclosure` on a native `details`. The class draws a caret before the summary's words, which turns when it opens. The keyboard, the state and the browser's search within the page are the element's own, so it needs no script.
+
+```html
+<details class="disclosure">
+  <summary>What counts as a cache?</summary>
+  <p>Files an app can make again. Clearing them is safe.</p>
+</details>
+```
+
+Several in a `disclosure-group` sit on hairlines. Give them one `name` and the browser keeps one open at a time, where it knows the attribute. Elsewhere each opens by itself.
+
+```html
+<div class="disclosure-group">
+  <details class="disclosure" name="about" open>
+    <summary>What counts as a cache?</summary>
+    <p>Files an app can make again. Clearing them is safe.</p>
+  </details>
+  <details class="disclosure" name="about">
+    <summary>Where do deleted files go?</summary>
+    <p>To the Trash, until you empty it.</p>
+  </details>
+</div>
+```
+
+What a disclosure holds is set in the small body type, in the secondary color, and starts under the summary's words. Don't put in one anything a person must read to go on.
+
+### 10.21 Divided grid
 
 ```html
 <ul role="list" class="grid grid-cols-3">

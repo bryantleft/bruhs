@@ -36,6 +36,9 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/badges#soft", "badge"),
   ...at("/badges#outline", "badge-outline"),
   ...at("/navigation#link", "link", "link-quiet"),
+  ...at("/navigation#tabs", "tabs", "tab"),
+  ...at("/navigation#breadcrumb", "breadcrumb"),
+  ...at("/navigation#disclosure", "disclosure", "disclosure-group"),
 ]);
 
 /**

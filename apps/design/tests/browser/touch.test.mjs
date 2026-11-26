@@ -16,21 +16,27 @@ const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH 
  * a radio or a toggle inside a choice is reached through the row. A press lands on a control when it meets the
  * control, something inside it, or the label around it.
  */
+const KINDS = [".btn", ".menu-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
+/** The kinds that are rows in a stack: under a finger each is itself 44px tall. */
+const ROWS = [".menu-item", ".segmented-item", ".choice", ".tab", ".disclosure > summary", ".breadcrumb a"];
+
 const measure = (within) => `(async () => {
   const sink = ${within};
-  const kinds = [".btn", ".menu-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice"];
+  const kinds = ${JSON.stringify(KINDS)};
   const part = (value, size) => (value.endsWith("%") ? (parseFloat(value) / 100) * size : parseFloat(value));
   const targetOf = (control) => {
     const row = control.matches(".checkbox, .radio, .toggle") ? control.closest("label.choice") : null;
     const box = (row ?? control).getBoundingClientRect();
-    const out = { top: box.top, bottom: box.bottom, left: box.left, right: box.right };
+    const out = { top: box.top, bottom: box.bottom, left: box.left, right: box.right, room: false };
     const extra = getComputedStyle(control, "::after");
     if (!row && extra.content !== "none" && extra.position === "absolute") {
       const [width, height] = [parseFloat(extra.width), parseFloat(extra.height)];
       const [dx = "0", dy = "0"] = extra.translate === "none" ? [] : extra.translate.split(" ");
       const x = box.left + control.clientLeft + parseFloat(extra.left) + part(dx, width);
       const y = box.top + control.clientTop + parseFloat(extra.top) + part(dy, height);
-      Object.assign(out, { top: Math.min(out.top, y), bottom: Math.max(out.bottom, y + height), left: Math.min(out.left, x), right: Math.max(out.right, x + width) });
+      // Room is what reaches past the control's own box. A mark drawn inside it, as a chosen tab's is, is none.
+      const room = y < box.top - 0.5 || y + height > box.bottom + 0.5 || x < box.left - 0.5 || x + width > box.right + 0.5;
+      Object.assign(out, { top: Math.min(out.top, y), bottom: Math.max(out.bottom, y + height), left: Math.min(out.left, x), right: Math.max(out.right, x + width), room });
     }
     return out;
   };
@@ -56,8 +62,8 @@ const measure = (within) => `(async () => {
         reach: Math.round((target.bottom - target.top) * 100) / 100,
         reachWide: Math.round((target.right - target.left) * 100) / 100,
         lands: points.map(([x, y]) => lands(x, y)),
-        // A part of the control that is placed over it and draws nothing: room for a finger.
-        room: getComputedStyle(control, "::after").content !== "none" && getComputedStyle(control, "::after").position === "absolute",
+        // A part of the control that is placed over it, reaches past it and draws nothing: room for a finger.
+        room: target.room,
         icon: control.matches(".btn-icon"),
         small: control.matches(".input-sm, .select-sm"),
         alone: control.matches(".checkbox, .radio, .toggle") && !control.closest("label.choice"),
@@ -92,7 +98,7 @@ for (const [what, size] of [
     after(() => phone?.close());
 
     test("the specimen holds every kind of control", () => {
-      for (const kind of [".btn", ".menu-item", ".segmented-item", ".input", ".select", ".checkbox", ".radio", ".toggle", ".choice"]) assert.ok(of(controls, kind).length >= 2, `${kind}: ${of(controls, kind).length}`);
+      for (const kind of KINDS) assert.ok(of(controls, kind).length >= 2, `${kind}: ${of(controls, kind).length}`);
     });
 
     test("every control is reached through a place at least 44px tall", () => {
@@ -113,7 +119,7 @@ for (const [what, size] of [
     });
 
     test("a field and a row in a stack are themselves 44px tall", () => {
-      for (const kind of [".input", ".select", ".menu-item", ".segmented-item", ".choice"]) {
+      for (const kind of [".input", ".select", ...ROWS]) {
         for (const control of of(controls, kind)) assert.ok(control.height >= 43.99, `${named(control)} is ${control.height}px tall`);
       }
       for (const control of of(controls, ".segmented-item")) assert.ok(control.width >= 43.99, `${named(control)} is ${control.width}px wide`);
@@ -191,6 +197,9 @@ describe("under a mouse", { skip }, () => {
     }
     for (const control of of(controls, ".choice")) assert.ok(control.height < 44, `${named(control)} is ${control.height}px tall`);
     for (const control of of(controls, ".segmented-item")) assert.ok(control.height < 44, `${named(control)} is ${control.height}px tall`);
+    // A tab and a summary: 14px type at 1.5, with 10px above and below. A breadcrumb's link: the same type with 2px.
+    for (const kind of [".tab", ".disclosure > summary"]) for (const control of of(controls, kind)) assert.equal(control.height, 41, named(control));
+    for (const control of of(controls, ".breadcrumb a")) assert.equal(control.height, 25, named(control));
   });
 
   test("no control takes room it does not draw", () => {

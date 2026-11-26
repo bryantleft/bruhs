@@ -169,6 +169,37 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     See <a href="/roles#tones" class="link">every tone</a>, or read the <a href="/start" class="link link-quiet">guide</a>.
   </p>
 
+  <!-- Where you are: a breadcrumb, tabs with their panel, and two disclosures on a hairline. -->
+  <nav aria-label={`Breadcrumb, ${label}`}>
+    <ol role="list" class="breadcrumb">
+      <li><a href="#breadcrumb">Macintosh HD</a></li>
+      <li><a href="#breadcrumb">Library</a></li>
+      <li><span aria-current="page">Caches</span></li>
+    </ol>
+  </nav>
+  <div>
+    <div class="tabs" role="tablist" aria-label={`Scan, ${label}`}>
+      <button type="button" class="tab" role="tab" id={`${id}-tab-size`} aria-controls={`${id}-panel-size`} aria-selected="true">By size</button>
+      <button type="button" class="tab" role="tab" id={`${id}-tab-kind`} aria-controls={`${id}-panel-kind`} aria-selected="false" tabindex="-1">
+        By kind<span class="text-fg-tertiary">12</span>
+      </button>
+      <button type="button" class="tab" role="tab" id={`${id}-tab-owner`} aria-controls={`${id}-panel-owner`} aria-selected="false" tabindex="-1" disabled>By owner</button>
+    </div>
+    <div role="tabpanel" id={`${id}-panel-size`} aria-labelledby={`${id}-tab-size`} tabindex="0" class="rounded-seed pt-3 text-body-sm text-fg-secondary">The largest folders come first.</div>
+    <div role="tabpanel" id={`${id}-panel-kind`} aria-labelledby={`${id}-tab-kind`} tabindex="0" class="rounded-seed pt-3 text-body-sm text-fg-secondary" hidden>Twelve kinds of file.</div>
+    <div role="tabpanel" id={`${id}-panel-owner`} aria-labelledby={`${id}-tab-owner`} tabindex="0" class="rounded-seed pt-3 text-body-sm text-fg-secondary" hidden>Whose files they are.</div>
+  </div>
+  <div class="disclosure-group">
+    <details class="disclosure" open>
+      <summary>What counts as a cache?</summary>
+      <p>Files an app can make again. Clearing them is safe.</p>
+    </details>
+    <details class="disclosure">
+      <summary>Where do deleted files go?</summary>
+      <p>To the Trash, until you empty it.</p>
+    </details>
+  </div>
+
   <pre class="code-block text-code-sm"><code>@import "@bruhs/theme/styles/index.css";</code></pre>
 
   <!-- Long text, in the small size: its text, emphasis, link and inline code each take a role. -->

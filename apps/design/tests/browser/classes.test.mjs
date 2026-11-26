@@ -412,3 +412,128 @@ describe("a menu's rows, in a browser", { skip }, () => {
     assert.equal(fill.off, "rgba(0, 0, 0, 0)");
   });
 });
+
+describe("tabs, breadcrumb and disclosure, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  /** Puts markup at the end of the page, reads from it with an expression given the host as `host`, and takes it away. */
+  const inPage = (markup, expression) =>
+    desk
+      .run(`(() => {
+        const host = document.createElement("div");
+        host.innerHTML = ${JSON.stringify(markup)};
+        document.querySelector("[data-page-main]").append(host);
+        const out = (${expression});
+        host.remove();
+        return JSON.stringify(out);
+      })()`)
+      .then(JSON.parse);
+
+  /**
+   * Where the mark under a tab list's chosen tab is drawn: on the tab, or on the list where the browser slides it
+   * there. Given the list, the edges of the mark and of the chosen tab, and how thick the mark is.
+   */
+  const MARK = `((list) => {
+    const chosen = list.querySelector('[aria-selected="true"], [aria-current]:not([aria-current="false"])');
+    const own = getComputedStyle(chosen, "::after");
+    const tab = chosen.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    if (own.content !== "none") return { on: "tab", thick: own.borderBottomWidth, line: own.borderBottomStyle, left: tab.left, right: tab.right, tab: [tab.left, tab.right], flush: Math.abs(tab.bottom - box.bottom) < 0.5 };
+    const slid = getComputedStyle(list, "::after");
+    return { on: "list", thick: slid.borderBottomWidth, line: slid.borderBottomStyle, left: box.left + list.clientLeft + parseFloat(slid.left), right: box.right - parseFloat(slid.right), tab: [tab.left, tab.right], flush: parseFloat(slid.bottom) === 0 };
+  })`;
+
+  test("with script off the tabs draw whole: the chosen tab carries a 2px mark on the list's line, and only a hidden panel is out of sight", async () => {
+    await desk.open("/navigation", { script: false });
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const list = document.querySelector('[data-page-main] [role="tablist"]');
+        const panels = [...list.parentElement.querySelectorAll('[role="tabpanel"]')];
+        const [chosen, other] = [list.querySelector('[aria-selected="true"]'), list.querySelector('[aria-selected="false"]:not(:disabled)')];
+        return JSON.stringify({ mark: ${MARK}(list), other: getComputedStyle(other, "::after").content, colors: [getComputedStyle(chosen).color, getComputedStyle(other).color], panels: panels.map((panel) => [panel.hidden, panel.getClientRects().length > 0]) });
+      })()`),
+    );
+    assert.deepEqual([got.mark.thick, got.mark.line, got.mark.flush], ["2px", "solid", true]);
+    assert.ok(Math.abs(got.mark.left - got.mark.tab[0]) < 0.5 && Math.abs(got.mark.right - got.mark.tab[1]) < 0.5, `the mark runs ${got.mark.left} to ${got.mark.right} under a tab at ${got.mark.tab}`);
+    assert.equal(got.other, "none", "a tab that is not chosen carries a mark");
+    assert.notEqual(got.colors[0], got.colors[1], "the chosen tab is in the color of the others");
+    assert.ok(got.panels.length >= 3, `${got.panels.length} panels`);
+    assert.equal(got.panels.filter(([hidden]) => !hidden).length, 1, "more than one panel is shown at first");
+    for (const [hidden, drawn] of got.panels) assert.equal(drawn, !hidden);
+  });
+
+  test("a tab that is a link is chosen by aria-current, and one that can't be chosen is dimmed", async () => {
+    await desk.open("/navigation");
+    const got = await inPage(
+      `<nav class="tabs" aria-label="Probe"><a href="#tabs" class="tab" aria-current="page">One</a><a href="#tabs" class="tab">Two</a><a href="#tabs" class="tab" aria-disabled="true">Three</a><a href="#tabs" class="tab" aria-current="false">Four</a></nav>`,
+      `(() => { const tabs = [...host.querySelectorAll(".tab")]; return { mark: ${MARK}(host.querySelector(".tabs")).thick, colors: tabs.map((tab) => getComputedStyle(tab).color), opacity: tabs.map((tab) => getComputedStyle(tab).opacity), lines: tabs.map((tab) => getComputedStyle(tab).textDecorationLine) }; })()`,
+    );
+    assert.equal(got.mark, "2px");
+    assert.notEqual(got.colors[0], got.colors[1]);
+    // A link that says it is not the page is like any other.
+    assert.equal(got.colors[3], got.colors[1]);
+    assert.deepEqual(got.opacity, ["1", "1", "0.5", "1"]);
+    assert.deepEqual(got.lines, ["none", "none", "none", "none"]);
+  });
+
+  test("a tab list wider than its box scrolls sideways, and the page does not", async () => {
+    await desk.open("/navigation", { width: 390, height: 844 });
+    const got = await inPage(
+      `<div class="tabs" role="tablist" aria-label="Probe">${["Applications", "Documents", "Downloads", "Library", "Movies", "Music", "Pictures", "System"].map((name, at) => `<button type="button" class="tab" role="tab" aria-selected="${at === 0}">${name}</button>`).join("")}</div>`,
+      `(() => { const list = host.querySelector(".tabs"); const tabs = [...list.children]; return { list: [list.scrollWidth, list.clientWidth], page: [document.documentElement.scrollWidth, document.documentElement.clientWidth], oneLine: new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().top))).size, widths: tabs.map((tab) => tab.scrollWidth <= tab.clientWidth) }; })()`,
+    );
+    assert.ok(got.list[0] > got.list[1], `the list is ${got.list[0]}px wide in ${got.list[1]}px and does not scroll`);
+    assert.ok(got.page[0] <= got.page[1], `the page is ${got.page[0]}px wide in a ${got.page[1]}px window`);
+    assert.equal(got.oneLine, 1, "the tabs wrapped");
+    assert.ok(got.widths.every(Boolean), "a tab was squeezed");
+  });
+
+  test("a breadcrumb draws a caret before every item but the first, and cuts a long name at 240px with an ellipsis", async () => {
+    await desk.open("/navigation");
+    const got = await inPage(
+      `<nav aria-label="Probe"><ol role="list" class="breadcrumb"><li><a href="#breadcrumb">Macintosh HD</a></li><li><a href="#breadcrumb">A folder with a name that goes on for much longer than any place has room to show</a></li><li><span aria-current="page">Caches</span></li></ol></nav>`,
+      `(() => { const items = [...host.querySelectorAll("li")]; const long = items[1].querySelector("a"); const caret = getComputedStyle(items[1], "::before"); return { carets: items.map((item) => getComputedStyle(item, "::before").content), size: [caret.width, caret.height], drawn: caret.maskImage.startsWith("url("), wide: long.getBoundingClientRect().width, cut: long.scrollWidth > long.clientWidth, ends: getComputedStyle(long).textOverflow, oneLine: long.getBoundingClientRect().height < 30, current: getComputedStyle(items[2].firstElementChild).fontWeight, weights: getComputedStyle(long).fontWeight }; })()`,
+    );
+    assert.deepEqual(got.carets, ["none", '""', '""']);
+    assert.deepEqual(got.size, ["16px", "16px"]);
+    assert.equal(got.drawn, true, "the caret is not the theme's icon");
+    assert.ok(got.wide <= 240.01, `a long name is ${got.wide}px wide`);
+    assert.equal(got.cut, true);
+    assert.equal(got.ends, "ellipsis");
+    assert.equal(got.oneLine, true, "a long name wrapped");
+    assert.equal(got.current, "500");
+    assert.equal(got.weights, "400");
+  });
+
+  test("a closed disclosure hides what it holds, and Enter on its summary opens it and turns the caret", async () => {
+    await desk.open("/navigation");
+    const closed = `[...document.querySelectorAll("[data-page-main] details.disclosure")].find((details) => !details.open)`;
+    const state = () => desk.run(`(() => { const details = window.__probe; return JSON.stringify({ open: details.open, shown: details.querySelector(":scope > :not(summary)").checkVisibility({ contentVisibilityAuto: true }), turn: getComputedStyle(details.querySelector("summary"), "::before").rotate, marker: getComputedStyle(details.querySelector("summary")).listStyleType }); })()`).then(JSON.parse);
+    await desk.run(`(() => { window.__probe = ${closed}; window.__probe.querySelector("summary").focus(); })()`);
+    assert.deepEqual(await state(), { open: false, shown: false, turn: "none", marker: "none" });
+    await desk.key("Enter");
+    await desk.until(`getComputedStyle(window.__probe.querySelector("summary"), "::before").rotate === "90deg"`);
+    assert.deepEqual(await state(), { open: true, shown: true, turn: "90deg", marker: "none" });
+  });
+
+  test("two disclosures with one name leave one open, and the group sets a hairline between them", async () => {
+    await desk.open("/navigation");
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const [first, second] = document.querySelectorAll("[data-page-main] .disclosure-group > details.disclosure[name]");
+        const before = [first.open, second.open];
+        second.querySelector("summary").click();
+        return JSON.stringify({ before, after: [first.open, second.open], names: [first.name, second.name], lines: [getComputedStyle(first).borderTopWidth, getComputedStyle(second).borderTopWidth] });
+      })()`),
+    );
+    assert.equal(got.names[0], got.names[1]);
+    assert.deepEqual(got.before, [true, false]);
+    assert.deepEqual(got.after, [false, true]);
+    assert.deepEqual(got.lines, ["0px", "1px"]);
+  });
+});

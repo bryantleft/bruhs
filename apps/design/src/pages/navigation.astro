@@ -11,7 +11,8 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
   <Page>
     <Fragment slot="lead">
       Ways through a page and between pages.
-      Each is a class on the native element, so the browser keeps the keyboard and the history.
+      A link, a breadcrumb and a disclosure are each a class on the native element, and need no script.
+      Tabs that swap a panel need a little.
     </Fragment>
 
     <Section id="link">
@@ -38,6 +39,104 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
   <a href="/buttons" class="link no-underline">Buttons</a>
   <a href="/forms" class="link no-underline">Forms</a>
 </nav>`}
+      />
+    </Section>
+
+    <Section id="tabs">
+      <p class={p}>
+        Put <code class="code-inline">tabs</code> on the list and <code class="code-inline">tab</code> on each tab.
+        Tabs that swap a panel are buttons. The chosen one says <code class="code-inline">aria-selected="true"</code>, and a panel that is not shown is <code class="code-inline">hidden</code>.
+        Choosing a tab takes script. Without it, leave <code class="code-inline">hidden</code> off and every panel shows.
+      </p>
+      <Demo
+        previewClass="block"
+        code={`<div class="tabs" role="tablist" aria-label="Scan">
+  <button type="button" class="tab" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="true">By size</button>
+  <button type="button" class="tab" role="tab" id="tab-kind" aria-controls="panel-kind" aria-selected="false" tabindex="-1">By kind<span class="text-fg-tertiary">12</span></button>
+  <button type="button" class="tab" role="tab" id="tab-age" aria-controls="panel-age" aria-selected="false" tabindex="-1">By age</button>
+  <button type="button" class="tab" role="tab" id="tab-owner" aria-controls="panel-owner" aria-selected="false" tabindex="-1" disabled>By owner</button>
+</div>
+<div role="tabpanel" id="panel-size" aria-labelledby="tab-size" tabindex="0" class="rounded-seed pt-4 text-body-sm text-fg-secondary">The largest folders come first.</div>
+<div role="tabpanel" id="panel-kind" aria-labelledby="tab-kind" tabindex="0" class="rounded-seed pt-4 text-body-sm text-fg-secondary" hidden>Twelve kinds of file, from apps to archives.</div>
+<div role="tabpanel" id="panel-age" aria-labelledby="tab-age" tabindex="0" class="rounded-seed pt-4 text-body-sm text-fg-secondary" hidden>What you have not opened for a year comes first.</div>
+<div role="tabpanel" id="panel-owner" aria-labelledby="tab-owner" tabindex="0" class="rounded-seed pt-4 text-body-sm text-fg-secondary" hidden>Whose files they are.</div>`}
+      />
+      <p class={`${p} mt-10`}>
+        Tabs that are pages are links in a <code class="code-inline">nav</code>, and need no script.
+        Mark the page with <code class="code-inline">aria-current="page"</code>.
+        A list that does not fit scrolls sideways.
+      </p>
+      <Demo
+        previewClass="block"
+        code={`<nav class="tabs" aria-label="Component pages">
+  <a href="/navigation#tabs" class="tab" aria-current="page">Navigation</a>
+  <a href="/buttons" class="tab">Buttons</a>
+  <a href="/forms" class="tab">Forms</a>
+  <a href="/badges" class="tab">Badges</a>
+  <a href="/overlays" class="tab">Overlays</a>
+  <a href="/feedback" class="tab">Feedback</a>
+</nav>`}
+      />
+    </Section>
+
+    <Section id="breadcrumb">
+      <p class={p}>
+        Put <code class="code-inline">breadcrumb</code> on the list, inside a <code class="code-inline">nav</code> named "Breadcrumb".
+        The class draws the carets, so none is written and none is read out.
+        The current place says <code class="code-inline">aria-current="page"</code> and is no link. A long name is cut at 15rem.
+      </p>
+      <Demo
+        previewClass="flex flex-col gap-4"
+        code={`<nav aria-label="Breadcrumb">
+  <ol role="list" class="breadcrumb">
+    <li><a href="#breadcrumb">Macintosh HD</a></li>
+    <li><a href="#breadcrumb">Library</a></li>
+    <li><span aria-current="page">Caches</span></li>
+  </ol>
+</nav>
+<nav aria-label="Breadcrumb, with a long name">
+  <ol role="list" class="breadcrumb">
+    <li><button type="button">Macintosh HD</button></li>
+    <li><button type="button">Library</button></li>
+    <li><button type="button">Application Support</button></li>
+    <li><span aria-current="page">A folder with a name longer than its place has room for</span></li>
+  </ol>
+</nav>`}
+      />
+    </Section>
+
+    <Section id="disclosure">
+      <p class={p}>
+        Put <code class="code-inline">disclosure</code> on a native <code class="code-inline">details</code>.
+        The class draws a caret before the words, which turns as it opens. The keyboard and the state are the browser's, so it needs no script.
+      </p>
+      <Demo
+        previewClass="block"
+        code={`<details class="disclosure">
+  <summary>What counts as a cache?</summary>
+  <p>Files an app can make again. Clearing them is safe.</p>
+</details>`}
+      />
+      <p class={`${p} mt-10`}>
+        Several in a <code class="code-inline">disclosure-group</code> sit on hairlines.
+        Give them one <code class="code-inline">name</code> and the browser keeps one open at a time, where it knows the attribute.
+      </p>
+      <Demo
+        previewClass="block"
+        code={`<div class="disclosure-group">
+  <details class="disclosure" name="about" open>
+    <summary>What counts as a cache?</summary>
+    <p>Files an app can make again. Clearing them is safe.</p>
+  </details>
+  <details class="disclosure" name="about">
+    <summary>Where do deleted files go?</summary>
+    <p>To the Trash, until you empty it.</p>
+  </details>
+  <details class="disclosure" name="about">
+    <summary>How often does a scan run?</summary>
+    <p>When you start one. Nothing runs in the background unless you turn that on.</p>
+  </details>
+</div>`}
       />
     </Section>
   </Page>
