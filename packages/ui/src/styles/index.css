@@ -208,6 +208,19 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* A browser never leans upright letters over to fake an italic. Monaspace has a slant of its own (below), and a
+     * font without one stays upright. */
+    font-synthesis-style: none;
+  }
+
+  /*
+   * Italics. Every Monaspace family slants by an axis, to 11 degrees, with the letter shapes drawn for it. The axis is
+   * set here, on whatever asks for italics, and not declared on the font: Safari ignores a slant range declared in
+   * @font-face and Chrome adds a faked slant on top of it. Weight and width still come from font-weight and
+   * font-stretch. No specificity, so any class still wins.
+   */
+  :where(em, i, cite, dfn, var, address) {
+    font-variation-settings: "slnt" -11;
   }
 
   body {
@@ -467,6 +480,18 @@
 }
 
 /* Stacking layers — use these instead of z-10 … z-50. Values live in :root above. */
+/* Tailwind's italic and not-italic, with the font's own slant. Each adds to Tailwind's utility of the same name, so
+ * variants such as hover:italic follow. */
+@utility italic {
+  font-style: italic;
+  font-variation-settings: "slnt" -11;
+}
+
+@utility not-italic {
+  font-style: normal;
+  font-variation-settings: "slnt" 0;
+}
+
 @utility z-raised { z-index: var(--z-raised); }
 @utility z-sticky { z-index: var(--z-sticky); }
 @utility z-overlay { z-index: var(--z-overlay); }

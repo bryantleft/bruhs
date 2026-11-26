@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { emitFontFaces } from "../scripts/lib/emit-font-faces.ts";
@@ -10,6 +12,25 @@ import { readTheme } from "../scripts/lib/theme.ts";
 const font = (name: string) => fileURLToPath(new URL(`../fonts/${name}`, import.meta.url));
 const style = (name: string) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), "utf8");
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/**
+ * The theme compiled by Tailwind with the classes named, as an app would get it. It is written inside the package's
+ * dist folder, which git ignores, because Tailwind resolves its own import from where the stylesheet sits.
+ */
+function compile(classes: string): string {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const folder = path.join(root, "dist", ".type-test");
+  mkdirSync(folder, { recursive: true });
+  try {
+    writeFileSync(path.join(folder, "in.css"), `@import "tailwindcss" source(none);\n@import "../../src/styles/index.css";\n@source inline("${classes}");\n`);
+    execFileSync(path.join(root, "node_modules/.bin/tailwindcss"), ["-i", path.join(folder, "in.css"), "-o", path.join(folder, "out.css")], { cwd: root, stdio: "pipe" });
+    return readFileSync(path.join(folder, "out.css"), "utf8");
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+const compiled = compile("italic not-italic hover:italic");
 
 describe("the stand-in font", () => {
   test("is fitted to measurements that are the font files' own", () => {
@@ -80,5 +101,29 @@ describe("the theme's font stacks", () => {
 
   test("leave the theme with five families", () => {
     assert.deepEqual(Object.keys(readTheme().font), ["argon", "krypton", "neon", "radon", "xenon"]);
+  });
+});
+
+describe("italics", () => {
+  test("are never leaned over by the browser", () => {
+    assert.match(compiled, /\bhtml\s*\{[^}]*font-synthesis-style:\s*none/);
+  });
+
+  test("take the font's own slant wherever text is emphasised, at no specificity", () => {
+    assert.match(compiled, /:where\(em,\s*i,\s*cite,\s*dfn,\s*var,\s*address\)\s*\{\s*font-variation-settings:\s*"slnt" -11;?\s*\}/);
+  });
+
+  test("come with the italic utility and its variants, and go with not-italic", () => {
+    assert.match(compiled, /\.italic\s*\{[^}]*font-variation-settings:\s*"slnt" -11/);
+    assert.match(compiled, /\.hover\\:italic:hover\s*\{[^}]*font-variation-settings:\s*"slnt" -11/);
+    assert.match(compiled, /\.not-italic\s*\{[^}]*font-variation-settings:\s*"slnt" 0/);
+    // Tailwind's own halves are still there: the style a font without the axis falls back on.
+    assert.match(compiled, /\.italic\s*\{[^}]*font-style:\s*italic/);
+    assert.match(compiled, /\.not-italic\s*\{[^}]*font-style:\s*normal/);
+  });
+
+  test("are not declared on any font face", () => {
+    // Safari ignores a slant range declared there and Chrome doubles the slant.
+    assert.equal(emitFontFaces("/fonts/").match(/font-style: oblique/g), null);
   });
 });
