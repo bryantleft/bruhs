@@ -52,18 +52,39 @@ if (dropped.length) {
   console.error(`dist/bruhs.css is missing ${dropped.join(", ")}`);
   process.exit(1);
 }
-// The bundle holds the theme's font rules, which load from /fonts/, and then its own, which load from beside it. A
-// browser uses the last rule that covers a character, so the bundle's must all come after the theme's.
-if (css.lastIndexOf("url(/fonts/") > css.indexOf("url(./fonts/")) {
-  console.error("dist/bruhs.css has a font rule that loads from /fonts/ after one that loads from ./fonts/. Import fonts-bundle.css straight after index.css in bundle.css.");
+// The bundle is built from the theme's stylesheet, whose font rules load from /fonts/, the root of whatever site serves
+// the page. The bundle's own rules load from beside it. With both in, a character no Monaspace file has sent a browser
+// back through every rule of the family, and it asked the site's root for two files that aren't there.
+// scripts/finish-bundle.mjs takes the root-path rules out.
+if (css.includes("url(/fonts/")) {
+  console.error("dist/bruhs.css has a font rule that loads from /fonts/. The bundle's fonts sit beside it: run scripts/finish-bundle.mjs after Tailwind (the build script does).");
   process.exit(1);
 }
-// Within each set, a file with a range comes after every file without one, or the file without would draw its characters.
-for (const prefix of ["url(/fonts/", "url(./fonts/"]) {
-  if (css.lastIndexOf(`${prefix}Monaspace`) > css.indexOf(`${prefix}extended/`)) {
-    console.error(`dist/bruhs.css has a main font rule (${prefix}Monaspace…) after an extended one. The extended rules must come last.`);
-    process.exit(1);
-  }
+// A file with a range comes after every file without one, or the file without would draw its characters.
+if (css.lastIndexOf("url(./fonts/Monaspace") > css.indexOf("url(./fonts/extended/")) {
+  console.error("dist/bruhs.css has a main font rule (url(./fonts/Monaspace…) after an extended one. The extended rules must come last.");
+  process.exit(1);
 }
 
-console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes`);
+// Icons: the core list in its three sizes, and no icon from outside it. An app with Tailwind gets any of the 1,512 by
+// writing its class. A page on the bundle has no Tailwind, so it gets the ones the apps use.
+const core = Object.keys(JSON.parse(readFileSync(new URL("../src/lib/icons/core.json", import.meta.url), "utf8")));
+const iconClasses = new Set([...css.matchAll(/\.(icon-[a-z0-9]+(?:-[a-z0-9]+)*(?:\\\/\d+)?)(?=[{,:)\s>+~])/g)].map((match) => match[1].replace("\\", "")));
+const wanted = core.flatMap((name) => [`icon-${name}`, `icon-${name}/20`, `icon-${name}/24`]);
+const missingIcons = wanted.filter((name) => !iconClasses.has(name));
+if (missingIcons.length) {
+  console.error(`dist/bruhs.css is missing ${missingIcons.length} core icon class(es): ${missingIcons.slice(0, 8).join(", ")}${missingIcons.length > 8 ? "…" : ""}. Check the icon safelist in bundle.css against src/lib/icons/core.json.`);
+  process.exit(1);
+}
+const strays = [...iconClasses].filter((name) => !core.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "").replace(/-fill$/, "")) && !core.includes(name.replace(/\/\d+$/, "").replace(/^icon-/, "")));
+if (strays.length) {
+  console.error(`dist/bruhs.css holds ${strays.length} icon class(es) from outside the core list: ${strays.slice(0, 8).join(", ")}. The bundle carries the core icons only; find where the build's scan met them.`);
+  process.exit(1);
+}
+// The build's scan reads the package's own files. A class only a test names has no business in the bundle.
+if (css.includes(".md\\:font-ss02")) {
+  console.error("dist/bruhs.css holds md:font-ss02, which only the package's tests name. Keep tests out of the bundle's scan: @source not in bundle.css.");
+  process.exit(1);
+}
+
+console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes and ${wanted.length} core icon classes`);

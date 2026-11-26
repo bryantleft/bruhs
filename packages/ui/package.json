@@ -52,9 +52,9 @@
     "./CHANGELOG.md": "./CHANGELOG.md"
   },
   "scripts": {
-    "build": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css --minify && pnpm run copy-fonts && rm -rf ./dist/tokens && tsc -p tsconfig.build.json",
+    "build": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css --minify && node scripts/finish-bundle.mjs && pnpm run copy-fonts && rm -rf ./dist/tokens && tsc -p tsconfig.build.json",
     "copy-fonts": "rm -rf ./dist/fonts && cp -r ./fonts ./dist/fonts",
-    "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && pnpm run copy-fonts",
+    "build:unminified": "tailwindcss -i ./src/styles/bundle.css -o ./dist/bruhs.css && node scripts/finish-bundle.mjs && pnpm run copy-fonts",
     "prepublishOnly": "pnpm run build",
     "test": "node --test 'tests/*.test.ts'",
     "typecheck": "tsc -p tsconfig.json",
