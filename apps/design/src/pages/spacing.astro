@@ -1,5 +1,4 @@
 ---
-import Icon from "@/components/Icon.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
@@ -39,7 +38,7 @@ const patterns = [
                 <span class="text-body-sm text-fg">{pattern.context}</span>
                 <span class="flex items-center gap-2 text-code-sm text-fg-secondary">
                   {pattern.cls}
-                  <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                  <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
                 </span>
               </span>
               <span class="flex items-center gap-3">

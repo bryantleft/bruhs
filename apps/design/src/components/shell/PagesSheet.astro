@@ -3,7 +3,6 @@
  * The phone's pages, as a sheet that rises from the foot: every page in two columns under its groups, a second
  * tab for this page's sections and its plain text, and the theme at its foot. A native dialog, so focus stays in it and Escape closes it.
  */
-import Icon from "@/components/Icon.astro";
 import PageText from "@/components/shell/PageText.astro";
 import ThemeSwitch from "@/components/shell/ThemeSwitch.astro";
 import { GROUPS, pages, type SectionEntry } from "@/site/pages";
@@ -30,7 +29,7 @@ const here = "bg-fill-hover text-fg before:absolute before:inset-y-3 before:left
         <button type="button" data-sheet-tab="pages" aria-pressed="true" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">Pages</button>
         <button type="button" data-sheet-tab="sections" aria-pressed="false" class="segmented-item min-h-11 flex-1 justify-center text-button-sm">This page</button>
       </div>
-      <form method="dialog"><button class="btn btn-ghost btn-icon" aria-label="Close"><Icon name="close" size={20} /></button></form>
+      <form method="dialog"><button class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x/20"></span></button></form>
     </div>
     <nav data-sheet-panel="pages" aria-label="Design system" class="min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-3">
       {

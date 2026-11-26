@@ -1,6 +1,5 @@
 ---
 import BruhLogo from "@/components/BruhLogo.astro";
-import Icon from "@/components/Icon.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
@@ -52,7 +51,7 @@ const previews: Record<string, string> = {
                         <span class="block text-h4 text-fg">{page.name}</span>
                         <span class="mt-1 block text-body-sm text-fg-secondary">{page.line}</span>
                       </span>
-                      <Icon name="arrow-right" class="mt-1.5 text-fg-tertiary" />
+                      <span class="icon-arrow-right mt-1.5 text-fg-tertiary"></span>
                     </a>
                   </li>
                 ))}
@@ -64,7 +63,7 @@ const previews: Record<string, string> = {
                   <a href={page.path} class="group surface-panel surface-interactive block h-full p-5">
                     {/* A drawing is cut at its tile's edge when the text is large enough to outgrow the tile. */}
                     <span class="mb-4 flex h-8 items-center overflow-x-clip forced-color-adjust-none" aria-hidden="true">
-                      {page.path === "/bruhs" ? <BruhLogo class="size-8" /> : page.path === "/icons" ? <span class="flex items-center gap-3 text-accent"><Icon name="search" /><Icon name="copy" size={20} /><Icon name="link" size={20} /></span> : <Fragment set:html={previews[page.path]} />}
+                      {page.path === "/bruhs" ? <BruhLogo class="size-8" /> : page.path === "/icons" ? <span class="flex items-center gap-3 text-accent"><span class="icon-magnifying-glass"></span><span class="icon-copy/20"></span><span class="icon-link-simple/20"></span></span> : <Fragment set:html={previews[page.path]} />}
                     </span>
                     <span class="block text-h3 text-fg">{page.name}</span>
                     <span class="mt-1 block text-body-sm text-fg-secondary">{page.line}</span>

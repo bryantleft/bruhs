@@ -3,18 +3,17 @@
  * The theme, and whether contrast is increased: two settings, so two controls. `appearance.ts` makes them work and
  * keeps the choice; until it runs they keep their place and stay out of sight.
  */
-import Icon from "@/components/Icon.astro";
-
 interface Props {
   /** Words beside the icons, where there is room for them. */
   labels?: boolean;
 }
 
 const { labels = false } = Astro.props;
+// Each icon's class is written whole: Tailwind reads this file as text and makes the classes it finds.
 const themes = [
-  ["dark", "Dark", "moon"],
-  ["light", "Light", "sun"],
-  ["system", "System", "monitor"],
+  ["dark", "Dark", "icon-moon"],
+  ["light", "Light", "icon-sun"],
+  ["system", "System", "icon-monitor"],
 ] as const;
 ---
 
@@ -30,13 +29,13 @@ const themes = [
           title={labels ? undefined : label}
           class:list={["segmented-item", labels ? "min-h-11 flex-1 justify-center px-2 text-button-sm" : "px-2 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center"]}
         >
-          <Icon name={icon} />
+          <span class={icon} />
           {labels && label}
         </button>
       ))
     }
   </div>
   <button type="button" data-toggle-contrast aria-pressed="false" aria-label="Increase contrast" title="Increase contrast" class="btn btn-ghost btn-sm btn-icon aria-pressed:bg-fill-hover">
-    <Icon name="contrast" size={labels ? 20 : 16} />
+    <span class={labels ? "icon-circle-half/20" : "icon-circle-half"} />
   </button>
 </div>

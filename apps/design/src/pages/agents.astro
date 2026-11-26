@@ -1,5 +1,4 @@
 ---
-import Icon from "@/components/Icon.astro";
 import Page from "@/components/Page.astro";
 import Shell from "@/layouts/Shell.astro";
 import { GROUPS, pages } from "@/site/pages";
@@ -17,12 +16,12 @@ const covered = GROUPS.flatMap((group) => pages.filter((page) => page.group === 
 
     <div class="mt-6 flex flex-wrap items-center gap-3">
       <button type="button" data-copy-url="/llms.txt" data-needs-script class="group/copy btn btn-primary pl-2 pointer-coarse:min-h-11">
-        <Icon name="copy" class="group-data-copied/copy:hidden" />
-        <Icon name="check" class="hidden group-data-copied/copy:block" />
+        <span class="icon-copy group-data-copied/copy:hidden"></span>
+        <span class="icon-check hidden group-data-copied/copy:block"></span>
         <span class="group-data-copied/copy:hidden">Copy the guide</span>
         <span class="hidden group-data-copied/copy:inline">Copied</span>
       </button>
-      <a href="/llms.txt" class="btn btn-outline pr-2 pointer-coarse:min-h-11">Read plain text<Icon name="external" /></a>
+      <a href="/llms.txt" class="btn btn-outline pr-2 pointer-coarse:min-h-11">Read plain text<span class="icon-arrow-up-right"></span></a>
     </div>
 
     <p class="mt-10 mb-4 max-w-[65ch] text-body text-pretty text-fg-secondary">

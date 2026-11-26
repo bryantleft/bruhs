@@ -1,6 +1,5 @@
 ---
 import GuideBlocks from "@/components/GuideBlocks.astro";
-import Icon from "@/components/Icon.astro";
 import Page from "@/components/Page.astro";
 import Prose from "@/components/Prose.astro";
 import Section from "@/components/Section.astro";
@@ -114,8 +113,8 @@ const STAND_INS = [
                       class="group/copy -mx-2 flex min-h-8 scroll-mt-32 items-center gap-2 rounded-grape px-2 text-code text-fg-secondary transition-colors hover:bg-fill-hover hover:text-fg data-copied:bg-selection pointer-coarse:min-h-11"
                     >
                       {font.name}
-                      <Icon name="copy" class="group-data-copied/copy:hidden" />
-                      <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                      <span class="icon-copy group-data-copied/copy:hidden"></span>
+                      <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
                     </button>
                   </div>
                   <p data-specimen class="mt-3 truncate text-h2 text-fg-secondary" style={`font-family: var(--font-${key}), var(--font-fallback)`}>{SAMPLE}</p>
@@ -149,7 +148,7 @@ const STAND_INS = [
                       <span class="flex flex-col gap-0.5">
                         <span class="flex items-center gap-2 text-code text-fg">
                           {name}
-                          <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                          <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
                         </span>
                         <span class="text-body-sm tabular-nums text-fg-secondary">{size(spec.size)}, weight {spec.weight}, {family(spec.family)}</span>
                         <span class="text-body-sm text-fg-secondary">{use}</span>
@@ -233,7 +232,7 @@ const STAND_INS = [
                   aria-label={`Show in samples, ${name.toLowerCase()}`}
                   class="group/set btn btn-outline btn-sm justify-self-start aria-pressed:bg-selection aria-pressed:text-fg pointer-coarse:min-h-11"
                 >
-                  <Icon name="check" class="hidden text-status-normal group-aria-pressed/set:block" />
+                  <span class="icon-check hidden text-status-normal group-aria-pressed/set:block"></span>
                   Show in samples
                 </button>
               </li>

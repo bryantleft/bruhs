@@ -3,7 +3,6 @@
  * What opens under a band when a shade is chosen, once per page as a template. `shade.ts` copies it and fills it in:
  * every format the shade copies as, how it reads as text on the dark and the light canvas, and the roles that use it.
  */
-import Icon from "@/components/Icon.astro";
 import { FORMAT_LABELS, FORMATS } from "@/site/formats";
 
 interface Props {
@@ -24,8 +23,8 @@ const { labels = {} } = Astro.props;
               <dd data-slot="value" class="min-w-0 flex-1 text-code break-all text-fg select-all"></dd>
             </div>
             <button type="button" data-slot="copy" class="group/copy btn btn-ghost btn-sm btn-icon shrink-0">
-              <Icon name="copy" class="group-data-copied/copy:hidden" />
-              <span class="hidden items-center gap-1 text-label-sm text-status-normal group-data-copied/copy:flex"><Icon name="check" />Copied</span>
+              <span class="icon-copy group-data-copied/copy:hidden"></span>
+              <span class="hidden items-center gap-1 text-label-sm text-status-normal group-data-copied/copy:flex"><span class="icon-check"></span>Copied</span>
             </button>
           </div>
         ))

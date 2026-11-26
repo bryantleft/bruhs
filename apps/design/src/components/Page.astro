@@ -3,7 +3,6 @@
  * A page's frame inside the shell: its group, its title, its lead, a toolbar when it has one, its sections, and the
  * pages before and after it. The title is large on a specimen page and quiet elsewhere.
  */
-import Icon from "@/components/Icon.astro";
 import { outline } from "@/site/load";
 import PageText from "@/components/shell/PageText.astro";
 import { neighbours, pageAt, plainTextOf } from "@/site/pages";
@@ -52,13 +51,13 @@ const inline = "block py-1 text-fg-secondary hover:text-fg pointer-coarse:py-3";
         {previous && (
           <a href={previous.path} rel="prev" class="flex flex-col gap-1 rounded-grape">
             <span class="text-label-sm text-fg-tertiary">Previous</span>
-            <span class="flex items-center gap-1.5 text-label-lg text-fg"><Icon name="arrow-left" />{previous.name}</span>
+            <span class="flex items-center gap-1.5 text-label-lg text-fg"><span class="icon-arrow-left"></span>{previous.name}</span>
           </a>
         )}
         {next && (
           <a href={next.path} rel="next" class="ml-auto flex flex-col items-end gap-1 rounded-grape">
             <span class="text-label-sm text-fg-tertiary">Next</span>
-            <span class="flex items-center gap-1.5 text-label-lg text-fg">{next.name}<Icon name="arrow-right" /></span>
+            <span class="flex items-center gap-1.5 text-label-lg text-fg">{next.name}<span class="icon-arrow-right"></span></span>
           </a>
         )}
       </nav>

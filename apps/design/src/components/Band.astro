@@ -4,7 +4,6 @@
  * Below `sm` the band folds into two rows, so a shade stays wide enough for a finger. The colors are the raw
  * palette on purpose, since the palette is the subject, and they look the same in every theme.
  */
-import Icon from "@/components/Icon.astro";
 import type { Scale } from "@/site/tokens";
 
 interface Props {
@@ -45,7 +44,7 @@ const inkOn = (step: number) => colorOf(scale.shades.find((shade) => shade.step 
     class="absolute top-2 right-2 z-raised grid size-7 place-items-center rounded-grape text-(--on-fold) sm:text-(--on-row) pointer-coarse:size-11"
     style={`--on-fold: ${inkOn(500)}; --on-row: ${inkOn(950)}`}
   >
-    <Icon name="link" />
+    <span class="icon-link-simple"></span>
   </a>
   <div class="flex flex-wrap sm:flex-nowrap">
     {
@@ -63,7 +62,7 @@ const inkOn = (step: number) => colorOf(scale.shades.find((shade) => shade.step 
         >
           <span class="absolute bottom-2 left-2.5 text-label-sm tabular-nums">{shade.step}</span>
           {/* At the foot, beside the step: the top of a shade may sit under the band's name, its use or its link. */}
-          <span class="absolute right-2 bottom-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block"><Icon name="check" /></span>
+          <span class="absolute right-2 bottom-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block"><span class="icon-check"></span></span>
           <span class="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-current group-aria-expanded/copy:block"></span>
         </button>
       ))

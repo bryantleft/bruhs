@@ -3,7 +3,6 @@
  * A table of tokens as rows. Each row is a button that copies its token in the chosen format, and one type size
  * keeps the columns in line. Below `md` a row stacks its cells, each value under its column's name.
  */
-import Icon from "@/components/Icon.astro";
 import type { Copies } from "@/site/formats";
 
 export interface Cell {
@@ -53,7 +52,7 @@ const { columns, rows, template } = Astro.props;
       >
         <span class="flex min-w-0 items-center gap-2">
           <span class="truncate">{row.name}</span>
-          <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+          <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
         </span>
         {row.cells.map((cell, at) => (
           <span class="flex min-w-0 items-center gap-2.5">

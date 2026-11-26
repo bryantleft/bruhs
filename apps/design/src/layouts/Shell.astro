@@ -6,7 +6,6 @@
 import { ClientRouter } from "astro:transitions";
 import "@/styles/global.css";
 import BruhLogo from "@/components/BruhLogo.astro";
-import Icon from "@/components/Icon.astro";
 import Contents from "@/components/shell/Contents.astro";
 import Dock from "@/components/shell/Dock.astro";
 import Header from "@/components/shell/Header.astro";
@@ -130,7 +129,7 @@ const column = "sticky top-13 max-h-[calc(100dvh_-_--spacing(13))] overflow-y-au
           <code data-copy-value class="mt-1.5 block wrap-anywhere text-code text-fg select-all"></code>
           <a data-copy-open hidden href="/llms.txt" class="mt-1.5 inline-flex min-h-11 items-center text-label text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">Open the text</a>
         </div>
-        <button type="button" data-copy-dismiss class="btn btn-ghost btn-sm btn-icon shrink-0" aria-label="Close"><Icon name="close" /></button>
+        <button type="button" data-copy-dismiss class="btn btn-ghost btn-sm btn-icon shrink-0" aria-label="Close"><span class="icon-x"></span></button>
       </div>
     </div>
     <script>

@@ -3,7 +3,6 @@
  * A live demo and the markup that draws it. There is one string: the page renders it as the demo and prints the same
  * string as the code, so the two can't drift. A recipe whose colors are tuned for dark alone sits in a dark island.
  */
-import Icon from "@/components/Icon.astro";
 import { highlight } from "@/site/highlight";
 
 interface Props {
@@ -29,8 +28,8 @@ const html = await highlight(code, "html");
     <div class="flex items-center justify-between py-1 pr-2 pl-4">
       <span class="text-eyebrow text-fg-tertiary">HTML</span>
       <button type="button" data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm pointer-coarse:min-h-11">
-        <Icon name="copy" class="group-data-copied/copy:hidden" />
-        <Icon name="check" class="hidden group-data-copied/copy:block" />
+        <span class="icon-copy group-data-copied/copy:hidden"></span>
+        <span class="icon-check hidden group-data-copied/copy:block"></span>
         <span class="group-data-copied/copy:hidden">Copy HTML</span>
         <span class="hidden group-data-copied/copy:inline">Copied</span>
       </button>

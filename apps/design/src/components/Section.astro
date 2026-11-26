@@ -3,7 +3,6 @@
  * One section of a page, named by its id. The heading's words come from the page list, so the contents, search and
  * the page agree. An id the list lacks stops the build.
  */
-import Icon from "@/components/Icon.astro";
 import { outline } from "@/site/load";
 import { pageAt } from "@/site/pages";
 
@@ -26,9 +25,9 @@ const Heading = top ? "h2" : "h3";
     <a
       href={`#${id}`}
       aria-label={`Link to ${entry.title}`}
-      class="relative rounded-seed text-fg-tertiary opacity-0 transition-opacity group-hover/heading:opacity-100 hover:text-fg focus-visible:opacity-100 pointer-coarse:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5"
+      class="relative flex rounded-seed text-fg-tertiary opacity-0 transition-opacity group-hover/heading:opacity-100 hover:text-fg focus-visible:opacity-100 pointer-coarse:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5"
     >
-      <Icon name="link" />
+      <span class="icon-link-simple"></span>
     </a>
   </Heading>
   <slot />

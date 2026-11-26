@@ -1,7 +1,6 @@
 ---
 /** The bar across the top: the Bruh and the version, search, and the header's two pages. */
 import BruhLogo from "@/components/BruhLogo.astro";
-import Icon from "@/components/Icon.astro";
 import ThemeSwitch from "@/components/shell/ThemeSwitch.astro";
 import { tokenFile } from "@/site/load";
 import { pages } from "@/site/pages";
@@ -32,7 +31,7 @@ const links = pages.filter((page) => page.group === "Header");
         data-needs-script
         class="flex h-8 w-96 max-w-full items-center gap-2 rounded-grape bg-fill pr-1.5 pl-2.5 text-body-sm text-fg-tertiary inset-ring inset-ring-hairline transition-colors hover:text-fg-secondary pointer-coarse:h-11"
       >
-        <Icon name="search" />
+        <span class="icon-magnifying-glass"></span>
         <span>Search pages, tokens and classes</span>
         <span class="ml-auto flex gap-1 pointer-coarse:hidden" aria-hidden="true"><kbd class="kbd" data-mod-key>⌘</kbd><kbd class="kbd">K</kbd></span>
       </button>

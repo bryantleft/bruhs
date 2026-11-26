@@ -1,5 +1,4 @@
 ---
-import Icon from "@/components/Icon.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Toolbar from "@/components/Toolbar.astro";
@@ -55,12 +54,12 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
                 <span class="flex flex-col gap-0.5">
                   <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
                     {token.name}
-                    <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                    <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
                   </button>
                   <span class="text-body-sm tabular-nums text-fg-secondary">{token.hint}. {token.use}</span>
                 </span>
                 <span class="relative h-2 rounded-orb bg-fill forced-colors:outline"><span data-motion-dot class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill forced-colors:bg-[Highlight]"></span></span>
-                <button type="button" data-motion-play data-needs-script aria-label={`Play ${token.name}`} class="btn btn-outline btn-sm justify-self-start pointer-coarse:min-h-11"><Icon name="play" />Play</button>
+                <button type="button" data-motion-play data-needs-script aria-label={`Play ${token.name}`} class="btn btn-outline btn-sm justify-self-start pointer-coarse:min-h-11"><span class="icon-play"></span>Play</button>
               </li>
             ))
           }
@@ -76,7 +75,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
                 <span class="flex flex-col gap-0.5">
                   <button type="button" id={token.name} data-copy={JSON.stringify(token.copies)} data-filter={`${token.name} ${token.hint} ${token.use}`.toLowerCase()} class={name}>
                     {token.name}
-                    <Icon name="check" class="hidden text-status-normal group-data-copied/copy:block" />
+                    <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
                   </button>
                   <span class="text-body-sm text-fg-secondary">{token.use}</span>
                   <span class="text-code-sm text-fg-tertiary">{token.hint}</span>
@@ -90,7 +89,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
                   <span class="relative h-2 rounded-orb bg-fill forced-colors:outline"><span data-motion-dot class="absolute inset-y-0 left-0 w-3 rounded-orb bg-accent-fill forced-colors:bg-[Highlight]"></span></span>
                   <input type="range" min="0" max="100" value="0" data-motion-scrub data-needs-script aria-label={`Move through ${token.name}`} class="h-6 w-full accent-accent-fill pointer-coarse:h-11" />
                 </span>
-                <button type="button" data-motion-play data-needs-script aria-label={`Play ${token.name}`} class="btn btn-outline btn-sm justify-self-start pointer-coarse:min-h-11"><Icon name="play" />Play</button>
+                <button type="button" data-motion-play data-needs-script aria-label={`Play ${token.name}`} class="btn btn-outline btn-sm justify-self-start pointer-coarse:min-h-11"><span class="icon-play"></span>Play</button>
               </li>
             ))
           }

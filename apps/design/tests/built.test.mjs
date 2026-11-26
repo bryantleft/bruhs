@@ -330,7 +330,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.equal(attribute(formats.match(/<button\b[^>]*>/)[0], "aria-label"), undefined);
     assert.equal(text(formats), "Copy as Class");
     // The menu marks the chosen format with a check, which the script takes from here.
-    assert.match(dock, /<template\b[^>]*\sdata-format-check\b[^>]*>\s*<svg\b/);
+    assert.match(dock, /<template\b[^>]*\sdata-format-check\b[^>]*>\s*<span class="icon-check\b/);
   });
 
   test("without script the dock is its first part alone", () => {
@@ -590,7 +590,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   test("on a narrow phone the dock's two pickers keep their words and drop their pictures", () => {
     // Under 390px a long page name and a long format don't both fit beside two icons. Words say more than pictures.
     const dock = region(html("/typography"), "data-dock");
-    const narrow = [...dock.matchAll(/<svg\b[^>]*\sclass="([^"]*)"/g)].map((match) => match[1]).filter((names) => names.split(" ").includes("max-[24.375rem]:hidden"));
+    const narrow = [...dock.matchAll(/<span\b[^>]*\sclass="(icon-[^"]*)"/g)].map((match) => match[1]).filter((names) => names.split(" ").includes("max-[24.375rem]:hidden"));
     assert.equal(narrow.length, 2, "the list icon and the copy icon each give way");
     assert.match(stylesheets(), /@media[^{]*24\.375rem[^{]*\{[^{}]*\.max-\\\[24\\\.375rem\\\]\\:hidden\{display:none/);
     // The search button is only a picture, so it keeps it.
@@ -766,6 +766,37 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
       assert.deepEqual(found, [previous?.path, next?.path].filter(Boolean));
     });
   }
+});
+
+describe("the site's own icons", () => {
+  const stylesheets = () => readdirSync(new URL("_astro/", OUT)).filter((name) => name.endsWith(".css")).map((name) => readFileSync(new URL(`_astro/${name}`, OUT), "utf8")).join("\n");
+  /** Every source file of the site that can hold markup or data. */
+  function sources(folder = new URL("../src/", import.meta.url)) {
+    return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+      const url = new URL(entry.name + (entry.isDirectory() ? "/" : ""), folder);
+      return entry.isDirectory() ? sources(url) : /\.(astro|ts|tsx)$/.test(entry.name) ? [url] : [];
+    });
+  }
+
+  test("are the theme's classes: the site keeps no icon component and no drawings of its own", () => {
+    assert.ok(!existsSync(new URL("../src/components/Icon.astro", import.meta.url)), "src/components/Icon.astro is back");
+    for (const file of sources()) {
+      const source = readFileSync(file, "utf8");
+      assert.ok(!source.includes("components/Icon.astro"), `${file.pathname} imports the icon component`);
+      // Phosphor draws on a 256 grid. Its path data belongs to the theme's table, not to a file here.
+      assert.ok(!/viewBox="0 0 256 256"|bold: \["M/.test(source), `${file.pathname} holds an icon's drawing`);
+    }
+  });
+
+  test("are drawn by class on every page", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+    for (const path of MOVED) assert.doesNotMatch(html(path), /<svg\b[^>]*viewBox="0 0 256 256"/, `${path} still draws an icon as an inline SVG`);
+    const header = region(html("/colors"), "data-header");
+    assert.match(header.match(/<button\b[^>]*\sdata-open-search\b[\s\S]*?<\/button>/)[0], /<span class="icon-magnifying-glass"><\/span>/);
+    // An icon is an empty element a screen reader passes over, so it carries no aria-hidden of its own.
+    assert.doesNotMatch(header, /<span class="icon-[^"]*"[^>]*aria-hidden/);
+    // And the stylesheet the pages share has the classes they name.
+    for (const name of ["icon-magnifying-glass", "icon-copy", "icon-check", "icon-x\\/20", "icon-caret-up-down"]) assert.ok(stylesheets().includes(`.${name}{`), `the site's CSS has no ${name}`);
+  });
 });
 
 describe("long text", () => {

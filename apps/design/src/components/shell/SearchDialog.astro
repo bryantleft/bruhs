@@ -3,13 +3,12 @@
  * Search, over every page, section, token and class by name. The list is filled by `search.ts` from a file fetched
  * the first time someone reaches for search. Enter copies a token or a class, and opens a page or a section.
  */
-import Icon from "@/components/Icon.astro";
 ---
 
 <dialog data-search-dialog class="dialog mt-24 mb-auto w-[min(40rem,100%-2rem)] p-0 max-sm:mt-4" aria-label="Search">
   <div class="flex max-h-[min(34rem,100dvh-8rem)] flex-col">
     <div class="flex h-13 shrink-0 items-center gap-3 border-b border-hairline pr-2 pl-4">
-      <Icon name="search" class="text-fg-tertiary" />
+      <span class="icon-magnifying-glass text-fg-tertiary"></span>
       <input
         data-search-input
         type="text"
@@ -29,7 +28,7 @@ import Icon from "@/components/Icon.astro";
       <form method="dialog">
         <button class="btn btn-ghost btn-sm pointer-coarse:min-h-11 pointer-coarse:min-w-11" aria-label="Close search">
           <kbd class="kbd pointer-coarse:hidden">Esc</kbd>
-          <Icon name="close" size={20} class="hidden pointer-coarse:block" />
+          <span class="icon-x/20 hidden pointer-coarse:block"></span>
         </button>
       </form>
     </div>
@@ -45,10 +44,10 @@ import Icon from "@/components/Icon.astro";
   </div>
   {/* The marks a row starts with, copied into rows by the script. */}
   <template data-search-marks>
-    <span data-mark="class" class="text-fg-tertiary"><Icon name="code" /></span>
-    <span data-mark="section" class="text-fg-tertiary"><Icon name="hash" /></span>
-    <span data-mark="page" class="text-fg-tertiary"><Icon name="file" /></span>
-    <span data-mark="open" class="text-fg-secondary"><Icon name="arrow-right" /></span>
-    <span data-mark="copied" class="text-status-normal"><Icon name="check" /></span>
+    <span data-mark="class" class="text-fg-tertiary"><span class="icon-code"></span></span>
+    <span data-mark="section" class="text-fg-tertiary"><span class="icon-hash"></span></span>
+    <span data-mark="page" class="text-fg-tertiary"><span class="icon-file-text"></span></span>
+    <span data-mark="open" class="text-fg-secondary"><span class="icon-arrow-right"></span></span>
+    <span data-mark="copied" class="text-status-normal"><span class="icon-check"></span></span>
   </template>
 </dialog>
