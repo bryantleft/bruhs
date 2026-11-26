@@ -86,6 +86,54 @@ describe("a tone", () => {
   });
 });
 
+/** A rule's declarations in components.css, by its whole selector. */
+const ruleOf = (selector: string): string => {
+  const at = components.indexOf(`\n  ${selector} {\n`);
+  assert.ok(at >= 0, `components.css has no rule for ${selector}`);
+  return components.slice(at, components.indexOf("\n  }", at));
+};
+/** The forced-colors block, which ends the file. */
+const forced = components.slice(components.indexOf("@media (forced-colors: active) {"));
+
+describe("badge and link", () => {
+  test("a badge is soft, and takes the tone beside it or the neutral look", () => {
+    const badge = ruleOf(".badge");
+    assert.ok(badge.includes("background-color: var(--tone-soft, var(--role-fill));"));
+    assert.ok(badge.includes("color: var(--tone-soft-text, var(--role-text-secondary));"));
+    assert.ok(badge.includes("box-shadow: inset 0 0 0 1px var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-10), transparent));"));
+    assert.ok(badge.includes("border-radius: var(--radius-grape);"));
+  });
+  test("an outline badge has no fill, takes the ink, and an edge that increased contrast strengthens", () => {
+    const outline = ruleOf(".badge-outline");
+    assert.ok(outline.includes("background-color: transparent;"));
+    assert.ok(outline.includes("color: var(--tone-ink, var(--role-text));"));
+    // The ring at its strongest step, drawn twice: about 36%, and 75% with increased contrast. A flat percentage would stay.
+    assert.ok(outline.includes("--badge-ring: var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-20), transparent));"));
+    assert.ok(outline.includes("box-shadow: inset 0 0 0 1px var(--badge-ring), inset 0 0 0 1px var(--badge-ring);"));
+  });
+  test("a badge leaves the padding beside an icon to a utility, as a button does", () => {
+    // CSS can't see whether bare words come before an icon or after it: an icon beside text is the first element and
+    // the last. A rule that guessed took the padding off both sides.
+    assert.equal(components.includes('.badge:has(> [class*="icon-"]'), false);
+  });
+  test("a link takes the tone's ink or the accent, with a line at 40% of its color that is whole under the pointer", () => {
+    const link = ruleOf(".link");
+    assert.ok(link.includes("color: var(--tone-ink, var(--role-accent));"));
+    assert.ok(link.includes("text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);"));
+    assert.ok(link.includes("text-underline-offset: 3px;"));
+    assert.match(components, /@media \(hover: hover\) \{\s+\.link:hover \{\s+text-decoration-color: currentColor;/);
+    assert.ok(ruleOf(".link-quiet").includes("color: inherit;"));
+  });
+  test("long text draws the same link", () => {
+    // One look for a link, whether a class or long text draws it.
+    assert.ok(ruleOf(".prose a:not([class])").includes("text-underline-offset: 3px;"));
+    assert.ok(ruleOf(".prose a:not([class])").includes("text-decoration-color: color-mix(in oklab, var(--role-accent) 40%, transparent);"));
+  });
+  test("a badge keeps an edge in forced colors", () => {
+    assert.match(forced.slice(0, forced.indexOf("outline: 1px solid CanvasText;")), /\n    \.badge,\n/);
+  });
+});
+
 describe("the theme's own styles", () => {
   test("take every colour from a role", () => {
     // No --color- variable at all: an app may define one with a role's utility name, and components must not follow it.

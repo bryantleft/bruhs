@@ -496,6 +496,66 @@
     color: var(--role-text-secondary);
   }
 
+  /*
+   * Badge. Soft by default, in the neutral tone: Pith's badge. A tone class beside it sets the fruit, as in
+   * `badge tone-pandan`. `badge-outline` drops the fill, for a quieter one. Beside an icon it takes `pl-1` or `pr-1`,
+   * as a button takes `pl-2`: no rule can see whether bare words come before an icon or after it.
+   */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1);
+    padding: --spacing(1) --spacing(2);
+    border-radius: var(--radius-grape);
+    background-color: var(--tone-soft, var(--role-fill));
+    box-shadow: inset 0 0 0 1px var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-10), transparent));
+    color: var(--tone-soft-text, var(--role-text-secondary));
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+  }
+  /* With no fill, the edge carries the badge. It is the ring at its strongest step, drawn twice: about 36%, and 75%
+   * with increased contrast, where one flat percentage would stay as it was. */
+  .badge-outline {
+    --badge-ring: var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-20), transparent));
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--badge-ring), inset 0 0 0 1px var(--badge-ring);
+    color: var(--tone-ink, var(--role-text));
+  }
+
+  /* Link: a text link outside long text, where `prose` draws the same one. A tone class gives it a fruit. */
+  .link {
+    border-radius: var(--radius-seed);
+    color: var(--tone-ink, var(--role-accent));
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition-property: color, text-decoration-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .link > [class*="icon-"] {
+    margin-left: 0.25em;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  /* In the color of the words around it: a footer, a note under a field. */
+  .link-quiet {
+    color: inherit;
+  }
+  @media (hover: hover) {
+    .link-quiet:hover {
+      color: var(--role-text);
+    }
+  }
+
   /* Long text: a guide, an article, a chat answer. Put `prose` on the element that holds it and write plain HTML
    * inside. `prose-sm` beside it sets the same in the small size, for dense panels and chat. Colors are roles, so it
    * follows the appearance. Being a component, it gives way to any utility on an element inside it.
@@ -742,7 +802,9 @@
     .code-inline,
     .prose pre:not(.code-block *),
     .prose :not(pre) > code,
-    .segmented {
+    .segmented,
+    .badge,
+    .badge-outline {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
@@ -843,7 +905,9 @@
     .prose pre:not(.code-block *):focus-visible,
     .prose :not(pre) > code:focus-visible,
     .segmented:focus-visible,
-    .segmented-item:focus-visible {
+    .segmented-item:focus-visible,
+    .badge:focus-visible,
+    .badge-outline:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }

@@ -99,6 +99,28 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.match(shades.find((shade) => shade.id === "persimmon-500").filter, /persimmon-500/);
   });
 
+  test("/badges draws its badges with the classes, in the page's own appearance", () => {
+    const markup = html("/badges");
+    const shown = demos(markup);
+    assert.equal(shown.length >= 3, true);
+    for (const demo of shown) {
+      assert.equal(demo.note, false, "a badge demo still says it is dark-only");
+      assert.equal(attribute(demo.open, "data-theme"), undefined, "a badge demo is still held in dark");
+      assert.equal(FRUIT.test(demo.code), false, `a badge demo names a raw color: ${demo.code.slice(0, 80)}`);
+    }
+    const all = shown.map((demo) => demo.code).join("\n");
+    for (const tone of ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit"]) assert.ok(all.includes(`class="badge tone-${tone}"`) && all.includes(`class="badge badge-outline tone-${tone}"`), tone);
+    for (const meaning of ["accent", "normal", "warning", "critical"]) assert.ok(all.includes(`tone-${meaning}`), meaning);
+    assert.ok(all.includes('class="badge"'), "no neutral badge");
+  });
+
+  test("/navigation exists, with a section for the link", () => {
+    const markup = html("/navigation");
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["link"]);
+    const all = demos(markup).map((demo) => demo.code).join("\n");
+    for (const text of ['class="link"', 'class="link link-quiet"', 'class="link tone-']) assert.ok(all.includes(text), text);
+  });
+
   test("/roles shows the eleven tones, each drawn in dark and in light by its own class", () => {
     const markup = html("/roles");
     assert.ok(headings(markup).some((heading) => heading.id === "tones"), "no Tones section");
@@ -727,7 +749,8 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   });
 
   test("a recipe with raw colors sits in a dark island and says so", () => {
-    for (const path of ["/badges", "/forms"]) {
+    // The badges are classes now and follow the theme. The form controls are still recipes.
+    for (const path of ["/forms"]) {
       const raw = demos(html(path)).filter((demo) => FRUIT.test(demo.code));
       assert.ok(raw.length >= 1, `${path} has no recipe with raw colors`);
       for (const demo of raw) {

@@ -298,3 +298,17 @@ test("the guide names the tones, their four variables, and where the ink may be 
   assert.match(tonesText, /Put words on a soft fill in the soft text\./);
   assert.ok(tonesText.includes("bg-(--tone-soft)") && tonesText.includes("text-(--tone-soft-text)"), "no example of an app's own surface");
 });
+
+test("badge and link are classes in the guide, with no badge recipe left", () => {
+  assert.match(guide, /^### 10\.11 Badge$/m);
+  assert.match(guide, /^### 10\.12 Link$/m);
+  for (const old of ["Soft badge", "Outline badge", "Badge with icon"]) assert.doesNotMatch(guide, new RegExp(`^### 10\\.\\d+ ${old}$`, "m"), old);
+  const badge = sections(guide).find((section) => section.title === "10.11 Badge")?.body ?? "";
+  assert.equal(badge.includes(DARK_ONLY), false);
+  for (const text of ['class="badge"', 'class="badge tone-pandan"', "badge-outline", "size-3.5", "`pl-1`", "`pr-1`"]) assert.ok(badge.includes(text), `10.11 lacks ${text}`);
+  const link = sections(guide).find((section) => section.title === "10.12 Link")?.body ?? "";
+  for (const text of ['class="link"', "link-quiet", "tone-"]) assert.ok(link.includes(text), `10.12 lacks ${text}`);
+  // The tones' own section now says which components take one.
+  const tonesText = guide.slice(guide.indexOf("### Tones"), guide.indexOf("### Appearance"));
+  assert.ok(tonesText.includes("`badge`") && tonesText.includes("`link`"));
+});

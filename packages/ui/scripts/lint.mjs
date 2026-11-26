@@ -115,6 +115,9 @@ function iconFault([whole, name, size, late], where) {
   return `"${whole}": no such icon. ${hint ? `Did you mean icon-${near[0]}?` : "icon- is the theme's prefix for icons: find one at design.bruhs.dev/icons, or give a class of your own another name"}`;
 }
 
+/** The fruits the old badge recipes were written in. Rambutan's is the neutral badge. */
+const BADGE_FRUITS = "lychee|persimmon|durian|pandan|blueberry|mangosteen|dragonfruit|rambutan";
+
 /** What to write in place of an animation that is not the theme's. */
 const NAMED_ANIMATION = "use a named animation: animate-fade-in, animate-rise-in, animate-drop-in or animate-pop-in, each with an -out";
 const ANIMATION_FIX = {
@@ -162,6 +165,20 @@ const RULES = [
     // A bracketed one is brackets that close and end the class: `animate-[a-z]+` in a regular expression is neither.
     pattern: /(?<![\w-])animate-(?:(spin|ping|pulse|bounce)(?![\w-])|\[(?=[^\]\s]*\](?![\w+*?{-])))/g,
     check: ([whole, stock]) => `"${whole}": ${ANIMATION_FIX[stock] ?? ANIMATION_FIX.other}`,
+  },
+  {
+    id: "recipe",
+    // A long recipe the theme has a class for. Only the recipe whole, on one line: a soft fill with its own fruit's
+    // ring is the old soft badge, and a ring at 30% with its fruit's text and no fill the old outline one. A fill
+    // alone is a tinted panel, which is an app's own shape.
+    pattern: new RegExp(`(?<![\\w-])bg-(${BADGE_FRUITS})-500/15(?![\\w-])|(?<![\\w-])inset-ring-(${BADGE_FRUITS})-400/30(?![\\w-])`, "g"),
+    check: (match) => {
+      const [whole, soft, outline] = match;
+      const has = (utility) => new RegExp(`(?<![\\w-])${utility}(?![\\w-])`).test(match.input);
+      const tone = (fruit) => (fruit === "rambutan" ? "" : ` tone-${fruit}`);
+      if (soft) return has(`inset-ring-${soft}-400/20`) ? `"${whole}": with its ring this is the old soft badge, which is a class now: badge${tone(soft)}` : undefined;
+      return has(`text-${outline}-300`) && !new RegExp(`(?<![\\w-])bg-${outline}-`).test(match.input) ? `"${whole}": with its text this is the old outline badge, which is a class now: badge badge-outline${tone(outline)}` : undefined;
+    },
   },
   {
     id: "z-index",

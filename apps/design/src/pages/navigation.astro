@@ -1,0 +1,43 @@
+---
+import Demo from "@/components/Demo.astro";
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Shell from "@/layouts/Shell.astro";
+
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      Ways through a page and between pages.
+      Each is a class on the native element, so the browser keeps the keyboard and the history.
+    </Fragment>
+
+    <Section id="link">
+      <p class={p}>
+        Use <code class="code-inline">link</code> for a text link outside long text. Inside <code class="code-inline">prose</code> a plain link already looks the same.
+        <code class="code-inline">link-quiet</code> takes the color of the words around it, and a tone gives a link a fruit.
+        A utility beside the class still wins, as in <code class="code-inline">link no-underline</code>.
+      </p>
+      <Demo
+        previewClass="flex flex-col gap-4"
+        code={`<p class="text-body-sm text-fg-secondary">
+  Bruhs draws 63 icons itself. The rest are <a href="/icons" class="link">Phosphor's<span class="icon-arrow-up-right size-3.5"></span></a>.
+</p>
+<p class="text-body-sm text-fg-secondary">
+  We only use your email to sign you in. Read the <a href="/start" class="link link-quiet">privacy note</a>.
+</p>
+<p class="flex flex-wrap gap-x-5 gap-y-1 text-body-sm">
+  <a href="/colors#durian" class="link tone-durian">Durian</a>
+  <a href="/colors#blueberry" class="link tone-blueberry">Blueberry</a>
+  <a href="/colors#pandan" class="link tone-pandan">Pandan</a>
+</p>
+<nav aria-label="Example" class="flex gap-5 text-label">
+  <a href="/buttons" class="link no-underline">Buttons</a>
+  <a href="/forms" class="link no-underline">Forms</a>
+</nav>`}
+      />
+    </Section>
+  </Page>
+</Shell>

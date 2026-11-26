@@ -300,3 +300,34 @@ test("animation: a pattern in a script that only looks like a bracketed animatio
   const out = lint({ "a.ts": "export const names = (css: string) => [...css.matchAll(/@utility (animate-[a-z]+-(?:in|out)) \\{/g)];\n" });
   assert.equal(out.status, 0, out.stderr);
 });
+
+const recipeFindings = (stderr: string) => stderr.split("\n").filter((line) => /\s{2}recipe\s{2}/.test(line));
+
+test("recipe: the old soft badge and the old outline badge are reported, and each fix names the class with its tone", () => {
+  const out = lint({
+    "page.html": [
+      `<span class="inline-flex items-center rounded-grape bg-pandan-500/15 text-pandan-200 px-2 py-1 text-label-sm inset-ring inset-ring-pandan-400/20">Live</span>`,
+      `<span class="inline-flex items-center rounded-grape px-2 py-1 text-label-sm text-persimmon-300 inset-ring inset-ring-persimmon-400/30">Draft</span>`,
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 1);
+  const found = recipeFindings(out.stderr);
+  assert.equal(found.length, 2, out.stderr);
+  assert.match(found[0], /page\.html:1:.*badge tone-pandan/);
+  assert.match(found[1], /page\.html:2:.*badge badge-outline tone-persimmon/);
+});
+
+test("recipe: the class, a soft fill alone, and a fill with another fruit's ring pass", () => {
+  const out = lint({
+    "page.html": [
+      `<span class="badge tone-pandan">Live</span>`,
+      `<div class="bg-pandan-500/15 p-4">A tinted panel</div>`,
+      `<div class="bg-pandan-500/15 inset-ring inset-ring-lychee-400/20">Two fruits</div>`,
+      `<p class="text-persimmon-300">Colored words</p>`,
+      "",
+    ].join("\n"),
+  });
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /recipe/, "the rule ran");
+});

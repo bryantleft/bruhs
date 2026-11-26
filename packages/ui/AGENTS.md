@@ -150,7 +150,7 @@ Roles are defined in `src/lib/semantic.ts`. `bruhs-theme-tokens` writes them as 
 
 ### Tones
 
-A tone is a fruit as four colors, each with a value for every appearance. A class sets them, and a component that takes a tone reads them.
+A tone is a fruit as four colors, each with a value for every appearance. A class sets them, and a component that takes a tone reads them: `badge` and `link`.
 
 | Variable | What it is |
 |----------|------------|
@@ -735,38 +735,51 @@ Pair it with visible text or label its button. The spinner slows down for reduce
 
 Give each empty state one action. Say what's missing and what to do next.
 
-### 10.11 Soft badge
+### 10.11 Badge
 
-This recipe is dark-only until it becomes a class.
+Use `badge` for a status or a kind of thing. It is soft, in the neutral tone. A tone class beside it gives it a fruit: see Tones in section 3.
 
 ```html
-<span class="inline-flex items-center rounded-grape bg-pandan-500/15 text-pandan-200 px-2 py-1 text-label-sm inset-ring inset-ring-pandan-400/20">
-  Live
-</span>
+<span class="badge">Draft</span>
+<span class="badge tone-pandan">Synced</span>
+<span class="badge tone-critical">Failed</span>
 ```
 
-Use the chosen tone's `500` shade at 15% opacity for the background. Pair it with `200` text and a `400` ring at 20% opacity. This pattern works with any accent or rambutan.
-
-### 10.12 Outline badge
-
-This recipe is dark-only until it becomes a class.
+Add `badge-outline` for a quieter one, with an edge and no fill.
 
 ```html
-<span class="inline-flex items-center rounded-grape px-2 py-1 text-label-sm text-persimmon-300 inset-ring inset-ring-persimmon-400/30">
-  Draft
-</span>
+<span class="badge badge-outline tone-persimmon">Beta</span>
 ```
 
-### 10.13 Badge with icon
-
-This recipe is dark-only until it becomes a class.
+Put an icon inside it at `size-3.5`. Match the padding beside the icon to the padding above it, as on a button: `pl-1` for a leading icon and `pr-1` for a trailing one.
 
 ```html
-<span class="inline-flex items-center gap-1 rounded-grape bg-pandan-500/15 text-pandan-200 inset-ring inset-ring-pandan-400/20 py-1 pr-2 pl-1 text-label-sm">
+<span class="badge tone-normal pl-1">
   <span class="icon-pulse size-3.5"></span>
   Live
 </span>
 ```
+
+Write the meaning where there is one: `tone-normal`, `tone-warning`, `tone-critical`, `tone-accent`. Say the state in the badge's words too, since a color alone says nothing in forced colors.
+
+A badge is a label. Use a button for something that can be pressed.
+
+### 10.12 Link
+
+Use `link` for a text link outside long text. Inside `prose` a plain link already looks the same.
+
+```html
+<a href="/icons" class="link">See every icon</a>
+```
+
+Add `link-quiet` for one in the color of the words around it, as in a footer or a note under a field. A tone gives a link a fruit.
+
+```html
+<p class="text-body-sm text-fg-secondary">Read the <a href="/privacy" class="link link-quiet">privacy note</a>.</p>
+<a href="https://bruhs.dev" class="link tone-durian">bruhs.dev</a>
+```
+
+Its line is at 40% of its color and whole under the pointer. Keep a line on a link in running text: color alone doesn't mark it.
 
 ### 10.14 Select
 
@@ -1033,11 +1046,13 @@ Match a solid primary button's ring to its fill. Use one filled primary button p
 
 ## 15. Opacity conventions
 
-When you need a softer tint of a color, use opacity modifiers on the scale:
+A tone is the soft tint of a fruit, with its text and its ring, in every appearance. Reach for one first: `tone-pandan` with `bg-(--tone-soft)`, or a `badge`. See Tones in section 3.
+
+In a dark-only app, the same tint can be written with opacity modifiers on the scale:
 
 | Pattern | Use for |
 |---------|---------|
-| `-500/15` | Soft backgrounds (badges, tinted panels) |
+| `-500/15` | A soft background for a shape of your own, such as a tinted panel |
 | `-400/20` | Soft ring pairing for `-500/15` backgrounds |
 | `-400/30` | Outline ring on a transparent background |
 | `--ring-5`, `--ring-10`, `--ring-15`, `--ring-20` | Ring strengths on surfaces, in any appearance |

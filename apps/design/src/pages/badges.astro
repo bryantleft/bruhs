@@ -3,30 +3,81 @@ import Demo from "@/components/Demo.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Shell from "@/layouts/Shell.astro";
-import { iconBadges, outlineBadges, softBadges } from "@/recipes/badges";
 
 const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
-const darkOnly = "This recipe is dark-only until it becomes a class.";
 const row = "flex flex-wrap gap-2";
 ---
 
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Use soft badges for status labels. Choose an outline badge on a tinted surface.
+      Use <code class="code-inline">badge</code> for a status or a kind of thing.
+      A tone class beside it gives it a fruit, as in <code class="code-inline">badge tone-pandan</code>.
     </Fragment>
 
     <Section id="soft">
-      <Demo theme="dark" note={darkOnly} previewClass={row} code={softBadges} />
+      <p class={p}>
+        A badge is soft, and neutral by itself.
+        Each fruit has a tone, with a color for dark, light and increased contrast.
+      </p>
+      <Demo
+        previewClass={row}
+        code={`<span class="badge">Neutral</span>
+<span class="badge tone-lychee">Lychee</span>
+<span class="badge tone-persimmon">Persimmon</span>
+<span class="badge tone-durian">Durian</span>
+<span class="badge tone-pandan">Pandan</span>
+<span class="badge tone-blueberry">Blueberry</span>
+<span class="badge tone-mangosteen">Mangosteen</span>
+<span class="badge tone-dragonfruit">Dragonfruit</span>`}
+      />
     </Section>
 
     <Section id="outline">
-      <Demo theme="dark" note={darkOnly} previewClass={row} code={outlineBadges} />
+      <p class={p}>
+        Add <code class="code-inline">badge-outline</code> for a quieter badge, with an edge and no fill.
+      </p>
+      <Demo
+        previewClass={row}
+        code={`<span class="badge badge-outline">Neutral</span>
+<span class="badge badge-outline tone-lychee">Lychee</span>
+<span class="badge badge-outline tone-persimmon">Persimmon</span>
+<span class="badge badge-outline tone-durian">Durian</span>
+<span class="badge badge-outline tone-pandan">Pandan</span>
+<span class="badge badge-outline tone-blueberry">Blueberry</span>
+<span class="badge badge-outline tone-mangosteen">Mangosteen</span>
+<span class="badge badge-outline tone-dragonfruit">Dragonfruit</span>`}
+      />
     </Section>
 
     <Section id="with-icons">
-      <p class={p}>Match the padding beside the icon to the vertical padding.</p>
-      <Demo theme="dark" note={darkOnly} previewClass={row} code={iconBadges} />
+      <p class={p}>
+        Put an icon inside a badge at <code class="code-inline">size-3.5</code>, and match the padding beside it to the padding above:
+        <code class="code-inline">pl-1</code> for a leading icon and <code class="code-inline">pr-1</code> for a trailing one.
+        Four tones are named for what they mean. Say the state in words too.
+        A utility beside the class still wins, as in <code class="code-inline">badge rounded-orb</code>.
+      </p>
+      <Demo
+        previewClass={row}
+        code={`<span class="badge tone-normal pl-1">
+  <span class="icon-pulse size-3.5"></span>
+  Live
+</span>
+<span class="badge tone-warning pl-1">
+  <span class="icon-warning size-3.5"></span>
+  Review
+</span>
+<span class="badge tone-critical pl-1">
+  <span class="icon-warning-circle size-3.5"></span>
+  Failed
+</span>
+<span class="badge tone-accent">New</span>
+<span class="badge pr-1">
+  Beta
+  <span class="icon-x size-3.5"></span>
+</span>
+<span class="badge rounded-orb tabular-nums">1,284</span>`}
+      />
     </Section>
   </Page>
 </Shell>

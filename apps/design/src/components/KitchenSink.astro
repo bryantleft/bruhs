@@ -113,6 +113,19 @@ const { label } = Astro.props;
     </div>
   </dialog>
 
+  <!-- Badges: neutral, toned and outline. Then a link and a quiet one, each in words that surround it. -->
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="badge">Draft</span>
+    <span class="badge tone-normal pl-1"><span class="icon-pulse size-3.5"></span>Live</span>
+    <span class="badge tone-warning">Review</span>
+    <span class="badge tone-critical">Failed</span>
+    <span class="badge badge-outline tone-accent">Beta</span>
+    <span class="badge badge-outline">v0.8</span>
+  </div>
+  <p class="text-body-sm text-fg-secondary">
+    See <a href="/roles#tones" class="link">every tone</a>, or read the <a href="/start" class="link link-quiet">guide</a>.
+  </p>
+
   <pre class="code-block text-code-sm"><code>@import "@bruhs/theme/styles/index.css";</code></pre>
 
   <!-- Long text, in the small size: its text, emphasis, link and inline code each take a role. -->
