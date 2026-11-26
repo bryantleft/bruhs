@@ -782,25 +782,43 @@ Adjust dividers when the column count changes at a breakpoint.
 
 ## 11. Icons
 
-Use [Heroicons](https://heroicons.com) as the default set.
+Write an icon as one class on an empty element. The icons are [Phosphor Icons](https://phosphoricons.com) 2.1.1, and all 1,512 work.
 
-Match each icon's viewBox to its Tailwind size class. Keep the native dimensions.
+```html
+<span class="icon-copy"></span>
+```
 
-| Set | viewBox | Class |
-|-----|---------|-------|
-| Heroicons Micro | `0 0 16 16` | `size-4` |
-| Heroicons Mini | `0 0 20 20` | `size-5` |
-| Heroicons Outline | `0 0 24 24` | `size-6` |
+The name is Phosphor's own: `icon-magnifying-glass`, `icon-arrow-right`, `icon-x`. Find one at [design.bruhs.dev/icons](https://design.bruhs.dev/icons).
 
-Use Micro for app interfaces. Choose Mini for navigation and marketing pages. Reserve Outline for hero illustrations.
+The class comes with the theme. There is nothing to install and nothing to import.
 
-### Rules
+### Sizes
 
-Add `shrink-0` to icons inside flex or grid containers. Use `h-lh` to align with adjacent text.
+The size picks the cut, so each size gets the weight drawn for it.
 
-Use `fill-*` for filled icons and `stroke-*` for outlines. Avoid text color utilities with `currentColor`.
+| Class | Size | Cut |
+|-------|------|-----|
+| `icon-<name>` | 16px | Bold |
+| `icon-<name>/20` | 20px | Regular |
+| `icon-<name>/24` | 24px | Regular |
 
-Place icons directly in the layout. Skip decorative boxes and circles behind them.
+Use 16 in app interfaces and beside `text-body-sm`. Choose 20 for navigation and marketing pages. Reserve 24 for feature rows and empty states.
+
+A size utility on the same element wins. `icon-copy size-3.5` is the bold cut at 14px.
+
+### Fill
+
+Add `-fill` for the solid cut, at any size: `icon-lock-fill`, `icon-lock-fill/24`. Use it for a selected state, beside the outline for the unselected one.
+
+### Color and alignment
+
+An icon takes the color of the text around it. Set it with a text color, such as `text-fg-secondary` or `text-accent`.
+
+Put an icon and its label in a flex row with `items-center`. An icon never shrinks there. In running text it sits on the middle of the line.
+
+### Naming
+
+An icon is an empty element, so a screen reader passes over it. The control around it carries the name: its visible label, or an `aria-label` when the icon stands alone.
 
 ### Buttons with only an icon
 
@@ -808,9 +826,41 @@ Use `btn btn-icon` with an `aria-label`. On touch screens, it adds an invisible 
 
 ```html
 <button type="button" class="btn btn-ghost btn-icon" aria-label="Settings">
-  <svg viewBox="0 0 16 16" fill="currentColor" class="size-4"><!-- icon --></svg>
+  <span class="icon-gear"></span>
 </button>
 ```
+
+### Rules
+
+Write the class out whole. Tailwind reads your source as text, so a class put together in code from a name draws nothing. Choose between whole classes instead.
+
+```tsx
+<span className={locked ? "icon-lock" : "icon-lock-open"} />
+```
+
+Place icons directly in the layout. Skip decorative boxes and circles behind them.
+
+Use no other icon set. `bruhs-theme-lint` reports an import of one. It also reports an icon class that names no icon, which would otherwise draw nothing and say nothing.
+
+An icon keeps its color in forced colors and in print.
+
+### On a canvas
+
+`@bruhs/theme/icons` exports the drawings of the 47 core icons, the ones in section 18's table. Use it for a canvas, or for an SVG you build yourself.
+
+```ts
+import { icon, lock } from "@bruhs/theme/icons";
+
+const { box, paths } = icon(lock, { fill: true });
+context.scale(size / box, size / box);
+for (const d of paths) context.fill(new Path2D(d));
+```
+
+`icon()` takes `size` (16, 20 or 24) and `fill`. `box` is the width of the grid the paths are drawn on. Import each icon by name, and a bundler carries those and no others.
+
+### Compiled CSS
+
+`dist/bruhs.css` holds the core icons at 16, 20 and 24. For any other icon, use the Tailwind setup.
 
 ---
 
@@ -943,6 +993,7 @@ bruhs-theme-swift Sources/App/Theme/BruhsTokens.swift --check
 | `BruhsPalette` | Every color token as a Display P3 `NSColor` |
 | `BruhsRadius` | The fruit radius scale in points |
 | `BruhsMotion` | The duration scale, with standard, entrance and exit animations |
+| `BruhsSymbol` | The SF Symbol for each core icon |
 
 Use `BruhsColor` roles for surfaces, text, hairlines, wells, accents, selection and status. Use `BruhsPalette` only for data, such as chart series or file kinds.
 
@@ -979,6 +1030,64 @@ Keep text at 4.5:1 or more on every surface role, tertiary text included: the HI
 Use `BruhsPalette` hues for data only. The one exception is the disk map: its eight file kinds need eight hues that tell apart at a glance, so they use the whole fruit palette, the accent's and status colors' hues included. Where a kind shares the accent's hue, the selected block gets a ring of its label ink inside the accent.
 
 Pith's `scripts/lint-native.mjs` fails on the system accent, system colors, large titles and text outside `BruhsType` in its views, and on bullets, middle dots and dashes in UI text there, in PithCore's strings and in its disk map, whether written as characters or as escapes. Copy it into a new app with its paths changed.
+
+### Symbols
+
+Use SF Symbols in native views. Each core icon has a symbol that matches it. `bruhs-theme-swift` writes them into the same file as `BruhsSymbol`, under the name the class takes on the web.
+
+```swift
+Image(systemName: BruhsSymbol.magnifyingGlass)
+```
+
+| Class | SF Symbol |
+|-------|-----------|
+| `icon-archive` | `archivebox` |
+| `icon-arrow-down` | `arrow.down` |
+| `icon-arrow-elbow-left-up` | `arrow.turn.left.up` |
+| `icon-arrow-left` | `arrow.left` |
+| `icon-arrow-right` | `arrow.right` |
+| `icon-arrow-square-out` | `arrow.up.right.square` |
+| `icon-arrow-up` | `arrow.up` |
+| `icon-binary` | `memorychip` |
+| `icon-caret-down` | `chevron.down` |
+| `icon-caret-right` | `chevron.right` |
+| `icon-caret-up-down` | `chevron.up.chevron.down` |
+| `icon-check` | `checkmark` |
+| `icon-circle-half` | `circle.lefthalf.filled` |
+| `icon-clock-counter-clockwise` | `clock.arrow.circlepath` |
+| `icon-code` | `chevron.left.forwardslash.chevron.right` |
+| `icon-copy` | `square.on.square` |
+| `icon-dots-three` | `ellipsis` |
+| `icon-file` | `doc` |
+| `icon-film-strip` | `film` |
+| `icon-funnel` | `line.3.horizontal.decrease` |
+| `icon-gear` | `gearshape` |
+| `icon-hard-drive` | `internaldrive` |
+| `icon-hash` | `number` |
+| `icon-image` | `photo` |
+| `icon-info` | `info.circle` |
+| `icon-key` | `key` |
+| `icon-keyboard` | `keyboard` |
+| `icon-leaf` | `leaf` |
+| `icon-link` | `link` |
+| `icon-list` | `list.bullet` |
+| `icon-lock` | `lock` |
+| `icon-lock-open` | `lock.open` |
+| `icon-magnifying-glass` | `magnifyingglass` |
+| `icon-monitor` | `display` |
+| `icon-moon` | `moon` |
+| `icon-music-notes` | `music.note` |
+| `icon-pause` | `pause` |
+| `icon-play` | `play` |
+| `icon-pulse` | `waveform.path.ecg` |
+| `icon-question` | `questionmark` |
+| `icon-shield-warning` | `exclamationmark.shield` |
+| `icon-sun` | `sun.max` |
+| `icon-text-aa` | `textformat.size` |
+| `icon-trash` | `trash` |
+| `icon-warning` | `exclamationmark.triangle` |
+| `icon-warning-circle` | `exclamationmark.circle` |
+| `icon-x` | `xmark` |
 
 ---
 

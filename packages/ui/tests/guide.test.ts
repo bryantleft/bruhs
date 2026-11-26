@@ -132,3 +132,39 @@ test("the guide and the readme say the extended fonts need serving too", () => {
   assert.ok((adoption.match(/extended/g)?.length ?? 0) >= 2, "section 1 doesn't name the extended folder for both ways of hosting");
   assert.ok(readme.includes("extended"), "the readme doesn't name the extended folder");
 });
+
+const core: Record<string, string> = JSON.parse(readFileSync(new URL("../src/lib/icons/core.json", import.meta.url), "utf8"));
+
+test("the guide's icons section describes the classes, and no other set", () => {
+  const section = guide.slice(guide.indexOf("## 11. Icons"), guide.indexOf("## 12. "));
+  for (const text of ['<span class="icon-copy"></span>', "`icon-<name>`", "`icon-<name>/20`", "`icon-<name>/24`", "`icon-lock-fill`", "Phosphor Icons", "2.1.1", "1,512", "`btn btn-icon`", "`aria-label`", "`@bruhs/theme/icons`", "icon(lock, { fill: true })", "`dist/bruhs.css`", "`bruhs-theme-lint`"]) {
+    assert.ok(section.includes(text), `section 11 doesn't have ${text}`);
+  }
+  // The set it described before, and the markup that went with it.
+  assert.doesNotMatch(section, /Heroicons|viewBox|<svg/);
+  // A reader copies these, and the compiled bundle's build reads the guide for class names: each is an icon the bundle has.
+  const shown = [...section.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)].map((match) => match[1]);
+  assert.ok(shown.length >= 8, `section 11 shows only ${shown.length} icon classes`);
+  for (const name of shown) assert.ok(name in core || name.replace(/-fill$/, "") in core, `section 11 shows icon-${name}, which is not a core icon`);
+  // The subsections a page of the site is built from.
+  for (const heading of ["### Sizes", "### Fill", "### Color and alignment", "### Naming", "### Buttons with only an icon", "### Rules", "### On a canvas", "### Compiled CSS"]) assert.ok(section.includes(`\n${heading}\n`), `section 11 has no ${heading}`);
+});
+
+test("the guide lists each core icon with its SF Symbol", () => {
+  const section = guide.slice(guide.indexOf("## 18. Native Mac apps"), guide.indexOf("## 19. "));
+  assert.ok(section.includes("\n### Symbols\n"), "section 18 has no Symbols part");
+  assert.ok(section.includes("`BruhsSymbol`") && section.includes("Image(systemName: BruhsSymbol.magnifyingGlass)"));
+  const rows = [...section.matchAll(/^\| `icon-([a-z0-9-]+)` \| `([a-z0-9.]+)` \|$/gm)].map((match) => [match[1], match[2]]);
+  assert.deepEqual(rows, Object.entries(core));
+});
+
+test("the readme and the changelog say what icons the package brings", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /- \*\*Icons:\*\* /);
+  assert.ok(readme.includes("`icon-copy`") && readme.includes("Phosphor"));
+  // Phosphor is MIT, and its notice travels with the table.
+  assert.ok(readme.slice(readme.indexOf("## License")).includes("`src/lib/icons/LICENSE-phosphor.txt`"));
+  const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+  const entry = changelog.slice(changelog.indexOf("## 0.7.0"), changelog.indexOf("## 0.6.0"));
+  for (const text of ["`icon-<name>`", "`@bruhs/theme/icons`", "`BruhsSymbol`", "`icon-unknown`", "`icon-set`", "Phosphor"]) assert.ok(entry.includes(text), `the 0.7.0 entry doesn't have ${text}`);
+});

@@ -36,6 +36,7 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 - **Type roles:** `text-h1`, `text-body`, `text-label` and the rest, each bound to one Monaspace variant.
 - **Document defaults:** canvas and text colors, Monaspace as the default family, and the focus ring, set in the base layer.
 - **Component classes:** `btn`, `input`, `surface-*`, `dialog`, `popover`, `menu-item`, `tooltip`, `segmented`, `kbd`, `code-block`, `spinner`, `empty-state`.
+- **Icons:** `icon-copy`, `icon-copy/20`, `icon-lock-fill`. Every Phosphor icon as one class, in the text's color. The drawings of the core icons for a canvas, and the SF Symbol for each on the Mac.
 
 ### Tokens in other forms
 
@@ -66,3 +67,5 @@ The live docs site is at [design.bruhs.dev](https://design.bruhs.dev). Raw markd
 MIT © Bryant Le
 
 The fonts in `fonts/` are Monaspace, by GitHub Next, under the SIL Open Font License 1.1. They are the release's own files, unchanged. `fonts/OFL.txt` holds the license, and `bruhs-theme-fonts` copies it beside the fonts.
+
+The icon drawings in `src/lib/icons/phosphor.json` are Phosphor Icons 2.1.1, under the MIT License. `src/lib/icons/LICENSE-phosphor.txt` holds it.

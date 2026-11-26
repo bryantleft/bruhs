@@ -2,7 +2,7 @@
 
 ## 0.7.0 (2026-11-25)
 
-Type. Text that Monaspace already drew renders exactly as it did on 0.6.0. An app that runs `bruhs-theme-fonts` has nothing to do. An app that hosts the fonts itself adds the `extended` folder beside them.
+Type and icons. Text that Monaspace already drew renders exactly as it did on 0.6.0. An app that runs `bruhs-theme-fonts` has nothing to do. An app that hosts the fonts itself adds the `extended` folder beside them. Icons are new and change nothing until an app writes one.
 
 ### Added
 
@@ -14,6 +14,11 @@ Type. Text that Monaspace already drew renders exactly as it did on 0.6.0. An ap
 - **`bruhs-theme-tokens fonts-css` and `fonts-bundle-css`.** They write every `@font-face` rule from the font files, each with `--check`.
 - **`fonts/SOURCES.json`.** Which release each font file is from, with its checksum. Every file is the release's own, byte for byte.
 - **`fonts/OFL.txt`.** The fonts' license, the SIL Open Font License, as Monaspace ships it. `bruhs-theme-fonts` copies it beside the fonts.
+- **Icons as a class.** `icon-<name>` is 16px in the bold cut, `icon-<name>/20` and `icon-<name>/24` the regular cut, and `icon-<name>-fill` the solid cut. The names are Phosphor's, 2.1.1, and all 1,512 work. An icon is a mask in the text's color, needs no script and no file, and keeps its color in forced colors and in print. A Tailwind plugin the theme loads writes each class only when your source names it. `dist/bruhs.css` holds the 47 core icons at the three sizes.
+- **`@bruhs/theme/icons`.** The drawings of the core icons for a canvas: `icon(lock, { fill: true })` gives the grid and the paths. Import an icon by name and a bundler carries only that one.
+- **`BruhsSymbol`.** `bruhs-theme-swift` writes the SF Symbol for each core icon, so a Mac app shows the same icon the web does.
+- **`icon-unknown` and `icon-set` in `bruhs-theme-lint`.** The first reports an icon class that names no icon, or a size the set has no cut for, and offers the nearest name. The second reports an import of Lucide or Heroicons, or an Iconify class for either.
+- **`bruhs-theme-tokens icons` and `icons-module`.** They write the table of drawings from the pinned Phosphor package and the module from the table, each with `--check`.
 
 ### Changed
 
@@ -24,6 +29,7 @@ Type. Text that Monaspace already drew renders exactly as it did on 0.6.0. An ap
 - **A character Monaspace lacks is drawn at Monaspace's width.** A key sign such as ⌘ comes from the stand-in, 3% larger than the system font alone drew it.
 - **`font-variation-settings` and `font-feature-settings` are the theme's.** It sets the slant and the joined symbols there. A value of your own on the same element replaces them.
 - **The `@font-face` rules moved** from `index.css` to `fonts.css`, which it imports, and from `bundle.css` to `fonts-bundle.css`. An app that imports `index.css` or loads the bundle sees no difference.
+- **`dist/bruhs.css` no longer loads fonts from `/fonts/`.** It carried the theme's rules for that path beside its own, which load from `./fonts/`. A page that showed a character Monaspace lacks then asked the site's root for two files that weren't there.
 
 ## 0.6.0 (2026-11-25)
 
