@@ -19,9 +19,10 @@ if (!entry) throw new Error(`${page.path} renders a section "${id}" that the pag
 const Heading = top ? "h2" : "h3";
 ---
 
-<section aria-labelledby={id} class={top ? "mt-12 first:mt-10 md:mt-16" : "mt-8"}>
+{/* Named by the heading's words alone, in a span of their own: the heading's link would add "Link to" to the name. */}
+<section aria-labelledby={`${id}-name`} class={top ? "mt-12 first:mt-10 md:mt-16" : "mt-8"}>
   <Heading id={id} data-heading class:list={["group/heading flex scroll-mt-20 flex-wrap items-center gap-x-2 wrap-anywhere text-fg", top ? "mb-5 text-h2" : "mb-3 text-h3"]}>
-    {entry.title}
+    <span id={`${id}-name`}>{entry.title}</span>
     <a
       href={`#${id}`}
       aria-label={`Link to ${entry.title}`}

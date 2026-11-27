@@ -680,7 +680,7 @@ describe("a table, in a browser", { skip }, () => {
     await desk.open("/tables");
     const read = () => desk.run(`(() => { const table = window.__table; return JSON.stringify({ sorts: [...table.querySelectorAll("th")].map((head) => head.getAttribute("aria-sort")), sizes: [...table.tBodies[0].rows].map((row) => parseFloat(row.cells[row.cells.length - 1].textContent)) }); })()`).then(JSON.parse);
     // The Sorting section's table: the one demo whose headings hold buttons.
-    await desk.run(`(() => { window.__table = document.querySelector('section[aria-labelledby="sorting"] [data-demo-preview] table.table'); [...window.__table.querySelectorAll("th[aria-sort] > button")].at(-1).focus(); })()`);
+    await desk.run(`(() => { window.__table = document.querySelector('section[aria-labelledby="sorting-name"] [data-demo-preview] table.table'); [...window.__table.querySelectorAll("th[aria-sort] > button")].at(-1).focus(); })()`);
     const before = await read();
     assert.equal(before.sorts.at(-1), "descending");
     assert.deepEqual(before.sizes, before.sizes.toSorted((a, b) => b - a), "the demo's rows do not start largest first");

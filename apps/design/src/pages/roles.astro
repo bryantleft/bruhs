@@ -72,7 +72,7 @@ const rowsOf = (group: string): Row[] =>
                   Everything inside a toned element takes its tone, in the appearance of the island it is drawn in.
                 </p>
                 {/* A grid, as every group arrows move through: a row per tone, its one cell the button that copies it. */}
-                <div class="-mx-3" role="grid" aria-labelledby="tones">
+                <div class="-mx-3" role="grid" aria-labelledby="tones-name">
                   <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", tonesTemplate]} aria-hidden="true">
                     {["Tone", "Dark", "Light", "Use for"].map((column) => (
                       <span>{column}</span>
@@ -139,7 +139,7 @@ const rowsOf = (group: string): Row[] =>
                 </div>
               </>
             ) : (
-              <TokenRows labelledby={section.id} columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
+              <TokenRows labelledby={`${section.id}-name`} columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
             )}
           </Section>
         ))

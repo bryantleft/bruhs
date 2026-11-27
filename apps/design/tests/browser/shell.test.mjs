@@ -59,6 +59,16 @@ describe("with a mouse and a keyboard", { skip }, () => {
     assert.equal(await action(), JSON.stringify([["/", "Go to the overview"]]));
   });
 
+  test("a dead link inside the site lands on the 404 page, which offers the page it most likely meant", async () => {
+    await desk.open("/colors");
+    await desk.run(`(() => { const a = document.createElement('a'); a.href = '/radus'; a.id = 'dead'; a.textContent = 'Dead link'; document.querySelector('[data-page-main]').prepend(a); })()`);
+    await desk.click("#dead");
+    await desk.until("document.querySelector('h1')?.textContent.trim() === \"This page doesn't exist\"");
+    await desk.until("document.querySelector('[data-not-found-action]')?.getAttribute('href') === '/radius'");
+    assert.equal(await desk.run("document.querySelector('[data-not-found] code')?.textContent"), "/radus");
+    assert.equal(await desk.run("document.querySelector('[data-not-found-action]').textContent.trim()"), "Go to Radius");
+  });
+
   test("a group of rows or shades that arrows move through is a grid, with each copy button in a cell of a row", async () => {
     for (const route of ["/colors", "/roles", "/radius", "/spacing", "/overlays"]) {
       await desk.open(route);
@@ -89,6 +99,9 @@ describe("with a mouse and a keyboard", { skip }, () => {
     const rows = await desk.run("document.querySelectorAll('[data-page-main] [data-rove] [data-copy]').length");
     assert.equal(roles.filter((role) => role === "gridcell").length, rows);
     assert.ok(roles.filter((role) => role === "button").length >= rows);
+    // Named by its heading's words alone: the heading's link is not part of the name.
+    assert.deepEqual(nodes.filter((node) => node.role?.value === "grid").map((node) => node.name?.value), ["Scale"]);
+    assert.ok(nodes.filter((node) => node.role?.value === "region").every((node) => !/Link to/.test(node.name?.value ?? "")), "a section's name says Link to");
   });
 
   test("a code block that fits adds no stop to the Tab order", async () => {
@@ -104,9 +117,9 @@ describe("with a mouse and a keyboard", { skip }, () => {
     for (const row of rows) assert.ok(row.name && row.play, "a row is left without its name");
     await desk.open("/typography");
     await desk.run(filterFor("krypton"));
-    assert.equal(await desk.run(`${visible("[aria-labelledby=families] li")}.length`), 1, "the other families are still on the page");
+    assert.equal(await desk.run(`${visible("[aria-labelledby=families-name] li")}.length`), 1, "the other families are still on the page");
     // A group of the scale with nothing left is gone with its heading.
-    const groups = await desk.run(`${visible("[aria-labelledby=scale] h3")}.map((heading) => ({ title: heading.textContent, rows: [...heading.parentElement.querySelectorAll('[data-copy]')].filter((row) => row.checkVisibility()).length }))`);
+    const groups = await desk.run(`${visible("[aria-labelledby=scale-name] h3")}.map((heading) => ({ title: heading.textContent, rows: [...heading.parentElement.querySelectorAll('[data-copy]')].filter((row) => row.checkVisibility()).length }))`);
     assert.ok(groups.length >= 1 && groups.length < 7, `${groups.length} groups are left`);
     for (const group of groups) assert.ok(group.rows > 0, `${group.title} is a heading over nothing`);
   });

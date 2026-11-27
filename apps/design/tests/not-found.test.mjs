@@ -13,6 +13,12 @@ test("a page's name in the singular, or with a letter wrong, finds the page", ()
   assert.equal(meant("/typograhpy"), "/typography");
 });
 
+test("two letters swapped count as one slip, so a short name finds its page too", () => {
+  assert.equal(meant("/fomrs"), "/forms");
+  assert.equal(meant("/roels"), "/roles");
+  assert.equal(meant("/iocns"), "/icons");
+});
+
 test("a page's own name finds it where its address differs", () => {
   assert.equal(meant("/logo"), "/bruhs");
   assert.equal(meant("/getting-started"), "/start");

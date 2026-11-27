@@ -753,7 +753,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("a drawing of a control is a picture, with nothing in it to press", () => {
     // Elevation shows the glow around a button's shape. A real button there is a Tab stop that does nothing.
-    const bloom = region(html("/elevation"), 'aria-labelledby="bloom"');
+    const bloom = region(html("/elevation"), 'aria-labelledby="bloom-name"');
     assert.doesNotMatch(bloom, /<button\b/);
     assert.match(bloom, /<div\b[^>]*\srole="img"[^>]*\saria-label="[^"]+"/);
   });
@@ -809,14 +809,14 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const chips = [...region(html("/roles"), 'id="canvas"').matchAll(/<span\b[^>]*\sdata-theme="(?:dark|light)"[^>]*>/g)];
     assert.equal(chips.length, 2);
     for (const [tag] of chips) assert.ok(has(tag, "forced-color-adjust-none"), "a role's swatch loses its color");
-    const shapes = [...region(html("/radius"), 'aria-labelledby="scale"').matchAll(/<div\b[^>]*class="[^"]*\baspect-square\b[^"]*"[^>]*>/g)];
+    const shapes = [...region(html("/radius"), 'aria-labelledby="scale-name"').matchAll(/<div\b[^>]*class="[^"]*\baspect-square\b[^"]*"[^>]*>/g)];
     assert.equal(shapes.length, 6);
     for (const [tag] of shapes) assert.ok(has(tag, "forced-colors:outline"), "a corner's shape has nothing to show it");
     const bars = [...html("/spacing").matchAll(/<span\b[^>]*class="[^"]*\bbg-accent-soft\b[^"]*"[^>]*style="width: \d+px"[^>]*>/g)];
     assert.ok(bars.length >= 5);
     for (const [tag] of bars) assert.ok(has(tag, "forced-colors:bg-[CanvasText]"), "a spacing bar has nothing to show it");
     for (const [tag] of html("/motion").matchAll(/<span\b[^>]*\sdata-motion-dot\b[^>]*>/g)) assert.ok(has(tag, "forced-colors:bg-[Highlight]"), "the moving dot can't be seen");
-    assert.ok(has(region(html("/elevation"), 'aria-labelledby="bloom"').match(/<div\b[^>]*\srole="img"[^>]*>/)[0], "forced-color-adjust-none"));
+    assert.ok(has(region(html("/elevation"), 'aria-labelledby="bloom-name"').match(/<div\b[^>]*\srole="img"[^>]*>/)[0], "forced-color-adjust-none"));
     const drawings = [...region(html("/"), "data-page-main").matchAll(/<span\b[^>]*class="([^"]*)"[^>]*aria-hidden="true"[^>]*>/g)].map((match) => match[1].split(" ")).filter((names) => names.includes("h-8"));
     for (const names of drawings) assert.ok(names.includes("forced-color-adjust-none"), "a tile's drawing is blank");
   });
@@ -846,7 +846,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     const row = region(html("/overlays"), 'id="z-popover"');
     assert.match(row, /^<button\b[^>]*\sdata-copy="/);
     assert.equal(JSON.parse(decode(attribute(row.match(/<button\b[^>]*>/)[0], "data-copy"))).variable, "var(--z-popover)");
-    assert.equal([...region(html("/overlays"), 'aria-labelledby="layers"').matchAll(/<button\b[^>]*\sdata-copy=/g)].length, 7);
+    assert.equal([...region(html("/overlays"), 'aria-labelledby="layers-name"').matchAll(/<button\b[^>]*\sdata-copy=/g)].length, 7);
   });
 
   test("where the contents column is not shown, what it holds is still on the page", () => {
@@ -1215,7 +1215,7 @@ describe("Typography", { skip: built ? false : "there is no build in dist: run `
   const ADDED = ["characters", "italics", "joined-symbols", "long-text", "before-the-font-loads"];
   /** A section of a page, by the id of its heading, through to its closing tag. */
   const sectionOf = (page, id) => {
-    const open = page.indexOf(`<section aria-labelledby="${id}"`);
+    const open = page.indexOf(`<section aria-labelledby="${id}-name"`);
     assert.ok(open >= 0, `no section ${id}`);
     const tags = /<(\/?)section\b[^>]*>/g;
     tags.lastIndex = open;
@@ -1275,7 +1275,7 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
   const main = () => region(page(), "data-page-main");
   /** A section of the page, by the id of its heading, through to its closing tag. */
   const sectionOf = (id) => {
-    const open = page().indexOf(`<section aria-labelledby="${id}"`);
+    const open = page().indexOf(`<section aria-labelledby="${id}-name"`);
     assert.ok(open >= 0, `no section ${id}`);
     const tags = /<(\/?)section\b[^>]*>/g;
     tags.lastIndex = open;
@@ -1471,7 +1471,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
   /** A section of the page: from its opening tag to its close. */
   const sectionOf = (id) => {
     const markup = page();
-    const start = markup.indexOf(`<section aria-labelledby="${id}"`);
+    const start = markup.indexOf(`<section aria-labelledby="${id}-name"`);
     assert.ok(start >= 0, `the page has no section ${id}`);
     return region(markup.slice(start), "aria-labelledby");
   };
@@ -1512,7 +1512,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
   test("what it sends a reader to is there: a sheet that a press outside closes, and a word on the palette's key", () => {
     const sheet = demos(html("/overlays")).find((demo) => /<dialog\b[^>]*\sclass="sheet\b/.test(demo.code));
     assert.match(sheet.code, /<dialog id="share" class="sheet[^>]*\sclosedby="any"/);
-    const palette = html("/overlays").slice(html("/overlays").indexOf('<section aria-labelledby="command-palette"'));
+    const palette = html("/overlays").slice(html("/overlays").indexOf('<section aria-labelledby="command-palette-name"'));
     assert.match(text(palette.slice(0, palette.indexOf("data-demo"))), /data-hotkey="k"/);
   });
 

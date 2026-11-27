@@ -129,7 +129,7 @@ describe("a demo's controls", { skip }, () => {
   });
   after(() => desk?.close());
   /** The demo in a section of the page, by its place among that section's demos. */
-  const DEMO = (section, at = 0) => `document.querySelectorAll('section[aria-labelledby="${section}"] [data-demo]')[${at}]`;
+  const DEMO = (section, at = 0) => `document.querySelectorAll('section[aria-labelledby="${section}-name"] [data-demo]')[${at}]`;
   const printed = (demo) => desk.run(`${demo}.querySelector("[data-demo-code]").textContent`);
   const classes = (demo, selector) => desk.run(`JSON.stringify([...${demo}.querySelectorAll('[data-demo-preview] ${selector}')].map((found) => found.className))`).then(JSON.parse);
   /** Presses the item of a choice that carries a name, or flips a switch by its words. */

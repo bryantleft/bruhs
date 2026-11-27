@@ -18,7 +18,7 @@ function stripsOf(path) {
   const out = [];
   let section = "";
   for (const found of page.matchAll(/<section aria-labelledby="([^"]+)"|<div\b[^>]*\sdata-demo-controls(?=[\s=>])[^>]*>/g)) {
-    if (found[1]) { section = found[1]; continue; }
+    if (found[1]) { section = found[1].replace(/-name$/, ""); continue; }
     // The strip, through to the close of its own box.
     const tags = /<(\/?)div\b[^>]*>/g;
     tags.lastIndex = found.index;
