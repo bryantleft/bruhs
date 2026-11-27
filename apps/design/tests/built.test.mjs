@@ -5,7 +5,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { dataUrl, drawingOf, svgOf } from "../../../packages/ui/src/lib/icons/table.mjs";
+import { colorHtml } from "../src/site/color-html.ts";
 import { cutGuide, expand, outlineOf } from "../src/site/guide.ts";
+import { highlight } from "../src/site/highlight.ts";
 import { FACE_ICONS, FRUIT_ICONS } from "../src/site/icons.ts";
 import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
@@ -1510,6 +1512,37 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     for (const heading of ["What it does", "How to load it", "The keys", "Without it"]) assert.match(plain, new RegExp(`^### 20\\.\\d ${heading}$`, "m"), heading);
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
     assert.ok(index.some((record) => record.u === "/script#the-keys" || (record.p === "/script" && record.n === "The keys")), "search has no record for The keys");
+  });
+});
+
+describe("a demo's code", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+  const withDemos = pages.map((page) => page.path).filter((path) => /\sdata-demo(?=[\s=>])/.test(html(path)));
+  /** The first block of code in each demo of a page, as it is in the page. */
+  const blocks = (path) => [...html(path).matchAll(/<div\b[^>]*\sdata-demo-code(?=[\s=>])[^>]*>(<pre class="shiki[\s\S]*?<\/pre>)/g)].map((found) => found[1]);
+  /** Each run of one color in a block: its variable and its text. A browser shapes each run by itself. */
+  const runs = (block) => [...block.matchAll(/<span style="color:var\((--[a-z-]+)\)">([^<]*)<\/span>/g)].map(([, color, words]) => `${color} ${words}`);
+
+  test("is colored by the site's own function, which a browser can run again", () => {
+    let count = 0;
+    for (const path of withDemos) {
+      const shown = demos(html(path));
+      const printed = blocks(path);
+      assert.equal(printed.length, shown.length, `${path}: a demo's code box is not marked`);
+      for (const [at, demo] of shown.entries()) {
+        assert.equal(printed[at], colorHtml(demo.code), `${path}: demo ${at + 1} is not printed by colorHtml`);
+        count += 1;
+      }
+    }
+    assert.ok(count >= 40, `only ${count} demos`);
+  });
+
+  test("is drawn as the build's highlighter draws it: the same runs, each in the same color", async () => {
+    // So a page's code looks the same whichever of the two colored it, and the guide's code and a demo's agree.
+    for (const path of withDemos) {
+      for (const [at, demo] of demos(html(path)).entries()) {
+        assert.deepEqual(runs(colorHtml(demo.code)), runs(await highlight(demo.code, "html")), `${path}: demo ${at + 1}`);
+      }
+    }
   });
 });
 

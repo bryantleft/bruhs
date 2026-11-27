@@ -6,6 +6,7 @@
  * A demo that needs a few lines of script to respond prints them too, as `script`. Those are not what runs: the page's
  * own script does, and a test holds the two together.
  */
+import { colorHtml } from "@/site/color-html";
 import { highlight } from "@/site/highlight";
 
 interface Props {
@@ -21,7 +22,8 @@ interface Props {
 const { code, previewClass = "flex flex-wrap items-center gap-3", note, script } = Astro.props;
 if (Astro.slots.has("default")) throw new Error("A Demo takes its markup as `code` alone. Remove what is between its tags.");
 const lines = code.split("\n").length;
-const html = await highlight(code, "html");
+// By the site's own function, which draws what the highlighter draws and can run again in the browser.
+const html = colorHtml(code);
 const scriptHtml = script ? await highlight(script, "tsx") : "";
 ---
 
@@ -49,10 +51,10 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
             <span class="group-open/code:hidden">Show all {lines} lines</span>
             <span class="hidden group-open/code:inline">Hide the code</span>
           </summary>
-          <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
+          <div data-scroll data-demo-code class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
         </details>
       ) : (
-        <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
+        <div data-scroll data-demo-code class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
       )
     }
   </div>
