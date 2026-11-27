@@ -200,6 +200,30 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     </details>
   </div>
 
+  <!-- What happened and how far along: an alert that failed and one with no tone, the two bars, and a skeleton. -->
+  <div class="alert tone-critical">
+    <span class="icon-warning-circle"></span>
+    <div>
+      <p class="alert-title">Couldn't move 3 files</p>
+      <p>They are in use. Close the apps that have them open and <a href="#alert" class="link">try again</a>.</p>
+    </div>
+    <button type="button" class="btn btn-soft-danger btn-sm">Try again</button>
+  </div>
+  <div class="alert">
+    <span class="icon-info"></span>
+    <p>Scans stay on this Mac.</p>
+  </div>
+  <div class="flex flex-col gap-3">
+    <progress class="progress" value="40" max="100" aria-label={`Scanning, ${label}`}>40%</progress>
+    <progress class="progress" aria-label={`Looking for the disk, ${label}`}>Working</progress>
+    <meter class="meter" min="0" max="995" low="700" high="900" optimum="0" value="983" aria-label={`Disk space, ${label}`}>983 GB of 995 GB</meter>
+    <meter class="meter tone-pandan" min="0" max="995" value="214" aria-label={`Photos, ${label}`}>214 GB of 995 GB</meter>
+  </div>
+  <div class="flex flex-col gap-2" aria-hidden="true">
+    <div class="skeleton h-3 w-2/3"></div>
+    <div class="skeleton h-3 w-1/2"></div>
+  </div>
+
   <!-- A dense table that can be lit: two headings that sort, a chosen row, and a badge in each kind of row. -->
   <div class="overflow-x-auto" role="region" aria-label={`Largest files, ${label}`} tabindex="0">
     <table class="table table-hover table-compact">

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { findChrome, launch } from "./drive.mjs";
+import { decode } from "./png.mjs";
 
 const skip = findChrome() ? false : "no Chrome on this machine: set CHROME_PATH to run the browser tests";
 
@@ -743,5 +744,179 @@ describe("a table, in a browser", { skip }, () => {
     assert.ok(got.box[0] > got.box[1], `the table is ${got.box[0]}px wide in a ${got.box[1]}px box and does not scroll`);
     assert.ok(got.page[0] <= got.page[1], `the page is ${got.page[0]}px wide in a ${got.page[1]}px window`);
     assert.equal(got.tab, 0);
+  });
+});
+
+describe("alert, progress, meter and skeleton, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  /**
+   * Puts markup at the top of the page, inside an island of a theme when one is named. Reads from it with an
+   * expression given the host as `host` and `painted(...colors)`: colors laid one over another, as one pixel.
+   */
+  const inPage = (markup, expression, theme) =>
+    desk
+      .run(`(async () => {
+        const host = document.createElement("div");
+        ${theme ? `host.dataset.theme = ${JSON.stringify(theme)}; host.className = "bg-canvas";` : ""}
+        host.style.cssText = "width:480px;padding:16px";
+        host.innerHTML = ${JSON.stringify(markup)};
+        document.querySelector("[data-page-main]").prepend(host);
+        const painted = (...colors) => {
+          const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+          for (const color of colors) { context.fillStyle = color; context.fillRect(0, 0, 1, 1); }
+          return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        };
+        const canvas = getComputedStyle(${theme ? "host" : "document.body"}).backgroundColor;
+        const out = await (${expression});
+        host.remove();
+        return JSON.stringify(out);
+      })()`)
+      .then(JSON.parse);
+
+  /** A picture of the first element that matches, at twice its size, with nothing moving. */
+  const pictureOf = async (selector) => {
+    const box = JSON.parse(await desk.run(`(() => { const found = document.querySelector(${JSON.stringify(selector)}); found.scrollIntoView({ block: "center", behavior: "instant" }); const r = found.getBoundingClientRect(); return JSON.stringify({ x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }); })()`));
+    const { data } = await desk.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...box, scale: 2 } });
+    return decode(Buffer.from(data, "base64"));
+  };
+  const near = (a, b, by = 6) => a.slice(0, 3).every((channel, at) => Math.abs(channel - b[at]) <= by);
+  const TONES = ["", "tone-critical", "tone-warning", "tone-normal", "tone-accent", "tone-lychee", "tone-persimmon", "tone-durian", "tone-pandan", "tone-blueberry", "tone-mangosteen", "tone-dragonfruit"];
+
+  test("an alert with an icon sets its words beside it, and a button under the words at their left edge", async () => {
+    await desk.open("/feedback");
+    const got = JSON.parse(
+      await desk.run(`(() => {
+        const alert = document.querySelector("[data-demo-preview] .alert.tone-critical");
+        const [icon, words, button] = alert.children;
+        const box = (found) => { const r = found.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+        const title = alert.querySelector(".alert-title");
+        const line = (() => { const range = document.createRange(); range.selectNodeContents(title); return range.getBoundingClientRect(); })();
+        return JSON.stringify({ kinds: [icon.className, button.tagName], icon: box(icon), words: box(words), button: box(button), line: { top: line.top, bottom: line.bottom }, role: alert.getAttribute("role") });
+      })()`),
+    );
+    assert.match(got.kinds[0], /^icon-/);
+    assert.equal(got.kinds[1], "BUTTON");
+    assert.ok(got.icon.right < got.words.left, "the words do not sit beside the icon");
+    assert.ok(Math.abs(got.button.left - got.words.left) < 0.5, `the button starts at ${got.button.left} and the words at ${got.words.left}`);
+    assert.ok(got.button.top >= got.words.bottom, "the button is not under the words");
+    // The icon sits on the middle of the title's line.
+    assert.ok(Math.abs((got.icon.top + got.icon.bottom) / 2 - (got.line.top + got.line.bottom) / 2) < 1, "the icon is off the first line's middle");
+    assert.equal(got.role, "alert");
+  });
+
+  test("an alert with no icon is one column, and a button first in an alert is no icon", async () => {
+    await desk.open("/feedback");
+    const got = await inPage(
+      `<div class="alert"><p>One</p><p>Two</p></div><div class="alert"><button type="button" class="btn btn-soft btn-sm">First</button><p>Two</p></div><div class="alert"><span class="lexicon-entry">Word</span><p>Two</p></div>`,
+      `[...host.querySelectorAll(".alert")].map((alert) => { const [first, second] = alert.children; return [getComputedStyle(alert).gridTemplateColumns.split(" ").length, second.getBoundingClientRect().left === first.getBoundingClientRect().left]; })`,
+    );
+    assert.deepEqual(got, [[1, true], [1, true], [1, true]]);
+  });
+
+  test("an alert's words and its title read on its fill, and its icon is 3:1 on it, in every tone, in dark and in a light island", async () => {
+    await desk.open("/feedback");
+    for (const theme of [undefined, "light"]) {
+      const got = await inPage(
+        TONES.map((tone) => `<div class="alert ${tone}"><span class="icon-info"></span><div><p class="alert-title">Title</p><p>Words and a <a href="#alert" class="link">link</a></p></div></div>`).join(""),
+        `[...host.querySelectorAll(".alert")].map((alert) => { const fill = painted(canvas, getComputedStyle(alert).backgroundColor); const over = (found) => painted(canvas, getComputedStyle(alert).backgroundColor, getComputedStyle(found).color); return { fill, words: over(alert.querySelector("p:not(.alert-title)")), title: over(alert.querySelector(".alert-title")), link: over(alert.querySelector(".link")), icon: over(alert.firstElementChild) }; })`,
+        theme,
+      );
+      got.forEach((alert, at) => {
+        const name = `${TONES[at] || "neutral"} in ${theme ?? "dark"}`;
+        for (const part of ["words", "title", "link"]) assert.ok(contrast(alert.fill, alert[part]) >= 4.5, `${name}: its ${part} are ${contrast(alert.fill, alert[part]).toFixed(2)}:1`);
+        assert.ok(contrast(alert.fill, alert.icon) >= 3, `${name}: its icon is ${contrast(alert.fill, alert.icon).toFixed(2)}:1`);
+      });
+    }
+  });
+
+  test("a button inside an alert still reads on its own fill over the alert's, in dark and in a light island", async () => {
+    await desk.open("/feedback");
+    const pairs = [["tone-critical", "btn-soft-danger"], ["tone-critical", "btn-outline"], ["tone-warning", "btn-soft"], ["tone-warning", "btn-outline"], ["tone-normal", "btn-ghost"], ["", "btn-soft"], ["", "btn-outline"], ["tone-accent", "btn-soft"]];
+    for (const theme of [undefined, "light"]) {
+      const got = await inPage(
+        pairs.map(([tone, button]) => `<div class="alert ${tone}"><p>Words</p><button type="button" class="btn ${button} btn-sm">Try again</button></div>`).join(""),
+        `[...host.querySelectorAll(".alert")].map((alert) => { const button = alert.querySelector("button"); const [under, own] = [getComputedStyle(alert).backgroundColor, getComputedStyle(button).backgroundColor]; return [painted(canvas, under, own), painted(canvas, under, own, getComputedStyle(button).color)]; })`,
+        theme,
+      );
+      got.forEach(([fill, words], at) => assert.ok(contrast(fill, words) >= 4.5, `${pairs[at][1]} in an alert ${pairs[at][0] || "with no tone"}, ${theme ?? "dark"}: ${contrast(fill, words).toFixed(2)}:1`));
+    }
+  });
+
+  test("a progress at 40 of 100 fills two fifths of its track, in the accent, and a toned one in its tone's ink", async () => {
+    await desk.open("/feedback");
+    await desk.send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    try {
+      await desk.run(`(() => { const host = document.createElement("div"); host.id = "bar-probe"; host.style.cssText = "width:400px;padding:16px;display:flex;flex-direction:column;gap:12px"; host.innerHTML = '<progress class="progress" value="40" max="100" aria-label="a"></progress><progress class="progress tone-pandan" value="75" max="100" aria-label="b"></progress><span data-accent class="text-accent"></span><span class="tone-pandan"><span data-ink style="color:var(--tone-ink)"></span></span>'; document.querySelector("[data-page-main]").prepend(host); })()`);
+      const colors = JSON.parse(await desk.run(`JSON.stringify((() => { const read = (found) => { const c = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d"); c.fillStyle = getComputedStyle(found).color; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }; return { accent: read(document.querySelector("#bar-probe [data-accent]")), ink: read(document.querySelector("#bar-probe [data-ink]")), heights: [...document.querySelectorAll("#bar-probe progress")].map((bar) => bar.getBoundingClientRect().height) }; })())`));
+      assert.deepEqual(colors.heights, [6, 6]);
+      const filled = (picture, color) => { const y = Math.floor(picture.height / 2); let count = 0; for (let x = 0; x < picture.width; x++) if (near(picture.at(x, y), color)) count += 1; return count / picture.width; };
+      const plain = await pictureOf("#bar-probe progress:nth-of-type(1)");
+      assert.ok(Math.abs(filled(plain, colors.accent) - 0.4) < 0.02, `a bar at 40 of 100 is filled ${(filled(plain, colors.accent) * 100).toFixed(1)}% in the accent`);
+      const toned = await pictureOf("#bar-probe progress:nth-of-type(2)");
+      assert.ok(Math.abs(filled(toned, colors.ink) - 0.75) < 0.02, `a pandan bar at 75 of 100 is filled ${(filled(toned, colors.ink) * 100).toFixed(1)}% in its ink`);
+    } finally {
+      await desk.send("Emulation.setEmulatedMedia", { media: "", features: [] });
+      await desk.run(`document.getElementById("bar-probe")?.remove()`);
+    }
+  });
+
+  test("a bar made taller by a utility is filled to its whole height, a progress and a meter alike", async () => {
+    await desk.open("/feedback");
+    try {
+      await desk.run(`(() => { const host = document.createElement("div"); host.id = "tall-probe"; host.style.cssText = "width:400px;padding:16px;display:flex;flex-direction:column;gap:12px"; host.innerHTML = '<progress class="progress h-3" value="60" max="100" aria-label="a"></progress><meter class="meter h-3" min="0" max="100" value="60" aria-label="b"></meter><span data-accent class="text-accent"></span>'; document.querySelector("[data-page-main]").prepend(host); })()`);
+      const accent = JSON.parse(await desk.run(`JSON.stringify((() => { const c = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d"); c.fillStyle = getComputedStyle(document.querySelector("#tall-probe [data-accent]")).color; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); })())`));
+      for (const tag of ["progress", "meter"]) {
+        const picture = await pictureOf(`#tall-probe ${tag}`);
+        assert.equal(picture.height, 24, `a ${tag} with h-3 is ${picture.height / 2}px tall`);
+        // A column a third of the way along, well inside the filled part and clear of its round ends.
+        const x = Math.floor(picture.width / 3);
+        let rows = 0;
+        for (let y = 0; y < picture.height; y++) if (near(picture.at(x, y), accent)) rows += 1;
+        assert.ok(rows >= 23, `a ${tag} 12px tall is filled ${rows / 2}px of the way down`);
+      }
+    } finally {
+      await desk.run(`document.getElementById("tall-probe")?.remove()`);
+    }
+  });
+
+  test("a meter that judges its value is drawn in the color of what it finds, and one that does not in the accent", async () => {
+    await desk.open("/feedback");
+    try {
+      await desk.run(`(() => { const host = document.createElement("div"); host.id = "meter-probe"; host.style.cssText = "width:400px;padding:16px;display:flex;flex-direction:column;gap:12px"; const judged = (value) => '<meter class="meter" min="0" max="995" low="700" high="900" optimum="0" value="' + value + '" aria-label="m"></meter>'; host.innerHTML = judged(400) + judged(800) + judged(983) + '<meter class="meter" min="0" max="995" value="640" aria-label="share"></meter>' + ["status-normal", "status-warning", "status-critical", "accent"].map((role) => '<span data-role style="color:var(--role-' + role + ')"></span>').join(""); document.querySelector("[data-page-main]").prepend(host); })()`);
+      const roles = JSON.parse(await desk.run(`JSON.stringify([...document.querySelectorAll("#meter-probe [data-role]")].map((found) => { const c = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d"); c.fillStyle = getComputedStyle(found).color; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }))`));
+      const shares = [400 / 995, 800 / 995, 983 / 995, 640 / 995];
+      for (const [at, name] of ["fine", "filling", "almost full", "a plain share"].entries()) {
+        const picture = await pictureOf(`#meter-probe meter:nth-of-type(${at + 1})`);
+        assert.equal(picture.height, 12, `a meter is ${picture.height / 2}px tall`);
+        const y = Math.floor(picture.height / 2);
+        let count = 0;
+        for (let x = 0; x < picture.width; x++) if (near(picture.at(x, y), roles[at])) count += 1;
+        assert.ok(Math.abs(count / picture.width - shares[at]) < 0.02, `${name}: ${((count / picture.width) * 100).toFixed(1)}% of the track is in its color, and ${(shares[at] * 100).toFixed(1)}% was meant`);
+        // And the fill is as tall as the track: Chrome sets a meter's bar in the middle half of it unless told not to.
+        let rows = 0;
+        for (let row = 0; row < picture.height; row++) if (near(picture.at(Math.floor(picture.width / 10), row), roles[at])) rows += 1;
+        assert.ok(rows >= 11, `${name}: the fill is ${rows / 2}px tall in a 6px track`);
+      }
+    } finally {
+      await desk.run(`document.getElementById("meter-probe")?.remove()`);
+    }
+  });
+
+  test("a skeleton takes its size from utilities, and is hidden from a screen reader on the page", async () => {
+    await desk.open("/feedback");
+    const got = JSON.parse(
+      await desk.run(`JSON.stringify((() => { const first = document.querySelector("[data-demo-preview] .skeleton"); const box = first.getBoundingClientRect(); const all = [...document.querySelectorAll("[data-demo-preview] .skeleton")]; return { height: box.height, share: box.width / first.parentElement.getBoundingClientRect().width, hidden: all.every((found) => found.getAttribute("aria-hidden") === "true"), busy: Boolean(first.closest('[aria-busy="true"]')), fill: getComputedStyle(first).backgroundColor }; })())`),
+    );
+    assert.equal(got.height, 12);
+    assert.ok(Math.abs(got.share - 2 / 3) < 0.01, `the first line is ${(got.share * 100).toFixed(1)}% of its box`);
+    assert.equal(got.hidden, true);
+    assert.equal(got.busy, true);
+    assert.notEqual(got.fill, "rgba(0, 0, 0, 0)");
   });
 });

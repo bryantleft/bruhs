@@ -151,6 +151,7 @@ const name = "group/copy -mx-1 flex scroll-mt-32 items-center gap-2 self-start r
         <p class={rule}>Use <code class="code-inline">ease-entrance</code> when opening and <code class="code-inline">ease-exit</code> when closing. Both start fast and settle, so motion answers at once.</p>
         <p class={rule}>A named animation already stands still for reduced motion. Wrap a transition of your own that travels in <code class="code-inline">motion-safe:</code>. A spinner may keep moving at a slower speed.</p>
         <p class={rule}>Keep frequent and keyboard actions immediate. Keep routine transitions under 300ms.</p>
+        <p class={rule}>Three things loop, each to say work is under way: a spinner, a skeleton, and a progress with no value. With reduced motion a skeleton and a progress hold still. Loop nothing else.</p>
         {/* bruhs-theme-ignore: names the classes this rule bans */}
         <p class={rule}>Use named motion tokens. The theme checker rejects raw values such as <code class="code-inline">duration-300</code> and <code class="code-inline">ease-in-out</code>.</p>
       </div>

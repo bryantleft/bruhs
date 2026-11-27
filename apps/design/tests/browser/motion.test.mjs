@@ -133,3 +133,36 @@ describe("enter and leave, in a browser", { skip }, () => {
     assert.equal(await desk.run(`document.querySelector('[data-enter="animate-pop-in"] [data-enter-play]').disabled`), false);
   });
 });
+
+describe("what loops, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  const LOOPS = `JSON.stringify((() => {
+    const host = document.createElement("div");
+    host.innerHTML = '<div class="skeleton h-3 w-2/3"></div><progress class="progress" aria-label="no value"></progress><progress class="progress" value="40" max="100" aria-label="forty"></progress>';
+    document.querySelector("[data-page-main]").append(host);
+    const out = [...host.children].map((found) => found.getAnimations().map((animation) => animation.animationName));
+    host.remove();
+    return out;
+  })())`;
+
+  test("a skeleton breathes and a progress with no value has a part that crosses, and a bar with a value stands", async () => {
+    await desk.open("/feedback");
+    assert.deepEqual(JSON.parse(await desk.run(LOOPS)), [["bruhs-breathe"], ["bruhs-cross"], []]);
+  });
+
+  test("with reduced motion neither moves", async () => {
+    await desk.send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    try {
+      await desk.open("/feedback");
+      assert.deepEqual(JSON.parse(await desk.run(LOOPS)), [[], [], []]);
+    } finally {
+      await desk.send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    }
+  });
+});

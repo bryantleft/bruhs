@@ -467,3 +467,28 @@ test("the readme and the changelog name the table", () => {
   // Tailwind's own `table` utility is the one name an app may already write.
   assert.match(names, /Tailwind/);
 });
+
+test("alert, progress and meter, and skeleton are classes in the guide", () => {
+  for (const title of ["10.22 Alert", "10.23 Progress and meter", "10.24 Skeleton"]) assert.match(guide, titled(title), title);
+  for (const text of ['class="alert tone-critical" role="alert"', 'class="alert-title"', "icon-warning-circle", 'role="status"', "`tone-none`", "`link`"]) assert.ok(bodyOf("10.22 Alert").includes(text), `10.22 lacks ${text}`);
+  // An alert says what it is with a word and an icon as well as a color.
+  assert.match(bodyOf("10.22 Alert"), /color alone/);
+  for (const text of ['<progress id="scan" class="progress" value="40" max="100">', '<label for="scan">', '<meter class="meter"', 'low="700" high="900" optimum="0"', "6px", "`tone-"]) assert.ok(bodyOf("10.23 Progress and meter").includes(text), `10.23 lacks ${text}`);
+  // What a meter's color says, its words say too.
+  assert.match(bodyOf("10.23 Progress and meter"), /words beside it/);
+  for (const text of ['class="skeleton h-3 w-2/3" aria-hidden="true"', 'aria-busy="true"', "Loading"]) assert.ok(bodyOf("10.24 Skeleton").includes(text), `10.24 lacks ${text}`);
+  // Motion's own section says what loops, and that it holds still for reduced motion.
+  const motion = guide.slice(guide.indexOf("## 7. Motion"), guide.indexOf("## 8. Spacing"));
+  assert.ok(motion.includes("`skeleton`") && motion.includes("`progress`"), "section 7 does not name the two loops");
+});
+
+test("the readme and the changelog name alert, progress, meter and skeleton", () => {
+  for (const name of ["alert", "progress", "meter", "skeleton"]) assert.ok(readmeClasses.includes(`\`${name}\``), `the readme's classes lack ${name}`);
+  const lines = added080.split("\n").filter((line) => line.startsWith("- **"));
+  const at = (text: string): number => lines.findIndex((line) => line.startsWith(`- **${text}`));
+  const order = ["`table`, `table-hover` and `table-compact`", "`alert` and `alert-title`", "`progress` and `meter`", "`skeleton`", "`recipe`"].map(at);
+  assert.ok(order.every((index) => index >= 0), `a part is missing from Added: ${order.join(", ")}`);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
+  const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
+  for (const name of ["alert", "alert-title", "progress", "meter", "skeleton"]) assert.ok(names.includes(`\`${name}\``), `Changed does not say ${name} is the theme's`);
+});

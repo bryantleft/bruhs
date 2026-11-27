@@ -477,12 +477,14 @@ describe("in forced colours, the theme's own styles", () => {
   test("leave forcing on wherever an app puts content", () => {
     // With forcing off an app's own colours come back. A background utility on a highlighted row once put dark text
     // on a dark fill, and marks inside the row were cleared. Only the dotted rule, which holds nothing, turns it off.
-    assert.deepEqual([...selectorsHaving("forced-color-adjust: none;")], [".dither-rule"]);
+    // A progress holds nothing either: its part that crosses is a gradient, which this mode otherwise takes away.
+    assert.deepEqual([...selectorsHaving("forced-color-adjust: none;")].toSorted(), [".dither-rule", ".progress:indeterminate"]);
     // The one thing forced on a row's contents: grey, when the row is disabled.
     for (const rule of having("!important")) assert.match(rule.body, /^\s*color: GrayText !important;\s*$/, `${rule.selectors.join(", ")} overrides what an app set`);
   });
   test("grey out what is disabled, at full opacity", () => {
-    const faded = rulesIn(outside).filter((rule) => /opacity: 0\.[1-9]/.test(rule.body)).flatMap((rule) => rule.selectors);
+    // A frame of an animation is no state: a skeleton breathes down to 0.45 and back.
+    const faded = rulesIn(outside).filter((rule) => /opacity: 0\.[1-9]/.test(rule.body)).flatMap((rule) => rule.selectors).filter((selector) => !/^(?:from|to|\d+%)$/.test(selector));
     assert.ok(faded.includes(".btn:disabled") && faded.includes('.menu-item[aria-disabled="true"]') && faded.includes(".menu-item:disabled"), "the disabled rules were not found");
     const greyed = selectorsHaving("opacity: 1;", "color: GrayText;");
     for (const selector of faded) assert.ok(greyed.has(selector), `${selector} is faded, not greyed, in forced colours`);
@@ -504,7 +506,7 @@ describe("in forced colours, the theme's own styles", () => {
     assert.ok(inside.length > 0, "components.css has no forced-colours block");
     assert.deepEqual(inside.match(/var\(--(?:role|color)-[\w-]+/g) ?? [], []);
     for (const value of inside.match(/(?<=(?:color|outline|border|background-image): )[^;]+/g) ?? []) {
-      for (const word of value.replace(/radial-gradient\(circle,|\d[\w.%-]*|solid|!important|[(),]/g, " ").split(/\s+/).filter(Boolean)) {
+      for (const word of value.replace(/radial-gradient\(circle,|linear-gradient\(|\d[\w.%-]*|solid|!important|[(),]/g, " ").split(/\s+/).filter(Boolean)) {
         assert.ok(["Canvas", "CanvasText", "ButtonText", "Highlight", "HighlightText", "GrayText", "transparent"].includes(word), `${word} is not a system colour`);
       }
     }
@@ -519,6 +521,138 @@ describe("in forced colours, the theme's own styles", () => {
     const rules = rulesIn(bodies.join("\n"));
     assert.ok(rules.some((rule) => rule.selectors.includes(":focus-visible") && rule.body.includes("outline-color: Highlight;")), "the focus ring has no system colour");
     assert.ok(rules.some((rule) => rule.selectors.includes("*::-webkit-scrollbar-thumb") && rule.body.includes("background-color: CanvasText;")), "the scroll thumb has no system colour");
+  });
+});
+
+/** An icon that comes first in its parent: an element whose class list has a name that starts `icon-`. */
+const ICON_FIRST = ':is([class^="icon-"], [class*=" icon-"]):first-child';
+/** The keyframes of a stylesheet, by name: what is between its braces. */
+const framesOf = (name: string): string => components.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
+
+describe("an alert", () => {
+  test("is neutral by itself, and takes the tone beside it: its soft fill, its soft text and its ring", () => {
+    const alert = ruleOf(".alert");
+    for (const line of [
+      "display: grid;",
+      "border-radius: var(--radius-lychee);",
+      "background-color: var(--tone-soft, var(--role-fill));",
+      "box-shadow: inset 0 0 0 1px var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-10), transparent));",
+      "color: var(--tone-soft-text, var(--role-text-secondary));",
+      "font-family: var(--font-neon), var(--font-fallback);",
+      "font-size: 0.875rem;",
+    ]) assert.ok(alert.includes(line), line);
+  });
+  test("with an icon first it has two columns, and everything after the icon lines up with the words", () => {
+    assert.ok(ruleOf(`.alert:has(> ${ICON_FIRST})`).includes("grid-template-columns: auto minmax(0, 1fr);"));
+    assert.ok(ruleOf(`.alert:has(> ${ICON_FIRST}) > :not(:first-child)`).includes("grid-column: 2;"));
+  });
+  test("the icon is a mark, so it takes the tone's ink, and sits on the middle of the first line", () => {
+    const icon = ruleOf(`.alert > ${ICON_FIRST}`);
+    assert.ok(icon.includes("color: var(--tone-ink, currentColor);"));
+    // A 16px icon on a 21px line.
+    assert.ok(icon.includes("margin-top: 0.15625rem;"));
+  });
+  test("no rule finds an icon by a class that merely holds the letters", () => {
+    // `[class*="icon-"]` is also true of `lexicon-list` and `emoticon-row`.
+    assert.doesNotMatch(components, /\[class\*="icon-"\]/);
+  });
+  test("an action sits under the words at their left edge, and a link takes the alert's own color", () => {
+    assert.ok(ruleOf(".alert > :is(button, a, .btn)").includes("justify-self: start;"));
+    assert.ok(ruleOf(".alert .link").includes("color: inherit;"));
+  });
+  test("its first line takes the text color, or the tone's soft text, in the label face", () => {
+    const title = ruleOf(".alert-title");
+    for (const line of ["color: var(--tone-soft-text, var(--role-text));", "font-family: var(--font-argon), var(--font-fallback);", "font-weight: 500;"]) assert.ok(title.includes(line), line);
+  });
+  test("keeps an edge in forced colors, and its focus ring", () => {
+    const rules = rulesIn(forced);
+    assert.ok(rules.some((rule) => rule.selectors.includes(".alert") && rule.body.includes("outline: 1px solid CanvasText;")));
+    assert.ok(rules.some((rule) => rule.selectors.includes(".alert:focus-visible") && rule.body.includes("outline: 2px solid Highlight;")));
+  });
+});
+
+describe("progress and meter", () => {
+  test("are one look on the native elements: a 6px track of the plain fill, filled in the accent or a tone's ink", () => {
+    const both = ruleOf(".progress,\n  .meter");
+    for (const line of ["display: block;", "width: 100%;", "height: 0.375rem;", "appearance: none;", "border: 0;", "border-radius: var(--radius-orb);", "background-color: var(--role-fill);", "color: var(--tone-ink, var(--role-accent));"]) assert.ok(both.includes(line), line);
+  });
+  test("the track is the element's own fill and nothing else: Firefox paints a gradient of its own under a meter", () => {
+    assert.ok(ruleOf(".progress,\n  .meter").includes("background-image: none;"));
+  });
+  test("the parts inside follow the element's height, so a utility that makes a bar taller fills all of it", () => {
+    // Each engine's own sheet makes them as tall as the element. A height written here held the fill at 6px.
+    const inner = ruleOf(".progress::-webkit-progress-bar,\n  .meter::-webkit-meter-bar");
+    assert.doesNotMatch(inner, /height:/);
+    for (const selector of [".progress::-webkit-progress-value", ".progress::-moz-progress-bar,\n  .meter::-moz-meter-bar"]) assert.doesNotMatch(ruleOf(selector), /height:/, selector);
+    // Chrome lays a meter's inside out as a grid of three rows and sets the bar in the middle one, half as tall.
+    // As a block it stayed half as tall, at the top. As a flex row the bar stretches to the element's height.
+    assert.ok(ruleOf(".meter::-webkit-meter-inner-element").includes("display: flex;"));
+  });
+  test("the filled part takes the element's color, in each engine's own part", () => {
+    assert.ok(ruleOf(".progress::-webkit-progress-value").includes("background-color: currentColor;"));
+    assert.ok(ruleOf(".progress::-moz-progress-bar,\n  .meter::-moz-meter-bar").includes("background: currentColor;"));
+    assert.ok(ruleOf(".meter::-webkit-meter-optimum-value,\n  .meter::-webkit-meter-suboptimum-value,\n  .meter::-webkit-meter-even-less-good-value").includes("background: currentColor;"));
+  });
+  test("a meter given low, high or optimum takes the three status colors as the browser judges its value", () => {
+    assert.ok(ruleOf(".meter:is([low], [high], [optimum])::-webkit-meter-optimum-value").includes("background: var(--role-status-normal);"));
+    assert.ok(ruleOf(".meter::-webkit-meter-suboptimum-value").includes("background: var(--role-status-warning);"));
+    assert.ok(ruleOf(".meter::-webkit-meter-even-less-good-value").includes("background: var(--role-status-critical);"));
+    assert.ok(ruleOf(".meter:is([low], [high], [optimum]):-moz-meter-optimum::-moz-meter-bar").includes("background: var(--role-status-normal);"));
+    assert.ok(ruleOf(".meter:-moz-meter-sub-optimum::-moz-meter-bar").includes("background: var(--role-status-warning);"));
+    assert.ok(ruleOf(".meter:-moz-meter-sub-sub-optimum::-moz-meter-bar").includes("background: var(--role-status-critical);"));
+  });
+  test("a progress with no value has a part that crosses its track, and holds still for someone who asked for less motion", () => {
+    const some = ruleOf(".progress:indeterminate");
+    // Its ends fade over the bar's own height, which reads as round inside a round track. Cut square, it did not.
+    for (const line of ["background-image: linear-gradient(90deg, transparent, currentColor 0.375rem, currentColor calc(100% - 0.375rem), transparent);", "background-size: 38% 100%;", "background-repeat: no-repeat;"]) assert.ok(some.includes(line), line);
+    assert.doesNotMatch(some, /animation/);
+    assert.ok(insideQuery("prefers-reduced-motion: no-preference", ".progress:indeterminate"));
+    assert.match(components, /\.progress:indeterminate \{\s*animation: bruhs-cross 1\.2s var\(--ease-standard\) infinite;/);
+    assert.match(framesOf("bruhs-cross"), /from \{\s*background-position: -80% 0;\s*\}\s*to \{\s*background-position: 180% 0;\s*\}/);
+  });
+  test("no rule lists one engine's parts beside another's, which would void the rule in both", () => {
+    // A browser drops a whole rule when it does not know one selector of its list.
+    for (const rule of rulesIn(components)) {
+      const engines = new Set(rule.selectors.flatMap((selector) => selector.match(/:-(?:webkit|moz)-/g) ?? []));
+      assert.ok(engines.size <= 1, rule.selectors.join(", "));
+    }
+  });
+  test("in forced colors a bar keeps an edge, and every part that is filled outside names the system's highlight", () => {
+    const rules = rulesIn(forced);
+    for (const selector of [".progress", ".meter"]) assert.ok(rules.some((rule) => rule.selectors.includes(selector) && rule.body.includes("outline: 1px solid CanvasText;")), `${selector} has no edge`);
+    // A fill is the canvas color there. Chrome draws a meter's fill itself and no progress at all.
+    const outside = components.slice(0, components.indexOf("@media (forced-colors: active) {"));
+    const filled = rulesIn(outside).filter((rule) => rule.selectors.some((selector) => /::-(?:webkit|moz)-(?:progress|meter)/.test(selector)) && /background(?:-color)?: (?:currentColor|var\(--role-status)/.test(rule.body)).flatMap((rule) => rule.selectors);
+    assert.ok(filled.length >= 10, `${filled.length} filled parts were found`);
+    const named = new Set(rules.filter((rule) => rule.body.includes("background-color: Highlight;")).flatMap((rule) => rule.selectors));
+    for (const selector of filled) assert.ok(named.has(selector), `${selector} is the canvas in forced colors`);
+  });
+  test("in forced colors the part that crosses is the highlight too, with forcing off on an element that holds nothing", () => {
+    const some = rulesIn(forced).find((rule) => rule.selectors.includes(".progress:indeterminate"))?.body ?? "";
+    for (const line of ["forced-color-adjust: none;", "background-color: Canvas;", "background-image: linear-gradient(Highlight, Highlight);"]) assert.ok(some.includes(line), line);
+  });
+  test("a filling bar eases to its new length only for someone who has not asked for less motion", () => {
+    assert.doesNotMatch(ruleOf(".progress::-webkit-progress-value"), /transition/);
+    assert.ok(insideQuery("prefers-reduced-motion: no-preference", ".progress::-webkit-progress-value"));
+  });
+});
+
+describe("a skeleton", () => {
+  test("is a block in the hover fill, sized by utilities", () => {
+    const skeleton = ruleOf(".skeleton");
+    for (const line of ["display: block;", "border-radius: var(--radius-seed);", "background-color: var(--role-fill-hover);"]) assert.ok(skeleton.includes(line), line);
+    assert.doesNotMatch(skeleton, /width|height|animation/);
+  });
+  test("breathes one second each way, and holds still for someone who asked for less motion", () => {
+    assert.ok(insideQuery("prefers-reduced-motion: no-preference", ".skeleton"));
+    assert.match(components, /\.skeleton \{\s*animation: bruhs-breathe 1s ease-in-out infinite alternate;/);
+    assert.match(framesOf("bruhs-breathe"), /from \{\s*opacity: 0\.45;\s*\}/);
+  });
+  test("its keyframes and the bar's close the file, after the layer", () => {
+    for (const name of ["bruhs-breathe", "bruhs-cross"]) assert.ok(components.indexOf(`@keyframes ${name}`) > components.indexOf("@media (forced-colors: active) {"), name);
+  });
+  test("keeps an edge in forced colors, where a fill alone is the canvas", () => {
+    assert.ok(rulesIn(forced).some((rule) => rule.selectors.includes(".skeleton") && rule.body.includes("outline: 1px solid CanvasText;")));
   });
 });
 

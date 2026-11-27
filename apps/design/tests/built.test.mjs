@@ -131,6 +131,33 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.doesNotMatch(all, /icon-caret-right/);
   });
 
+  test("/feedback has a section for the alert, for progress and meter and for the skeleton, before the spinner and the empty state", () => {
+    const markup = html("/feedback");
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "progress-and-meter", "skeleton", "spinner", "empty-state", "rules"]);
+    const all = demos(markup).map((demo) => demo.code).join("\n");
+    // An alert in each of the three tones that mean something, and one with none. Each toned one says what it is
+    // with an icon as well, and the one that reports a failure is an alert to a screen reader.
+    for (const text of ['<div class="alert tone-critical" role="alert">', '<div class="alert tone-warning" role="status">', '<div class="alert tone-normal" role="status">', '<div class="alert">', '<p class="alert-title">', 'class="btn btn-soft-danger btn-sm"', 'class="link"']) assert.ok(all.includes(text), text);
+    const toned = all.match(/<div class="alert tone-[a-z]+"[^>]*>\s*<[^>]*>/g) ?? [];
+    assert.equal(toned.length, 3);
+    for (const alert of toned) assert.match(alert, />\s*<span class="icon-[a-z-]+">$/, `${alert.slice(0, 60)} has no icon first`);
+    // Every bar has a name, by a label or an aria-label, and words inside it for a browser that draws neither element.
+    const bars = [...all.matchAll(/<(progress|meter)\b([^>]*)>([^<]*)<\/\1>/g)];
+    assert.ok(bars.filter(([, tag]) => tag === "progress").length >= 2 && bars.filter(([, tag]) => tag === "meter").length >= 2, `${bars.length} bars`);
+    for (const [whole, tag, attributes, words] of bars) {
+      assert.match(attributes, new RegExp(`\\sclass="${tag}(?: tone-[a-z]+)?"`), whole);
+      const id = attributes.match(/\sid="([^"]+)"/)?.[1];
+      assert.ok(/\saria-label="[^"]+"/.test(attributes) || (id && all.includes(`<label for="${id}">`)), `${whole} has no name`);
+      assert.ok(words.trim().length > 0, `${whole} holds no words`);
+    }
+    assert.ok(bars.some(([, tag, attributes]) => tag === "progress" && !/\svalue=/.test(attributes)), "no progress without a value");
+    assert.ok(bars.some(([, tag, attributes]) => tag === "meter" && /\slow="\d+" high="\d+" optimum="\d+"/.test(attributes)), "no meter that judges its value");
+    // A skeleton is decoration inside a region that says it is busy, and says Loading once.
+    assert.match(all, /aria-busy="true"/);
+    for (const skeleton of all.match(/<div class="skeleton[^>]*>/g) ?? []) assert.match(skeleton, /\saria-hidden="true"/, skeleton);
+    assert.equal((all.match(/>Loading</g) ?? []).length, 1);
+  });
+
   test("/tables has a section for the table, for sorting and for choosing rows", () => {
     const markup = html("/tables");
     assert.deepEqual(headings(markup).map((heading) => heading.id), ["table", "sorting", "choosing-rows"]);

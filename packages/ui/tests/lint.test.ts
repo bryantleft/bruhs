@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -385,4 +385,13 @@ test("recipe and animation: a comment that names a recipe or a stock animation i
     ].join("\n"),
   });
   assert.equal(out.status, 0, out.stderr);
+});
+
+test("a class a message tells an app to write is one the theme has", () => {
+  // The message for `animate-pulse` named `skeleton` a plan before the class existed.
+  const css = readFileSync(new URL("../src/styles/components.css", import.meta.url), "utf8");
+  const out = lint({ "page.html": `<p class="animate-pulse">a</p>\n<p class="animate-spin">b</p>\n` });
+  const named = [...out.stderr.matchAll(/use the (\w[\w-]*) class/g)].map((match) => match[1]);
+  assert.ok(named.includes("skeleton") && named.includes("spinner"), `the messages name ${named.join(", ") || "no class"}`);
+  for (const name of named) assert.match(css, new RegExp(`\\n  \\.${name} \\{`), `the linter names ${name}, which the theme does not have`);
 });

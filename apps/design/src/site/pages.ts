@@ -71,7 +71,7 @@ export const pages: readonly PageEntry[] = [
   { path: "/navigation", name: "Navigation", group: "Components", kind: "component", line: "Links, tabs, breadcrumbs and disclosures", guide: parts("link", "tabs", "breadcrumb", "disclosure"), sections: sections("Link", "Tabs", "Breadcrumb", "Disclosure") },
   { path: "/tables", name: "Tables", group: "Components", kind: "component", line: "Rows of data, sorted and chosen", guide: parts("table"), sections: sections("Table", "Sorting", "Choosing rows") },
   { path: "/overlays", name: "Overlays", group: "Components", kind: "component", line: "Floating content and stacking order", guide: [...parts("dialog", "menu-listbox-and-command-palette", "tooltip"), "elevation/stacking-layers"], sections: sections("Dialog", "Menu", "Tooltip", "Layers") },
-  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Spinners and empty states", guide: parts("spinner", "empty-error-and-404-states"), sections: sections("Spinner", "Empty state", "Rules") },
+  { path: "/feedback", name: "Feedback", group: "Components", kind: "component", line: "Alerts, progress, skeletons, spinners and empty states", guide: parts("alert", "progress-and-meter", "skeleton", "spinner", "empty-error-and-404-states"), sections: sections("Alert", "Progress and meter", "Skeleton", "Spinner", "Empty state", "Rules") },
   { path: "/code", name: "Code", group: "Components", kind: "component", line: "Code blocks, inline code and keys", guide: parts("code-and-keys"), sections: sections("Code block", "Inline code", "Keys") },
 
   // Guidelines

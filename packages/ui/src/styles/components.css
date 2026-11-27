@@ -1001,6 +1001,145 @@
     border-top: 1px solid var(--role-hairline);
   }
 
+  /*
+   * Alert: a message that stays on the page. Neutral unless a tone says what it is: `tone-critical`, `tone-warning`,
+   * `tone-normal`. Its icon and its words say the same thing its color does.
+   */
+  .alert {
+    display: grid;
+    gap: --spacing(2.5) --spacing(3);
+    padding: --spacing(3) --spacing(4);
+    border-radius: var(--radius-lychee);
+    background-color: var(--tone-soft, var(--role-fill));
+    box-shadow: inset 0 0 0 1px var(--tone-ring, color-mix(in oklab, var(--role-ring) var(--ring-10), transparent));
+    color: var(--tone-soft-text, var(--role-text-secondary));
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  /* With an icon first it has two columns, and everything after the icon lines up with the words. */
+  .alert:has(> :is([class^="icon-"], [class*=" icon-"]):first-child) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .alert:has(> :is([class^="icon-"], [class*=" icon-"]):first-child) > :not(:first-child) {
+    grid-column: 2;
+  }
+  /* The icon is a mark, so it takes the ink: 3:1 or more on the soft fill. It sits on the middle of the first line. */
+  .alert > :is([class^="icon-"], [class*=" icon-"]):first-child {
+    margin-top: 0.15625rem;
+    color: var(--tone-ink, currentColor);
+  }
+  /* An action sits under the words, at their left edge. */
+  .alert > :is(button, a, .btn) {
+    justify-self: start;
+  }
+  /* Words on a soft fill are the soft text. A link there keeps the alert's color and its line. */
+  .alert .link {
+    color: inherit;
+  }
+  .alert-title {
+    color: var(--tone-soft-text, var(--role-text));
+    font-family: var(--font-argon), var(--font-fallback);
+    font-weight: 500;
+  }
+
+  /*
+   * Progress and meter: the native elements, in one look. A progress with no value has a part that crosses its
+   * track. A meter with `low`, `high` or `optimum` takes the status colors as the browser judges its value.
+   */
+  .progress,
+  .meter {
+    display: block;
+    width: 100%;
+    height: 0.375rem;
+    overflow: hidden;
+    appearance: none;
+    border: 0;
+    border-radius: var(--radius-orb);
+    background-color: var(--role-fill);
+    /* Firefox paints a gradient of its own under a meter. */
+    background-image: none;
+    color: var(--tone-ink, var(--role-accent));
+  }
+  /*
+   * The parts inside are as tall as the element by each engine's own sheet, so a taller bar is filled all the way.
+   * Chrome is the exception: it lays a meter's inside out as a grid of three rows and sets the bar in the middle
+   * one, half as tall as the element. In a flex row the bar stretches to the element's height, in WebKit too.
+   */
+  .meter::-webkit-meter-inner-element {
+    display: flex;
+  }
+  .progress::-webkit-progress-bar,
+  .meter::-webkit-meter-bar {
+    border: 0;
+    border-radius: var(--radius-orb);
+    background: transparent;
+  }
+  .progress::-webkit-progress-value {
+    border-radius: var(--radius-orb);
+    background-color: currentColor;
+  }
+  .progress::-moz-progress-bar,
+  .meter::-moz-meter-bar {
+    border-radius: var(--radius-orb);
+    background: currentColor;
+  }
+  .meter::-webkit-meter-optimum-value,
+  .meter::-webkit-meter-suboptimum-value,
+  .meter::-webkit-meter-even-less-good-value {
+    border-radius: var(--radius-orb);
+    background: currentColor;
+  }
+  .meter:is([low], [high], [optimum])::-webkit-meter-optimum-value {
+    background: var(--role-status-normal);
+  }
+  .meter::-webkit-meter-suboptimum-value {
+    background: var(--role-status-warning);
+  }
+  .meter::-webkit-meter-even-less-good-value {
+    background: var(--role-status-critical);
+  }
+  .meter:is([low], [high], [optimum]):-moz-meter-optimum::-moz-meter-bar {
+    background: var(--role-status-normal);
+  }
+  .meter:-moz-meter-sub-optimum::-moz-meter-bar {
+    background: var(--role-status-warning);
+  }
+  .meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+    background: var(--role-status-critical);
+  }
+  /* The part that crosses. Its ends fade over the bar's own height, which reads as round inside a round track. */
+  .progress:indeterminate {
+    background-image: linear-gradient(90deg, transparent, currentColor 0.375rem, currentColor calc(100% - 0.375rem), transparent);
+    background-position: 50% 0;
+    background-size: 38% 100%;
+    background-repeat: no-repeat;
+  }
+  .progress:indeterminate::-moz-progress-bar {
+    background: transparent;
+  }
+  /* What crosses, and a bar easing to its new length, are for someone who has not asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .progress::-webkit-progress-value {
+      transition: inline-size var(--duration-standard) var(--ease-standard);
+    }
+    .progress:indeterminate {
+      animation: bruhs-cross 1.2s var(--ease-standard) infinite;
+    }
+  }
+
+  /* Skeleton: where something is still loading. Size it with utilities. It breathes, and holds still with reduced motion. */
+  .skeleton {
+    display: block;
+    border-radius: var(--radius-seed);
+    background-color: var(--role-fill-hover);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton {
+      animation: bruhs-breathe 1s ease-in-out infinite alternate;
+    }
+  }
+
   /* Long text: a guide, an article, a chat answer. Put `prose` on the element that holds it and write plain HTML
    * inside. `prose-sm` beside it sets the same in the small size, for dense panels and chat. Colors are roles, so it
    * follows the appearance. Being a component, it gives way to any utility on an element inside it.
@@ -1451,7 +1590,11 @@
     .prose :not(pre) > code,
     .segmented,
     .badge,
-    .badge-outline {
+    .badge-outline,
+    .alert,
+    .progress,
+    .meter,
+    .skeleton {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
     }
@@ -1581,7 +1724,11 @@
     .segmented:focus-visible,
     .segmented-item:focus-visible,
     .badge:focus-visible,
-    .badge-outline:focus-visible {
+    .badge-outline:focus-visible,
+    .alert:focus-visible,
+    .progress:focus-visible,
+    .meter:focus-visible,
+    .skeleton:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
@@ -1612,6 +1759,34 @@
       width: 1.25rem;
     }
 
+    /*
+     * A bar is drawn with fills, which are the canvas here: a progress showed nothing at all. Its track takes the
+     * edge above, and what fills it the system's highlight, whatever a meter's value was judged to be. The words
+     * beside a meter say that. One rule for each engine's parts: a browser drops a rule that names a part it lacks.
+     */
+    .progress::-webkit-progress-value {
+      background-color: Highlight;
+    }
+    .meter::-webkit-meter-optimum-value,
+    .meter::-webkit-meter-suboptimum-value,
+    .meter::-webkit-meter-even-less-good-value,
+    .meter:is([low], [high], [optimum])::-webkit-meter-optimum-value {
+      background-color: Highlight;
+    }
+    .progress::-moz-progress-bar,
+    .meter::-moz-meter-bar,
+    .meter:is([low], [high], [optimum]):-moz-meter-optimum::-moz-meter-bar,
+    .meter:-moz-meter-sub-optimum::-moz-meter-bar,
+    .meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+      background-color: Highlight;
+    }
+    /* The part that crosses is a gradient, which this mode takes away. A progress holds nothing an app puts there. */
+    .progress:indeterminate {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      background-image: linear-gradient(Highlight, Highlight);
+    }
+
     /* Every side of a border is forced to one colour, which would close the spinner's gap. */
     .spinner {
       border-right-color: Canvas;
@@ -1633,5 +1808,22 @@
 @keyframes bruhs-spin {
   to {
     rotate: 360deg;
+  }
+}
+
+/* A skeleton breathes: one second each way. */
+@keyframes bruhs-breathe {
+  from {
+    opacity: 0.45;
+  }
+}
+
+/* A bar with no value: a part of it crosses the track. */
+@keyframes bruhs-cross {
+  from {
+    background-position: -80% 0;
+  }
+  to {
+    background-position: 180% 0;
   }
 }

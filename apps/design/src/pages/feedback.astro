@@ -11,9 +11,98 @@ const rule = "text-body text-pretty text-fg-secondary";
 <Shell>
   <Page>
     <Fragment slot="lead">
-      Tell people when work is in progress or content is missing.
+      Tell people what happened, when work is in progress and when content is missing.
       Explain errors and give a useful next action.
     </Fragment>
+
+    <Section id="alert">
+      <p class={p}>
+        Use <code class="code-inline">alert</code> for a message that stays on the page, with <code class="code-inline">alert-title</code> for its first line.
+        A tone says what it is, and so do an icon and the words: color alone is not read by everyone.
+        With an icon first, everything after it lines up with the words, so an action sits under them.
+      </p>
+      <Demo
+        previewClass="block"
+        code={`<div class="alert tone-critical" role="alert">
+  <span class="icon-warning-circle"></span>
+  <div>
+    <p class="alert-title">Couldn't move 3 files</p>
+    <p>They are in use. Close the apps that have them open and try again.</p>
+  </div>
+  <button type="button" class="btn btn-soft-danger btn-sm">Try again</button>
+</div>`}
+      />
+      <p class={`${p} mt-10`}>
+        With no tone an alert is neutral. Give it <code class="code-inline">role="alert"</code> when it appears because something failed,
+        and <code class="code-inline">role="status"</code> when it reports something that went well. A link inside one takes the alert's color.
+      </p>
+      <Demo
+        previewClass="flex flex-col gap-3"
+        code={`<div class="alert tone-warning" role="status">
+  <span class="icon-warning"></span>
+  <div>
+    <p class="alert-title">The disk is nearly full</p>
+    <p>12 GB free of 995 GB. <a href="#progress-and-meter" class="link">See what uses space</a>.</p>
+  </div>
+</div>
+<div class="alert tone-normal" role="status">
+  <span class="icon-check"></span>
+  <p>Moved 3 files to the Trash.</p>
+</div>
+<div class="alert">
+  <span class="icon-info"></span>
+  <p>Scans stay on this Mac. Nothing is sent anywhere.</p>
+</div>
+<div class="alert">
+  <p>With no icon an alert is one column.</p>
+</div>`}
+      />
+    </Section>
+
+    <Section id="progress-and-meter">
+      <p class={p}>
+        <code class="code-inline">progress</code> and <code class="code-inline">meter</code> go on the native elements, in one look: a 6px track, filled in the accent or in a tone.
+        A progress with no value has a part that crosses the track.
+        A meter given <code class="code-inline">low</code>, <code class="code-inline">high</code> or <code class="code-inline">optimum</code> takes the status colors as the browser judges its value, and the words beside it must say the same.
+      </p>
+      <Demo
+        previewClass="flex flex-col gap-5"
+        code={`<div class="field">
+  <label for="scan">Scanning</label>
+  <progress id="scan" class="progress" value="40" max="100">40%</progress>
+</div>
+<div class="field">
+  <label for="wait">Looking for the disk</label>
+  <progress id="wait" class="progress">Working</progress>
+</div>
+<div class="field">
+  <label for="used">Disk space</label>
+  <meter id="used" class="meter" min="0" max="995" low="700" high="900" optimum="0" value="983">983 GB of 995 GB</meter>
+  <p class="field-help">983 GB of 995 GB used. Almost full.</p>
+</div>
+<div class="field">
+  <label for="photos">Photos</label>
+  <meter id="photos" class="meter tone-dragonfruit" min="0" max="995" value="214">214 GB of 995 GB</meter>
+</div>`}
+      />
+    </Section>
+
+    <Section id="skeleton">
+      <p class={p}>
+        Use <code class="code-inline">skeleton</code> to hold a place while something loads, and size it with utilities.
+        It is decoration. Hide it from a screen reader, and say "Loading" once in the region it sits in, with <code class="code-inline">aria-busy="true"</code>.
+        It breathes, and holds still for reduced motion.
+      </p>
+      <Demo
+        previewClass="block"
+        code={`<section aria-label="Largest files" aria-busy="true" class="flex max-w-sm flex-col gap-3">
+  <p class="sr-only">Loading</p>
+  <div class="skeleton h-3 w-2/3" aria-hidden="true"></div>
+  <div class="skeleton h-3 w-full" aria-hidden="true"></div>
+  <div class="skeleton h-3 w-1/2" aria-hidden="true"></div>
+</section>`}
+      />
+    </Section>
 
     <Section id="spinner">
       <p class={p}>
@@ -49,7 +138,9 @@ const rule = "text-body text-pretty text-fg-secondary";
     <Section id="rules">
       <div class="flex max-w-[72ch] flex-col gap-3">
         <p class={rule}>Show a spinner after a short wait. Skip it when the work finishes immediately.</p>
+        <p class={rule}>Show a skeleton where the content will be, and a progress when you know how far the work has got.</p>
         <p class={rule}>Say what failed and how to fix it.</p>
+        <p class={rule}>Say in words what a color says. A meter that turns red needs "Almost full" beside it.</p>
         <p class={rule}>Give each empty state one action. If no action is available, explain when the content will appear.</p>
       </div>
     </Section>

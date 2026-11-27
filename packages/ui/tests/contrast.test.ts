@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { describe, test } from "node:test";
 import { runContrastChecks, runRowChecks, runToneChecks } from "../scripts/lib/contrast.ts";
 import { resolve, valueFor } from "../scripts/lib/roles.ts";
 import { readTheme } from "../scripts/lib/theme.ts";
 import { contrast } from "../src/lib/oklch.ts";
-import { APPEARANCES, type Appearance, type ContrastCheck, contrastChecks, type Role, type SemanticColor, semanticColors, surfaceRoles, tones } from "../src/lib/semantic.ts";
+import { APPEARANCES, type Appearance, type ContrastCheck, contrastChecks, type Role, type SemanticColor, semanticColors, surfaceRoles, TONE_FLOORS, tones } from "../src/lib/semantic.ts";
 
 const theme = readTheme();
 
@@ -129,4 +130,24 @@ test("the row check fails an outline badge left in its ink", () => {
   const inked = Object.fromEntries(Object.entries(tones).map(([fruit, tone]) => [fruit, { ...tone, softText: tone.ink }]));
   const { failures } = runRowChecks(theme, inked);
   assert.ok(failures.includes("lychee's soft text on a chosen row over surfaceFloating (dark) is 3.27:1; it needs 4.5:1."), failures.slice(0, 3).join(" | "));
+});
+
+describe("an alert", () => {
+  const css = readFileSync(new URL("../src/styles/components.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/\n  (\.alert[^{]*)\{([^}]*)\}/g)].map((match) => match[2]).join("\n");
+
+  test("reads the four colors a tone sets and no other, so the tone check's pairs are its pairs", () => {
+    // Its words are the soft text on the soft fill, held at 4.5:1, and its icon the ink on it, held at 3:1.
+    assert.deepEqual([...new Set(rules.match(/--tone-[a-z-]+/g))].toSorted(), ["--tone-ink", "--tone-ring", "--tone-soft", "--tone-soft-text"]);
+    assert.equal(TONE_FLOORS.softText, 4.5);
+    assert.equal(TONE_FLOORS.inkOnSoft, 3);
+  });
+  test("with no tone its words read on the plain fill, on every surface in all four appearances", () => {
+    // The token table holds the tertiary text there. An alert's words are the secondary text, and its title the text.
+    assert.deepEqual([...new Set(rules.match(/var\(--role-[a-z-]+/g))].toSorted(), ["var(--role-fill", "var(--role-ring", "var(--role-text", "var(--role-text-secondary"]);
+    const checks = (["text", "textSecondary"] as const).map((ink) => ({ ink, on: "fill" as const, surfaces: surfaceRoles, min: 4.5 as const }));
+    const result = runContrastChecks(theme, semanticColors, checks);
+    assert.equal(result.count, 2 * surfaceRoles.length * 4);
+    assert.deepEqual(result.failures, []);
+  });
 });

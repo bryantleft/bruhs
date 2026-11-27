@@ -516,6 +516,8 @@ Respect `prefers-reduced-motion`. A named animation already does. Wrap a transit
 
 Use a named animation for anything that enters or leaves. `bruhs-theme-lint` reports Tailwind's stock animations and a bracketed one.
 
+Three things loop, and each says work is under way: a `spinner` turns, a `skeleton` breathes, and a `progress` with no value has a part that crosses its track. With reduced motion a skeleton and a progress hold still, and a spinner slows. Loop nothing else.
+
 Keep routine transitions at 400ms or less. Durations over 1000ms are reserved for splash screens or onboarding.
 
 ---
@@ -598,7 +600,7 @@ Use `min-h-dvh` for full viewport height.
 
 Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
-Adjust dividers when the column count changes. See section 10.22.
+Adjust dividers when the column count changes. See section 10.25.
 
 ---
 
@@ -1110,7 +1112,63 @@ The box is how the keyboard scrolls the table. Where the table holds something t
 
 A table in long text keeps the look `prose` gives it. One that carries `table` keeps the class's look there.
 
-### 10.22 Divided grid
+### 10.22 Alert
+
+Use `alert` for a message that stays on the page, and `alert-title` for its first line. It is neutral unless a tone says what it is: `tone-critical`, `tone-warning` or `tone-normal`, or any fruit.
+
+```html
+<div class="alert tone-critical" role="alert">
+  <span class="icon-warning-circle"></span>
+  <div>
+    <p class="alert-title">Couldn't move 3 files</p>
+    <p>They are in use. Close the apps that have them open and try again.</p>
+  </div>
+  <button type="button" class="btn btn-soft-danger btn-sm">Try again</button>
+</div>
+```
+
+With an icon first, an alert has two columns, and everything after the icon lines up with the words, so an action sits under them. The icon takes the tone's ink and the words its soft text. Say what the alert is with the icon and the words as well: color alone is not read by everyone.
+
+Give it `role="alert"` when it appears because something failed, and `role="status"` when it reports something that went well.
+
+Everything inside a toned alert takes its tone. A `link` there takes the alert's own color and keeps its line. A badge or a meter that should stay neutral takes `tone-none`.
+
+### 10.23 Progress and meter
+
+Put `progress` on a native `progress` and `meter` on a native `meter`. They share one look: a 6px track, filled in the accent. A tone class beside either, such as `tone-pandan`, fills it in that tone's ink.
+
+```html
+<label for="scan">Scanning</label>
+<progress id="scan" class="progress" value="40" max="100">40%</progress>
+```
+
+A `progress` shows how far work has got. With no `value` it has a part that crosses the track, for work whose length is not known. The part holds still for reduced motion.
+
+```html
+<meter class="meter" min="0" max="995" low="700" high="900" optimum="0" value="983">983 GB of 995 GB</meter>
+```
+
+A `meter` shows a measure, such as how full a disk is. Given `low`, `high` or `optimum`, it takes the status colors as the browser judges its value: normal, warning or critical. The words beside it must say the same, since its color is all the bar itself says. A meter with none of the three is a plain share, in the accent or a tone.
+
+Give each a name with a `label` or an `aria-label`. Put the value in words between its tags, for a browser that draws neither element.
+
+### 10.24 Skeleton
+
+Use `skeleton` to hold a place while something loads. Size it with utilities.
+
+```html
+<section aria-label="Largest files" aria-busy="true">
+  <p class="sr-only">Loading</p>
+  <div class="skeleton h-3 w-2/3" aria-hidden="true"></div>
+  <div class="skeleton mt-3 h-3 w-1/2" aria-hidden="true"></div>
+</section>
+```
+
+A skeleton is decoration. Hide each one from a screen reader, and say "Loading" once in the region it sits in, with `aria-busy="true"` on the region. It breathes, and holds still for reduced motion.
+
+Show a skeleton where the shape of what is coming is known. Use a `spinner` where it is not.
+
+### 10.25 Divided grid
 
 ```html
 <ul role="list" class="grid grid-cols-3">
