@@ -247,6 +247,22 @@ describe("where a popover opens when the browser can't place it", { skip }, () =
     }
   });
 
+  test("a menu the script placed takes its placing off when it closes, so a demo's code is its markup again", async () => {
+    await desk.open("/overlays", { boot: WITHOUT });
+    await desk.run(STRIP);
+    const written = await desk.run(`document.getElementById("file-menu").getAttribute("style")`);
+    await desk.click('[data-demo-preview] [popovertarget="file-menu"]:not([popovertargetaction])');
+    await desk.until(`document.getElementById("file-menu").matches(":popover-open")`);
+    await desk.sleep(120);
+    assert.notEqual(await desk.run(`document.getElementById("file-menu").style.top`), "", "the script did not place the menu");
+    await desk.key("Escape");
+    await desk.until(`!document.getElementById("file-menu").matches(":popover-open")`);
+    await desk.sleep(200);
+    assert.equal(await desk.run(`document.getElementById("file-menu").getAttribute("style")`), written);
+    const code = await desk.run(`document.getElementById("file-menu").closest("[data-demo]").querySelector("[data-demo-copy]").dataset.copyText`);
+    assert.doesNotMatch(code, /inset|margin: 0px|top: \d/, "the demo's code carries where the script put the menu");
+  });
+
   test("a popover shown by a script alone, with no button that opened it, is left where the browser puts it", async () => {
     await desk.open("/overlays", { boot: WITHOUT });
     await desk.run(STRIP);

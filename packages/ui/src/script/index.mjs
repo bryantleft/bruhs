@@ -374,8 +374,12 @@ let pressed;
 /** Whether the script places a popover: one that carries the class and was opened by a button, in a browser that can't. */
 const places = (popover) => !CSS.supports("position-area: block-end") && popover.matches(".popover[popover]") && opener?.popoverTargetElement === popover;
 
+/** The popovers the script has placed, whose placing it takes off again when they close. */
+const placed = new WeakSet();
+
 /** Puts a popover 4px under its button from the button's start edge, or over it, or ending at its end, where that fits. */
 function place(popover) {
+  placed.add(popover);
   const button = opener.getBoundingClientRect();
   const box = popover.getBoundingClientRect();
   const wide = document.documentElement.clientWidth;
@@ -403,7 +407,14 @@ function onToggle(event) {
     popover.removeAttribute("data-placing");
     popover.style.visibility = "";
   }
-  if (event.newState !== "open") return;
+  if (event.newState !== "open") {
+    // A closed popover carries no place the script worked out: an app or a page that reads it back gets its markup.
+    if (placed.delete(popover)) {
+      for (const property of ["inset", "margin"]) popover.style.removeProperty(property);
+      if (!popover.style.length) popover.removeAttribute("style");
+    }
+    return;
+  }
   if (mine && places(popover)) place(popover);
   // A menu that its button opened opens with focus on the row that is the choice made, or on its first. One that a
   // script showed, such as a list under a field, and one that opened with focus already inside it, keep theirs.
