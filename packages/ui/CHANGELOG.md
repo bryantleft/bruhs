@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0 (2026-11-27)
+
+Brand assets. Nothing in the stylesheet changes.
+
+### Added
+
+- **`@bruhs/theme/brand`.** The Bruh as files, drawn from `bruhGeometry` and the token file's colors, with no dependencies. `bruhSvg()` draws it in any expression, cut and palette. `bruhFeatures()` draws its eyes and mouth at any centre and size, for art with a body of its own. `appIconSvg()` sets it on the darkest longan at 62.5% of the side, inside the circle a maskable icon may be cut to. `webManifest()` and `icoOf()` write a manifest and an ICO.
+- **Two cuts.** The large cut is the logo as drawn. The small cut, for 64px and under, draws the eyes and mouth twice as tall and the eyes a little wider, so a face shows at 16px where the large cut's features are a quarter of a pixel.
+- **`@bruhs/theme/brand/card`.** The design site's card for a shared link, as `cardSvg()` and `renderCard()`. It needs `satori` and `@resvg/resvg-js`, which the package names as optional peers.
+- **`bruhs-theme-brand`.** Writes an app's favicons, app icons and manifest into its public folder, and with flags each expression as a logo file and a card. `--check` writes nothing and fails, naming each file, when the files are not what the tokens draw. A PNG carries a stamp of the drawing it was rendered from, so the check compares drawings and needs no renderer. Writing needs `@resvg/resvg-js`.
+- **Brand assets in the guide.** Section 20: the pieces, the files an app needs and the four lines that link them, and the logo's rules. The script and When in doubt are now sections 21 and 22.
+
 ## 0.8.0 (2026-11-26)
 
 Motion and components. An app that imports `index.css` renders as it did on 0.7.0, apart from what is listed under Changed. Its stylesheet is about 35 KB larger, under 5 KB compressed, since it carries every component class whether or not the app draws it. A site that wants none of them imports `styles/base.css`.

@@ -106,3 +106,19 @@ describe("the command", () => {
     assert.match(bare.stderr, /Usage: bruhs-theme-brand <folder> --name <name>/);
   });
 });
+
+describe("the guide", () => {
+  const guide = readFileSync(new URL("../AGENTS.md", import.meta.url), "utf8");
+  const section = guide.slice(guide.indexOf("### Files for an app"), guide.indexOf("### Rules", guide.indexOf("### Files for an app")));
+
+  test("lists every file an app gets, and no other", () => {
+    const listed = [...section.matchAll(/^\| (`[^|]+`) \|/gm)].flatMap(([, cell]) => [...cell.matchAll(/`([^`]+)`/g)].map(([, file]) => file)).filter((file) => file !== "File");
+    assert.deepEqual(listed, paths(brandPlan({ name: "Domains" })));
+  });
+
+  test("links them in the order the apps do: the ICO first, with its size", () => {
+    const links = [...section.matchAll(/<link rel="([^"]+)" href="([^"]+)"/g)].map(([, rel, href]) => `${rel} ${href}`);
+    assert.deepEqual(links, ["icon /favicon.ico", "icon /favicon.svg", "apple-touch-icon /apple-touch-icon.png", "manifest /manifest.webmanifest"]);
+    assert.match(section, /<link rel="icon" href="\/favicon\.ico" sizes="32x32" \/>/);
+  });
+});

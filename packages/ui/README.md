@@ -62,6 +62,10 @@ The command runs the same from a checkout and from an installed package.
 import { bruhGeometry } from "@bruhs/theme/logo";
 ```
 
+### Brand files
+
+`bruhs-theme-brand <public> --name <name>` writes an app's favicons, app icons and manifest from that geometry and the tokens. `--logos` adds each expression as an SVG, and `--card "A line."` a card for shared links. Add `--check` in CI to fail when a file has drifted. Writing needs `@resvg/resvg-js`, and a card `satori` too. `@bruhs/theme/brand` exports the drawings the command writes, as SVG strings. The guide's Brand assets section gives the lines to put in a page's head.
+
 ## Documentation
 
 The full adoption guide lives in [`AGENTS.md`](./AGENTS.md) — vocabulary, every component pattern, accessibility checklist, and the hard bans. It's the canonical reference; agents should read it once and implement.

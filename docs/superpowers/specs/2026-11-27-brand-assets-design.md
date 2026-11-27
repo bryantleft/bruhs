@@ -67,11 +67,11 @@ Each app's `check` runs it with `--check`, which fails naming the files that dif
 
 | App | Name | `--logos` | `--card` |
 |---|---|---|---|
-| design | Bruhs design | yes | no: per-page cards stay |
+| design | Bruhs design system, short name Bruhs | yes | no: per-page cards stay |
 | www | Bruhs | yes | yes, at `https://bruhs.dev` |
 | domains | Domains | no | no |
 | ai | Bruhs AI | yes (its avatar takes `right-small.svg`) | no |
-| storage | Pith | no | no |
+| storage | Storage, as its title says | no | no |
 
 The chat app's `public/bruhs/right.svg` is replaced by `right-small.svg` at 20px. The landing page's `src/assets/bruh.svg` becomes `/bruhs/original.svg`.
 
@@ -87,7 +87,14 @@ Each app's favicon:
 - takes the token colors, so the eyes go from `#2e2e29` to `#0a0a0a` and the mouth from `#fc4141` to `#ec6055`;
 - takes the small cut, so the face shows in a tab.
 
-The chat app's avatar takes the small cut. The Logo page's downloads and the landing page's Bruh take the token colors. The design site's cards stay the same to the byte.
+The chat app's avatar takes the small cut. The Logo page's downloads and the landing page's Bruh take the token colors. The design site's cards stay the same to the byte, apart from the Logo page's, whose line now names the files.
+
+## Changed in the build
+
+- The design site's own header Bruh, drawn at 24 and 32px, takes the small cut too. It wasn't in the list above.
+- The landing page's 60px Bruh is `original-small.svg`, since 60 is under 64.
+- `bruhs-theme-brand --check` compares a PNG by a stamp of the SVG it was drawn from, not byte for byte: resvg may round a pixel differently on an Intel runner than on this Mac. So checking needs no renderer.
+- A guide test read `icon-192.png` as an icon class. It now skips file names.
 
 ## Done when
 

@@ -180,7 +180,8 @@ test("every example in the guide writes an icon as a class, and names a core ico
   // A placeholder for an inline SVG says to paste a drawing in, which is what the Icons section says not to do.
   assert.deepEqual(guide.match(/<svg\b[^>]*>\s*<!-- icon -->\s*<\/svg>/g) ?? [], []);
   // The compiled bundle's build reads this file for class names, and the bundle carries the core icons only.
-  const shown = [...guide.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)].map((match) => match[1]).filter((name) => !["only", "set", "unknown"].includes(name));
+  // A file name such as icon-192.png, which the brand assets write, is not a class.
+  const shown = [...guide.matchAll(/(?<![\w/.<-])icon-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-]|\.png)/g)].map((match) => match[1]).filter((name) => !["only", "set", "unknown"].includes(name));
   assert.ok(shown.length >= 60, `the guide shows only ${shown.length} icon classes`);
   for (const name of shown) assert.ok(carried(name), `the guide shows icon-${name}, which the compiled bundle does not hold`);
   // The patterns that show an icon show one that is there.
@@ -573,40 +574,40 @@ function tableOf(title: string): string[][] {
   return lines.slice(2).map((line) => line.slice(1, -1).split(" | ").map((cell) => cell.trim()));
 }
 
-test("the script has a section of its own after the dither, and When in doubt still closes the guide", () => {
+test("the script has a section of its own after the brand assets, and When in doubt still closes the guide", () => {
   const tops = [...guide.matchAll(/^## (\d+)\. (.+)$/gm)].map((match) => `${match[1]}. ${match[2]}`);
-  assert.deepEqual(tops.slice(-3), ["19. Dither", "20. The script", "21. When in doubt"]);
+  assert.deepEqual(tops.slice(-4), ["19. Dither", "20. Brand assets", "21. The script", "22. When in doubt"]);
   // Its four parts, which are the sections of the site's page.
-  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
-  assert.deepEqual([...section.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["20.1 What it does", "20.2 How to load it", "20.3 The keys", "20.4 Without it"]);
-  // Nothing in the guide or the readme still points at the old number.
-  assert.doesNotMatch(guide + readme, /section 20\b(?!\.)/);
+  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
+  assert.deepEqual([...section.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["21.1 What it does", "21.2 How to load it", "21.3 The keys", "21.4 Without it"]);
+  // Nothing in the guide or the readme still points at an old number.
+  assert.doesNotMatch(guide + readme, /section 2[01]\b(?!\.)/);
 });
 
 test("the script's section names everything the script reads and offers, both ways to load it, and its size", () => {
-  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
+  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
   for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "6 KB"]) {
     assert.ok(section.includes(text), `the section lacks ${text}`);
   }
   // What it does, as the design has it: ten rows, each with what it is for.
-  const does = tableOf("20.1 What it does");
+  const does = tableOf("21.1 What it does");
   assert.equal(does.length, 10, `${does.length} rows`);
   for (const row of does) assert.equal(row.length, 2, row.join(" | "));
   assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`"]);
   // The keys, by what they work in.
-  const keys = tableOf("20.3 The keys");
+  const keys = tableOf("21.3 The keys");
   assert.deepEqual(keys.map((row) => row[0]), ["Tabs", "A menu or a list", "A command palette", "Toasts"]);
   assert.ok(keys[3][1] === "F8", `the toasts' key is written ${keys[3][1]}`);
   for (const text of ["Left", "Right", "Home", "End", "Down", "Up", "a letter", "Enter", "Command K", "Control K"]) assert.ok(keys.flat().join(" ").includes(text), `the keys lack ${text}`);
   // What each piece does without it.
-  const without = tableOf("20.4 Without it");
+  const without = tableOf("21.4 Without it");
   assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Command palette"]);
   // It is honest about a palette: without the script its rows are out of the keyboard's reach as they are written.
   assert.match(without.at(-1)?.[1] ?? "", /tabindex="-1"/);
 });
 
 test("the script's section says what it keeps, what it never does, and how it sits beside a framework", () => {
-  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
+  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
   // The two functions, with a tone as its class.
   assert.ok(section.includes('import { leave, toast } from "@bruhs/theme/script";'));
   assert.ok(section.includes('tone: "tone-critical"'));
@@ -644,7 +645,7 @@ test("the guide and the changelog say what a popover that carries the class now 
 });
 
 test("the guide says what the script acts on, how to keep it off, what it writes, and how a page with no build calls it", () => {
-  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
+  const section = guide.slice(guide.indexOf("## 21. The script"), guide.indexOf("## 22. "));
   // It acts on any tab list, menu or list by its role, whoever wrote it. The guide no longer says otherwise.
   assert.doesNotMatch(section, /acts only on markup that asks for it/);
   for (const text of ['`data-bruhs="off"`', "by its role", "another library"]) assert.ok(section.includes(text), `the section lacks ${text}`);

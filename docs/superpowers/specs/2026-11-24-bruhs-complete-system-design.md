@@ -202,6 +202,8 @@ One generator for favicons, app icons and social cards from the Bruh's geometry 
 
 Its design settles: which outputs each app needs.
 
+**Built** on 2026-11-27 as package 0.9.0, from [its design](2026-11-27-brand-assets-design.md) and [plan](../plans/2026-11-27-brand-assets.md). `@bruhs/theme/brand` draws the Bruh in two cuts, an app icon, a manifest and an ICO. `@bruhs/theme/brand/card` is the card renderer, moved from the site. `bruhs-theme-brand` writes and checks the files of the design site, the landing page, the domains, chat and storage apps, each from its `brand` script and in its `check`. Pith's icon script draws its face with the shared generator, to the same bytes. The Logo page carries the guide's new section 20. Outside keeps its own.
+
 ### 6. Mac and mobile
 
 - **Mac.** A Swift package holding the generated tokens and the reusable pieces now inside Pith, with Pith as its first user. Nothing specific to Pith moves. The native lint becomes shared.
