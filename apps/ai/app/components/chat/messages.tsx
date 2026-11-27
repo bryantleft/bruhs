@@ -1,5 +1,5 @@
+import { toast } from "@bruhs/theme/script";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import BruhMessage from "@/components/messages/bruh-message";
 import UserMessage from "@/components/messages/user-message";
 import { messageText } from "@/lib/chat";
@@ -35,11 +35,7 @@ export default function Messages({ messages, setMessages }: MessagesProps) {
 
   const copySelected = async (message: ChatMessage): Promise<void> => {
     if (!(await copyToClipboard(messageText(message)))) return;
-    toast.custom(() => (
-      <span className="text-body-sm text-rambutan-400">
-        Message <span className="text-pandan-500">copied</span>
-      </span>
-    ));
+    toast("Message copied", { tone: "tone-normal", icon: "icon-check" });
   };
 
   const deleteSelected = (message: ChatMessage): void => {
@@ -48,23 +44,10 @@ export default function Messages({ messages, setMessages }: MessagesProps) {
     setMessages(next);
     const neighbour = next[Math.min(selectedIndex, next.length - 1)];
     setSelectedId(neighbour?.id ?? null);
-    toast.custom((id) => (
-      <span className="text-body-sm text-rambutan-400 flex items-center gap-3">
-        <span>
-          Message <span className="text-lychee-500">deleted</span>
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            setMessages(previous);
-            toast.dismiss(id);
-          }}
-          className="btn btn-ghost rounded-seed text-persimmon-300 px-1.5 py-0"
-        >
-          Undo
-        </button>
-      </span>
-    ));
+    toast("Message deleted", {
+      icon: "icon-trash",
+      action: { label: "Undo", run: () => setMessages(previous) },
+    });
   };
 
   // A window listener with cleanup: the remaining legitimate use of an effect.

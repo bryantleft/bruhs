@@ -5,9 +5,10 @@ import {
   Outlet,
   Scripts,
 } from "react-router";
-import { Toaster } from "sonner";
 import type { Route } from "./+types/root";
 import "@/root.css";
+// The theme's script: the palette's keys, and the toasts. On the server it does nothing.
+import "@bruhs/theme/script";
 import Provider from "@/provider";
 
 export default function App() {
@@ -28,16 +29,6 @@ export default function App() {
       </head>
       <body className="h-full overscroll-none">
         <Provider>
-          <Toaster
-            position="bottom-right"
-            toastOptions={{
-              unstyled: true,
-              classNames: {
-                toast:
-                  "surface-panel rounded-grape absolute right-0 w-fit p-2 hover:[--surface-ring:var(--ring-10)]",
-              },
-            }}
-          />
           <Outlet />
           <Scripts />
         </Provider>
@@ -67,7 +58,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <main className="text-rambutan-300 flex min-h-dvh flex-col items-center justify-center p-6">
       <div className="surface-panel w-full max-w-md space-y-4 p-6">
-        <h1 className="text-h1 text-lychee-400">{message}</h1>
+        <h1 className="text-h1 text-status-critical">{message}</h1>
         <p className="text-body text-rambutan-400">{details}</p>
         {stack && (
           <pre className="code-block rounded-grape text-code-sm w-full p-3">

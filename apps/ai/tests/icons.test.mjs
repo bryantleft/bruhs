@@ -76,7 +76,7 @@ describe("what the chat draws", () => {
 
   test("an error under a message draws the warning circle in the error's color", async () => {
     const error = await render("/app/components/messages/message-error.tsx", "MessageError", { error: "The model did not answer." });
-    assert.deepEqual(icons(error), ["icon-warning-circle text-lychee-400"]);
+    assert.deepEqual(icons(error), ["icon-warning-circle text-status-critical"]);
   });
 
   test("a model in a list draws text in, an arrow and text out, each at 12px", async () => {

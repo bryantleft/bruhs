@@ -47,8 +47,7 @@ function BruhMessage({ content, error, selected = false }: BruhMessageProps) {
         className={cn(
           "group surface-panel relative flex flex-col gap-y-2 p-3",
           "text-body-sm duration-standard hover:[--surface-ring:var(--ring-10)]",
-          error &&
-            "inset-ring-lychee-600 hover:inset-ring-lychee-500 inset-ring",
+          error && "inset-ring-status-critical inset-ring",
           selected &&
             "inset-ring-blueberry-400 ring-blueberry-400 hover:inset-ring-blueberry-400 ring-2 inset-ring",
         )}
@@ -95,7 +94,7 @@ function BruhMessage({ content, error, selected = false }: BruhMessageProps) {
               className={cn(
                 "text-label-sm whitespace-nowrap",
                 "max-w-0 group-hover/copy:max-w-[100px] group-hover/copy:pl-1",
-                "duration-standard overflow-hidden transition-[max-width,padding]",
+                "duration-standard overflow-hidden motion-safe:transition-[max-width,padding]",
                 isCopied ? "text-pandan-400" : "text-rambutan-400",
               )}
             >

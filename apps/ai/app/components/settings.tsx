@@ -18,7 +18,7 @@ export default function Settings() {
       className={cn(
         "group",
         "surface-card surface-interactive rounded-grape text-rambutan-200 p-2",
-        "duration-standard transition-[width,box-shadow]",
+        "duration-standard motion-safe:transition-[width,box-shadow]",
         isOpen
           ? "w-56"
           : "w-[34px] hover:w-[110px] has-focus-visible:w-[110px]",
@@ -36,7 +36,7 @@ export default function Settings() {
           <span
             aria-hidden="true"
             className={cn(
-              "text-label duration-standard ease-standard overflow-hidden whitespace-nowrap transition-[max-width,opacity]",
+              "text-label duration-standard ease-standard overflow-hidden whitespace-nowrap motion-safe:transition-[max-width,opacity]",
               isOpen
                 ? "max-w-full opacity-100"
                 : "max-w-0 opacity-0 group-hover:max-w-full group-hover:opacity-100",
@@ -53,7 +53,7 @@ export default function Settings() {
         // Closed: collapsed and inert, so its controls leave the tab order.
         inert={!isOpen}
         className={cn(
-          "duration-standard ease-standard space-y-4 overflow-hidden transition-[max-height,margin,opacity]",
+          "duration-standard ease-standard space-y-4 overflow-hidden motion-safe:transition-[max-height,margin,opacity]",
           isOpen ? "mt-3 max-h-[32rem] opacity-100" : "max-h-0 opacity-0",
         )}
       >
@@ -98,13 +98,8 @@ function ApiKeyField({ model }: { model: Model }) {
   const isSaved = savedKey !== undefined;
 
   return (
-    <div className="space-y-2">
-      <label
-        htmlFor={inputId}
-        className="text-label-sm text-rambutan-400 mb-2 block"
-      >
-        API key ({model.provider})
-      </label>
+    <div className="field">
+      <label htmlFor={inputId}>API key ({model.provider})</label>
       <div className="relative w-full">
         <input
           id={inputId}
@@ -125,7 +120,7 @@ function ApiKeyField({ model }: { model: Model }) {
                 setApiKey("");
               }}
               aria-label={`Remove the ${model.provider} API key`}
-              className="btn btn-ghost btn-icon rounded-seed text-rambutan-400 hover:text-lychee-400 p-[5px]"
+              className="btn btn-ghost btn-icon rounded-seed text-rambutan-400 hover:text-status-critical p-[5px]"
             >
               <span aria-hidden="true" className="icon-trash size-3" />
             </button>
@@ -142,18 +137,16 @@ function ApiKeyField({ model }: { model: Model }) {
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <label className="choice">
         <input
           id={rememberId}
           type="checkbox"
+          className="checkbox"
           checked={rememberKeys}
           onChange={(e) => setRememberKeys(e.target.checked)}
-          className="accent-persimmon-500"
         />
-        <label htmlFor={rememberId} className="text-label-sm text-rambutan-400">
-          Remember keys on this device
-        </label>
-      </div>
+        <span>Remember keys on this device</span>
+      </label>
     </div>
   );
 }

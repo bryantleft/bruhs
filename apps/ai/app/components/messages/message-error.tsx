@@ -4,9 +4,9 @@ export function MessageError({ error }: { error: string }) {
       <div role="alert" className="flex items-center justify-center gap-x-1">
         <span
           aria-hidden="true"
-          className="icon-warning-circle text-lychee-400"
+          className="icon-warning-circle text-status-critical"
         />
-        <span className="text-label-sm text-lychee-400">{error}</span>
+        <span className="text-label-sm text-status-critical">{error}</span>
       </div>
     </div>
   );

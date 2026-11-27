@@ -34,7 +34,7 @@ export default function ShortcutLegend() {
       className={cn(
         "group",
         "surface-card surface-interactive rounded-grape text-rambutan-200 p-2",
-        "duration-standard transition-[width,box-shadow]",
+        "duration-standard motion-safe:transition-[width,box-shadow]",
         isOpen
           ? "w-56"
           : "w-[34px] hover:w-[120px] has-focus-visible:w-[120px]",
@@ -52,7 +52,7 @@ export default function ShortcutLegend() {
           <span
             aria-hidden="true"
             className={cn(
-              "text-label duration-standard ease-standard overflow-hidden whitespace-nowrap transition-[max-width,opacity]",
+              "text-label duration-standard ease-standard overflow-hidden whitespace-nowrap motion-safe:transition-[max-width,opacity]",
               isOpen
                 ? "max-w-full opacity-100"
                 : "max-w-0 opacity-0 group-hover:max-w-full group-hover:opacity-100",
@@ -71,7 +71,7 @@ export default function ShortcutLegend() {
         id={panelId}
         inert={!isOpen}
         className={cn(
-          "duration-standard ease-standard space-y-2 overflow-hidden transition-[max-height,margin,opacity]",
+          "duration-standard ease-standard space-y-2 overflow-hidden motion-safe:transition-[max-height,margin,opacity]",
           isOpen ? "mt-3 max-h-96 opacity-100" : "max-h-0 opacity-0",
         )}
       >
