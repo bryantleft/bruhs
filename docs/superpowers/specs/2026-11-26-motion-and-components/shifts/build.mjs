@@ -178,7 +178,7 @@ const found = [
   shift(
     "web-strip",
     "The web app's strip of figures is 4px shorter, and its four figures stand on one line",
-    "The engine's label used to make its row taller than the other three, so Scan time's figure stood 4px lower than the rest. A badge is taller still, so it is set to add nothing to its row. The banner under the strip grew by the same 4px, so everything below sits where it did.",
+    "The engine's label used to make its row taller than the other three, so Scan time's figure stood 4px lower than the rest. A badge is taller still, so it is set to add nothing to its row. Where the banner of skipped folders shows under the strip, it grew by the same 4px, so everything below sits where it did. Where it does not, everything below sits 4px higher.",
     stack(shot("Before", "strip-before", "Four figures in a strip. The last, Scan time, stands a little lower than the other three."), shot("After", "strip-after", "The same strip, a little shorter, with all four on one line.")),
   ),
   shift(
@@ -218,7 +218,7 @@ ${found.join("\n")}
     <p>The phone dock's menu was pictured at ${code("d41a8bb")}, the commit before chosen rows changed. Three befores were taken at the end, from an export of an older commit built outside the checkout: the chat app's palette and toast and the landing page's links from ${code("7ad6476")}, the commit before each changed, and the landing page's fade from ${code("cce6b2f")}. Pith's list is its page as built at ${code("cce6b2f")}, kept from then.</p>
     <p>A phone is Chrome's own emulation: a coarse pointer, 390px wide. A slide is held still by pausing its transition part of the way. The landing page's fade is slowed and held where its strength is one half, since at its own speed it is over in a quarter of a second.</p>
     <p>The chat app asks another host for each model's logo. Nothing was asked of another host here, so a logo shows as a missing picture, before and after alike.</p>
-    <p>Pith's disk map and Outside's site are not here. Each matches its pictures from before, pixel for pixel, but for the one list above.</p>
+    <p>Pith's disk map and Outside's site are not here. Outside's site matches its pictures from the project's start, pixel for pixel. Pith's disk map does too in Chrome, but for the one list above. In the system's WebKit it matches a picture of the page from before taken the same day: the picture taken at the project's start no longer matches on this Mac, for the old page and the new one alike.</p>
   </div>
 </section>
 </main>`;

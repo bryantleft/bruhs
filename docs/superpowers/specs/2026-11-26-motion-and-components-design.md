@@ -699,6 +699,8 @@ After review, beyond the lines marked above:
 
 ### The third plan
 
+Every decision the three builds took, and every finding their reviews left for later, is listed as it was written in [the rulings](2026-11-26-motion-and-components-rulings.md).
+
 The third of three plans is built: demos that can be changed and that print the code on the screen, the site's search on the palette and the script, `apps/ai` off `sonner` and `cmdk`, `apps/storage`'s web app, `apps/www` and `apps/domains` on the classes, and every shift pictured. These depart from this document or from the plan. Each is open to a no.
 
 The pictures are in [shifts](2026-11-26-motion-and-components/shifts/index.html): each row of [What changes in what already ships](#what-changes-in-what-already-ships) and of [Small shifts when an app takes a class](#small-shifts-when-an-app-takes-a-class), before and after, and three shifts this document did not list.
@@ -738,7 +740,7 @@ The site's own pages:
 - **Where the map stands in the trail is words, not a button,** marked `aria-current="location"`. A person who pressed the last crumb to clear what was chosen can no longer.
 - **The two banners are 4px taller and keep their square corners.** The padding is the class's.
 - **The engine's label reads Bulk or Standard,** where it was the engine's own code set in capitals.
-- **The strip of figures is 4px shorter, and its four figures stand on one line.** The old label made its row taller than the other three, so Scan time's figure stood 4px lower. A badge is taller still, so it takes none of the row's height. The banner under the strip grew by the same 4px, so everything below sits where it did.
+- **The strip of figures is 4px shorter, and its four figures stand on one line.** The old label made its row taller than the other three, so Scan time's figure stood 4px lower. A badge is taller still, so it takes none of the row's height. Where the banner of skipped folders shows under the strip, it grew by the same 4px, so everything below sits where it did. Where it does not, everything below sits 4px higher.
 - **Three tinted tiles that hold an icon are tones.** Each wrote 10% or 15% of its fruit by hand, with the icon at 300. A tone's fill is 16% and its ink 400.
 - **The page of a finished scan is tested by reading its source.** Its map asks for a window, so it can't be rendered in a test. It was looked at through a harness that serves the page in a state.
 - **`apps/domains` and `apps/www` had less to move than the table says.** Both took their classes in the first plan. This one moved the three links and deleted `components.json`.
@@ -752,4 +754,8 @@ Pith and the shifts:
 Sizes:
 
 - **Pith's stylesheet is 134.7 KB,** 143 bytes less than after the second plan, since the web app names fewer utilities. Outside's site is the size it was, and matches all 18 of its first pictures.
+
+After review:
+
+- **A popover the script placed takes its placing off when it closes.** In a browser without anchor positioning, a menu kept the place the script had worked out after it closed. The site's demo then printed and copied it, so a pasted menu opened where the site's had, 1,700px down a page.
 
