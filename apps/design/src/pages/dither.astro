@@ -12,7 +12,7 @@ const meterCode = `<span class="braille-meter" role="meter" aria-label="Micropho
   <i></i><i></i><i data-lit></i><i data-lit></i>
   <i></i><i></i><i></i><i data-lit></i>
 </span>`;
-const ruleCode = `<hr class="dither-rule">`;
+const ruleCode = `<hr class="dither-rule" />`;
 ---
 
 <Shell>
@@ -34,7 +34,7 @@ const ruleCode = `<hr class="dither-rule">`;
     </Section>
 
     <Section id="level-meter">
-      <Demo code={meterCode} previewClass="flex items-center gap-4" note="Microphone on the left, system audio on the right." />
+      <Demo code={meterCode} still previewClass="flex items-center gap-4" note="Microphone on the left, system audio on the right." />
       <p class={after}>
         <code class="code-inline">meterDots(level)</code> turns a level in 0 to 1 into lit dots, square-rooted so quiet speech
         still shows.

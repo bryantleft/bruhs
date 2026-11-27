@@ -5,6 +5,9 @@
  *
  * A demo that needs a few lines of script to respond prints them too, as `script`. Those are not what runs: the page's
  * own script does, and a test holds the two together.
+ *
+ * In the browser the code is read back from the demo whenever the demo changes (`scripts/demo.ts`), so it goes on
+ * saying what is on the screen. A demo that moves by itself is `still`: its code stays as it was written.
  */
 import { colorHtml } from "@/site/color-html";
 import { highlight } from "@/site/highlight";
@@ -17,9 +20,11 @@ interface Props {
   note?: string;
   /** The lines of script that make the demo respond, printed under its markup. */
   script?: string;
+  /** For a demo the page keeps moving: its code is not read back, so it holds still to be read and copied. */
+  still?: boolean;
 }
 
-const { code, previewClass = "flex flex-wrap items-center gap-3", note, script } = Astro.props;
+const { code, previewClass = "flex flex-wrap items-center gap-3", note, script, still = false } = Astro.props;
 if (Astro.slots.has("default")) throw new Error("A Demo takes its markup as `code` alone. Remove what is between its tags.");
 const lines = code.split("\n").length;
 // By the site's own function, which draws what the highlighter draws and can run again in the browser.
@@ -32,12 +37,12 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       still applies to one set in the flow of a flex box for show, and lifted it over the header as it scrolled under.
       A layer of its own at zero holds them. `isolate` would too, but has the browser paint the preview as a group,
       which shifts a tinted fill by a level. */}
-  <div data-demo-preview class:list={["relative z-0 p-6", previewClass]} set:html={code} />
+  <div data-demo-preview data-demo-still={still ? "" : undefined} class:list={["relative z-0 p-6", previewClass]} set:html={code} />
   {note && <p class="border-t border-hairline px-4 py-2 text-body-sm text-fg-secondary">{note}</p>}
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">
       <span class="text-eyebrow text-fg-tertiary">HTML</span>
-      <button type="button" data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm">
+      <button type="button" data-demo-copy data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm">
         <span class="icon-copy group-data-copied/copy:hidden"></span>
         <span class="icon-check hidden group-data-copied/copy:block"></span>
         <span class="group-data-copied/copy:hidden">Copy HTML</span>
@@ -48,7 +53,7 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       lines > 20 ? (
         <details class="group/code">
           <summary class="cursor-pointer px-4 pb-3 text-label-sm text-fg-secondary hover:text-fg pointer-coarse:min-h-11 pointer-coarse:content-center pointer-coarse:pb-0">
-            <span class="group-open/code:hidden">Show all {lines} lines</span>
+            <span class="group-open/code:hidden">Show all <span data-demo-lines>{lines}</span> lines</span>
             <span class="hidden group-open/code:inline">Hide the code</span>
           </summary>
           <div data-scroll data-demo-code class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
