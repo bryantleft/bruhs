@@ -1387,3 +1387,117 @@ describe("Icons", { skip: built ? false : "there is no build in dist: run `pnpm 
     assert.deepEqual(icons.slice(47).map((record) => record.n), [...FACE_ICONS, ...FRUIT_ICONS]);
   });
 });
+
+describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+  const page = () => html("/script");
+  /** A section of the page: from its opening tag to its close. */
+  const sectionOf = (id) => {
+    const markup = page();
+    const start = markup.indexOf(`<section aria-labelledby="${id}"`);
+    assert.ok(start >= 0, `the page has no section ${id}`);
+    return region(markup.slice(start), "aria-labelledby");
+  };
+  /**
+   * The rows of a section's list, each as its parts' markup: a term and what is said of it. A part's own label, which
+   * a phone shows and a wide window reads out, is not part of what it says.
+   */
+  const rowsOf = (markup) =>
+    [...markup.matchAll(/<div\b[^>]*\sdata-script-row(?=[\s=>])[^>]*>([\s\S]*?)<\/div>/g)].map((row) => [...row[1].matchAll(/<d[td]\b[^>]*>([\s\S]*?)<\/d[td]>/g)].map((cell) => cell[1].replace(/<span\b[^>]*\sdata-label(?=[\s=>])[^>]*>[^<]*<\/span>/, "")));
+  /** A table of the guide's section on the script, as plain words. */
+  const written = (part) =>
+    guide.blocks
+      .find((block) => block.address === `the-script/${part}`)
+      .markdown.split("\n")
+      .filter((line) => line.startsWith("|"))
+      .slice(2)
+      .map((line) => line.slice(1, -1).split(" | ").map((cell) => cell.trim().replaceAll("`", "")));
+
+  test("has its four sections in order, and stands under Start after Get started", () => {
+    assert.deepEqual(headings(page()).map((heading) => heading.id), ["what-it-does", "how-to-load-it", "the-keys", "without-it"]);
+    const sidebar = links(region(page(), "data-sidebar")).map((link) => link.href);
+    assert.deepEqual(sidebar.slice(0, 4), ["/", "/start", "/script", "/principles"]);
+  });
+
+  test("lists the ten things the script does, in the guide's words, each with the section that shows it", () => {
+    const rows = rowsOf(sectionOf("what-it-does"));
+    assert.equal(rows.length, 10);
+    assert.deepEqual(rows.map((row) => [text(row[0]), text(row[1])]), written("what-it-does"));
+    // The third cell leads to a section that exists, on a page that is built.
+    const shown = rows.map((row) => attribute(row[2].match(/<a\b[^>]*>/)?.[0] ?? "", "href"));
+    assert.deepEqual(shown, ["/navigation#tabs", "/overlays#menu", "/overlays#menu", "/overlays#command-palette", "/overlays#command-palette", "/overlays#command-palette", "/overlays#sheet", "/forms#checkbox", "/feedback#toast", "/motion#enter-and-leave"]);
+    for (const href of shown) {
+      const [path, id] = href.split("#");
+      assert.ok(headings(html(path)).some((heading) => heading.id === id), `${href} leads nowhere`);
+    }
+  });
+
+  test("what it sends a reader to is there: a sheet that a press outside closes, and a word on the palette's key", () => {
+    const sheet = demos(html("/overlays")).find((demo) => /<dialog\b[^>]*\sclass="sheet\b/.test(demo.code));
+    assert.match(sheet.code, /<dialog id="share" class="sheet[^>]*\sclosedby="any"/);
+    const palette = html("/overlays").slice(html("/overlays").indexOf('<section aria-labelledby="command-palette"'));
+    assert.match(text(palette.slice(0, palette.indexOf("data-demo"))), /data-hotkey="k"/);
+  });
+
+  test("shows the two functions and both ways to load it, each with a button that copies it", () => {
+    const copies = [...page().matchAll(/<button\b[^>]*\sdata-copy-text="([^"]*)"[^>]*>/g)].map((found) => decode(found[1]));
+    assert.ok(copies.includes('import "@bruhs/theme/script";'), "the import is not there to copy");
+    assert.ok(copies.includes('<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>'), "the script tag is not there to copy");
+    const functions = copies.find((code) => code.startsWith('import { leave, toast } from "@bruhs/theme/script";'));
+    assert.ok(functions, "the two functions are not shown");
+    // A tone is its class, as everywhere.
+    assert.match(functions, /tone: "tone-critical"/);
+    // The sections they sit in.
+    assert.match(sectionOf("how-to-load-it"), /data-copy-text="import &quot;@bruhs\/theme\/script&quot;;"/);
+    // And the limit it is held to.
+    assert.match(text(sectionOf("how-to-load-it")), /6 KB compressed/);
+  });
+
+  test("lists the keys as keys, by what they work in, in the guide's words", () => {
+    const rows = rowsOf(sectionOf("the-keys"));
+    const guides = written("the-keys");
+    assert.deepEqual(rows.map((row) => [text(row[0]), text(row[2])]), guides.map((row) => [row[0], row[2]]));
+    const caps = rows.map((row) => [...row[1].matchAll(/<kbd class="kbd"[^>]*>([^<]+)<\/kbd>/g)].map((cap) => decode(cap[1])));
+    assert.deepEqual(caps, [["←", "→", "Home", "End"], ["↓", "↑", "Home", "End"], ["↓", "↑", "Enter", "⌘", "K", "Ctrl", "K"]]);
+    // An arrow is a sign to the eye and a word to a screen reader, and so are the two keys that are held.
+    for (const [sign, word] of [["←", "Left"], ["→", "Right"], ["↓", "Down"], ["↑", "Up"], ["⌘", "Command"], ["Ctrl", "Control"]]) {
+      assert.match(sectionOf("the-keys"), new RegExp(`<kbd class="kbd" aria-hidden="true">${sign}</kbd>\\s*<span class="sr-only">${word}</span>`), `${sign} is not read as ${word}`);
+    }
+    // A key whose cap is its name is read as it is.
+    assert.ok(sectionOf("the-keys").includes('<kbd class="kbd">Home</kbd>'));
+    // A letter is no one key, so it is written as words.
+    assert.match(text(rows[1][1]), /a letter/);
+  });
+
+  test("says what each piece does without it, in the guide's words", () => {
+    const rows = rowsOf(sectionOf("without-it"));
+    assert.deepEqual(rows.map((row) => row.map(text)), written("without-it"));
+    assert.equal(rows.length, 7);
+  });
+
+  test("each list is rows that stack on a phone and line up under labels on a wide window, and no part is left unnamed", () => {
+    for (const [id, names] of [["what-it-does", ["It does", "For", "Shown on"]], ["the-keys", ["In", "Keys", "What they do"]], ["without-it", ["Piece", "Without the script"]]]) {
+      const section = sectionOf(id);
+      // A sentence is never cut off at the edge of a phone: nothing here scrolls sideways.
+      assert.doesNotMatch(section, /<table\b/, `${id} is a table again`);
+      // The line of labels is for the eye on a wide window.
+      const line = section.match(/<div aria-hidden="true" class="([^"]*)">([\s\S]*?)<\/div>/);
+      assert.ok(line, `${id} has no line of labels`);
+      assert.match(line[1], /\bhidden\b[^"]*\bmd:grid\b/);
+      assert.deepEqual([...line[2].matchAll(/<span>([^<]+)<\/span>/g)].map((found) => found[1]), names);
+      // Every part after the term says what it is, where the line of labels is not shown or not read.
+      if (names.length === 3) {
+        for (const row of [...section.matchAll(/<div\b[^>]*\sdata-script-row(?=[\s=>])[^>]*>([\s\S]*?)<\/div>/g)]) {
+          assert.deepEqual([...row[1].matchAll(/<span\b[^>]*\sdata-label(?=[\s=>])[^>]*>([^<]+)<\/span>/g)].map((found) => found[1]), names.slice(1), `${id}: a part has no label`);
+        }
+      }
+    }
+  });
+
+  test("its plain text is the guide's section, and search finds its sections", () => {
+    const plain = readFileSync(new URL("script.md", OUT), "utf8");
+    for (const heading of ["What it does", "How to load it", "The keys", "Without it"]) assert.match(plain, new RegExp(`^### 20\\.\\d ${heading}$`, "m"), heading);
+    const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
+    assert.ok(index.some((record) => record.u === "/script#the-keys" || (record.p === "/script" && record.n === "The keys")), "search has no record for The keys");
+  });
+});
+

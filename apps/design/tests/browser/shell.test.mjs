@@ -26,7 +26,9 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.sleep(200);
     assert.equal(await desk.run("document.documentElement.dataset.theme"), "light");
     assert.equal(await desk.run("window.__runs"), 0, "something faded behind the rest");
-    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 60, y: 240 });
+    // Over a link of the sidebar, found where it is: a page added to the list moves every link under it.
+    const link = JSON.parse(await desk.run(`JSON.stringify((() => { const r = document.querySelector('[data-sidebar] a[href="/colors"]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })())`));
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...link });
     await desk.until("window.__runs > 0");
     await desk.run("localStorage.clear()");
   });
@@ -283,6 +285,17 @@ describe("on a phone", { skip }, () => {
   });
   after(() => phone?.close());
 
+  test("on the Script page, a row's link to where a thing is shown is reached through 44px, and reaches no other row's", async () => {
+    await phone.open("/script", size);
+    await phone.run("document.fonts.ready");
+    // A press 22px over and under the middle of each link still lands on it, though its words are 14px tall.
+    const got = JSON.parse(await phone.run(`JSON.stringify([...document.querySelectorAll("[data-script-row] a.link")].map((link) => { link.scrollIntoView({ block: "center" }); const r = link.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; return [link.textContent, [-21.9, 0, 21.9].map((by) => document.elementFromPoint(x, y + by) === link)]; }))`));
+    assert.equal(got.length, 10);
+    for (const [name, lands] of got) assert.deepEqual(lands, [true, true, true], `${name}: a press beside its words misses it`);
+    // And the page is no wider for it.
+    assert.deepEqual(JSON.parse(await phone.run("JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth])")), [390, 390]);
+  });
+
   test("opening the pages leaves the address and the history alone", async () => {
     await phone.open("/colors", size);
     const before = await phone.run("history.length");
@@ -311,7 +324,7 @@ describe("on a phone", { skip }, () => {
     await phone.open("/colors", { ...size, block: ["*/_astro/*.js"] });
     assert.equal(await phone.run("document.documentElement.hasAttribute('data-ready')"), false, "the script loaded, so this proves nothing");
     assert.notEqual(await phone.run("getComputedStyle(document.getElementById('pages')).display"), "none", "the list the dock leads to is hidden");
-    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 29);
+    assert.equal(await phone.run("document.querySelectorAll('#pages a').length"), 30);
     await phone.click("[data-open-pages]", { touch: true });
     assert.equal(await phone.run("location.hash"), "#pages");
   });

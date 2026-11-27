@@ -1,0 +1,30 @@
+---
+/**
+ * Code to read and to copy, with nothing drawn from it: a line to import, a tag to paste. It is highlighted at build
+ * time and copied as it is written, as a demo's code is.
+ */
+import { highlight, type Language } from "@/site/highlight";
+
+interface Props {
+  code: string;
+  lang: Language;
+  /** What the code is, as the small label over it says: "Script", "HTML". */
+  label: string;
+}
+
+const { code, lang, label } = Astro.props;
+const html = await highlight(code, lang);
+---
+
+<div data-snippet class="surface-panel mb-6 overflow-hidden">
+  <div class="flex items-center justify-between py-1 pr-2 pl-4">
+    <span class="text-eyebrow text-fg-tertiary">{label}</span>
+    <button type="button" data-copy-text={code} data-needs-script class="group/copy btn btn-ghost btn-sm">
+      <span class="icon-copy group-data-copied/copy:hidden"></span>
+      <span class="icon-check hidden group-data-copied/copy:block"></span>
+      <span class="group-data-copied/copy:hidden">Copy</span>
+      <span class="hidden group-data-copied/copy:inline">Copied</span>
+    </button>
+  </div>
+  <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={html} />
+</div>

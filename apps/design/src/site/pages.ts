@@ -41,6 +41,7 @@ export const pages: readonly PageEntry[] = [
   // Start
   { path: "/", name: "Overview", group: "Start", kind: "home", line: "A design system with colors named after fruit and type set in Monaspace", guide: [], sections: sections("Start", "Foundations", "Components", "Guidelines", "Brand") },
   { path: "/start", name: "Get started", group: "Start", kind: "guide", line: "Add Bruhs to a project with Tailwind, a compiled file or your own host", guide: ["adoption/*", "global-document-setup"] },
+  { path: "/script", name: "Script", group: "Start", kind: "component", line: "One optional file for tabs, menus, the palette and toasts", guide: ["the-script/*"], sections: sections("What it does", "How to load it", "The keys", "Without it") },
   { path: "/principles", name: "Principles", group: "Start", kind: "guide", line: "The ideas and the rules every Bruhs interface keeps", guide: ["core-philosophy", "required-design-rules", "when-in-doubt"] },
 
   // Foundations

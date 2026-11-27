@@ -26,9 +26,10 @@ A site with a look of its own imports `@bruhs/theme/styles/base.css` in place of
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>
 ```
 
-Drop into any HTML document. All utilities are pre-compiled; fonts load from the same CDN path.
+Drop into any HTML document. All utilities are pre-compiled; fonts load from the same CDN path. The second line is the optional script, and can be left out.
 
 ### What you get
 
@@ -40,6 +41,7 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 - **Component classes:** `btn`, `input`, `field`, `select`, `checkbox`, `radio`, `toggle`, `choice`, `surface-*`, `dialog`, `sheet`, `popover`, `menu-item`, `tooltip`, `segmented`, `badge`, `link`, `tabs`, `tab`, `breadcrumb`, `disclosure`, `table`, `alert`, `toast`, `progress`, `meter`, `skeleton`, `palette`, `kbd`, `code-block`, `spinner`, `empty-state`. Each reads its state from native attributes and ARIA, and sizes itself for a finger on a touch screen.
 - **Tones:** a fruit as four colors that follow the appearance: a soft fill, its text, an ink and a ring. One class sets them, such as `tone-pandan`, or `tone-critical` for what a color means. `badge tone-pandan` is a status label. What is inside a toned element takes its tone, and `tone-none` takes it away.
 - **Animations:** `animate-fade-in`, `animate-rise-in`, `animate-drop-in` and `animate-pop-in`, each with an `-out`. None of them runs for someone who asked for reduced motion.
+- **Script:** `@bruhs/theme/script`, one optional file with no dependencies, under 6 KB compressed. It does what markup alone can't: the arrow keys in tabs, menus and a command palette, a palette's filtering, a popover menu placed where the browser can't, and two functions, `toast()` and `leave()`. A page on the compiled stylesheet loads it as `dist/bruhs.js`. Nothing in the stylesheet needs it.
 - **Icons:** `icon-copy`, `icon-copy/20`, `icon-lock-fill`. An icon is one class, in the text's color. The 47 core icons are Bruhs' own drawings, and so are the Bruh's seven faces and the nine fruits, which no other set has. Every other Phosphor icon works too. The drawings of the core icons for a canvas, and the SF Symbol for each on the Mac. With no build, `bruhs.css` holds the 47 core icons, the seven faces and the nine fruits at the three sizes.
 
 ### Tokens in other forms

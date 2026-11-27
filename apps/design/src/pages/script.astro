@@ -1,0 +1,217 @@
+---
+import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
+import Snippet from "@/components/Snippet.astro";
+import Shell from "@/layouts/Shell.astro";
+
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+
+/**
+ * The page's three lists are rows of a term and what is said of it. On a wide window they line up in columns under
+ * a line of labels, as a table would. On a phone each row stacks, and every part says what it is: a table of
+ * sentences has to be scrolled sideways there to read one.
+ */
+const list = "mb-6 divide-y divide-hairline border-y border-hairline";
+const labels = "hidden gap-x-6 pb-2 text-label-sm text-fg-tertiary md:grid";
+const row = "grid gap-x-6 gap-y-1.5 py-3.5 md:items-baseline";
+const term = "text-body-sm text-pretty text-fg";
+const said = "text-body-sm text-pretty text-fg-secondary";
+/** A part's own label: shown on a phone, and read out on a wide window, where the line of labels is for the eye. */
+const label = "mr-2 text-label-sm text-fg-tertiary md:sr-only";
+const DOES_COLUMNS = "md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)_9rem]";
+const KEYS_COLUMNS = "md:grid-cols-[10rem_9rem_minmax(0,1fr)]";
+const WITHOUT_COLUMNS = "md:grid-cols-[13rem_minmax(0,1fr)]";
+const code = (text: string) => `<code class="code-inline">${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</code>`;
+
+/**
+ * What the script does, what it does it for, and the section that shows it live. The first two are the guide's own
+ * words: a test holds each row to the guide's table.
+ */
+const DOES: readonly { does: string; on: string; href: string; shown: string }[] = [
+  { does: "Chooses a tab on a press or an arrow key, and shows its panel", on: code('[role="tablist"]'), href: "/navigation#tabs", shown: "Tabs" },
+  { does: "Moves focus with Up, Down, Home and End, and jumps to a row by its first letter", on: `${code('[role="menu"]')} and ${code('[role="listbox"]')}`, href: "/overlays#menu", shown: "Menu" },
+  { does: "Places a popover menu under its button, where the browser can't", on: `${code("[popover]")} that carries ${code("popover")}, opened by ${code("popovertarget")}`, href: "/overlays#menu", shown: "Menu" },
+  {
+    does: "Filters a palette's rows by what is typed, hides a group with nothing left, and says when nothing matches",
+    on: `${code("dialog.palette[data-filter]")}. A row's own words and its ${code("data-keywords")} are searched.`,
+    href: "/overlays#command-palette",
+    shown: "Command palette",
+  },
+  {
+    does: "Moves through a palette with Up and Down, presses the marked row on Enter, and marks the row under the pointer",
+    on: `${code("dialog.palette")}. A row marked ${code("data-keep-open")} leaves it open.`,
+    href: "/overlays#command-palette",
+    shown: "Command palette",
+  },
+  { does: "Opens and closes a palette on Command K or Control K", on: code('dialog.palette[data-hotkey="k"]'), href: "/overlays#command-palette", shown: "Command palette" },
+  { does: "Closes a dialog on a press outside it, where the browser doesn't", on: code('dialog[closedby="any"]'), href: "/overlays#sheet", shown: "Sheet" },
+  { does: "Shows a checkbox as partly chosen", on: code("input[data-indeterminate]"), href: "/forms#checkbox", shown: "Checkbox" },
+  { does: "Makes a toast, and queues it", on: code("toast()"), href: "/feedback#toast", shown: "Toast" },
+  { does: "Waits for something to leave", on: code("leave()"), href: "/motion#enter-and-leave", shown: "Enter and leave" },
+];
+
+/** The keys, by what they work in. A cap is what is drawn, and its word is what a screen reader says for an arrow. */
+const WORDS: Readonly<Record<string, string>> = { "←": "Left", "→": "Right", "↓": "Down", "↑": "Up", "⌘": "Command", Ctrl: "Control" };
+const KEYS: readonly { where: string; keys: readonly (readonly string[])[]; also?: string; does: string }[] = [
+  {
+    where: "Tabs",
+    keys: [["←"], ["→"], ["Home"], ["End"]],
+    does: "Choose the tab before, the tab after, the first or the last, and move focus to it. Left and Right go round at each end, and change places in a list that reads right to left. A tab that can't be chosen is passed over.",
+  },
+  {
+    where: "A menu or a list",
+    keys: [["↓"], ["↑"], ["Home"], ["End"]],
+    also: "a letter",
+    does: "Move focus among the rows that can be used. A letter goes to the next row that starts with it. From a field inside the menu, Down and Up go to the rows and every other key types.",
+  },
+  {
+    where: "A command palette",
+    keys: [["↓"], ["↑"], ["Enter"], ["⌘", "K"], ["Ctrl", "K"]],
+    does: `Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries ${code('data-hotkey="k"')}.`,
+  },
+];
+
+/** What each piece does on a page that never loads the script. The guide's words. */
+const WITHOUT: readonly (readonly [piece: string, does: string])[] = [
+  ["Every class that is not below", "Whole. It never uses the script."],
+  ["A partly chosen checkbox", `Shows unchecked, unless the app sets ${code("indeterminate")} itself`],
+  ["Tabs", `Every panel shows, if ${code("hidden")} was left off. Tabs that are pages are whole.`],
+  [`A menu on ${code("[popover]")}`, "Opens, closes on Escape or a press outside, and gives focus back. Tab moves through its rows, where the arrows would. Where the browser can't place it, it opens in the middle of the window."],
+  [`A dialog with ${code('closedby="any"')}`, "Closes on a press outside it where the browser does that itself, and on Escape and its own buttons everywhere"],
+  ["Toast", "None can be made. One written into the page shows, and stays."],
+  [
+    "Command palette",
+    `Opens when the app calls ${code("showModal()")}. The arrows and Enter do nothing, and nothing is filtered. Its rows are out of the keyboard's reach while they carry ${code('tabindex="-1"')}: leave that off and Tab moves through them. Every command must also be reachable some other way, which it should be anyway.`,
+  ],
+];
+
+const functions = `import { leave, toast } from "@bruhs/theme/script";
+
+const sent = toast("Message deleted", { icon: "icon-trash", action: { label: "Undo", run: restore } });
+sent.dismiss();
+
+toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-circle" });
+
+await leave(row);
+row.remove();`;
+---
+
+<Shell>
+  <Page>
+    <Fragment slot="lead">
+      One file with no dependencies, for what markup alone can't do: the arrow keys, a palette's filter, and toasts.
+      It is optional. Nothing in the stylesheet needs it.
+    </Fragment>
+
+    <Section id="what-it-does">
+      <p class={p}>
+        A page loads it once. It listens on the document, so it works on markup that arrives later and goes on working when a router swaps the page.
+        It acts only on markup that asks for it, so loading it changes nothing on a page that uses none of this.
+      </p>
+      <div aria-hidden="true" class:list={[labels, DOES_COLUMNS]}>
+        <span>It does</span>
+        <span>For</span>
+        <span>Shown on</span>
+      </div>
+      <dl data-script-list class={list}>
+        {
+          DOES.map((entry) => (
+            <div data-script-row class:list={[row, DOES_COLUMNS]}>
+              <dt class={term}>{entry.does}</dt>
+              <dd class={said}>
+                <span data-label class={label}>For</span>
+                <Fragment set:html={entry.on} />
+              </dd>
+              <dd class={said}>
+                <span data-label class={label}>Shown on</span>
+                {/* Under a finger the link takes 44px of room that draws nothing: its words are one line of a row. */}
+                <a href={entry.href} class="link relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-4">{entry.shown}</a>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class={p}>
+        Two functions are an app's to call. <code class="code-inline">toast()</code> makes a toast, and <code class="code-inline">leave()</code> sets <code class="code-inline">data-leaving</code> on an element and waits for its animations to end, and no longer than they last.
+        With nothing to play, as for someone who asked for reduced motion, it is over at once.
+      </p>
+      <Snippet label="Script" lang="tsx" code={functions} />
+      <p class={p}>
+        The script keeps its state in the page. It reads and writes attributes: <code class="code-inline">aria-selected</code>, <code class="code-inline">aria-activedescendant</code>, <code class="code-inline">tabindex</code>, <code class="code-inline">hidden</code> and <code class="code-inline">data-leaving</code>.
+        After it changes a choice it fires <code class="code-inline">bruhs:select</code> on the tab list or on the palette's list, with the chosen item as <code class="code-inline">detail.item</code>.
+      </p>
+      <p class={p}>
+        It works beside a framework, because it never renders. A framework that owns a choice handles the press itself and renders the same attributes the script would have written, which the script then leaves alone.
+        To refuse a press, call <code class="code-inline">preventDefault()</code> on it.
+      </p>
+    </Section>
+
+    <Section id="how-to-load-it">
+      <p class={p}>In an app with a bundler, import it once, anywhere that runs in the browser.</p>
+      <Snippet label="Script" lang="tsx" code={`import "@bruhs/theme/script";`} />
+      <p class={p}>A page on the compiled stylesheet loads the same module as one file.</p>
+      <Snippet label="HTML" lang="html" code={`<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>`} />
+      <p class={p}>
+        It is plain JavaScript with its types beside it, so nothing has to compile it.
+        Importing it on a server does nothing, and importing it twice adds its listeners once.
+        The one file is held to 6 KB compressed.
+      </p>
+    </Section>
+
+    <Section id="the-keys">
+      <div aria-hidden="true" class:list={[labels, KEYS_COLUMNS]}>
+        <span>In</span>
+        <span>Keys</span>
+        <span>What they do</span>
+      </div>
+      <dl data-script-list class={list}>
+        {
+          KEYS.map((entry) => (
+            <div data-script-row class:list={[row, KEYS_COLUMNS]}>
+              <dt class={term}>{entry.where}</dt>
+              <dd class="flex flex-wrap items-center gap-x-2 gap-y-1.5 md:self-center">
+                <span data-label class="sr-only">Keys</span>
+                {entry.keys.map((combo) => (
+                  <span class="flex gap-0.5">
+                    {combo.map((cap) => (
+                      <>
+                        <kbd class="kbd" aria-hidden={cap in WORDS ? "true" : undefined}>{cap}</kbd>
+                        {cap in WORDS && <span class="sr-only">{WORDS[cap]}</span>}
+                      </>
+                    ))}
+                  </span>
+                ))}
+                {entry.also && <span class="text-body-sm text-fg-secondary">{entry.also}</span>}
+              </dd>
+              <dd class={said}>
+                <span data-label class="sr-only">What they do</span>
+                <Fragment set:html={entry.does} />
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class={p}>
+        Escape closes a menu, a dialog and a palette, and gives focus back to what opened it.
+        That is the browser's own doing, as Enter and Space on a button are.
+      </p>
+    </Section>
+
+    <Section id="without-it">
+      <div aria-hidden="true" class:list={[labels, WITHOUT_COLUMNS]}>
+        <span>Piece</span>
+        <span>Without the script</span>
+      </div>
+      <dl data-script-list class={list}>
+        {
+          WITHOUT.map(([piece, does]) => (
+            <div data-script-row class:list={[row, WITHOUT_COLUMNS]}>
+              <dt class={term} set:html={piece} />
+              <dd class={said} set:html={does} />
+            </div>
+          ))
+        }
+      </dl>
+    </Section>
+  </Page>
+</Shell>

@@ -59,10 +59,11 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
         Put <code class="code-inline">sheet</code> on the dialog in place of <code class="code-inline">dialog</code>, for a phone.
         It sits at the foot of the window, as wide as it, and rises into place. It is never taller than the window.
         On a wide window give it a width, as here, or use <code class="code-inline">dialog</code> there.
+        <code class="code-inline">closedby="any"</code> lets a press outside close it. Newer browsers do that themselves, and the theme's script does where they don't.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="share.showModal()">Share file</button>
-<dialog id="share" class="sheet sm:mx-auto sm:max-w-md" aria-labelledby="share-title">
+<dialog id="share" class="sheet sm:mx-auto sm:max-w-md" aria-labelledby="share-title" closedby="any">
   <form method="dialog" class="flex flex-col gap-1 p-2">
     <h2 id="share-title" class="px-3 pt-3 pb-1 text-label text-fg-secondary">Final cut of the trip</h2>
     <button value="link" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
@@ -136,6 +137,7 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
         The theme's script moves the mark with Down and Up, presses the marked row on Enter and closes the palette.
         With <code class="code-inline">data-filter</code> it also leaves only the rows that hold every word typed, in their own words or in their <code class="code-inline">data-keywords</code>.
         Type "night" to find Dark.
+        <code class="code-inline">data-hotkey="k"</code> on a palette opens and closes it on Command K or Control K. This one asks for no key, since the site's search has that one.
       </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="commands.showModal()">Open commands</button>

@@ -566,3 +566,68 @@ test("the guide says what the theme's script does to tabs, a menu, a dialog and 
   assert.ok(dialog.includes('closedby="any"'), "10.4 does not say how a dialog closes on a press outside");
   assert.match(dialog, /theme's script/);
 });
+
+/** The rows of the first table under a heading of the guide, without its header: each row's cells, trimmed. */
+function tableOf(title: string): string[][] {
+  const lines = bodyOf(title).split("\n").filter((line) => line.startsWith("|"));
+  return lines.slice(2).map((line) => line.slice(1, -1).split(" | ").map((cell) => cell.trim()));
+}
+
+test("the script has a section of its own after the dither, and When in doubt still closes the guide", () => {
+  const tops = [...guide.matchAll(/^## (\d+)\. (.+)$/gm)].map((match) => `${match[1]}. ${match[2]}`);
+  assert.deepEqual(tops.slice(-3), ["19. Dither", "20. The script", "21. When in doubt"]);
+  // Its four parts, which are the sections of the site's page.
+  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
+  assert.deepEqual([...section.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["20.1 What it does", "20.2 How to load it", "20.3 The keys", "20.4 Without it"]);
+  // Nothing in the guide or the readme still points at the old number.
+  assert.doesNotMatch(guide + readme, /section 20\b(?!\.)/);
+});
+
+test("the script's section names everything the script reads and offers, both ways to load it, and its size", () => {
+  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
+  for (const text of ["`leave()`", "`toast()`", "`bruhs:select`", '`data-hotkey="k"`', "[data-filter]", "`data-keywords`", "`data-keep-open`", '[closedby="any"]', "[data-indeterminate]", 'import "@bruhs/theme/script";', '<script type="module" src=', "dist/bruhs.js", "6 KB"]) {
+    assert.ok(section.includes(text), `the section lacks ${text}`);
+  }
+  // What it does, as the design has it: ten rows, each with what it is for.
+  const does = tableOf("20.1 What it does");
+  assert.equal(does.length, 10, `${does.length} rows`);
+  for (const row of does) assert.equal(row.length, 2, row.join(" | "));
+  assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`"]);
+  // The keys, by what they work in.
+  const keys = tableOf("20.3 The keys");
+  assert.deepEqual(keys.map((row) => row[0]), ["Tabs", "A menu or a list", "A command palette"]);
+  for (const text of ["Left", "Right", "Home", "End", "Down", "Up", "a letter", "Enter", "Command K", "Control K"]) assert.ok(keys.flat().join(" ").includes(text), `the keys lack ${text}`);
+  // What each piece does without it.
+  const without = tableOf("20.4 Without it");
+  assert.deepEqual(without.map((row) => row[0]), ["Every class that is not below", "A partly chosen checkbox", "Tabs", "A menu on `[popover]`", "A dialog with `closedby=\"any\"`", "Toast", "Command palette"]);
+  // It is honest about a palette: without the script its rows are out of the keyboard's reach as they are written.
+  assert.match(without.at(-1)?.[1] ?? "", /tabindex="-1"/);
+});
+
+test("the script's section says what it keeps, what it never does, and how it sits beside a framework", () => {
+  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
+  // The two functions, with a tone as its class.
+  assert.ok(section.includes('import { leave, toast } from "@bruhs/theme/script";'));
+  assert.ok(section.includes('tone: "tone-critical"'));
+  assert.doesNotMatch(section, /tone: "(?!tone-)/);
+  for (const text of ["on a server", "twice", "framework", "`preventDefault()`", "never"]) assert.ok(section.includes(text), `the section lacks ${text}`);
+});
+
+test("the readme and the changelog name the script, and the entry says what a stylesheet now weighs", () => {
+  const line = readme.match(/^- \*\*Script:\*\* (.*)$/m)?.[1] ?? "";
+  for (const text of ["`@bruhs/theme/script`", "`dist/bruhs.js`", "`toast()`", "`leave()`", "optional"]) assert.ok(line.includes(text), `the readme's line on the script lacks ${text}`);
+  // A page on the compiled stylesheet is shown how to load it.
+  assert.match(readme, /<script type="module" src="https:\/\/cdn\.jsdelivr\.net\/npm\/@bruhs\/theme\/dist\/bruhs\.js"><\/script>/);
+  // Added, in the order it was built: the classes, the script, then the linter's rules.
+  const lines = added080.split("\n").filter((entry) => entry.startsWith("- **"));
+  const at = (text: string): number => lines.findIndex((entry) => entry.startsWith(`- **${text}`));
+  const order = ["`tabs` and `tab`", "`breadcrumb`", "`disclosure`", "`table`", "`alert`", "`progress` and `meter`", "`skeleton`", "`sheet`", "Marks that slide", "`toast` and `toaster`", "`palette`", "`@bruhs/theme/script`", "`recipe`"].map(at);
+  assert.ok(order.every((index) => index >= 0), `a part is missing from Added: ${order.join(", ")}`);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
+  const script = lines[at("`@bruhs/theme/script`")];
+  for (const text of ["`toast()`", "`leave()`", "`bruhs:select`", "`dist/bruhs.js`", "6 KB", "optional"]) assert.ok(script.includes(text), `the script's line lacks ${text}`);
+  // What an app that changes nothing gets, measured on Pith's stylesheet: 99,759 bytes before, 134,796 now.
+  const lead = entry080.slice(0, entry080.indexOf("### Added"));
+  assert.match(lead, /about 35 KB larger, under 5 KB compressed/);
+});
+

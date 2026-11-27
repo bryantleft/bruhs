@@ -6,10 +6,10 @@ import { GROUPS, neighbours, pageAt, pages } from "../src/site/pages.ts";
 
 const tokens = JSON.parse(readFileSync(new URL("../../../packages/ui/src/lib/tokens.json", import.meta.url), "utf8"));
 
-test("lists 29 pages with unique paths and names", () => {
-  assert.equal(pages.length, 29);
-  assert.equal(new Set(pages.map((page) => page.path)).size, 29);
-  assert.equal(new Set(pages.map((page) => page.name)).size, 29);
+test("lists 30 pages with unique paths and names", () => {
+  assert.equal(pages.length, 30);
+  assert.equal(new Set(pages.map((page) => page.path)).size, 30);
+  assert.equal(new Set(pages.map((page) => page.name)).size, 30);
   for (const page of pages) assert.match(page.path, /^\/[a-z-]*$/, page.path);
 });
 
@@ -55,3 +55,14 @@ test("Colors lists the nine scales of the token file, red first and the neutrals
   assert.deepEqual([...listed].sort(), [...scales].sort());
   assert.deepEqual(listed, ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"]);
 });
+
+test("the script has a page under Start, after Get started, with four sections", () => {
+  const start = pages.filter((page) => page.group === "Start").map((page) => page.name);
+  assert.deepEqual(start, ["Overview", "Get started", "Script", "Principles"]);
+  const page = pageAt("/script");
+  assert.equal(page.line, "One optional file for tabs, menus, the palette and toasts");
+  assert.deepEqual(page.sections?.map((section) => section.id), ["what-it-does", "how-to-load-it", "the-keys", "without-it"]);
+  // It covers the guide's section on the script, so its plain text is the guide's.
+  assert.deepEqual(page.guide, ["the-script/*"]);
+});
+

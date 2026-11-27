@@ -1712,7 +1712,86 @@ Treat a dot Bruh as decoration. Hide its canvas from assistive technology, and k
 
 ---
 
-## 20. When in doubt
+## 20. The script
+
+`@bruhs/theme/script` is one file with no dependencies, and it is optional: nothing in the stylesheet needs it. A page loads it once. It listens on `document`, so it works on markup that arrives later and goes on working when a router swaps the page. It acts only on markup that asks for it, so loading it changes nothing on a page that uses none of this.
+
+### 20.1 What it does
+
+| It does | For |
+|---|---|
+| Chooses a tab on a press or an arrow key, and shows its panel | `[role="tablist"]` |
+| Moves focus with Up, Down, Home and End, and jumps to a row by its first letter | `[role="menu"]` and `[role="listbox"]` |
+| Places a popover menu under its button, where the browser can't | `[popover]` that carries `popover`, opened by `popovertarget` |
+| Filters a palette's rows by what is typed, hides a group with nothing left, and says when nothing matches | `dialog.palette[data-filter]`. A row's own words and its `data-keywords` are searched. |
+| Moves through a palette with Up and Down, presses the marked row on Enter, and marks the row under the pointer | `dialog.palette`. A row marked `data-keep-open` leaves it open. |
+| Opens and closes a palette on Command K or Control K | `dialog.palette[data-hotkey="k"]` |
+| Closes a dialog on a press outside it, where the browser doesn't | `dialog[closedby="any"]` |
+| Shows a checkbox as partly chosen | `input[data-indeterminate]` |
+| Makes a toast, and queues it | `toast()` |
+| Waits for something to leave | `leave()` |
+
+The two functions are an app's to call:
+
+```js
+import { leave, toast } from "@bruhs/theme/script";
+
+const sent = toast("Message deleted", { icon: "icon-trash", action: { label: "Undo", run: restore } });
+sent.dismiss();
+
+toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-circle" });
+
+await leave(row);
+row.remove();
+```
+
+`toast()` is section 10.26. `leave()` sets `data-leaving` on an element and waits for its animations to end, and no longer than they last. With nothing to play, as for someone who asked for reduced motion, it is over at once.
+
+The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden` and `data-leaving`. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
+
+It works beside a framework, because it never renders. A framework that owns a choice handles the press itself and renders the same attributes the script would have written, which the script then leaves alone. To refuse a press, call `preventDefault()` on it. The script never draws a component, holds an app's data, fetches, or styles anything.
+
+### 20.2 How to load it
+
+In an app with a bundler, import it once, anywhere that runs in the browser:
+
+```js
+import "@bruhs/theme/script";
+```
+
+A page on the compiled stylesheet loads the same module as one file:
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>
+```
+
+It is plain JavaScript with its types beside it, so nothing has to compile it. Importing it on a server does nothing, and importing it twice adds its listeners once. `dist/bruhs.js` is held to 6 KB compressed.
+
+### 20.3 The keys
+
+| In | Keys | What they do |
+|---|---|---|
+| Tabs | Left, Right, Home, End | Choose the tab before, the tab after, the first or the last, and move focus to it. Left and Right go round at each end, and change places in a list that reads right to left. A tab that can't be chosen is passed over. |
+| A menu or a list | Down, Up, Home, End, a letter | Move focus among the rows that can be used. A letter goes to the next row that starts with it. From a field inside the menu, Down and Up go to the rows and every other key types. |
+| A command palette | Down, Up, Enter, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. |
+
+Escape closes a menu, a dialog and a palette, and gives focus back to what opened it. That is the browser's own doing, as Enter and Space on a button are.
+
+### 20.4 Without it
+
+| Piece | Without the script |
+|---|---|
+| Every class that is not below | Whole. It never uses the script. |
+| A partly chosen checkbox | Shows unchecked, unless the app sets `indeterminate` itself |
+| Tabs | Every panel shows, if `hidden` was left off. Tabs that are pages are whole. |
+| A menu on `[popover]` | Opens, closes on Escape or a press outside, and gives focus back. Tab moves through its rows, where the arrows would. Where the browser can't place it, it opens in the middle of the window. |
+| A dialog with `closedby="any"` | Closes on a press outside it where the browser does that itself, and on Escape and its own buttons everywhere |
+| Toast | None can be made. One written into the page shows, and stays. |
+| Command palette | Opens when the app calls `showModal()`. The arrows and Enter do nothing, and nothing is filtered. Its rows are out of the keyboard's reach while they carry `tabindex="-1"`: leave that off and Tab moves through them. Every command must also be reachable some other way, which it should be anyway. |
+
+---
+
+## 21. When in doubt
 
 Start with whitespace. Add a divider or surface only when the content needs more separation.
 

@@ -612,3 +612,76 @@ The apps:
 - **An app that imports `index.css` carries every component class,** drawn or not. Pith's stylesheet is 112 KB where it was 100 KB, and 1.7 KB larger compressed. The failure list asks that a stylesheet not grow for a site that uses none of it. That holds for a site on `base.css`, and not for an app on `index.css`.
 - **Pith's disk map is the same picture in the engine it runs in.** Pictured in Chrome it matched after every task. Pictured in the system's WebKit, which is what the Mac app's web view is, it matches too, pixel for pixel at twice the size, in dark and in light. After review.
 - **A few pixels at the corners of `apps/domains`' cards differ from before,** by 36 levels of 255 at most. Their geometry and computed styles are the same, and the cause was not found. It can't be seen.
+
+### The second plan
+
+The second of three plans is built: tabs, breadcrumb, disclosure, the table, alert, progress and meter, skeleton, the sheet, toast, the command palette, the marks that slide, and the script. These depart from this document, from `proto.css` or from the plan. Each is open to a no. Those marked "after review" came from a fresh reviewer's pass over the whole plan.
+
+Tabs, breadcrumb and disclosure:
+
+- **The line under the chosen tab is the accent, not the accent fill.** The fill is a button's color and is 2.46:1 on a light panel, under the 3:1 a mark needs, and increased contrast does not raise it. The accent is 5.0:1 or more in light and 6.0:1 or more in dark.
+- **Under a finger a breadcrumb's link gets its 44px from room above and below its words.** The prototype made it a flex box, which draws no ellipsis: a long name would have been cut with none on a phone.
+- **In forced colors the tab list keeps its line,** as a border in the text color. Its hairline is a shadow, and forced colors drop shadows.
+- **A disclosure's caret turns at once for someone who asked for less motion.** The prototype eased it for everyone.
+- **The breadcrumb in the guide and on the site reads Macintosh HD, Library, Caches.** This document's example ended in a person's name, and both are public.
+
+The table:
+
+- **A heading set right is found by the utility on it,** `text-right` or `text-end`, read as an attribute. A class selector would have made a Tailwind utility one of the theme's own names.
+- **A row's own heading, a `th` in the body, reads as the row's first cell** at medium weight. The prototype had no rule for it, so it took the column heading's look.
+- **The button in a heading that sorts takes room 44px tall under a finger,** as `btn` does. This document's list of sizes under a finger did not name it.
+- **A heading that sorts sits on the line of the others.** As the prototype had it, a heading set right sat 2.5px high in a row 5px taller.
+- **A caption starts where the cells' words do,** 12px in. The prototype set it flush with the table's edge.
+- **A `choice` with no words is 44px under a finger.** With a box alone it was 43.5px.
+- **A box that scrolls a table needs a place in the Tab order only where nothing in the table takes focus.** This document gave every such box one. A number keeps its unit with `whitespace-nowrap`.
+
+Alert, progress, meter and skeleton:
+
+- **A bar's track takes no image.** Firefox paints a gradient of its own under a meter.
+- **The parts inside a bar are as tall as the bar.** The prototype held them at 6px, so a bar made taller by a utility was half filled in Chrome and WebKit. Chrome lays a meter's inside out as three rows, so the class makes it one row.
+- **In forced colors a bar has an edge, and its fill is the system's highlight.** The prototype only outlined a bar: in Chrome a progress then showed nothing, since a fill is the canvas color there.
+- **The part that crosses a progress with no value fades at its ends.** The prototype's was cut square inside a round track.
+- **A bar eases to a new length only for someone who has not asked for less motion.**
+- **Only an element with an icon's class is taken for an alert's icon.** A spinner or a picture first gives one column.
+- **A skeleton's region is marked busy and claims no live region.** A busy live region holds its announcements back.
+
+The sheet and the polish:
+
+- **A sheet is never taller than the window less 32px.** The site's own had no ceiling, and a sheet with a long form would have run past the top of the screen.
+- **Where the raised part of a segmented control slides, only the pressed item gives up its own raised look.** The prototype cleared every item's.
+- **A popover shown by script alone, with no button that opened it, sits where it is written** where a browser can anchor. It has nothing to be placed by.
+
+Toast and the command palette:
+
+- **The corner toasts stack in is a popover.** A fixed box sits under an open dialog's scrim. The script shows the corner in the top layer, so a toast made while a dialog is open is drawn over the dialog. There it can be read and not pressed, and a screen reader does not say it. A `toaster` written inside the dialog is used while that dialog is open, and its toasts can be pressed.
+- **A palette is as wide as a browser lets any dialog be:** 352px on a 390px phone, where this document's `100% - 2rem` would be 358px.
+- **The palette's close button says Esc where there is a key for it and shows a cross under a finger.** This document's markup had the key alone.
+
+The script:
+
+- **A toast's `tone` is the tone's class:** `tone: "tone-critical"`, where this document's example writes `tone: "critical"`. Tailwind writes a tone's rule only where it reads the class whole in the app's own source, and it never reads the theme's script.
+- **The file a page loads, `dist/bruhs.js`, is the module without its comments.** As written it is 6.9 KB compressed, over the limit, and 4.9 KB without them. The limit stays at 6 KB and the source keeps its comments. The build leaves out whole lines of comment and stops at anything it cannot be sure of.
+- **The script takes a `toaster` for the corner only where it is fixed to the window.** One set in the flow of a page is there for show, as the site's kitchen sink has.
+- **A status's words reach a screen reader 100ms after its toast is added,** so that it has a change to say. An alert's are there at once. This is the known way to have a status read out, and it has not been heard with a screen reader.
+- **The close button of a toast that stays is named "Dismiss", or what the toaster's `data-dismiss` says.** An action that throws still takes its toast away, and a duration that is no length of time stays.
+- **`leave()` waits no longer than the animations last,** and not for one that never ends. In a page nobody is looking at the clock for animations stands still, and a leaving never finished.
+- **A press an app prevents chooses no tab,** and a press on the chosen tab says nothing. In a tab list that reads right to left, Left goes forward.
+- **The script places only a popover that carries `popover` and was opened by a button,** keeps it out of sight until it is placed, and moves it with its button.
+- **Where the script closes a dialog on a press outside, it asks first** with a `cancel` event an app can refuse, and a drag that ends on the scrim is no press.
+- **A letter jumps to a row only when no field has focus.** Up and Down from a field inside a menu go to the rows.
+- **Opening a palette empties its field only where the script filters it.** A palette whose app draws its rows keeps its field, since a framework owns what is typed. The script keeps a row marked as those rows change, where this document leaves that to the app.
+- **Enter presses the marked row only from the field,** the pointer marks a row only when it has moved and is not a finger, and a press on a row that can't be used does nothing.
+
+The site:
+
+- **The demo palette asks for no key.** The site's search has Command K until the third plan moves it onto the palette.
+- **The site writes its own `toaster`,** clear of the dock on a phone and of the key bar on a desktop.
+- **A demo can print the script it runs,** with a button to copy it. A test holds each printed `toast()` call to the page's own.
+- **The Script page's three lists are rows, not tables.** They line up in columns on a wide window and stack on a phone, where a table of sentences had to be scrolled sideways. Each row of what the script does links to the section that shows it.
+- **The Sheet demo closes on a press outside,** with `closedby="any"`, so that behavior is shown somewhere.
+- **A demo's preview and the kitchen sink hold the layers inside them.** A menu set in the flow for show passed over the sticky header as the page scrolled.
+
+Sizes:
+
+- **Pith's stylesheet is 135 KB where it was 100 KB before this project,** and 4.7 KB larger compressed. Outside's site, on `base.css`, is the size it was.
+
