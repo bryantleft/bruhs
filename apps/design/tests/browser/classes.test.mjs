@@ -362,7 +362,7 @@ describe("a menu's rows, in a browser", { skip }, () => {
   before(async () => {
     desk = await launch();
     await desk.open("/overlays");
-    await desk.run(`(() => { const host = document.createElement("div"); host.id = "rows-probe"; host.className = "popover static w-64"; host.setAttribute("role", "menu"); host.innerHTML = ${JSON.stringify(ROWS.map(([, markup]) => markup).join("") + `<span class="aria-selected:bg-selection" aria-selected="true" id="tint"></span>`)}; document.querySelector("[data-page-main]").prepend(host); })()`);
+    await desk.run(`(() => { const host = document.createElement("div"); host.id = "rows-probe"; host.className = "popover static w-64"; host.setAttribute("role", "menu"); host.innerHTML = ${JSON.stringify(ROWS.map(([, markup]) => markup).join("") + `<span style="background-color: var(--role-selection)" id="tint"></span>`)}; document.querySelector("[data-page-main]").prepend(host); })()`);
   });
   after(() => desk?.close());
 

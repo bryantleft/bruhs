@@ -2,6 +2,10 @@
  * Search. The index is one file, fetched the first time someone reaches for search and then kept. Matching runs
  * here, on every key. Enter copies a token, a class or an icon in the chosen format, and opens a page or a section;
  * Command Enter opens the page a token, a class or an icon is on. Nothing typed is ever turned into markup.
+ *
+ * The dialog is the theme's command palette, and the theme's script does what it does for any palette: it opens this
+ * one on Command K, moves the mark with Down and Up, names the marked row to the field, and presses that row on
+ * Enter. What is here is the search's own: its index, its rows, what a row says, and what a press on one does.
  */
 import { navigate } from "astro:transitions/client";
 import { chosenFormat } from "@/scripts/copy";
@@ -11,13 +15,13 @@ import { copyMessage, FORMAT_LABELS, pick } from "@/site/formats";
 import { search, type SearchGroup, type SearchRecord } from "@/site/search-index";
 
 const TITLES: Readonly<Record<SearchRecord["k"], string>> = { token: "Tokens", class: "Classes", icon: "Icons", section: "Sections", page: "Pages" };
-// The chosen row is a fill, which forced colors drop, so there it also gets an outline.
-const row = "group/row flex min-h-10 scroll-my-2 items-center gap-3 rounded-grape px-3 text-code text-fg pointer-coarse:min-h-11 aria-selected:bg-selection forced-colors:aria-selected:outline forced-colors:aria-selected:-outline-offset-2";
+// A row is the theme's, with its name set as code. It takes its height from the theme and from what it holds, which
+// under a finger is a 44px link to the row's page, so it pads nothing above or below.
+const row = "menu-item py-0 text-code";
 
 let index: Promise<SearchRecord[]> | undefined;
 let records: SearchRecord[] | undefined;
 let shown: SearchRecord[] = [];
-let active = 0;
 
 /** The index, fetched once. A failure is forgotten, so the next try fetches again. */
 function load(): Promise<SearchRecord[]> {
@@ -82,18 +86,22 @@ function status(message: string, retry = false): void {
   slot.append(again);
 }
 
-function select(next: number): void {
-  const options = [...(part("results")?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
-  if (!options.length) return;
-  active = (next + options.length) % options.length;
-  options.forEach((option, at) => {
-    option.setAttribute("aria-selected", String(at === active));
-    const record = shown[at];
+/** The row the theme's script has marked, and the record a row stands for. */
+const marked = (): HTMLElement | null => part("results")?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ?? null;
+const recordOf = (option: Element | null): SearchRecord | undefined => (option instanceof HTMLElement ? shown[Number(option.dataset.at)] : undefined);
+
+/**
+ * Says, on the rows and in the line of keys, what Enter does. Every row says where it leads. The marked one says what
+ * Enter does instead: for a token, the text it copies, which stands in for its page; for a page or a section, "Open"
+ * beside the page it is on. The theme's script moves the mark, and this follows it.
+ */
+function say(): void {
+  const chosen = marked();
+  for (const option of part("results")?.querySelectorAll<HTMLElement>('[role="option"]') ?? []) {
+    const record = recordOf(option);
     const side = option.querySelector<HTMLElement>("[data-side]");
-    if (!side) return;
-    // Every row says where it leads. The chosen one also says what Enter does: for a token, the text it copies,
-    // which stands in for its page; for a page or a section, "Open" beside the page it is on.
-    if (at !== active) side.textContent = record.h;
+    if (!record || !side) continue;
+    if (option !== chosen) side.textContent = record.h;
     else if (record.c) side.textContent = `Copy ${copies(record)}`;
     else {
       const does = document.createElement("span");
@@ -101,14 +109,12 @@ function select(next: number): void {
       does.textContent = "Open";
       side.replaceChildren(record.h, does);
     }
-  });
-  options[active].scrollIntoView({ block: "nearest" });
-  part("input")?.setAttribute("aria-activedescendant", options[active].id);
-  const chosen = shown[active];
+  }
+  const record = recordOf(chosen);
   const enter = part("enter");
-  if (enter) enter.textContent = chosen.c ? "Copy" : "Open";
+  if (enter) enter.textContent = record?.c ? "Copy" : "Open";
   const hint = part("open-hint");
-  if (hint) hint.hidden = !chosen.c;
+  if (hint) hint.hidden = !record?.c;
 }
 
 function render(groups: SearchGroup[], query: string): void {
@@ -119,7 +125,7 @@ function render(groups: SearchGroup[], query: string): void {
   let at = 0;
   for (const group of groups) {
     const heading = document.createElement("p");
-    heading.className = "flex items-baseline gap-2 px-3 pt-3 pb-1 text-label-sm text-fg-tertiary first:pt-1";
+    heading.className = "palette-heading";
     heading.setAttribute("role", "presentation");
     const count = document.createElement("span");
     count.className = "tabular-nums";
@@ -132,7 +138,11 @@ function render(groups: SearchGroup[], query: string): void {
       option.id = `search-option-${at}`;
       option.className = row;
       option.setAttribute("role", "option");
+      // The first row is the marked one. The theme's script moves the mark from there.
+      option.setAttribute("aria-selected", String(at === 0));
       option.dataset.at = String(at);
+      // A row that copies says "Copied" for a moment before the search closes itself, so a press leaves it open.
+      if (record.c) option.setAttribute("data-keep-open", "");
       const lead = document.createElement("span");
       lead.className = "flex w-5 shrink-0 justify-center";
       if (record.w) {
@@ -170,8 +180,9 @@ function render(groups: SearchGroup[], query: string): void {
   // The field says whether it has a list open and which row is the chosen one. With no rows it names neither.
   const field = part("input");
   field?.setAttribute("aria-expanded", String(shown.length > 0));
-  if (shown.length) select(0);
+  if (shown.length) field?.setAttribute("aria-activedescendant", "search-option-0");
   else field?.removeAttribute("aria-activedescendant");
+  say();
 }
 
 function update(): void {
@@ -200,16 +211,29 @@ function close(): void {
 
 function open(): void {
   const dialog = part<HTMLDialogElement>("dialog");
-  const field = part<HTMLInputElement>("input");
-  if (!dialog || !field || dialog.open) return;
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
+/** What the search does each time it opens, whether a button of the site's opened it or the theme's script did. */
+function opened(): void {
   void load().catch(() => undefined);
-  field.value = "";
+  const field = part<HTMLInputElement>("input");
+  if (field) field.value = "";
   // Emptied, so that copying the same thing again is said again.
   const said = part("said");
   if (said) said.textContent = "";
-  dialog.showModal();
   update();
-  field.focus();
+}
+
+const watched = new WeakSet<Element>();
+/** Follows the dialog of the page that is here now: each page the router brings has its own. */
+function watch(): void {
+  const dialog = part<HTMLDialogElement>("dialog");
+  if (!dialog || watched.has(dialog)) return;
+  watched.add(dialog);
+  new MutationObserver(() => {
+    if (dialog.open) opened();
+  }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
 }
 
 async function act(record: SearchRecord, go: boolean): Promise<void> {
@@ -263,15 +287,18 @@ document.addEventListener("input", (event) => {
   if (event.target instanceof Element && event.target.matches("[data-search-input]")) update();
 });
 
+// The theme's script moves the mark and says so on the list.
+document.addEventListener("bruhs:select", (event) => {
+  if (event.target instanceof Element && event.target.matches("[data-search-results]")) say();
+});
+
+// Down, Up and Enter are the theme's script's. With Command or Control, Enter opens the page a token is on.
 document.addEventListener("keydown", (event) => {
   if (!(event.target instanceof Element) || !event.target.matches("[data-search-input]")) return;
-  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    select(active + (event.key === "ArrowDown" ? 1 : -1));
-    event.preventDefault();
-  } else if (event.key === "Enter" && shown[active]) {
-    void act(shown[active], event.metaKey || event.ctrlKey);
-    event.preventDefault();
-  }
+  const record = event.key === "Enter" && (event.metaKey || event.ctrlKey) ? recordOf(marked()) : undefined;
+  if (!record) return;
+  void act(record, true);
+  event.preventDefault();
 });
 
 // Reaching for search fetches the index, so it is there by the first key.
@@ -299,6 +326,7 @@ function land(): void {
 
 onPage(() => {
   close();
+  watch();
   land();
 });
 window.addEventListener("hashchange", land);

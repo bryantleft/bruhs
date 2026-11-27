@@ -465,6 +465,24 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     }
   });
 
+  test("the search is the theme's palette, and asks the theme's script for Command K", () => {
+    const search = region(html("/colors"), "data-search-dialog");
+    const open = search.match(/^<dialog\b[^>]*>/)[0];
+    assert.deepEqual(attribute(open, "class").split(" "), ["dialog", "palette"]);
+    assert.equal(attribute(open, "data-hotkey"), "k");
+    // The site draws its own rows, from its own index.
+    assert.doesNotMatch(open, /\sdata-filter(?=[\s=>])/);
+    for (const part of ['<div class="palette-field">', 'id="search-results"', 'class="palette-keys"']) assert.ok(search.includes(part), part);
+    const list = search.match(/<div\b[^>]*\sid="search-results"[^>]*>/)[0];
+    assert.deepEqual([attribute(list, "class"), attribute(list, "role")], ["palette-list", "listbox"]);
+    const status = search.match(/<div\b[^>]*\sdata-search-status(?=[\s=>])[^>]*>/)[0];
+    assert.ok(attribute(status, "class").split(" ").includes("palette-status"));
+    // No row class of the site's own is left, with a height for a finger written by hand.
+    const script = read("../src/scripts/search.ts");
+    assert.doesNotMatch(script, /pointer-coarse:min-h-11/);
+    assert.match(script, /"menu-item/);
+  });
+
   test("every search result lands on a real element", () => {
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
     const ids = new Map();
@@ -670,8 +688,9 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     // The arrows are the 44px way to change the expression. The dots under them are a second way, at 24px.
     every("/bruhs", /<button\b[^>]*class="(?:[^"]* )?absolute(?: [^"]*)?"[^>]*aria-label="Use [A-Z][a-z]+ expression"[^>]*>/g, 2, (tag) => /(?:^| )size-11(?: |$)/.test(attribute(tag, "class")));
     const search = region(html("/colors"), "data-search-dialog");
-    // Its row is 52px tall, and the field fills it.
-    assert.ok(attribute(search.match(/<input\b[^>]*\sdata-search-input\b[^>]*>/)[0], "class").split(" ").includes("h-full"), "the search field is a thin strip of its row");
+    // Its row is the palette's field, 52px tall, which the field fills by the theme's own rule.
+    assert.match(search, /<div class="palette-field">[\s\S]*?<input\b[^>]*\sdata-search-input\b/);
+    assert.equal(attribute(search.match(/<input\b[^>]*\sdata-search-input\b[^>]*>/)[0], "class"), undefined, "the search field sizes itself by hand");
     const close = search.match(/<button\b[^>]*aria-label="Close search"[^>]*>/)[0];
     assert.ok(tall(close) && wide(close), "the search's close is under 44px");
   });

@@ -169,6 +169,65 @@ describe("with a mouse and a keyboard", { skip }, () => {
     await desk.key("Escape");
   });
 
+  test("Command K opens search with focus in its field and closes it again, and the search has forgotten the last time", async () => {
+    await desk.open("/colors");
+    await desk.key("k", { meta: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    assert.equal(await desk.run("document.activeElement === document.querySelector('[data-search-input]')"), true);
+    await desk.type("tone");
+    await desk.until("document.querySelectorAll('[data-search-results] [role=option]').length > 0");
+    await desk.key("k", { meta: true });
+    await desk.until("!document.querySelector('[data-search-dialog]').open");
+    await desk.key("k", { ctrl: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    await desk.until("document.querySelector('[data-search-status]').textContent.length > 0");
+    assert.deepEqual(JSON.parse(await desk.run("JSON.stringify([document.querySelector('[data-search-input]').value, document.querySelectorAll('[data-search-results] [role=option]').length])")), ["", 0]);
+    await desk.key("Escape");
+  });
+
+  test("Down and Up move the mark through the results, the field names the marked row, and that row says what Enter does", async () => {
+    await desk.open("/colors");
+    await desk.key("k", { meta: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    await desk.type("motion");
+    await desk.until("document.querySelectorAll('[data-search-results] [role=option]').length > 2");
+    const ROWS = `JSON.stringify((() => { const rows = [...document.querySelectorAll('[data-search-results] [role=option]')]; const at = rows.findIndex((row) => row.getAttribute("aria-selected") === "true"); return { at, marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").length, names: document.querySelector('[data-search-input]').getAttribute("aria-activedescendant") === rows[at]?.id, side: rows[at]?.querySelector("[data-side]").textContent ?? "", others: rows.filter((row, i) => i !== at && /^(Copy |.*Open$)/.test(row.querySelector("[data-side]").textContent)).length, focus: document.activeElement === document.querySelector('[data-search-input]'), enter: document.querySelector("[data-search-enter]").textContent }; })())`;
+    await desk.until(`JSON.parse(${ROWS}).names`);
+    let got = JSON.parse(await desk.run(ROWS));
+    assert.deepEqual([got.at, got.marked, got.names, got.focus], [0, 1, true, true]);
+    assert.match(got.side, /^Copy |Open$/, "the marked row does not say what Enter does");
+    assert.equal(got.others, 0, "a row that is not marked says what Enter does");
+    await desk.key("ArrowDown");
+    await desk.key("ArrowDown");
+    got = JSON.parse(await desk.run(ROWS));
+    assert.deepEqual([got.at, got.marked, got.names, got.focus], [2, 1, true, true]);
+    assert.match(got.side, /^Copy |Open$/);
+    assert.equal(got.others, 0);
+    assert.equal(got.enter, got.side.startsWith("Copy ") ? "Copy" : "Open");
+    await desk.key("ArrowUp");
+    assert.equal(JSON.parse(await desk.run(ROWS)).at, 1);
+    await desk.key("Escape");
+  });
+
+  test("the pointer moving over a result marks it, and Command Enter on a token opens its page", async () => {
+    await desk.open("/colors");
+    await desk.key("k", { meta: true });
+    await desk.until("document.querySelector('[data-search-dialog]').open");
+    await desk.type("accent-soft");
+    await desk.until("document.querySelectorAll('[data-search-results] [role=option]').length > 1");
+    const at = JSON.parse(await desk.run("JSON.stringify((() => { const r = document.querySelectorAll('[data-search-results] [role=option]')[1].getBoundingClientRect(); return { x: Math.round(r.left + 80), y: Math.round(r.top + r.height / 2) }; })())"));
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: at.x - 5, y: at.y - 2 });
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+    await desk.until("document.querySelectorAll('[data-search-results] [role=option]')[1].getAttribute('aria-selected') === 'true'");
+    assert.match(await desk.run("document.querySelectorAll('[data-search-results] [role=option]')[1].querySelector('[data-side]').textContent"), /^Copy |Open$/);
+    // Back to the token, which Enter would copy. With Command it opens the page the token is on.
+    await desk.key("ArrowUp");
+    await desk.run("window.__copied.length = 0");
+    await desk.key("Enter", { meta: true });
+    await desk.until("!document.querySelector('[data-search-dialog]').open && location.pathname === '/roles'");
+    assert.equal(await desk.run("window.__copied.length"), 0, "Command Enter copied");
+  });
+
   test("a section is found by its page and its own name together, and a group says how many it holds", async () => {
     await desk.open("/colors");
     await desk.key("k", { meta: true });

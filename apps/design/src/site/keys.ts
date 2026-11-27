@@ -22,8 +22,7 @@ export interface KeyInput {
 /** The action a key means, or null to leave the key to the browser. */
 export function actionFor(input: KeyInput): Action | null {
   const key = input.key.length === 1 ? input.key.toLowerCase() : input.key;
-  // The one shortcut with a modifier works everywhere, a text field included, and can't be switched off.
-  if (key === "k" && (input.meta || input.ctrl) && !input.alt) return "search";
+  // Command K is not here: the search is a palette, and the theme's script opens a palette on the key it asks for.
   // A single key belongs to whatever is being typed into, to a demo's own controls, and to the browser's shortcuts.
   if (!input.singleKeys || input.target !== "other" || input.meta || input.ctrl || input.alt) return null;
   switch (key) {

@@ -5,14 +5,13 @@ import { actionFor, neighbour } from "../src/site/keys.ts";
 
 const press = (key, more = {}) => actionFor({ key, meta: false, ctrl: false, alt: false, shift: false, target: "other", singleKeys: true, hasFilter: true, ...more });
 
-test("Command K and Control K open search from anywhere, even a text field", () => {
+test("Command K and Control K are no action of the site's own: the search is a palette that asks the theme's script for that key", () => {
+  // Two listeners for one key would open the search and close it again.
   for (const target of ["other", "text", "demo"]) {
-    assert.equal(press("k", { meta: true, target }), "search", target);
-    assert.equal(press("k", { ctrl: true, target }), "search", target);
-    assert.equal(press("K", { meta: true, shift: true, target }), "search", target);
+    assert.equal(press("k", { meta: true, target }), null, target);
+    assert.equal(press("k", { ctrl: true, target }), null, target);
   }
   assert.equal(press("k"), null, "K alone is a letter");
-  assert.equal(press("k", { meta: true, singleKeys: false }), "search", "turning single keys off leaves it");
 });
 
 test("slash filters where there is a filter and searches where there is none", () => {
