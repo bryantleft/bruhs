@@ -13,6 +13,8 @@
  *   bruhs-theme-tokens icons-module [file]  the core icons as a module, for a canvas (default: src/lib/icons/index.ts)
  *   bruhs-theme-tokens swift <file>       colours, roles, radii and motion for native Mac apps
  *   bruhs-theme-tokens palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native
+ *   bruhs-theme-tokens react-native <file>  the palette, the roles in each appearance, radii, motion and fonts, for
+ *                                         React Native
  *
  * Add --check to leave the file alone and fail if it differs from what the tokens produce.
  */
@@ -27,6 +29,7 @@ const { emitFontFaces } = await load("scripts/lib/emit-font-faces");
 const { emitIcons, phosphorDir } = await load("scripts/lib/emit-icons");
 const { emitOwnIcons } = await load("scripts/lib/emit-own-icons");
 const { emitPaletteTs } = await load("scripts/lib/emit-palette-ts");
+const { emitReactNative } = await load("scripts/lib/emit-react-native");
 const { emitRolesCss } = await load("scripts/lib/emit-roles-css");
 const { emitSwift } = await load("scripts/lib/emit-swift");
 const { emitTokensJson } = await load("scripts/lib/emit-tokens-json");
@@ -52,6 +55,7 @@ const TARGETS = {
   "icons-module": { emit: () => emitIconsModule(loadTables()), file: inPackage("src/lib/icons/index.ts") },
   swift: { emit: (theme) => emitSwift(theme) },
   "palette-ts": { emit: (theme) => emitPaletteTs(theme) },
+  "react-native": { emit: (theme) => emitReactNative(theme) },
 };
 
 const [target, ...rest] = process.argv.slice(2);
@@ -74,6 +78,7 @@ if (!spec || !file || unknown || rest.length > (named ? 1 : 0) + (check ? 1 : 0)
       "  icons-module [file]  the core icons as a module, for a canvas (default: src/lib/icons/index.ts in the package)",
       "  swift <file>       colours, roles, radii and motion for native Mac apps",
       "  palette-ts <file>  the palette as sRGB hex in a TypeScript module, for React Native",
+      "  react-native <file>  the palette, the roles in each appearance, radii, motion and fonts, for React Native",
     ].join("\n"),
   );
   process.exit(2);
