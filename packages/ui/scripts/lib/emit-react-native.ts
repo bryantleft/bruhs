@@ -73,7 +73,10 @@ ${eases.join("\n")}
   },
 } as const;
 
-/** The Monaspace files, by family. Load each under this name, and set it as a Text's fontFamily. */
+/**
+ * A name for each Monaspace family. The package's fonts are for the web: load Monaspace's own OTF or TTF files under
+ * these names, and set a name as a Text's fontFamily.
+ */
 export const fonts = {
 ${fonts.join("\n")}
 } as const;

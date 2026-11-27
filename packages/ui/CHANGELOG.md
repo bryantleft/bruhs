@@ -14,6 +14,12 @@ Mac and mobile. Nothing in the stylesheet changes.
 ### Changed
 
 - **`bruhs-theme-swift` writes `public` declarations,** so the file works inside a Swift package as well as an app. An app that kept its own copy finds it changed by its `--check`, and is right after it regenerates.
+- **A brand file's stamp covers the size it is drawn at,** so a favicon drawn at the wrong size no longer passes. Every PNG and ICO that 0.9.0 wrote fails `bruhs-theme-brand --check` until the app writes its brand files once more, with its own `brand` script. The pictures don't change.
+
+### Fixed
+
+- **`bruhs-theme-brand` names an empty or cut-short PNG or ICO** as out of date, where it stopped with an error.
+- **`bruhs-theme-brand` takes no flag as another flag's value.** `--name --check` printed nothing wrong and named the app "--check". It now prints the usage, as a flag with no value at all does.
 
 ## 0.9.0 (2026-11-27)
 

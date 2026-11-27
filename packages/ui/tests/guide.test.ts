@@ -166,6 +166,20 @@ test("section 18 gives a Mac app the Swift package and the native lint, and a Re
   for (const name of ["BruhsFonts", "BruhsType", "BruhsBadge", "BruhsSidePanel", "BruhsScroller", "BruhsSkeleton", "bruhsWell", "bruhsScrollers", "bruhsSoft"]) assert.match(sources, new RegExp(`public (?:enum|struct|final class|func|static var) ${name}\\b`), name);
   const native = section.slice(section.indexOf("### React Native"), section.indexOf("### Symbols") > section.indexOf("### React Native") ? section.indexOf("### Symbols") : undefined);
   for (const text of ["bruhs-theme-tokens react-native", "--check", "`palette`", "`roles`", "`radius`", "`motion`", "`fonts`", "`darkContrast`", "palette-ts"]) assert.ok(native.includes(text), `the React Native part lacks ${text}`);
+  // The package ships web fonts, which a native app can't load: the part says where the files come from instead.
+  assert.match(native, /OTF or TTF/);
+  assert.doesNotMatch(native, /Monaspace file for each family/);
+});
+
+test("the 0.10.0 entry tells an app on 0.9.0 to write its brand files once more, and what the brand fixes are", () => {
+  const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+  const entry = changelog.slice(changelog.indexOf("## 0.10.0"), changelog.indexOf("## 0.9.0"));
+  const changed = entry.slice(entry.indexOf("### Changed"), entry.indexOf("### Fixed"));
+  assert.match(changed, /bruhs-theme-brand --check/);
+  assert.match(changed, /once/);
+  const fixed = entry.slice(entry.indexOf("### Fixed"));
+  assert.match(fixed, /cut.short/);
+  assert.match(fixed, /flag/);
 });
 
 test("the readme and the changelog say what icons the package brings", () => {

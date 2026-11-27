@@ -62,7 +62,7 @@ Its tests run in the Mac job of CI, beside Pith's: the type roles fall back to t
 - `roles`: `dark`, `light`, `darkContrast` and `lightContrast`, each role as a color string;
 - `radius`: each fruit radius in points;
 - `motion`: each duration in milliseconds and each easing as its four Bézier numbers;
-- `fonts`: the Monaspace family names.
+- `fonts`: a name for each Monaspace family, under which the app loads its own OTF or TTF files.
 
 It is generated into the app, not imported from the package. Metro would have to transform the package's TypeScript and its JSON import attributes, and a generated file can't change under an app without its `--check` failing. `palette-ts` stays for an app that wants the palette alone, as Outside does.
 
@@ -77,3 +77,29 @@ The package is 0.10.0. Pith builds and its tests pass on the shared package, wit
 ## Left to the builder
 
 File names inside the package, test names, and the lint's exact output.
+
+## After review
+
+A fresh reviewer read the range from `5844aaa` on 2026-11-27 and said "yes, with fixes". It checked the moved Swift against the originals line by line, and ran Pith's 451 tests and the package's 5.
+
+**Fixed.**
+- The React Native part said to load the package's font files, which are web fonts a native app can't load. It now says to load Monaspace's own OTF or TTF files under the names in `fonts`, in static weights. Test: section 18's React Native part names OTF or TTF.
+- The 0.10.0 entry didn't say that every brand file 0.9.0 wrote fails `bruhs-theme-brand --check` until an app writes them once more, nor what the brand fixes were. Test: the 0.10.0 entry's Changed and Fixed parts.
+
+**Rulings on what the reviewer declined to judge.** Each stands, with what it costs if wrong.
+- Pith on screen (Bigger Text redrawing, fonts in the packaged app) is judged by code and by CI's UI audit and smoke test, not by launching it here. Cost: a text-size change that needs a relaunch to show.
+- Pith's universal build and the full `check:mac` with `cargo` were not run here, since the scanner holds the user's uncommitted work. CI's Mac job runs both.
+- `bruhs-theme-brand` still ignores an unknown flag such as `--chekc`, as it did before this range.
+- 0.9.0 was never published, so no app outside this repo has brand files to rewrite yet.
+- The path dependency, the generated module and not publishing the Swift package are Claude's calls, listed above.
+
+**Deferred minors.**
+- `bruhs-theme-lint-native` prints a Node stack for a folder that doesn't exist or a file in its place.
+- The React Native emitter leaves out an easing that isn't a `cubic-bezier()`, and would write `NaN` for a radius in another unit, where it should stop.
+- The type rule spares any file named `Type.swift` or `Theme.swift`, and the guide doesn't say so.
+- The command's header names `scripts/lib/lint-native.mjs` where the guide names `@bruhs/theme/lint-native`, and Pith imports by path.
+- `SkeletonView` is public without the `Bruhs` prefix, for Pith's smoke test.
+- The package's type tests depend on running in source order.
+- The guide doesn't name React Native's calls for Increase Contrast.
+- The package's identity is `swift`, after its folder.
+- The guide's anchor `native-mac-apps` is now `native-apps`.

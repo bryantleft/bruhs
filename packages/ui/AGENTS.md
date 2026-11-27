@@ -1702,7 +1702,7 @@ bruhs-theme-tokens react-native src/theme/bruhs.ts --check
 | `roles` | The public roles in `dark`, `light`, `darkContrast` and `lightContrast`. A role drawn at an alpha is an `rgba()` color, over whatever is under it |
 | `radius` | The fruit radii in points |
 | `motion` | `duration` in milliseconds, and each `ease` as the four numbers of its cubic Bézier curve |
-| `fonts` | The Monaspace file for each family. Load it under that name and use the name as a `fontFamily` |
+| `fonts` | A name for each Monaspace family. Load the family's font under that name and use the name as a `fontFamily` |
 
 ```tsx
 import { useColorScheme, View } from "react-native";
@@ -1711,6 +1711,8 @@ import { radius, roles } from "./theme/bruhs";
 const colors = roles[useColorScheme() === "light" ? "light" : "dark"];
 <View style={{ backgroundColor: colors.surfaceCard, borderRadius: radius.lychee }} />
 ```
+
+The package ships Monaspace as web fonts, which a native app can't load. Take Monaspace's own OTF or TTF files from its release and load them under the names in `fonts`. Load the static weights you use: React Native draws the weights of a variable font unreliably.
 
 Take the `darkContrast` or `lightContrast` roles while the system's Increase Contrast setting is on. `bruhs-theme-tokens palette-ts <file>` writes the palette alone, for an app with a look of its own that takes only the colors, as Outside does.
 
