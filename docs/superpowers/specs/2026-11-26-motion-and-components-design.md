@@ -697,3 +697,59 @@ After review, beyond the lines marked above:
 - **A palette is a column while it closes.** The column and the height were held to `[open]`, and a dialog stays drawn while it fades out.
 - **What a disclosure holds is set by a rule that weighs nothing.** A button or a badge set straight inside one lost its padding and its color to the rule for the disclosure's words.
 
+### The third plan
+
+The third of three plans is built: demos that can be changed and that print the code on the screen, the site's search on the palette and the script, `apps/ai` off `sonner` and `cmdk`, `apps/storage`'s web app, `apps/www` and `apps/domains` on the classes, and every shift pictured. These depart from this document or from the plan. Each is open to a no.
+
+The pictures are in [shifts](2026-11-26-motion-and-components/shifts/index.html): each row of [What changes in what already ships](#what-changes-in-what-already-ships) and of [Small shifts when an app takes a class](#small-shifts-when-an-app-takes-a-class), before and after, and three shifts this document did not list.
+
+A demo you can change:
+
+- **A demo's code is colored as the build's highlighter colors it, run for run.** This document asks for one small function. A test holds every demo's code to the highlighter's own output, so a demo's code and the guide's look the same whichever colored them. What an `on…` attribute holds is colored as a call, and two attribute names side by side stay two runs: joined into one, a letter moved by a fraction of a pixel, since a browser shapes each run by itself.
+- **A demo the page keeps moving keeps the code it was written with.** The Dither page turns its level meter every few hundred milliseconds, and code that followed it never held still to be read or copied.
+- **With script off a demo's strip of controls takes no room.** The site keeps a control that needs script in its place, out of sight, so nothing moves when script runs. Under 46 demos that would be 46 empty bands.
+- **A switch that goes off puts each thing back as it was written.** The one checkbox written disabled is still disabled after Disabled is turned on and off.
+- **A demo's own appearance is a theme and a contrast on its preview,** which then paints that appearance's canvas. None of it is in the code, and until a demo is given one its strip shows the page's.
+- **The Tone control changes an alert's class and leaves its role.** A control swaps one thing, so the code can show a warning that is still `role="alert"`.
+
+The site's search:
+
+- **What the search does when it opens follows the dialog's `open` attribute,** by an observer. A dialog's `toggle` event is new in browsers.
+- **Command K pressed again closes the search, and with Shift held it no longer opens it.** Both are how the script treats any palette's key.
+- **A row of the search keeps its 44px on a phone by taking the row's own padding away,** since it holds a 44px link to its page.
+- **Three things changed to the eye.** With nothing found, the line of keys says Enter opens, where it kept what it said for the results typed past. In forced colors the marked row's edge is the system's highlight at 2px, and the field has no box round it. The words at the end of the line of keys sit a pixel or two closer.
+
+The site's own pages:
+
+- **A code block in the guide's own words has a button that copies it,** drawn as a snippet is, with a label that says what the code is. This document did not ask for it. Each block is 38px taller, and its code starts 16px in where it started 20px in.
+- **Every key the keys dialog draws as a sign says its name to a screen reader:** the arrows, Command, Control, Escape, Slash, the brackets and the question mark. The Script page says them in the same words. None of it has been heard with a screen reader.
+- **The keys dialog's checkbox is the theme's,** in a `choice`, where it was the system's box. It was the one control the site still drew by hand.
+
+`apps/ai`:
+
+- **The palette's open state lives in the dialog.** The store the mascot reads follows the dialog's `open` attribute, and React never writes it, so nothing it renders works against the script.
+- **The model in use is a row that can't be chosen and ends in the word Current,** where it was bold with a highlight.
+- **The first screen enters by `animate-fade-in`, with no script.** It was written invisible and waited for React to show it.
+- **The ring of a message with an error is the critical role at rest and under the pointer,** where it was one lychee shade at rest and a lighter one under the pointer.
+- **The settings panel keeps its small type.** On `field` and `choice` its label and its checkbox's words had grown from 12px to 14px and turned to the foreground color, larger than the list they sit under. This document's rule is that an app keeps its own size with a utility. Found by picturing the panel against the project's start, and put back. The checkbox is the theme's: 16px where the system's was 13px.
+
+`apps/storage`'s web app:
+
+- **Where the map stands in the trail is words, not a button,** marked `aria-current="location"`. A person who pressed the last crumb to clear what was chosen can no longer.
+- **The two banners are 4px taller and keep their square corners.** The padding is the class's.
+- **The engine's label reads Bulk or Standard,** where it was the engine's own code set in capitals.
+- **The strip of figures is 4px shorter, and its four figures stand on one line.** The old label made its row taller than the other three, so Scan time's figure stood 4px lower. A badge is taller still, so it takes none of the row's height. The banner under the strip grew by the same 4px, so everything below sits where it did.
+- **Three tinted tiles that hold an icon are tones.** Each wrote 10% or 15% of its fruit by hand, with the icon at 300. A tone's fill is 16% and its ink 400.
+- **The page of a finished scan is tested by reading its source.** Its map asks for a window, so it can't be rendered in a test. It was looked at through a harness that serves the page in a state.
+- **`apps/domains` and `apps/www` had less to move than the table says.** Both took their classes in the first plan. This one moved the three links and deleted `components.json`.
+
+Pith and the shifts:
+
+- **Pith's disk map in the system's WebKit is compared with a picture of the page from before taken the same day.** The picture taken at the project's start no longer matches on this Mac, for the old page and the new one alike: the sizes sit 10px further in, as when the system shows scroll bars that take room. Taken the same day, the two pages are the same pixel for pixel, in dark and in light. In Chrome all eight pictures match the first ones.
+- **Pith's UI audit was not run.** It runs on the Mac app after a build, and the build compiles the scanner, which held uncommitted work. Nothing under `apps/storage/native` changed in this project, and the Swift token file is byte for byte the same.
+- **Two rows of the list are motion, and are shown as moments held still.** The marks that slide moved at once before, so there is no before. The landing page's fade never ran: a tenth of a second after a press the old page had `data-leaving` set and a strength of 1.
+
+Sizes:
+
+- **Pith's stylesheet is 134.7 KB,** 143 bytes less than after the second plan, since the web app names fewer utilities. Outside's site is the size it was, and matches all 18 of its first pictures.
+

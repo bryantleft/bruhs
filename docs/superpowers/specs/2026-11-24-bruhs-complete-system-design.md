@@ -183,6 +183,19 @@ Its design settles: the final list and each component's markup.
 
 Designed on 2026-11-26 in [Motion and components](2026-11-26-motion-and-components-design.md), approved the same day. Bryant's answer was "Do what's best", read as the pick on all three looks: a line under the chosen tab, a tinted alert, and a caret in a breadcrumb.
 
+Built on 2026-11-26 and 2026-11-27 as three plans: [motion, tones and the recipe classes](../plans/2026-11-26-motion-tones-classes.md), [the components and the script](../plans/2026-11-26-components-and-script.md) and [the site and the apps](../plans/2026-11-26-site-and-apps.md). The first two were each reviewed by a fresh reviewer and fixed. The package is 0.8.0, not published. It has eight named animations, tones, the seven recipes as classes, nine new components, a sheet, and `@bruhs/theme/script`, 5.2 KB compressed of the 6 KB it is held to. On the site every demo can be changed and prints the code on the screen, and search runs on the theme's palette. `apps/ai` dropped `sonner` and `cmdk`. Every change to what already ships is [pictured before and after](2026-11-26-motion-and-components/shifts/index.html). The design's last section lists what each build changed after sign-off.
+
+Two of project 2's left-overs are closed: a component is sized for a finger by the theme, and the checkbox and the toggle are sized by the pointer.
+
+Left over:
+
+- 0.5.0 to 0.8.0 are not on npm.
+- Nothing was heard with a screen reader: toasts, the tabs, the palette, or the names the site gives its keys. Nothing was tried in a browser at the floor of what the theme supports, or in Safari itself, only in the system's WebKit off screen.
+- Pith's Swift build, its UI audit and the scanner's tests were not run, since the scanner held uncommitted work. Its disk map was pictured in Chrome and in the system's WebKit, and matches.
+- An app on `index.css` carries every component class, used or not. Pith's stylesheet is 135 KB where it was 100 KB, 4.6 KB more compressed. The compiled `dist/bruhs.css` is 51 KB larger at 5.1 MB, 9 KB more compressed.
+- The site's bar of keys and the search's line of keys still draw an arrow as a bare sign. Two folds on the site are its own `details`, not the `disclosure` class.
+- The minors each review deferred are in the three plans' reports.
+
 ### 5. Brand assets
 
 One generator for favicons, app icons and social cards from the Bruh's geometry and the tokens, shared by the sites and Pith. Pith's lemon-slice art stays Pith's: `scripts/brand.mjs` builds on the shared generator and stays under `check:mac`. Outside's icon comes from its pixel sprite and stays its own. A page of logo rules.
