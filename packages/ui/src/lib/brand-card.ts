@@ -31,7 +31,8 @@ export interface CardFonts {
 type Style = Record<string, string | number>;
 const box = (style: Style, children: unknown = []) => ({ type: "div", props: { style: { display: "flex", ...style }, children } });
 
-export async function renderCard(input: CardInput, fonts: CardFonts): Promise<Uint8Array> {
+/** The card as the SVG it is rendered from: satori lays the words out and turns them into outlines. */
+export async function cardSvg(input: CardInput, fonts: CardFonts): Promise<string> {
   const { colors } = input;
   const tree = box({ width: CARD.width, height: CARD.height, flexDirection: "column", backgroundColor: colors.canvas, fontFamily: "Neon" }, [
     box({ flexDirection: "column", flexGrow: 1, padding: "64px 72px 0" }, [
@@ -48,12 +49,16 @@ export async function renderCard(input: CardInput, fonts: CardFonts): Promise<Ui
     ]),
     box({ height: 96 }, input.strip.map((color) => box({ flexGrow: 1, backgroundColor: color }))),
   ]);
-  const svg = await satori(tree as Parameters<typeof satori>[0], {
+  return satori(tree as Parameters<typeof satori>[0], {
     ...CARD,
     fonts: [
       { name: "Krypton", data: fonts.krypton, weight: 400, style: "normal" },
       { name: "Neon", data: fonts.neon, weight: 400, style: "normal" },
     ],
   });
-  return new Resvg(svg, { fitTo: { mode: "width", value: CARD.width } }).render().asPng();
+}
+
+/** The card as a PNG. */
+export async function renderCard(input: CardInput, fonts: CardFonts): Promise<Uint8Array> {
+  return new Resvg(await cardSvg(input, fonts), { fitTo: { mode: "width", value: CARD.width } }).render().asPng();
 }
