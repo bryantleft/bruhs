@@ -39,6 +39,7 @@
   "exports": {
     "./styles/*": "./src/styles/*",
     "./logo": "./src/lib/logo.ts",
+    "./brand": "./src/lib/brand.ts",
     "./dither": "./src/lib/dither.ts",
     "./oklch": "./src/lib/oklch.ts",
     "./semantic": "./src/lib/semantic.ts",
