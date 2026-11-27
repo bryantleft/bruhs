@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.10.0 (2026-11-27)
+
+Mac and mobile. Nothing in the stylesheet changes.
+
+### Added
+
+- **`BruhsTheme`, a Swift package.** `packages/swift` in this repository holds the theme's native half for Mac apps: the generated tokens, `BruhsFonts`, `BruhsType`, `BruhsBadge`, the button tones, `bruhsWell()`, `BruhsSidePanel`, `BruhsScroller` and `bruhsScrollers()`, and `BruhsSkeleton`, all of them Pith's until now. An app registers Monaspace from the folder it ships the files in, with `BruhsFonts.register(folder:)`, and can set `BruhsType.scale` to its own text size, which every type role follows. It is a path dependency: SwiftPM reads a package from a repository's root.
+- **`bruhs-theme-lint-native`.** The native rules that were Pith's: no system accent or system colors, no large titles in content, type from `BruhsType`, a skeleton for a wait of unknown length, and no bullets, middle dots or dashes in interface text. `@bruhs/theme/lint-native` exports them, for an app that adds rules of its own.
+- **`bruhs-theme-tokens react-native`.** One module for a React Native app, which imports nothing: the palette, the public roles in dark, light and both increased-contrast appearances, the radii in points, the motion in milliseconds and Bézier numbers, and the Monaspace names. A role drawn at an alpha is `rgba()`.
+- **Section 18 is Native apps.** It covers the Swift package, the native lint and React Native.
+
+### Changed
+
+- **`bruhs-theme-swift` writes `public` declarations,** so the file works inside a Swift package as well as an app. An app that kept its own copy finds it changed by its `--check`, and is right after it regenerates.
+
 ## 0.9.0 (2026-11-27)
 
 Brand assets. Nothing in the stylesheet changes.

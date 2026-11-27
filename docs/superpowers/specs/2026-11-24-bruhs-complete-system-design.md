@@ -211,6 +211,8 @@ Its design settles: which outputs each app needs.
 
 Its design settles: where the Swift package lives and how Pith links it.
 
+**Built** on 2026-11-27 as package 0.10.0, from [its design](2026-11-27-mac-and-mobile-design.md) and [plan](../plans/2026-11-27-mac-and-mobile.md). `packages/swift` is `BruhsTheme`, with the tokens and the pieces that were Pith's; Pith depends on it by path and re-exports it. `bruhs-theme-lint-native` holds the theme's native rules, which Pith's lint now runs with its own. `bruhs-theme-tokens react-native` writes one module of tokens for a React Native app. Section 18 of the guide is Native apps. Outside keeps its palette module and its pixel look.
+
 ## Risks
 
 | Risk | Held by |

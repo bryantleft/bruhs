@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
@@ -147,11 +147,25 @@ test("the guide's icons section describes the classes, and no other set", () => 
 });
 
 test("the guide lists each core icon with its SF Symbol", () => {
-  const section = guide.slice(guide.indexOf("## 18. Native Mac apps"), guide.indexOf("## 19. "));
+  const section = guide.slice(guide.indexOf("## 18. Native apps"), guide.indexOf("## 19. "));
   assert.ok(section.includes("\n### Symbols\n"), "section 18 has no Symbols part");
   assert.ok(section.includes("`BruhsSymbol`") && section.includes("Image(systemName: BruhsSymbol.magnifyingGlass)"));
   const rows = [...section.matchAll(/^\| `icon-([a-z0-9-]+)` \| `([a-z0-9.]+)` \|$/gm)].map((match) => [match[1], match[2]]);
   assert.deepEqual(rows, Object.entries(core));
+});
+
+test("section 18 gives a Mac app the Swift package and the native lint, and a React Native app its tokens", () => {
+  const section = guide.slice(guide.indexOf("## 18. Native apps"), guide.indexOf("## 19. "));
+  for (const heading of ["### The Swift package", "### Tokens", "### Rules", "### Symbols", "### React Native"]) assert.ok(section.includes(`\n${heading}\n`), `section 18 has no ${heading}`);
+  const swift = readFileSync(new URL("../../swift/Package.swift", import.meta.url), "utf8");
+  const product = swift.match(/\.library\(name: "(\w+)"/)?.[1];
+  assert.equal(product, "BruhsTheme");
+  for (const text of ["`packages/swift`", '.product(name: "BruhsTheme", package: "swift")', "@_exported import BruhsTheme", "BruhsFonts.register(folder:", "BruhsType.scale", "`BruhsSidePanel`", "`BruhsScroller`", "`BruhsSkeleton`", "`BruhsBadge`", "bruhs-theme-lint-native", "@bruhs/theme/lint-native"]) assert.ok(section.includes(text), `section 18 lacks ${text}`);
+  // Every public piece the guide names is one the package declares.
+  const sources = readdirSync(new URL("../../swift/Sources/BruhsTheme/", import.meta.url)).map((file) => readFileSync(new URL(`../../swift/Sources/BruhsTheme/${file}`, import.meta.url), "utf8")).join("\n");
+  for (const name of ["BruhsFonts", "BruhsType", "BruhsBadge", "BruhsSidePanel", "BruhsScroller", "BruhsSkeleton", "bruhsWell", "bruhsScrollers", "bruhsSoft"]) assert.match(sources, new RegExp(`public (?:enum|struct|final class|func|static var) ${name}\\b`), name);
+  const native = section.slice(section.indexOf("### React Native"), section.indexOf("### Symbols") > section.indexOf("### React Native") ? section.indexOf("### Symbols") : undefined);
+  for (const text of ["bruhs-theme-tokens react-native", "--check", "`palette`", "`roles`", "`radius`", "`motion`", "`fonts`", "`darkContrast`", "palette-ts"]) assert.ok(native.includes(text), `the React Native part lacks ${text}`);
 });
 
 test("the readme and the changelog say what icons the package brings", () => {

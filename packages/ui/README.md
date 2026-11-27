@@ -46,13 +46,17 @@ Drop into any HTML document. All utilities are pre-compiled; fonts load from the
 
 ### Tokens in other forms
 
-`bruhs-theme-tokens <target> [file]` writes the tokens for whatever can't read the stylesheet: `swift` for native Mac apps, `palette-ts` for React Native, `json` for other tools. Add `--check` in CI to fail when a written file has drifted. The JSON is also exported as `@bruhs/theme/tokens.json`; its shape may change until 1.0.
+`bruhs-theme-tokens <target> [file]` writes the tokens for whatever can't read the stylesheet: `swift` for native Mac apps, `react-native` for a React Native app (the palette, the roles in each appearance, radii, motion and fonts), `palette-ts` for the palette alone, `json` for other tools. Add `--check` in CI to fail when a written file has drifted. The JSON is also exported as `@bruhs/theme/tokens.json`; its shape may change until 1.0.
 
 The command runs the same from a checkout and from an installed package.
 
 ### Lint
 
 `bruhs-theme-lint [paths]` fails on values outside the vocabulary: default Tailwind palettes, radii and type sizes, drop shadows, raw durations and z-indexes, and color literals. It also fails on an icon class that names no icon, and on Lucide or Heroicons however they are brought in. Its `recipe` rule finds a badge or a form control drawn from the guide's old recipes and names the class that replaced it, and its `animation` rule reports one that does not stand still for reduced motion. Put it in your `check` script. `--skip <rule,…>` turns rules off; a `bruhs-theme-ignore` comment exempts one line.
+
+### Mac apps
+
+`packages/swift` in this repository is `BruhsTheme`, a Swift package with the tokens, the type roles and the pieces every Mac app shares: a badge, button tones, a well, a side panel, scroll bars and a skeleton. Pith is its first user. `bruhs-theme-lint-native <folder>` holds an app's SwiftUI and AppKit views to the theme, and `@bruhs/theme/lint-native` exports its rules for an app that adds its own.
 
 ### Mascot geometry
 

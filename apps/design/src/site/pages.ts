@@ -79,7 +79,7 @@ export const pages: readonly PageEntry[] = [
   { path: "/accessibility", name: "Accessibility", group: "Guidelines", kind: "guide", line: "Contrast, focus and what every control must say", guide: ["accessibility", "focus-and-states"] },
   { path: "/responsive", name: "Responsive", group: "Guidelines", kind: "guide", line: "Breakpoints and what changes at each one", guide: ["responsive-breakpoints/*"] },
   { path: "/writing", name: "Writing", group: "Guidelines", kind: "guide", line: "How Bruhs words its interface", guide: ["writing"] },
-  { path: "/mac", name: "Native Mac apps", group: "Guidelines", kind: "guide", line: "Tokens and rules for AppKit and SwiftUI", guide: ["native-mac-apps/*"] },
+  { path: "/mac", name: "Native apps", group: "Guidelines", kind: "guide", line: "A Swift package for Mac apps, and tokens for React Native", guide: ["native-apps/*"] },
 
   // Brand
   {

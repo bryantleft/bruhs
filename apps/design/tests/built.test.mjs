@@ -898,6 +898,11 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   const SITE = "https://design.bruhs.dev";
   const meta = (markup, key) => markup.match(new RegExp(`<meta\\b[^>]*(?:name|property)="${key}"[^>]*>`))?.[0];
 
+  test("/mac covers the Swift package, its tokens and rules, its symbols and React Native, from the guide", () => {
+    assert.deepEqual(headings(html("/mac")).map((heading) => heading.id), ["the-swift-package", "tokens", "rules", "symbols", "react-native"]);
+    assert.match(html("/mac"), /<h1\b[^>]*>Native apps<\/h1>/);
+  });
+
   test("/bruhs has the showcase, the sizes and the guide's brand assets, each size drawn from a file the command writes", () => {
     const page = html("/bruhs");
     assert.deepEqual(headings(page).map((heading) => heading.id), ["expressions-and-palettes", "sizes", "pieces", "files-for-an-app", "rules"]);
@@ -1674,7 +1679,7 @@ describe("code to read and to copy", { skip: built ? false : "there is no build 
     assert.match(guides, /^<div\b[^>]*class="[^"]*\bcode-block\b/);
     // It says what the code is, as a snippet does.
     assert.match(text(guides), /^CSS Copy Copied/);
-    assert.deepEqual(regions(html("/mac"), "data-snippet").map((snippet) => text(snippet.markup).split(" ")[0]), ["Shell", "Swift"]);
+    assert.deepEqual(regions(html("/mac"), "data-snippet").map((snippet) => text(snippet.markup).split(" ")[0]), ["Swift", "Swift", "Swift", "Shell", "Swift", "Shell", "Script"]);
   });
 
   test("the keys dialog draws a key that is a sign and says its name", () => {
