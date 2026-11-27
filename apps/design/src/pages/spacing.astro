@@ -25,10 +25,11 @@ const patterns = [
     </Fragment>
 
     <Section id="common-values">
-      <div data-rove class="surface-panel divide-y divide-hairline overflow-hidden">
+      {/* A grid, as every group arrows move through: a row per pattern, its one cell the button that copies it. */}
+      <div data-rove role="grid" aria-labelledby="common-values" class="surface-panel divide-y divide-hairline overflow-hidden">
         {
           patterns.map((pattern) => (
-            <button
+            <div role="row" data-filter-row><div role="gridcell"><button
               type="button"
               data-copy={JSON.stringify({ class: pattern.cls })}
               data-filter={`${pattern.context} ${pattern.cls}`.toLowerCase()}
@@ -45,7 +46,7 @@ const patterns = [
                 <span class="h-4 rounded-seed bg-accent-soft inset-ring inset-ring-accent/40 forced-colors:bg-[CanvasText]" style={`width: ${pattern.px}px`}></span>
                 <span class="text-code-sm tabular-nums text-fg-secondary">{pattern.px}px</span>
               </span>
-            </button>
+            </button></div></div>
           ))
         }
       </div>

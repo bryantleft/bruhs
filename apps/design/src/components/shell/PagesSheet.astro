@@ -11,7 +11,7 @@ interface Props {
   current: string;
   sections: readonly SectionEntry[];
   /** The address of this page's plain text. */
-  markdown: string;
+  markdown?: string;
 }
 
 const { current, sections, markdown } = Astro.props;

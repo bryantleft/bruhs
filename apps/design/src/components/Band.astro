@@ -65,9 +65,13 @@ const fruit = FRUIT[scale.key];
   >
     <span class="icon-link-simple"></span>
   </a>
-  <div class="flex flex-wrap sm:flex-nowrap">
+  {/* Arrows move between the shades, so the band is a grid to a screen reader: one row of eleven cells, each holding
+      the button that copies its shade. A screen reader that meets a grid lets the arrows through to it. */}
+  <div role="grid" aria-labelledby={scale.key}>
+  <div role="row" class="flex flex-wrap sm:flex-nowrap">
     {
       scale.shades.map((shade) => (
+        <div role="gridcell" class="flex min-w-0 grow basis-1/6 sm:basis-0">
         <button
           type="button"
           id={shade.name}
@@ -76,7 +80,7 @@ const fruit = FRUIT[scale.key];
           data-filter={[shade.name, shade.copies.hex, ...shade.usedBy].join(" ").toLowerCase()}
           aria-label={`Copy ${shade.name}`}
           aria-expanded="false"
-          class="group/copy relative h-18 min-w-0 grow basis-1/6 scroll-mt-32 outline-offset-[-3px] focus-visible:outline-current sm:h-26 sm:basis-0"
+          class="group/copy relative h-18 w-full min-w-0 scroll-mt-32 outline-offset-[-3px] focus-visible:outline-current sm:h-26"
           style={`background: var(--color-${shade.name}); color: ${colorOf(shade.ink)}`}
         >
           <span class="absolute bottom-2 left-2.5 text-label-sm tabular-nums">{shade.step}</span>
@@ -84,8 +88,10 @@ const fruit = FRUIT[scale.key];
           <span class="absolute right-2 bottom-2 hidden group-aria-expanded/copy:block group-data-copied/copy:block"><span class="icon-check"></span></span>
           <span class="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-current group-aria-expanded/copy:block"></span>
         </button>
+        </div>
       ))
     }
+  </div>
   </div>
   <p class="px-6 pt-2 pb-2 text-body-sm text-fg-secondary forced-color-adjust-auto sm:hidden">{scale.use}</p>
   <div data-shade-panel hidden class="px-6 pt-3 pb-5 forced-color-adjust-auto md:px-10"></div>

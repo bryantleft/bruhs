@@ -1,0 +1,28 @@
+---
+/**
+ * Where every address the site doesn't have lands. It keeps the shell, so the sidebar, the dock and search are all
+ * still there, and offers one way on: the page the address most likely meant, or the overview. Which page that is
+ * comes from the address, so only a script can say; without one the way on is the overview.
+ */
+import Shell from "@/layouts/Shell.astro";
+import { pages } from "@/site/pages";
+
+const list = JSON.stringify(pages.map((page) => [page.path, page.name]));
+---
+
+<Shell>
+  <div data-not-found data-pages={list} class="empty-state min-h-[70dvh] px-6">
+    <span class="icon-bruh-surprised/24 mb-2 size-12 text-fg-tertiary" aria-hidden="true"></span>
+    <p class="text-eyebrow text-fg-tertiary">404</p>
+    <h1 class="text-h1 text-balance text-fg">This page doesn't exist</h1>
+    <p class="text-body-sm text-pretty">
+      <span data-not-found-where>Nothing lives at this address.</span>
+      <span data-not-found-next>Search for what you need, or start from the overview.</span>
+    </p>
+    <a href="/" data-not-found-action class="btn btn-primary mt-4">Go to the overview</a>
+  </div>
+</Shell>
+
+<script>
+  import "@/scripts/not-found";
+</script>

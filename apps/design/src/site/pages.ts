@@ -92,6 +92,12 @@ export const pages: readonly PageEntry[] = [
 
 const clean = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, "") : path) || "/";
 
+/**
+ * The page a missing address lands on. It is in no list: no sidebar, search, card or plain text has it, and the host
+ * serves it for every address the site doesn't have.
+ */
+export const notFound: PageEntry = { path: "/404", name: "Page not found", group: "Header", kind: "plain", line: "No page of the Bruhs design system lives at this address", guide: [] };
+
 /** The page at an address. A trailing slash is ignored. */
 /** Where a page's plain text lives: its address plus `.md`, and `/index.md` for the first page. */
 export function plainTextOf(page: PageEntry): string {
@@ -99,6 +105,7 @@ export function plainTextOf(page: PageEntry): string {
 }
 
 export function pageAt(path: string): PageEntry {
+  if (clean(path) === notFound.path) return notFound;
   const found = pages.find((page) => page.path === clean(path));
   if (!found) throw new Error(`The page list has no page at ${path}.`);
   return found;

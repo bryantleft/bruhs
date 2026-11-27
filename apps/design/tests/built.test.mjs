@@ -898,6 +898,21 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   const SITE = "https://design.bruhs.dev";
   const meta = (markup, key) => markup.match(new RegExp(`<meta\\b[^>]*(?:name|property)="${key}"[^>]*>`))?.[0];
 
+  test("a missing address has a page of its own that no search engine keeps, with one way on and no plain text", () => {
+    const page = readFileSync(new URL("404.html", OUT), "utf8");
+    assert.match(page, /<title>Page not found \| Bruhs<\/title>/);
+    assert.match(page, /<meta name="robots" content="noindex"/);
+    assert.doesNotMatch(page, /rel="canonical"|og:url|og:image|type="text\/markdown"|View as Markdown|Copy for an agent/);
+    const found = region(page, "data-not-found");
+    assert.equal(text(found.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/)[0]), "This page doesn't exist");
+    // Before script finds the page it meant, the one way on is the overview.
+    const actions = [...found.matchAll(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.deepEqual(actions.map(([tag, words]) => [attribute(tag, "href"), text(words)]), [["/", "Go to the overview"]]);
+    // What the script reads to find it: every page's address and name, and nothing it has to fetch.
+    const list = JSON.parse(decode(attribute(found.match(/^<[^>]*>/)[0], "data-pages")));
+    assert.deepEqual(list, pages.map((entry) => [entry.path, entry.name]));
+  });
+
   test("every page has a description, a canonical address and what a shared link needs", () => {
     for (const page of pages) {
       const markup = html(page.path);

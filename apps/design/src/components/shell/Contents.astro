@@ -6,7 +6,7 @@ import type { SectionEntry } from "@/site/pages";
 interface Props {
   sections: readonly SectionEntry[];
   /** The address of this page's plain text. */
-  markdown: string;
+  markdown?: string;
 }
 
 const { sections, markdown } = Astro.props;

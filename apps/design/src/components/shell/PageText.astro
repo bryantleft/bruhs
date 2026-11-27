@@ -5,8 +5,8 @@
  */
 
 interface Props {
-  /** The address of this page's plain text. */
-  markdown: string;
+  /** The address of this page's plain text. A page with none, such as the 404 page, offers nothing here. */
+  markdown?: string;
   /** How the two sit, and where they show: the layout is the caller's, such as `flex flex-col gap-2.5`. */
   class?: string;
 }
@@ -14,7 +14,7 @@ interface Props {
 const { markdown, class: className } = Astro.props;
 ---
 
-<div class:list={["text-body-sm text-fg-secondary", className]}>
+{markdown && <div class:list={["text-body-sm text-fg-secondary", className]}>
   <button type="button" data-copy-url={markdown} data-needs-script class="group/copy flex items-center gap-2 rounded-grape text-left transition-colors hover:text-fg pointer-coarse:min-h-11">
     <span class="icon-copy group-data-copied/copy:hidden"></span>
     <span class="icon-check hidden text-status-normal group-data-copied/copy:block"></span>
@@ -22,4 +22,4 @@ const { markdown, class: className } = Astro.props;
     <span class="hidden group-data-copied/copy:inline">Copied</span>
   </button>
   <a href={markdown} class="flex items-center gap-2 rounded-grape transition-colors hover:text-fg pointer-coarse:min-h-11"><span class="icon-file-text"></span>View as Markdown</a>
-</div>
+</div>}

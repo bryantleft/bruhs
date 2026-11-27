@@ -28,14 +28,18 @@ export function findChrome() {
   return places.find((place) => place && existsSync(place));
 }
 
-/** Serves `dist` the way the host does: a page at its address with no slash, and a 404 for anything else. */
+/** Serves `dist` the way the host does: a page at its address with no slash, and the site's 404 page for anything else. */
 function serve() {
   const server = createServer((request, response) => {
     const route = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
     let file = path.join(DIST, route);
     if (!file.startsWith(DIST)) return response.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, "index.html");
-    if (!existsSync(file)) return response.writeHead(404, { "content-type": "text/plain" }).end("Not found");
+    if (!existsSync(file)) {
+      const missing = path.join(DIST, "404.html");
+      if (existsSync(missing)) return response.writeHead(404, { "content-type": TYPES[".html"] }).end(readFileSync(missing));
+      return response.writeHead(404, { "content-type": "text/plain" }).end("Not found");
+    }
     response.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
   });
   return new Promise((ready) => server.listen(0, "127.0.0.1", () => ready(server)));

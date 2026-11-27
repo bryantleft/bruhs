@@ -178,7 +178,7 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
       </p>
       {/* Rows, like every other token: a press copies the layer's class, and search lands on its row. */}
       <div data-rove>
-        <TokenRows columns={["Class", "Value", "Use for"]} rows={layers} template="md:grid-cols-[11rem_6rem_minmax(0,1fr)]" />
+        <TokenRows labelledby="layers" columns={["Class", "Value", "Use for"]} rows={layers} template="md:grid-cols-[11rem_6rem_minmax(0,1fr)]" />
       </div>
     </Section>
   </Page>

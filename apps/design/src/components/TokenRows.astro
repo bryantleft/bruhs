@@ -2,6 +2,10 @@
 /**
  * A table of tokens as rows. Each row is a button that copies its token in the chosen format, and one type size
  * keeps the columns in line. Below `md` a row stacks its cells, each value under its column's name.
+ *
+ * Arrows move between the rows, so the table is a grid to a screen reader: a row for each token, and in it one cell,
+ * the button. A screen reader that meets a grid lets the arrows through to it. The headings above are drawn, not
+ * read: the button already names each value.
  */
 import type { Copies } from "@/site/formats";
 
@@ -24,6 +28,8 @@ export interface Row {
 }
 
 interface Props {
+  /** The id of the heading that names the table: its section's. */
+  labelledby: string;
   /** A heading per column, the name's first. */
   columns: readonly string[];
   rows: readonly Row[];
@@ -31,16 +37,16 @@ interface Props {
   template: string;
 }
 
-const { columns, rows, template } = Astro.props;
+const { labelledby, columns, rows, template } = Astro.props;
 ---
 
-<div class="-mx-3">
+<div class="-mx-3" role="grid" aria-labelledby={labelledby}>
   <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", template]} aria-hidden="true">
     {columns.map((column) => <span>{column}</span>)}
   </div>
   {
     rows.map((row) => (
-      <button
+      <div role="row" data-filter-row><div role="gridcell"><button
         type="button"
         id={row.name}
         data-copy={JSON.stringify(row.copies)}
@@ -68,7 +74,7 @@ const { columns, rows, template } = Astro.props;
             <span class:list={["min-w-0 text-fg-secondary", cell.prose ? "text-body-sm" : "wrap-anywhere"]}>{cell.text}</span>
           </span>
         ))}
-      </button>
+      </button></div></div>
     ))
   }
 </div>

@@ -48,6 +48,49 @@ describe("with a mouse and a keyboard", { skip }, () => {
     assert.equal(await desk.run(marked), "Colors");
   });
 
+  test("a missing address keeps the shell and offers the page it most likely meant", async () => {
+    await desk.open("/colour");
+    assert.equal(await desk.run("document.querySelector('h1').textContent.trim()"), "This page doesn't exist");
+    assert.equal(await desk.run("document.querySelector('[data-not-found] code').textContent"), "/colour");
+    const action = () => desk.run("JSON.stringify([...document.querySelectorAll('[data-not-found] a.btn')].map((a) => [a.getAttribute('href'), a.textContent.trim()]))");
+    assert.equal(await action(), JSON.stringify([["/colors", "Go to Colors"]]));
+    assert.ok(await desk.run("Boolean(document.querySelector('[data-open-search]'))"), "the page has no way to search");
+    await desk.open("/zzzzqqq");
+    assert.equal(await action(), JSON.stringify([["/", "Go to the overview"]]));
+  });
+
+  test("a group of rows or shades that arrows move through is a grid, with each copy button in a cell of a row", async () => {
+    for (const route of ["/colors", "/roles", "/radius", "/spacing", "/overlays"]) {
+      await desk.open(route);
+      const found = JSON.parse(
+        await desk.run(`JSON.stringify((() => {
+          const items = [...document.querySelectorAll('[data-page-main] [data-rove] [data-copy]')];
+          const wrong = items.filter((item) => {
+            const cell = item.parentElement;
+            const row = cell?.parentElement;
+            const grid = row?.closest('[role=grid]');
+            const name = grid && document.getElementById(grid.getAttribute('aria-labelledby') ?? '');
+            return cell?.getAttribute('role') !== 'gridcell' || row?.getAttribute('role') !== 'row' || !name?.textContent.trim();
+          }).map((item) => item.id || item.textContent.trim().slice(0, 30));
+          // A grid owns rows and a row owns cells, and nothing else a screen reader is shown.
+          const strays = [...document.querySelectorAll('[role=grid] > :not([role=row], [aria-hidden=true]), [role=row] > :not([role=gridcell])')].length;
+          return { items: items.length, wrong, strays };
+        })())`),
+      );
+      assert.ok(found.items > 0, `${route} has no rows to move through`);
+      assert.deepEqual(found.wrong, [], `${route}: these copy buttons are not in a grid's cell`);
+      assert.equal(found.strays, 0, `${route}: a grid or a row holds something that is not its own`);
+    }
+    // Chrome makes the same of them: cells, and in each cell a button that is still a button.
+    await desk.open("/radius");
+    await desk.send("Accessibility.enable");
+    const { nodes } = await desk.send("Accessibility.getFullAXTree");
+    const roles = nodes.map((node) => node.role?.value);
+    const rows = await desk.run("document.querySelectorAll('[data-page-main] [data-rove] [data-copy]').length");
+    assert.equal(roles.filter((role) => role === "gridcell").length, rows);
+    assert.ok(roles.filter((role) => role === "button").length >= rows);
+  });
+
   test("a code block that fits adds no stop to the Tab order", async () => {
     await desk.open("/start");
     assert.equal(await desk.run("document.querySelectorAll('[data-page-main] :is(pre, [data-scroll])[tabindex]').length"), 0);

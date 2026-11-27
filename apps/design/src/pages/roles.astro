@@ -71,14 +71,15 @@ const rowsOf = (group: string): Row[] =>
                   <code class="code-inline">bg-(--tone-soft) text-(--tone-soft-text)</code>. Four are named for what they mean.
                   Everything inside a toned element takes its tone, in the appearance of the island it is drawn in.
                 </p>
-                <div class="-mx-3">
+                {/* A grid, as every group arrows move through: a row per tone, its one cell the button that copies it. */}
+                <div class="-mx-3" role="grid" aria-labelledby="tones">
                   <div class:list={["hidden gap-x-4 px-3 pb-2 text-label-sm text-fg-tertiary md:grid", tonesTemplate]} aria-hidden="true">
                     {["Tone", "Dark", "Light", "Use for"].map((column) => (
                       <span>{column}</span>
                     ))}
                   </div>
                   {tones.map((tone) => (
-                    <button
+                    <div role="row" data-filter-row><div role="gridcell"><button
                       type="button"
                       id={tone.name}
                       data-copy={JSON.stringify(tone.copies)}
@@ -105,10 +106,10 @@ const rowsOf = (group: string): Row[] =>
                       <span class="flex min-w-0 items-center gap-2.5">
                         <span class="min-w-0 text-body-sm text-fg-secondary">{tone.words}</span>
                       </span>
-                    </button>
+                    </button></div></div>
                   ))}
                   {/* No tone: a badge that takes the sample's tone, and one that gives it up. */}
-                  <button
+                  <div role="row" data-filter-row><div role="gridcell"><button
                     type="button"
                     id="tone-none"
                     data-copy={JSON.stringify({ class: "tone-none" })}
@@ -134,11 +135,11 @@ const rowsOf = (group: string): Row[] =>
                     <span class="flex min-w-0 items-center gap-2.5">
                       <span class="min-w-0 text-body-sm text-fg-secondary">No tone. It puts a part of a toned thing back to neutral, as the second badge here.</span>
                     </span>
-                  </button>
+                  </button></div></div>
                 </div>
               </>
             ) : (
-              <TokenRows columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
+              <TokenRows labelledby={section.id} columns={["Role", "Dark", "Light", "Use for"]} rows={rowsOf(section.title)} template="md:grid-cols-[9.5rem_11rem_11rem_minmax(0,1fr)]" />
             )}
           </Section>
         ))
