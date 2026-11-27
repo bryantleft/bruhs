@@ -9,6 +9,7 @@
  * the card for a shared link, with the app's name and the line given. --check writes nothing and fails, naming each
  * file, when the folder's files are not what the tokens draw. Files of the app's own in the folder are left alone.
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +32,7 @@ const line = option("--card");
 const logos = args.includes("--logos");
 const check = args.includes("--check");
 
-const { brandPlan, isCurrent, loadRenderer, stamp } = await load("scripts/lib/brand-files");
+const { CARD_LAYOUT, brandPlan, isCurrent, loadRenderer, stamp } = await load("scripts/lib/brand-files");
 
 /** Ends the command with one line, for a fault of the setup rather than of the command. */
 function fail(message) {
@@ -40,19 +41,15 @@ function fail(message) {
 }
 const { icoOf } = await load("src/lib/brand");
 
-/** The card's SVG: the app's name and line, in the design site's card, over the nine scales' middle shades. */
-async function card() {
-  const { cardSvg } = await load("src/lib/brand-card").catch((error) => {
-    if (error?.code !== "ERR_MODULE_NOT_FOUND") throw error;
-    fail("bruhs-theme-brand lays a card out with satori and draws it with @resvg/resvg-js. Add both to the app's development dependencies.");
-  });
+/** What the card is drawn from: the app's name and line, in the design site's card, over the nine scales' middle shades. */
+async function cardInput() {
   const tokens = JSON.parse(readFileSync(fileURLToPath(new URL("../src/lib/tokens.json", import.meta.url)), "utf8"));
   const hex = (token) => tokens.colors[token].hex;
   const font = (family) => readFileSync(fileURLToPath(new URL(`../fonts/Monaspace${family}Variable.woff`, import.meta.url)));
   const { bruhSvg } = await load("src/lib/brand");
   const scales = ["lychee", "persimmon", "durian", "pandan", "blueberry", "mangosteen", "dragonfruit", "rambutan", "longan"];
-  return cardSvg(
-    {
+  return {
+    input: {
       name,
       line,
       group: "",
@@ -60,11 +57,15 @@ async function card() {
       colors: { canvas: hex("longan-950"), text: hex("rambutan-100"), secondary: hex("rambutan-400"), tertiary: hex("rambutan-500") },
       bruh: bruhSvg(),
     },
-    { krypton: font("Krypton"), neon: font("Neon") },
-  );
+    fonts: { krypton: font("Krypton"), neon: font("Neon") },
+  };
 }
 
-const plan = brandPlan({ name, shortName, logos }, line ? await card() : undefined);
+const card = line ? await cardInput() : undefined;
+const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+// The card's stamp: everything it is drawn from, with the fonts by their hashes.
+const cardKey = card && JSON.stringify({ layout: CARD_LAYOUT, input: card.input, fonts: { krypton: digest(card.fonts.krypton), neon: digest(card.fonts.neon) } });
+const plan = brandPlan({ name, shortName, logos }, cardKey);
 const read = (file) => {
   try {
     return readFileSync(path.join(folder, file));
@@ -82,12 +83,20 @@ if (check) {
   }
   console.log(`bruhs-theme-brand: ${plan.length} files in ${folder} match the tokens`);
 } else {
-  const render = plan.some((entry) => "svg" in entry) ? await loadRenderer().catch((error) => fail(error.message)) : undefined;
+  const render = plan.some((entry) => "svg" in entry || "card" in entry) ? await loadRenderer().catch((error) => fail(error.message)) : undefined;
   for (const entry of plan) {
     const target = path.join(folder, entry.path);
     mkdirSync(path.dirname(target), { recursive: true });
     if ("text" in entry) {
       writeFileSync(target, entry.text);
+      continue;
+    }
+    if ("card" in entry) {
+      const { cardSvg } = await load("src/lib/brand-card").catch((error) => {
+        if (error?.code !== "ERR_MODULE_NOT_FOUND") throw error;
+        fail("bruhs-theme-brand lays a card out with satori and draws it with @resvg/resvg-js. Add both to the app's development dependencies.");
+      });
+      writeFileSync(target, stamp(render(await cardSvg(card.input, card.fonts), entry.width), entry.card));
       continue;
     }
     const png = stamp(render(entry.svg, entry.width), entry.svg);

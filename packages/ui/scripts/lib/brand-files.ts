@@ -4,6 +4,10 @@
  * A PNG is not compared byte for byte: the renderer may round a pixel differently on another machine, and a check
  * that fails on a Linux runner for a file drawn on a Mac would be no check at all. Each PNG carries a stamp instead,
  * a hash of the SVG it was rendered from, and the check compares the stamp with the SVG the tokens draw today.
+ *
+ * A card is laid out by satori, whose output may change with a patch release, so its stamp is a hash of what it is
+ * drawn from instead: its words, its colors, its fonts and the layout's version. Checking one needs neither satori
+ * nor the renderer.
  */
 import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
@@ -17,12 +21,21 @@ export interface BrandRequest {
   readonly logos?: boolean;
 }
 
-/** A file written as it is, or a PNG rendered from an SVG at a width. An ICO holds that PNG. */
-export type Entry = { readonly path: string; readonly text: string } | { readonly path: string; readonly svg: string; readonly width: number; readonly ico?: true };
+/**
+ * A file written as it is, a PNG rendered from an SVG at a width (an ICO holds that PNG), or the card, known by a
+ * description of what it is drawn from.
+ */
+export type Entry =
+  | { readonly path: string; readonly text: string }
+  | { readonly path: string; readonly svg: string; readonly width: number; readonly ico?: true }
+  | { readonly path: string; readonly card: string; readonly width: number };
+
+/** The card's layout. Raise it whenever `src/lib/brand-card.ts` draws a card differently, so every card goes stale. */
+export const CARD_LAYOUT = 1;
 
 const VARIANTS = ["left", "original", "right"] as const;
 
-/** Every file an app gets, in the order they are written. `card` is a card's SVG, for an app that has one. */
+/** Every file an app gets, in the order they are written. `card` describes an app's card, for an app that has one. */
 export function brandPlan(request: BrandRequest, card?: string): Entry[] {
   const small = bruhSvg({ cut: "small" });
   const plan: Entry[] = [
@@ -37,7 +50,7 @@ export function brandPlan(request: BrandRequest, card?: string): Entry[] {
     for (const variant of VARIANTS) plan.push({ path: `bruhs/${variant}.svg`, text: bruhSvg({ variant }) });
     for (const variant of VARIANTS) plan.push({ path: `bruhs/${variant}-small.svg`, text: bruhSvg({ variant, cut: "small" }) });
   }
-  if (card) plan.push({ path: "card.png", svg: card, width: 1200 });
+  if (card) plan.push({ path: "card.png", card, width: 1200 });
   return plan;
 }
 
@@ -80,7 +93,7 @@ export function stampOf(bytes: Uint8Array): string | undefined {
 export function isCurrent(entry: Entry, current: Uint8Array | undefined): boolean {
   if (!current) return false;
   if ("text" in entry) return Buffer.from(current).toString("utf8") === entry.text;
-  return stampOf(current) === sourceHash(entry.svg);
+  return stampOf(current) === sourceHash("card" in entry ? entry.card : entry.svg);
 }
 
 export type Render = (svg: string, width: number) => Uint8Array;

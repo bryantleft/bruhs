@@ -70,7 +70,7 @@ Each app's `check` runs it with `--check`, which fails naming the files that dif
 | design | Bruhs design system, short name Bruhs | yes | no: per-page cards stay |
 | www | Bruhs | yes | yes, at `https://bruhs.dev` |
 | domains | Domains | no | no |
-| ai | Bruhs AI | yes (its avatar takes `right-small.svg`) | no |
+| ai | Bruhs, as its title says | yes (its avatar takes `right-small.svg`) | no |
 | storage | Storage, as its title says | no | no |
 
 The chat app's `public/bruhs/right.svg` is replaced by `right-small.svg` at 20px. The landing page's `src/assets/bruh.svg` becomes `/bruhs/original.svg`.
@@ -103,3 +103,27 @@ The package is 0.9.0 with a changelog entry. Every app's `check` runs `bruhs-the
 ## Left to the builder
 
 File layout inside the package, test names, and how `--check` reports.
+
+## After review
+
+A fresh reviewer read the whole range on 2026-11-27 and said "with fixes".
+
+**Fixed.** The card's check hashed satori's output, so it needed satori and might not match on a Linux runner, which made the guide's "Checking needs nothing" untrue. A card is now stamped with a hash of what it is drawn from: its words, its colors, its fonts' hashes and a layout version, `CARD_LAYOUT`, to raise when the card's layout changes. Test: "checks a card with neither satori nor resvg to hand, and fails one whose line changed", RED then GREEN.
+
+**Rulings on what the reviewer declined to judge.** Each stands, with what it costs if wrong.
+- Linux: the mouse flag, the Mac platform in the key sign test and the brand checks are proved by CI on the test branch before main moves. Cost: none past a red run.
+- The landing page's address is taken to be `https://bruhs.dev`, which the chat app already links as home. Cost if wrong: its shared links show no card.
+- No screen reader was run over the grids. Their structure is valid ARIA and Chrome computes it. Cost: a reader may announce more than it needs to.
+- The small cut, the 62.5% icon, `longan-950` as the manifest's theme color and the logo rules are Claude's calls, listed above.
+- Arriving at the 404 page through the site's router is read, not exercised. Cost: a stale suggestion until the page reloads.
+- Guide sections 20 and 21 were renumbered. A note outside this repo that cites them by number, such as in bruhs-ai, goes stale.
+- Windows line endings were not considered: text files are compared byte for byte.
+
+**Deferred minors.**
+- A swap of two letters counts as two changes, not one, so `/fomrs` and `/roels` find nothing and offer the overview.
+- An empty or cut-short PNG or ICO makes `--check` throw instead of naming the file.
+- A flag with no value takes the next flag as its value: `--name --check`.
+- The stamp covers the SVG only, so a change of the ICO's width or of the renderer goes unnoticed.
+- Each grid's name repeats its heading's "Link to" label, as the section landmark already did.
+- The manifest has no `display` or `start_url`, so no app offers to install. None is meant to.
+

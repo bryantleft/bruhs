@@ -36,9 +36,9 @@ describe("what an app gets", () => {
     assert.deepEqual(plan.find((entry) => entry.path === "bruhs/right-small.svg"), { path: "bruhs/right-small.svg", text: bruhSvg({ variant: "right", cut: "small" }) });
   });
 
-  test("with a card: a 1200px PNG of the card's own SVG", () => {
-    const plan = brandPlan({ name: "Bruhs" }, "<svg>card</svg>");
-    assert.deepEqual(plan.at(-1), { path: "card.png", svg: "<svg>card</svg>", width: 1200 });
+  test("with a card: a 1200px PNG, known by what it is drawn from rather than by satori's output", () => {
+    const plan = brandPlan({ name: "Bruhs" }, "card inputs");
+    assert.deepEqual(plan.at(-1), { path: "card.png", card: "card inputs", width: 1200 });
   });
 });
 
@@ -98,6 +98,18 @@ describe("the command", () => {
     const checked = run("--check");
     assert.equal(checked.status, 1);
     assert.match(checked.stderr, /icon-512\.png/);
+  });
+
+  test("checks a card with neither satori nor resvg to hand, and fails one whose line changed", () => {
+    const card = (...args: string[]) => run("--card", "A line.", ...args);
+    assert.equal(card().status, 0);
+    // A hook that makes both packages missing, as on a machine that only checks.
+    const blocked = `data:text/javascript,${encodeURIComponent("import { registerHooks } from 'node:module'; registerHooks({ resolve(specifier, context, next) { if (/^(satori|@resvg\\/)/.test(specifier)) throw Object.assign(new Error('blocked: ' + specifier), { code: 'ERR_MODULE_NOT_FOUND' }); return next(specifier, context); } });")}`;
+    const checked = spawnSync(process.execPath, ["--import", blocked, command, folder, "--name", "Domains", "--card", "A line.", "--check"], { encoding: "utf8" });
+    assert.equal(checked.status, 0, checked.stderr);
+    const changed = run("--card", "Another line.", "--check");
+    assert.equal(changed.status, 1);
+    assert.match(changed.stderr, /card\.png/);
   });
 
   test("asks for a folder and a name", () => {
