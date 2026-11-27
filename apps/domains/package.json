@@ -6,7 +6,8 @@
     "dev": "bruhs-theme-fonts && portless run vite dev",
     "build": "bruhs-theme-fonts && vite build",
     "start": "vite preview",
-    "check": "biome check . && bruhs-theme-lint src && pnpm run test",
+    "brand": "bruhs-theme-brand public --name Domains",
+    "check": "biome check . && bruhs-theme-lint src && pnpm run brand --check && pnpm run test",
     "test": "node --test 'tests/*.test.mjs'"
   },
   "portless": {
