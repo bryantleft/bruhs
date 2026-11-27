@@ -21,3 +21,17 @@ test("the specimen keeps tertiary text off rows that can be hovered", () => {
   assert.ok(rows.length >= 3, "the specimen has no menu");
   for (const row of rows) assert.equal(/\btext-fg-tertiary\b/.test(row), false, row.replace(/\s+/g, " "));
 });
+
+test("the specimen keeps its layers to itself, and its corner of toasts is in the flow", () => {
+  // A menu, a tooltip and a corner of toasts carry a layer for when they float over a page. Set in the flow of a flex
+  // column for show, that layer still applies, and lifted them over the sticky header as they passed under it: a
+  // press on the theme switch then landed on a menu's row.
+  const root = sink.match(/^<div class="([^"]*)">\s*<p class="text-label-sm text-fg-tertiary">\{label\}<\/p>/m)?.[1].split(/\s+/) ?? [];
+  // A layer of its own at zero holds every layer inside it. `isolate` would too, and makes the browser paint the
+  // specimen as a group, which shifts a tinted fill by a level.
+  assert.ok(root.includes("relative") && root.includes("z-0"), "the specimen does not hold the layers inside it");
+  assert.equal(root.includes("isolate"), false);
+  const corners = sink.match(/<div class="toaster[^"]*"/g) ?? [];
+  assert.equal(corners.length, 1);
+  assert.ok(corners[0].match(/class="([^"]*)"/)[1].split(/\s+/).includes("static"), "the specimen's toaster is fixed over the page");
+});

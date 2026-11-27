@@ -91,3 +91,5 @@
 @source inline("ease-{standard,entrance,exit,bloom}");
 /* Enter and leave: four named pairs. */
 @source inline("animate-{fade,rise,drop,pop}-{in,out}");
+/* And each leaving in the form a script sets it off by: the class waits on the element until `data-leaving` is set. */
+@source inline("data-leaving:animate-{fade,rise,drop,pop}-out");

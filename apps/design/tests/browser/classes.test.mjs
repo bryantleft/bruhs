@@ -1077,3 +1077,248 @@ describe("the sheet and what newer browsers add, in a browser", { skip }, () => 
     }
   });
 });
+
+describe("toast and command palette, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  const reduced = (on) => desk.send("Emulation.setEmulatedMedia", { media: "", features: on ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [] });
+  const TOASTER = (toasts) => `<div class="toaster" id="toaster-probe" role="region" aria-label="Probe">${toasts}</div>`;
+  const put = (markup) => desk.run(`(() => { document.getElementById("toaster-probe")?.remove(); const host = document.createElement("div"); host.innerHTML = ${JSON.stringify(markup)}; document.body.append(host.firstElementChild); })()`);
+  const clear = () => desk.run(`document.getElementById("toaster-probe")?.remove()`);
+
+  test("a toast is the floating surface, whole, in every tone, and only its icon takes the tone", async () => {
+    await desk.open("/feedback");
+    await reduced(true);
+    try {
+      // Seven different fruits: the four meanings are lychee, durian, pandan and persimmon under other names.
+      const tones = ["", "tone-critical", "tone-warning", "tone-normal", "tone-accent", "tone-blueberry", "tone-dragonfruit"];
+      for (const theme of ["dark", "light"]) {
+        await put(`<div id="toaster-probe" data-theme="${theme}" class="bg-canvas">${tones.map((tone) => `<div class="toast ${tone}" role="status"><span class="icon-info"></span><p>Words</p><button type="button" class="btn btn-ghost btn-sm">Undo</button></div>`).join("")}<span data-floating style="background-color:var(--role-surface-floating)"></span></div>`);
+        const got = JSON.parse(
+          await desk.run(`JSON.stringify((() => { const host = document.getElementById("toaster-probe"); const rgb = (color) => { const c = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d"); c.fillStyle = color; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; }; return { floating: rgb(getComputedStyle(host.querySelector("[data-floating]")).backgroundColor), toasts: [...host.querySelectorAll(".toast")].map((toast) => ({ fill: rgb(getComputedStyle(toast).backgroundColor), words: rgb(getComputedStyle(toast.querySelector("p")).color), icon: rgb(getComputedStyle(toast.firstElementChild).color), action: rgb(getComputedStyle(toast.querySelector("button")).color) })) }; })())`),
+        );
+        const icons = new Set();
+        got.toasts.forEach((toast, at) => {
+          const name = `${tones[at] || "no tone"}, ${theme}`;
+          assert.deepEqual(toast.fill, got.floating, `${name}: a toast's fill is not the floating surface`);
+          assert.equal(toast.fill[3], 255, `${name}: the page shows through a toast`);
+          assert.deepEqual(toast.words, got.toasts[0].words, `${name}: a toast's words took the tone`);
+          assert.ok(contrast(toast.fill, toast.words) >= 4.5, `${name}: words ${contrast(toast.fill, toast.words).toFixed(2)}:1`);
+          assert.ok(contrast(toast.fill, toast.icon) >= 3, `${name}: icon ${contrast(toast.fill, toast.icon).toFixed(2)}:1`);
+          assert.ok(contrast(toast.fill, toast.action) >= 4.5, `${name}: action ${contrast(toast.fill, toast.action).toFixed(2)}:1`);
+          icons.add(toast.icon.join(","));
+        });
+        assert.equal(icons.size, tones.length, "two tones gave an icon the same color");
+      }
+    } finally {
+      await clear();
+      await reduced(false);
+    }
+  });
+
+  test("the corner is the bottom right of a wide window, and its toasts end at its right edge", async () => {
+    await desk.open("/feedback", { width: 1280, height: 800 });
+    await reduced(true);
+    try {
+      await put(TOASTER(`<div class="toast" role="status"><p>Saved</p></div><div class="toast" role="status"><span class="icon-trash"></span><p>Message deleted</p><button type="button" class="btn btn-ghost btn-sm">Undo</button></div>`));
+      const got = JSON.parse(
+        await desk.run(`JSON.stringify((() => { const corner = document.getElementById("toaster-probe"); const box = (found) => { const r = found.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; }; const toasts = [...corner.children].map(box); const [first, second] = [...corner.children]; const between = { x: toasts[0].left - 30, y: (toasts[0].bottom + toasts[1].top) / 2 }; return { corner: box(corner), toasts, window: [innerWidth, innerHeight], position: getComputedStyle(corner).position, layer: [getComputedStyle(corner).zIndex, getComputedStyle(document.documentElement).getPropertyValue("--z-toast").trim()], pads: [getComputedStyle(first).paddingRight, getComputedStyle(second).paddingRight, getComputedStyle(first).paddingLeft], gap: toasts[1].top - toasts[0].bottom, through: document.elementFromPoint(toasts[1].left + 40, toasts[1].top - 4) !== corner && !corner.contains(document.elementFromPoint(toasts[1].left + 40, toasts[1].top - 4)), lands: second.contains(document.elementFromPoint(toasts[1].left + 20, toasts[1].top + 20)) }; })())`),
+      );
+      assert.equal(got.position, "fixed");
+      // The layer for toasts, above a popover and under a tooltip.
+      assert.equal(got.layer[0], got.layer[1]);
+      assert.ok(Number(got.layer[0]) > 0);
+      assert.ok(Math.abs(got.corner.right - (got.window[0] - 16)) < 0.5 && Math.abs(got.corner.bottom - (got.window[1] - 16)) < 0.5, `the corner ends at ${got.corner.right}, ${got.corner.bottom} in a window ${got.window}`);
+      assert.equal(got.corner.width, 384);
+      for (const toast of got.toasts) {
+        assert.ok(Math.abs(toast.right - got.corner.right) < 0.5, "a toast does not end at the corner's right edge");
+        assert.ok(toast.width < 384, "a short toast is as wide as the corner");
+        assert.ok(toast.height >= 40);
+      }
+      assert.equal(got.gap, 8);
+      // With no action a toast's right edge is as far from its words as its left. With one it is close to the button.
+      assert.deepEqual(got.pads, ["12px", "6px", "12px"]);
+      assert.equal(got.through, true, "a press between two toasts lands on the corner, and not on the page");
+      assert.equal(got.lands, true, "a press on a toast does not land on it");
+    } finally {
+      await clear();
+      await reduced(false);
+    }
+  });
+
+  test("on a phone the corner is the foot of the window, 16px in from each side, and a toast fills it", async () => {
+    await desk.open("/feedback", { width: 390, height: 844 });
+    await reduced(true);
+    try {
+      await put(TOASTER(`<div class="toast" role="status"><p>Saved</p></div>`));
+      const got = JSON.parse(await desk.run(`JSON.stringify((() => { const corner = document.getElementById("toaster-probe"); const a = corner.getBoundingClientRect(); const b = corner.firstElementChild.getBoundingClientRect(); return { corner: [a.left, a.right], toast: [b.left, b.right], page: [document.documentElement.scrollWidth, document.documentElement.clientWidth] }; })())`));
+      assert.deepEqual(got.corner, [16, 374]);
+      assert.deepEqual(got.toast, [16, 374]);
+      assert.ok(got.page[0] <= got.page[1]);
+    } finally {
+      await clear();
+      await reduced(false);
+    }
+  });
+
+  test("a toast rises in and leaves nothing behind, and sinks out and stays out once it is told to leave", async () => {
+    await desk.open("/feedback");
+    try {
+      await put(TOASTER(`<div class="toast" role="status"><p>Saved</p></div>`));
+      const entering = JSON.parse(await desk.run(`JSON.stringify(document.querySelector("#toaster-probe .toast").getAnimations().map((animation) => [animation.animationName, animation.effect.getComputedTiming().fill, animation.effect.getComputedTiming().duration]))`));
+      assert.deepEqual(entering, [["bruhs-in", "backwards", 250]]);
+      await desk.until(`document.querySelector("#toaster-probe .toast").getAnimations().length === 0`);
+      const rest = JSON.parse(await desk.run(`JSON.stringify((() => { const style = getComputedStyle(document.querySelector("#toaster-probe .toast")); return [style.opacity, style.translate, style.scale]; })())`));
+      assert.deepEqual(rest, ["1", "none", "none"], "the entrance is still in effect after it has ended");
+      const leaving = JSON.parse(await desk.run(`(async () => { const toast = document.querySelector("#toaster-probe .toast"); toast.setAttribute("data-leaving", ""); const found = toast.getAnimations().map((animation) => [animation.animationName, animation.effect.getComputedTiming().fill, animation.effect.getComputedTiming().duration]); await Promise.all(toast.getAnimations().map((animation) => animation.finished)); return JSON.stringify({ found, after: getComputedStyle(toast).opacity }); })()`));
+      assert.deepEqual(leaving.found, [["bruhs-out", "both", 150]]);
+      assert.equal(leaving.after, "0", "a toast that has left is on show again");
+    } finally {
+      await clear();
+    }
+  });
+
+  test("for someone who asked for less motion a toast is there at once, and gone at once", async () => {
+    await reduced(true);
+    try {
+      await desk.open("/feedback");
+      await put(TOASTER(`<div class="toast" role="status"><p>Saved</p></div>`));
+      const got = JSON.parse(await desk.run(`JSON.stringify((() => { const toast = document.querySelector("#toaster-probe .toast"); const before = toast.getAnimations().length; toast.setAttribute("data-leaving", ""); return [before, toast.getAnimations().length]; })())`));
+      assert.deepEqual(got, [0, 0]);
+    } finally {
+      await clear();
+      await reduced(false);
+    }
+  });
+
+  /** The Overlays page's palette, opened by its button, once it has come to rest. */
+  const openPalette = async () => {
+    await desk.run(`document.querySelector('[data-demo-preview] button[onclick*="commands"]').focus()`);
+    await desk.key("Enter");
+    await desk.until(`document.getElementById("commands").open && document.getElementById("commands").getAnimations().length === 0`);
+  };
+  const PALETTE = `JSON.stringify((() => { const palette = document.getElementById("commands"); const box = (found) => { const r = found.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom }; }; const rows = [...palette.querySelectorAll(".menu-item")]; const keys = palette.querySelector(".palette-keys"); const list = palette.querySelector(".palette-list"); return { palette: box(palette), window: [innerWidth, innerHeight], field: box(palette.querySelector(".palette-field")).height, rows: [...new Set(rows.map((row) => row.getBoundingClientRect().height))], keys: getComputedStyle(keys).display, status: getComputedStyle(palette.querySelector(".palette-status")).display, list: [list.scrollHeight, list.clientHeight], focus: document.activeElement === palette.querySelector("input"), marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").map((row) => getComputedStyle(row).backgroundColor), plain: getComputedStyle(rows.find((row) => row.getAttribute("aria-selected") !== "true")).backgroundColor, padding: getComputedStyle(palette).padding, input: getComputedStyle(palette.querySelector("input")).fontSize }; })())`;
+
+  test("an open palette is a column near the top of the window: a field 52px tall, rows 40px, and the keys that work in it", async () => {
+    await desk.open("/overlays", { width: 1280, height: 900 });
+    await openPalette();
+    const got = JSON.parse(await desk.run(PALETTE));
+    assert.equal(got.palette.width, 640);
+    assert.equal(got.palette.top, 96);
+    assert.ok(Math.abs(got.palette.left - (got.window[0] - 640) / 2) < 0.6, "the palette is not in the middle of the window");
+    assert.equal(got.field, 52);
+    assert.deepEqual(got.rows, [40]);
+    assert.equal(got.padding, "0px");
+    assert.equal(got.input, "16px");
+    assert.equal(got.keys, "flex");
+    // Its status line holds no words, so it takes no room.
+    assert.equal(got.status, "none");
+    assert.equal(got.focus, true, "focus is not in the palette's field");
+    // The row the keys are on is tinted, and no other.
+    assert.equal(got.marked.length, 1);
+    assert.notEqual(got.marked[0], got.plain);
+    await desk.key("Escape");
+    await desk.until(`!document.getElementById("commands").open`);
+  });
+
+  test("a palette with more rows than fit is 34rem tall at most, and its list scrolls inside it", async () => {
+    await desk.open("/overlays", { width: 1280, height: 900 });
+    await desk.run(`(() => { const list = document.querySelector("#commands .palette-list"); for (let n = 0; n < 24; n++) { const row = list.querySelector(".menu-item:last-child").cloneNode(true); row.id = "more-" + n; row.setAttribute("aria-selected", "false"); list.append(row); } })()`);
+    await openPalette();
+    const got = JSON.parse(await desk.run(PALETTE));
+    assert.equal(got.palette.height, 544);
+    assert.ok(got.list[0] > got.list[1], "the list holds 32 rows and does not scroll");
+    await desk.key("Escape");
+    // And in a short window it stops 2rem short of the foot.
+    await desk.open("/overlays", { width: 1280, height: 520 });
+    await desk.run(`(() => { const list = document.querySelector("#commands .palette-list"); for (let n = 0; n < 24; n++) { const row = list.querySelector(".menu-item:last-child").cloneNode(true); row.id = "more-" + n; row.setAttribute("aria-selected", "false"); list.append(row); } })()`);
+    await openPalette();
+    const short = JSON.parse(await desk.run(PALETTE));
+    assert.equal(short.palette.height, 520 - 128);
+    assert.equal(short.palette.bottom, 520 - 32);
+  });
+
+  test("on a phone the palette sits near the top, as wide as the window less 16px a side, and its status line shows when it has words", async () => {
+    await desk.open("/overlays", { width: 390, height: 844 });
+    await openPalette();
+    await desk.run(`document.querySelector("#commands .palette-status").textContent = "Nothing matches"`);
+    const got = JSON.parse(await desk.run(PALETTE));
+    // A browser holds a dialog 6px and 2em short of the window, which is 19px a side here. The palette keeps that.
+    assert.equal(got.palette.top, 16);
+    assert.ok(got.palette.width >= 350 && got.palette.width <= 358, `the palette is ${got.palette.width}px wide in a 390px window`);
+    assert.ok(Math.abs(got.palette.left - (390 - got.palette.width) / 2) < 0.6, "the palette is not in the middle of the window");
+    assert.equal(got.status, "block");
+    // An empty list takes no room, where one with rows has 8px around them.
+    const empty = JSON.parse(await desk.run(`JSON.stringify((() => { const list = document.querySelector("#commands .palette-list"); const before = getComputedStyle(list).display; list.replaceChildren(); return [before, getComputedStyle(list).display]; })())`));
+    assert.deepEqual(empty, ["block", "none"]);
+  });
+});
+
+describe("a command palette under a finger", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let phone;
+  before(async () => {
+    // A browser of its own: one that has once emulated touch keeps a coarse pointer.
+    phone = await launch();
+  });
+  after(() => phone?.close());
+
+  test("its rows are 44px and the keys that work in it are not shown, since there are none to press", async () => {
+    await phone.open("/overlays", { width: 390, height: 844, touch: true });
+    await phone.click(`[data-demo-preview] button[onclick*="commands"]`, { touch: true });
+    await phone.until(`document.getElementById("commands").open && document.getElementById("commands").getAnimations().length === 0`);
+    const got = JSON.parse(await phone.run(`JSON.stringify((() => { const palette = document.getElementById("commands"); return { rows: [...new Set([...palette.querySelectorAll(".menu-item")].map((row) => row.getBoundingClientRect().height))], keys: getComputedStyle(palette.querySelector(".palette-keys")).display, coarse: matchMedia("(pointer: coarse)").matches }; })())`));
+    assert.equal(got.coarse, true);
+    assert.deepEqual(got.rows, [44]);
+    assert.equal(got.keys, "none");
+  });
+});
+
+describe("what a specimen may not do to the page around it", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  /**
+   * Scrolls each thing that has a layer of its own up under the header, and says whether a press on the header
+   * there lands on it. A menu, a tooltip and a corner of toasts each carry a layer for when they float over a page.
+   * Set in the flow of a flex box for show, that layer still applies.
+   */
+  const OVER = (within) => `JSON.stringify((() => {
+    const header = document.querySelector("[data-header]");
+    const layered = [...document.querySelectorAll(${JSON.stringify(within)})].flatMap((box) => [...box.querySelectorAll("*")]).filter((found) => getComputedStyle(found).zIndex !== "auto" && found.checkVisibility() && !found.closest("dialog:not([open])"));
+    const over = [];
+    for (const found of layered) {
+      scrollBy({ top: found.getBoundingClientRect().top - 12, behavior: "instant" });
+      const box = found.getBoundingClientRect();
+      if (box.top > header.getBoundingClientRect().bottom - 4) continue;
+      const hit = document.elementFromPoint(Math.min(box.left + 24, innerWidth - 4), 24);
+      if (hit && found.contains(hit)) over.push(String(found.className).slice(0, 40));
+    }
+    return { layered: layered.length, over };
+  })())`;
+
+  test("nothing in a demo passes over the page's header as the page scrolls", async () => {
+    for (const route of ["/overlays", "/feedback"]) {
+      await desk.open(route);
+      const got = JSON.parse(await desk.run(OVER("[data-demo-preview]")));
+      if (route === "/overlays") assert.ok(got.layered >= 2, `only ${got.layered} things in a demo of ${route} carry a layer`);
+      assert.deepEqual(got.over, [], `${route}: a demo's ${got.over.join(", ")} passed over the header`);
+    }
+  });
+
+  test("nothing in the kitchen sink passes over the page's header either", async () => {
+    await desk.open("/appearance");
+    const got = JSON.parse(await desk.run(OVER("[data-page-main] [data-theme]")));
+    assert.ok(got.layered >= 8, `only ${got.layered} things in the kitchen sink carry a layer`);
+    assert.deepEqual(got.over, []);
+  });
+});

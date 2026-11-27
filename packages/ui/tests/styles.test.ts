@@ -698,10 +698,122 @@ describe("a sheet", () => {
     assert.match(components, /\.sheet:not\(\[open\]\) \{\s*translate: 0 100%;\s*transition-timing-function: var\(--ease-exit\);/);
     assert.match(components, /@starting-style \{\s*\.sheet\[open\] \{\s*translate: 0 100%;/);
   });
+  test("points what scrolls inside it at the raised scroll thumb, as a dialog does", () => {
+    // It is the modal surface, where the plain thumb is under 3:1 in dark, and what a sheet holds scrolls.
+    const raised = rulesIn(components).find((rule) => rule.body.includes("--role-scrollbar: var(--role-scrollbar-raised);") && rule.selectors.includes(".dialog"));
+    assert.ok(raised?.selectors.includes(".sheet"), "a sheet keeps the plain scroll thumb");
+  });
   test("keeps an edge in forced colors, and its focus ring", () => {
     const rules = rulesIn(forced);
     assert.ok(rules.some((rule) => rule.selectors.includes(".sheet") && rule.body.includes("outline: 1px solid CanvasText;")));
     assert.ok(rules.some((rule) => rule.selectors.includes(".sheet:focus-visible") && rule.body.includes("outline: 2px solid Highlight;")));
+  });
+});
+
+describe("a toast", () => {
+  /** Every declaration of every rule that starts from the toast. */
+  const toastRules = (): string => rulesIn(components).filter((rule) => rule.selectors.some((selector) => /^\.toast(?![\w-])/.test(selector))).map((rule) => rule.body).join("\n");
+
+  test("the corner toasts stack in is fixed at the bottom right, above the page, and takes no press itself", () => {
+    const toaster = ruleOf(".toaster");
+    for (const line of ["position: fixed;", "inset: auto --spacing(4) calc(--spacing(4) + env(safe-area-inset-bottom)) auto;", "z-index: var(--z-toast);", "display: flex;", "width: min(24rem, 100% - --spacing(8));", "flex-direction: column;", "align-items: flex-end;", "gap: --spacing(2);", "pointer-events: none;"]) assert.ok(toaster.includes(line), line);
+  });
+  test("the corner may be a popover, which sits above an open dialog: it takes none of the box a browser gives one", () => {
+    const toaster = ruleOf(".toaster");
+    for (const line of ["margin: 0;", "padding: 0;", "border: 0;", "overflow: visible;", "background-color: transparent;"]) assert.ok(toaster.includes(line), line);
+  });
+  test("on a phone the corner is the whole foot of the window", () => {
+    assert.ok(insideQuery("width < 40rem", ".toaster"));
+    assert.match(components, /@media \(width < 40rem\) \{\s*\.toaster \{\s*left: --spacing\(4\);\s*width: auto;\s*align-items: stretch;/);
+  });
+  test("a toast is a floating surface, whole: the page would show through a tint", () => {
+    const toast = ruleOf(".toast");
+    for (const line of [
+      "display: flex;",
+      "min-height: 2.5rem;",
+      "align-items: center;",
+      "border-radius: var(--radius-lychee);",
+      "background-color: var(--role-surface-floating);",
+      "box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);",
+      "color: var(--role-text);",
+      "font-family: var(--font-neon), var(--font-fallback);",
+      "font-size: 0.875rem;",
+      "pointer-events: auto;",
+    ]) assert.ok(toast.includes(line), line);
+  });
+  test("only its icon takes the tone, in the ink", () => {
+    assert.ok(ruleOf(`.toast > ${ICON_FIRST}`).includes("color: var(--tone-ink, var(--role-text-secondary));"));
+    assert.deepEqual([...new Set(toastRules().match(/--tone-[a-z-]+/g))], ["--tone-ink"]);
+  });
+  test("its words take the room there is, and its right edge is as far from them as its left when no action ends it", () => {
+    const words = ruleOf(".toast > p");
+    assert.ok(words.includes("min-width: 0;") && words.includes("flex: 1;"));
+    assert.ok(ruleOf(".toast").includes("padding: --spacing(1.5) --spacing(1.5) --spacing(1.5) --spacing(3);"));
+    assert.ok(ruleOf(".toast:not(:has(> :is(button, a, form):last-child))").includes("padding-right: --spacing(3);"));
+  });
+  test("it rises in and sinks out only for someone who has not asked for less motion", () => {
+    assert.doesNotMatch(ruleOf(".toast"), /animation|--motion/);
+    for (const selector of [".toast", ".toast[data-leaving]"]) assert.ok(insideQuery("prefers-reduced-motion: no-preference", selector), selector);
+  });
+  test("its entrance leaves nothing behind once it has ended, and its leaving holds", () => {
+    // Filled forwards, an entrance stays in effect, and anything fixed inside the toast is then placed against it.
+    assert.match(components, /\.toast \{\s*--motion-y: var\(--motion-distance\);\s*animation: bruhs-in var\(--duration-standard\) var\(--ease-entrance\) backwards;/);
+    assert.match(components, /\.toast\[data-leaving\] \{\s*animation: bruhs-out var\(--duration-fast\) var\(--ease-exit\) both;/);
+    // The keyframes are the named animations', in the stylesheet without the components.
+    for (const name of ["bruhs-in", "bruhs-out"]) assert.match(base, new RegExp(`@keyframes ${name} \\{`), name);
+  });
+  test("keeps an edge in forced colors, and its focus ring", () => {
+    const rules = rulesIn(forced);
+    assert.ok(rules.some((rule) => rule.selectors.includes(".toast") && rule.body.includes("outline: 1px solid CanvasText;")));
+    assert.ok(rules.some((rule) => rule.selectors.includes(".toast:focus-visible") && rule.body.includes("outline: 2px solid Highlight;")));
+  });
+});
+
+describe("a command palette", () => {
+  test("goes beside dialog and after it: wider, near the top of the window, with no padding of its own", () => {
+    const palette = ruleOf(".palette");
+    for (const line of ["width: min(40rem, 100% - --spacing(8));", "margin-top: --spacing(24);", "margin-bottom: auto;", "padding: 0;", "overflow: hidden;"]) assert.ok(palette.includes(line), line);
+    assert.ok(components.indexOf("\n  .palette {") > components.indexOf("\n  .dialog {"), "the dialog's own width and padding come after the palette's and win");
+    // A closed dialog stays closed: only an open one is laid out.
+    assert.doesNotMatch(palette, /display:/);
+  });
+  test("open, it is a column no taller than the window less 8rem, and 34rem at most", () => {
+    const open = ruleOf(".palette[open]");
+    for (const line of ["display: flex;", "max-height: min(34rem, 100dvh - --spacing(32));", "flex-direction: column;"]) assert.ok(open.includes(line), line);
+  });
+  test("on a phone it sits near the top, clear of the keyboard", () => {
+    assert.match(components, /@media \(width < 40rem\) \{\s*\.palette \{\s*margin-top: --spacing\(4\);/);
+  });
+  test("its field is 52px tall on a hairline, set in type a phone does not zoom for, with no ring of its own", () => {
+    const field = ruleOf(".palette-field");
+    for (const line of ["display: flex;", "height: 3.25rem;", "flex-shrink: 0;", "border-bottom: 1px solid var(--role-hairline);", "color: var(--role-text-tertiary);"]) assert.ok(field.includes(line), line);
+    const input = ruleOf(".palette-field > input");
+    for (const line of ["min-width: 0;", "flex: 1;", "background-color: transparent;", "color: var(--role-text);", "font-size: 1rem;"]) assert.ok(input.includes(line), line);
+    assert.ok(ruleOf(".palette-field > input::placeholder").includes("color: var(--role-text-tertiary);"));
+    // Focus never leaves the field while the palette is open: the caret says where it is.
+    assert.ok(ruleOf(".palette-field > input:focus-visible").includes("outline: none;"));
+  });
+  test("its list scrolls, and its rows are 40px with a mouse and 44px under a finger", () => {
+    const list = ruleOf(".palette-list");
+    for (const line of ["min-height: 0;", "flex: 1;", "overflow-y: auto;", "padding: --spacing(2);"]) assert.ok(list.includes(line), line);
+    const row = ruleOf(".palette-list .menu-item");
+    for (const line of ["min-height: 2.5rem;", "gap: --spacing(3);", "padding-inline: --spacing(3);", "scroll-margin-block: --spacing(2);"]) assert.ok(row.includes(line), line);
+    // More specific than the row's own rule for a finger, so it is said again there.
+    assert.ok(coarseRule(".palette-list .menu-item").includes("min-height: 2.75rem;"));
+  });
+  test("an empty list and an empty status line take no room", () => {
+    assert.ok(ruleOf(".palette-list:empty,\n  .palette-status:empty").includes("display: none;"));
+  });
+  test("a group's name is the small label type in the tertiary color, and the status line the small body type", () => {
+    const heading = ruleOf(".palette-heading");
+    for (const line of ["color: var(--role-text-tertiary);", "font-family: var(--font-argon), var(--font-fallback);", "font-size: 0.75rem;", "font-weight: 500;"]) assert.ok(heading.includes(line), line);
+    const status = ruleOf(".palette-status");
+    for (const line of ["color: var(--role-text-secondary);", "font-family: var(--font-neon), var(--font-fallback);", "font-size: 0.875rem;"]) assert.ok(status.includes(line), line);
+  });
+  test("the keys that work in it show only where there is a keyboard to press", () => {
+    assert.ok(ruleOf(".palette-keys").includes("display: none;"));
+    assert.ok(insideQuery("pointer: fine", ".palette-keys"));
+    assert.match(components, /@media \(pointer: fine\) \{\s*\.palette-keys \{\s*display: flex;/);
   });
 });
 
@@ -1041,6 +1153,10 @@ describe("a disclosure", () => {
 });
 
 describe("the compiled bundle", () => {
+  test("holds each named leaving in the form a script sets it off by", () => {
+    // A page on the compiled stylesheet has no Tailwind to write `data-leaving:animate-rise-out` when it is named.
+    assert.match(read("bundle.css"), /@source inline\("data-leaving:animate-\{fade,rise,drop,pop\}-out"\);/);
+  });
   test("safelists every role utility", () => {
     // Every brace group that lists role utilities must list all of them.
     const groups = [...read("bundle.css").matchAll(/\{([^{}]*\bcanvas\b[^{}]*)\}/g)].map((m) => m[1].split(","));

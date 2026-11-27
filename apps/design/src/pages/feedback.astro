@@ -59,6 +59,34 @@ const rule = "text-body text-pretty text-fg-secondary";
       />
     </Section>
 
+    <Section id="toast">
+      <p class={p}>
+        A <code class="code-inline">toast</code> is a message that leaves by itself.
+        It floats over the page, so it is a floating surface and stays whole, and only its icon takes the tone.
+        Toasts stack in a <code class="code-inline">toaster</code>, at the bottom right of the window and across the foot of a phone.
+        These are written into the page, so they stay.
+      </p>
+      <Demo
+        previewClass="flex flex-col items-start gap-2"
+        code={`<div class="toast" role="status">
+  <span class="icon-trash"></span>
+  <p>Message deleted</p>
+  <button type="button" class="btn btn-ghost btn-sm">Undo</button>
+</div>
+<div class="toast tone-critical" role="alert">
+  <span class="icon-warning-circle"></span>
+  <p>Couldn't save the scan</p>
+</div>
+<div class="toast tone-normal" role="status">
+  <span class="icon-check"></span>
+  <p>Moved 3 files to the Trash</p>
+</div>
+<div class="toast" role="status">
+  <p>Link copied</p>
+</div>`}
+      />
+    </Section>
+
     <Section id="progress-and-meter">
       <p class={p}>
         <code class="code-inline">progress</code> and <code class="code-inline">meter</code> go on the native elements, in one look: a 6px track, filled in the accent or in a tone.
@@ -140,6 +168,7 @@ const rule = "text-body text-pretty text-fg-secondary";
         <p class={rule}>Show a spinner after a short wait. Skip it when the work finishes immediately.</p>
         <p class={rule}>Show a skeleton where the content will be, and a progress when you know how far the work has got.</p>
         <p class={rule}>Say what failed and how to fix it.</p>
+        <p class={rule}>Use a toast for news that passes, and an alert for what a person must read or act on. A toast is never the only place for either.</p>
         <p class={rule}>Say in words what a color says. A meter that turns red needs "Almost full" beside it.</p>
         <p class={rule}>Give each empty state one action. If no action is available, explain when the content will appear.</p>
       </div>

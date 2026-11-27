@@ -20,7 +20,11 @@ const html = await highlight(code, "html");
 ---
 
 <div data-demo class="surface-panel overflow-hidden">
-  <div data-demo-preview class:list={["p-6", previewClass]} set:html={code} />
+  {/* The preview keeps its layers to itself. A menu or a tooltip carries a layer for when it floats over a page, which
+      still applies to one set in the flow of a flex box for show, and lifted it over the header as it scrolled under.
+      A layer of its own at zero holds them. `isolate` would too, but has the browser paint the preview as a group,
+      which shifts a tinted fill by a level. */}
+  <div data-demo-preview class:list={["relative z-0 p-6", previewClass]} set:html={code} />
   {note && <p class="border-t border-hairline px-4 py-2 text-body-sm text-fg-secondary">{note}</p>}
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">

@@ -133,7 +133,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/feedback has a section for the alert, for progress and meter and for the skeleton, before the spinner and the empty state", () => {
     const markup = html("/feedback");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "progress-and-meter", "skeleton", "spinner", "empty-state", "rules"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["alert", "toast", "progress-and-meter", "skeleton", "spinner", "empty-state", "rules"]);
     const all = demos(markup).map((demo) => demo.code).join("\n");
     // An alert in each of the three tones that mean something, and one with none. Each toned one says what it is
     // with an icon as well, and the one that reports a failure is an alert to a screen reader.
@@ -160,7 +160,7 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
 
   test("/overlays has a section for the sheet after the dialog, with a sheet that a button opens", () => {
     const markup = html("/overlays");
-    assert.deepEqual(headings(markup).map((heading) => heading.id), ["dialog", "sheet", "menu", "tooltip", "layers"]);
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["dialog", "sheet", "menu", "tooltip", "command-palette", "layers"]);
     const sheet = demos(markup).find((demo) => /<dialog\b[^>]*\sclass="sheet\b/.test(demo.code));
     assert.ok(sheet, "no demo holds a sheet");
     for (const text of ['onclick="share.showModal()"', '<dialog id="share" class="sheet', 'aria-labelledby="share-title"', 'id="share-title"', '<form method="dialog"']) assert.ok(sheet.code.includes(text), text);
@@ -168,6 +168,34 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok((sheet.code.match(/<button value="[a-z]+" class="menu-item/g) ?? []).length >= 2, "the sheet holds no rows");
     // The site's own stylesheet no longer writes the class: the page's sheet of pages is the theme's.
     assert.match(markup, /<dialog\b[^>]*\sdata-pages-sheet\b[^>]*\sclass="sheet"/);
+  });
+
+  test("/feedback shows toasts as they are written: one with an action, one that failed, one plain", () => {
+    const all = demos(html("/feedback")).map((demo) => demo.code).join("\n");
+    const toasts = all.match(/<div class="toast[^>]*>[\s\S]*?<\/div>/g) ?? [];
+    assert.ok(toasts.length >= 3, `${toasts.length} toasts`);
+    // Each is a status, and the one that reports a failure an alert.
+    for (const toast of toasts) assert.match(toast, /^<div class="toast(?: tone-[a-z]+)?" role="(?:status|alert)">/, toast.slice(0, 80));
+    assert.ok(toasts.some((toast) => toast.startsWith('<div class="toast tone-critical" role="alert">')), "no toast reports a failure");
+    assert.ok(toasts.some((toast) => /<button type="button" class="btn btn-ghost btn-sm">[^<]+<\/button>/.test(toast)), "no toast has an action");
+    assert.ok(toasts.some((toast) => !/<span class="icon-/.test(toast) && !/<button/.test(toast)), "no toast is words alone");
+    // Its words are a paragraph, which takes the room there is.
+    for (const toast of toasts) assert.match(toast, /<p>[^<]+<\/p>/, toast.slice(0, 80));
+  });
+
+  test("/overlays has a command palette that a button opens, with its field, its groups, its status line and its keys", () => {
+    const palette = demos(html("/overlays")).find((demo) => demo.code.includes('class="dialog palette"'));
+    assert.ok(palette, "no demo holds a palette");
+    const code = palette.code;
+    for (const text of ['onclick="commands.showModal()"', '<dialog id="commands" class="dialog palette"', '<div class="palette-field">', 'role="combobox"', 'aria-controls="command-list"', '<div class="palette-list" id="command-list" role="listbox"', '<p class="palette-status" role="status"></p>', '<div class="palette-keys" aria-hidden="true">', '<form method="dialog">']) assert.ok(code.includes(text), text);
+    // Eight rows in two groups. Each is an option that Tab passes by, and one is where the keys are.
+    assert.equal((code.match(/<p class="palette-heading" role="presentation">/g) ?? []).length, 2);
+    const rows = code.match(/<button type="button" class="menu-item" role="option"[^>]*>/g) ?? [];
+    assert.equal(rows.length, 8);
+    for (const row of rows) assert.match(row, /\sid="[a-z-]+"[^>]*\stabindex="-1"/, row);
+    assert.equal(rows.filter((row) => /aria-selected="true"/.test(row)).length, 1);
+    const marked = rows.find((row) => /aria-selected="true"/.test(row)).match(/\sid="([^"]+)"/)[1];
+    assert.ok(code.includes(`aria-activedescendant="${marked}"`), "the field does not name the row the keys are on");
   });
 
   test("/tables has a section for the table, for sorting and for choosing rows", () => {

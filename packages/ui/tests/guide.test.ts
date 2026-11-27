@@ -517,3 +517,26 @@ test("the readme and the changelog name the sheet and the polish", () => {
   const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
   assert.ok(names.includes("`sheet`"), "Changed does not say sheet is the theme's");
 });
+
+test("toast and the command palette are classes in the guide", () => {
+  for (const title of ["10.26 Toast", "10.27 Command palette"]) assert.match(guide, titled(title), title);
+  const toast = bodyOf("10.26 Toast");
+  for (const text of ['class="toaster"', 'aria-label="Notifications"', 'class="toast"', 'class="toast tone-critical" role="alert"', 'role="status"', "`data-leaving`", "floating"]) assert.ok(toast.includes(text), `10.26 lacks ${text}`);
+  // What a toast is not for.
+  assert.match(toast, /alert/);
+  const palette = bodyOf("10.27 Command palette");
+  for (const text of ['class="dialog palette"', 'class="palette-field"', 'class="palette-list"', 'class="palette-heading"', 'class="palette-status"', 'class="palette-keys"', 'role="combobox"', 'role="listbox"', 'role="option"', 'aria-selected="true"', 'tabindex="-1"', "`menu-item`"]) assert.ok(palette.includes(text), `10.27 lacks ${text}`);
+  // The menu's own section points at it.
+  assert.match(bodyOf("10.5 Menu, listbox and command palette"), /section 10\.27/);
+});
+
+test("the readme and the changelog name the toast and the palette", () => {
+  for (const name of ["toast", "palette"]) assert.ok(readmeClasses.includes(`\`${name}\``), `the readme's classes lack ${name}`);
+  const lines = added080.split("\n").filter((line) => line.startsWith("- **"));
+  const at = (text: string): number => lines.findIndex((line) => line.startsWith(`- **${text}`));
+  const order = ["Marks that slide", "`toast` and `toaster`", "`palette`", "`recipe`"].map(at);
+  assert.ok(order.every((index) => index >= 0), `a part is missing from Added: ${order.join(", ")}`);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
+  const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
+  for (const name of ["toast", "toaster", "palette", "palette-field", "palette-list", "palette-heading", "palette-status", "palette-keys"]) assert.ok(names.includes(`\`${name}\``), `Changed does not say ${name} is the theme's`);
+});

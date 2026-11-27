@@ -129,6 +129,45 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
       />
     </Section>
 
+    <Section id="command-palette">
+      <p class={p}>
+        Put <code class="code-inline">palette</code> beside <code class="code-inline">dialog</code> for commands a person searches.
+        Its rows are <code class="code-inline">menu-item</code>, under a <code class="code-inline">palette-heading</code> for each group.
+        Focus stays in the field, and the row the arrow keys are on is marked <code class="code-inline">aria-selected="true"</code>.
+        It opens near the top of the window, and its list scrolls.
+      </p>
+      <Demo
+        code={`<button type="button" class="btn btn-outline" onclick="commands.showModal()">Open commands</button>
+<dialog id="commands" class="dialog palette" aria-label="Commands">
+  <div class="palette-field">
+    <span class="icon-magnifying-glass"></span>
+    <input type="text" role="combobox" aria-expanded="true" aria-controls="command-list" aria-autocomplete="list" aria-activedescendant="command-scan" aria-label="Search commands" placeholder="Search commands" autocomplete="off" spellcheck="false" />
+    <form method="dialog">
+      <button class="btn btn-ghost btn-sm" aria-label="Close"><kbd class="kbd pointer-coarse:hidden">Esc</kbd><span class="icon-x hidden pointer-coarse:block"></span></button>
+    </form>
+  </div>
+  <div class="palette-list" id="command-list" role="listbox" aria-label="Commands">
+    <p class="palette-heading" role="presentation">Scan</p>
+    <button type="button" class="menu-item" role="option" id="command-scan" tabindex="-1" aria-selected="true"><span class="icon-play"></span>Scan this Mac</button>
+    <button type="button" class="menu-item" role="option" id="command-folder" tabindex="-1" aria-selected="false"><span class="icon-hard-drive"></span>Scan a folder</button>
+    <button type="button" class="menu-item" role="option" id="command-last" tabindex="-1" aria-selected="false"><span class="icon-clock-counter-clockwise"></span>Show the last scan</button>
+    <button type="button" class="menu-item" role="option" id="command-pause" tabindex="-1" aria-selected="false"><span class="icon-pause"></span>Pause scanning</button>
+    <p class="palette-heading" role="presentation">Appearance</p>
+    <button type="button" class="menu-item" role="option" id="command-dark" tabindex="-1" aria-selected="false"><span class="icon-moon"></span>Dark<span class="ml-auto text-label-sm text-fg-secondary">Current</span></button>
+    <button type="button" class="menu-item" role="option" id="command-light" tabindex="-1" aria-selected="false"><span class="icon-sun"></span>Light</button>
+    <button type="button" class="menu-item" role="option" id="command-system" tabindex="-1" aria-selected="false"><span class="icon-monitor"></span>Follow the system</button>
+    <button type="button" class="menu-item" role="option" id="command-contrast" tabindex="-1" aria-selected="false"><span class="icon-circle-half"></span>Increase contrast</button>
+  </div>
+  <p class="palette-status" role="status"></p>
+  <div class="palette-keys" aria-hidden="true">
+    <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd>Move</span>
+    <span><kbd class="kbd">Enter</kbd>Run</span>
+    <span><kbd class="kbd">Esc</kbd>Close</span>
+  </div>
+</dialog>`}
+      />
+    </Section>
+
     <Section id="layers">
       <p class={p}>
         Use a named layer when the browser's top layer isn't available.

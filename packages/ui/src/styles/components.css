@@ -475,13 +475,14 @@
   .surface-floating,
   .surface-modal,
   .dialog,
+  .sheet,
   .popover,
   .tooltip {
     --role-scrollbar: var(--role-scrollbar-raised);
     --role-scrollbar-hover: var(--role-scrollbar-raised-hover);
   }
   /* An island restates the plain thumb, so one inside a raised surface is pointed at its own raised thumb again. */
-  :where(.surface-card, .surface-floating, .surface-modal, .dialog, .popover, .tooltip) [data-theme] {
+  :where(.surface-card, .surface-floating, .surface-modal, .dialog, .sheet, .popover, .tooltip) [data-theme] {
     --role-scrollbar: var(--role-scrollbar-raised);
     --role-scrollbar-hover: var(--role-scrollbar-raised-hover);
   }
@@ -646,6 +647,124 @@
   .menu-item-danger:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"]), [data-selected]:not([data-selected="false"])) {
     background-color: var(--role-danger-soft-hover);
     color: var(--role-danger-soft-text);
+  }
+
+  /*
+   * Command palette: `palette` beside `dialog`. A field, a list of `menu-item` rows under headings, a line for when
+   * nothing matches, and the keys that work in it. Focus stays in the field: the row the arrow keys are on is
+   * marked `aria-selected="true"`, and takes the selection tint.
+   */
+  .palette {
+    width: min(40rem, 100% - --spacing(8));
+    margin-top: --spacing(24);
+    margin-bottom: auto;
+    padding: 0;
+    overflow: hidden;
+  }
+  /* Only an open one is laid out: a closed dialog stays closed. */
+  .palette[open] {
+    display: flex;
+    max-height: min(34rem, 100dvh - --spacing(32));
+    flex-direction: column;
+  }
+  /* On a phone it sits near the top, clear of the keyboard. */
+  @media (width < 40rem) {
+    .palette {
+      margin-top: --spacing(4);
+    }
+  }
+  .palette-field {
+    display: flex;
+    height: 3.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --spacing(3);
+    padding: 0 --spacing(2) 0 --spacing(4);
+    border-bottom: 1px solid var(--role-hairline);
+    color: var(--role-text-tertiary);
+  }
+  .palette-field > input {
+    min-width: 0;
+    height: 100%;
+    flex: 1;
+    border: 0;
+    background-color: transparent;
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .palette-field > input::placeholder {
+    color: var(--role-text-tertiary);
+  }
+  /* Focus never leaves the field while the palette is open: the caret says where it is. */
+  .palette-field > input:focus-visible {
+    outline: none;
+  }
+  .palette-list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: --spacing(2);
+  }
+  .palette-list:empty,
+  .palette-status:empty {
+    display: none;
+  }
+  .palette-heading {
+    display: flex;
+    align-items: baseline;
+    gap: --spacing(2);
+    padding: --spacing(3) --spacing(3) --spacing(1);
+    color: var(--role-text-tertiary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+  }
+  .palette-heading:first-child {
+    padding-top: --spacing(1);
+  }
+  .palette-list .menu-item {
+    min-height: 2.5rem;
+    gap: --spacing(3);
+    padding-inline: --spacing(3);
+    scroll-margin-block: --spacing(2);
+  }
+  .palette-status {
+    padding: --spacing(6) --spacing(5);
+    color: var(--role-text-secondary);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  /* The keys that work in it, shown only where there is a keyboard to press. */
+  .palette-keys {
+    display: none;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: --spacing(5);
+    padding: 0 --spacing(4);
+    border-top: 1px solid var(--role-hairline);
+    color: var(--role-text-secondary);
+    font-family: var(--font-argon), var(--font-fallback);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+  }
+  @media (pointer: fine) {
+    .palette-keys {
+      display: flex;
+    }
+  }
+  .palette-keys > span {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1.5);
   }
 
   /* The tooltip bubble. Show it from the trigger (group-hover, popover or JS); keep an
@@ -1080,6 +1199,79 @@
     color: var(--tone-soft-text, var(--role-text));
     font-family: var(--font-argon), var(--font-fallback);
     font-weight: 500;
+  }
+
+  /*
+   * Toast: a message that leaves by itself. `toaster` is the corner they stack in, at the bottom right, and across
+   * the foot of a phone. A toast floats over the page, so it is a floating surface, whole, and only its icon takes
+   * the tone: the page would show through a tint.
+   *
+   * The corner takes none of the box a browser gives a popover, so it can be one: a popover sits in the top layer,
+   * above an open dialog, where a fixed box would be under the dialog's scrim.
+   */
+  .toaster {
+    position: fixed;
+    inset: auto --spacing(4) calc(--spacing(4) + env(safe-area-inset-bottom)) auto;
+    z-index: var(--z-toast);
+    display: flex;
+    width: min(24rem, 100% - --spacing(8));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background-color: transparent;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: --spacing(2);
+    /* A press between two toasts reaches the page. */
+    pointer-events: none;
+  }
+  @media (width < 40rem) {
+    .toaster {
+      left: --spacing(4);
+      width: auto;
+      align-items: stretch;
+    }
+  }
+  .toast {
+    display: flex;
+    max-width: 100%;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: --spacing(2.5);
+    padding: --spacing(1.5) --spacing(1.5) --spacing(1.5) --spacing(3);
+    border-radius: var(--radius-lychee);
+    background-color: var(--role-surface-floating);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-15), transparent);
+    color: var(--role-text);
+    font-family: var(--font-neon), var(--font-fallback);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    pointer-events: auto;
+  }
+  /* With no action to end it, its right edge is as far from the words as its left. */
+  .toast:not(:has(> :is(button, a, form):last-child)) {
+    padding-right: --spacing(3);
+  }
+  .toast > :is([class^="icon-"], [class*=" icon-"]):first-child {
+    color: var(--tone-ink, var(--role-text-secondary));
+  }
+  .toast > p {
+    min-width: 0;
+    flex: 1;
+  }
+  /*
+   * It rises in, and sinks out once it carries `data-leaving`. The entrance leaves nothing behind when it has ended,
+   * as a named animation's does. Neither runs for someone who asked for less motion.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .toast {
+      --motion-y: var(--motion-distance);
+      animation: bruhs-in var(--duration-standard) var(--ease-entrance) backwards;
+    }
+    .toast[data-leaving] {
+      animation: bruhs-out var(--duration-fast) var(--ease-exit) both;
+    }
   }
 
   /*
@@ -1631,6 +1823,10 @@
     .menu-item {
       min-height: 2.75rem;
     }
+    /* A palette's row sets its own height above, more closely than the row's own rule, so it is said again here. */
+    .palette-list .menu-item {
+      min-height: 2.75rem;
+    }
     .tab,
     .disclosure > summary {
       min-height: 2.75rem;
@@ -1722,6 +1918,7 @@
     .badge,
     .badge-outline,
     .alert,
+    .toast,
     .progress,
     .meter,
     .skeleton {
@@ -1859,6 +2056,7 @@
     .badge:focus-visible,
     .badge-outline:focus-visible,
     .alert:focus-visible,
+    .toast:focus-visible,
     .progress:focus-visible,
     .meter:focus-visible,
     .skeleton:focus-visible {

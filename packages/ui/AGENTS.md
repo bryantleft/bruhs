@@ -600,7 +600,7 @@ Use `min-h-dvh` for full viewport height.
 
 Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
-Adjust dividers when the column count changes. See section 10.26.
+Adjust dividers when the column count changes. See section 10.28.
 
 ---
 
@@ -728,7 +728,7 @@ The row that is the choice made takes the selection tint, and keeps it under the
 
 Say the choice with a mark or a word as well, as the check does here. The tint alone is gone in forced colors, where both kinds of row take the same frame.
 
-In a list whose focus stays in a field, such as a command palette, the row the arrow keys are on is the choice: it carries `aria-selected="true"` and takes the tint.
+In a list whose focus stays in a field, such as a command palette, the row the arrow keys are on is the choice: it carries `aria-selected="true"` and takes the tint. See section 10.27.
 
 A menu on a native popover opens from a button with `popovertarget`. The browser closes it on Escape or a press outside, and gives focus back. Tab moves through its rows.
 
@@ -1204,7 +1204,67 @@ Use a sheet on a phone, for a short list of actions or a few settings that belon
 
 On a wide window a sheet as wide as the window is too much. Give it a width and center it, as in `sheet sm:mx-auto sm:max-w-md`, or use `dialog` there.
 
-### 10.26 Divided grid
+### 10.26 Toast
+
+A toast is a message that leaves by itself: "Link copied", or "Message deleted" with an Undo. Put `toast` on each, and stack them in a `toaster`, which is the bottom right corner of the window and the foot of a phone.
+
+```html
+<div class="toaster" role="region" aria-label="Notifications">
+  <div class="toast" role="status">
+    <span class="icon-trash"></span>
+    <p>Message deleted</p>
+    <button type="button" class="btn btn-ghost btn-sm">Undo</button>
+  </div>
+  <div class="toast tone-critical" role="alert">
+    <span class="icon-warning-circle"></span>
+    <p>Couldn't save the scan</p>
+  </div>
+</div>
+```
+
+A toast floats over the page, so it is a floating surface and stays whole: the page would show through a tint. Only its icon takes the tone. One that reports a failure is `role="alert"`, and any other is `role="status"`.
+
+A toast rises in when it is added. Set `data-leaving` on it and it sinks out. Remove it when that animation ends. Neither runs for reduced motion.
+
+Write one short sentence, and one action at most. A toast is never the only place for something a person must act on: that is an alert, which stays.
+
+A `toaster` written in the page can be moved with utilities, as in `toaster right-auto left-4`. A press between two toasts reaches the page under them.
+
+### 10.27 Command palette
+
+Put `palette` beside `dialog` for a list of commands or results that a person searches. `palette-field` holds an icon, the field and the close button. `palette-list` holds the rows, which are `menu-item`. `palette-heading` names a group. `palette-status` is the line for when nothing matches. `palette-keys` shows the keys that work, where there is a keyboard to press.
+
+```html
+<dialog class="dialog palette" aria-label="Commands">
+  <div class="palette-field">
+    <span class="icon-magnifying-glass"></span>
+    <input type="text" role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-activedescendant="command-scan" aria-label="Search commands" placeholder="Search commands" />
+    <form method="dialog">
+      <button class="btn btn-ghost btn-sm" aria-label="Close"><kbd class="kbd pointer-coarse:hidden">Esc</kbd><span class="icon-x hidden pointer-coarse:block"></span></button>
+    </form>
+  </div>
+  <div class="palette-list" id="commands" role="listbox" aria-label="Commands">
+    <p class="palette-heading" role="presentation">Scan</p>
+    <button type="button" class="menu-item" role="option" id="command-scan" tabindex="-1" aria-selected="true"><span class="icon-play"></span>Scan this Mac</button>
+    <button type="button" class="menu-item" role="option" id="command-last" tabindex="-1" aria-selected="false"><span class="icon-clock-counter-clockwise"></span>Show the last scan</button>
+  </div>
+  <p class="palette-status" role="status"></p>
+  <div class="palette-keys" aria-hidden="true">
+    <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd>Move</span>
+    <span><kbd class="kbd">Enter</kbd>Run</span>
+  </div>
+</dialog>
+```
+
+Focus stays in the field. The row the arrow keys are on carries `aria-selected="true"` and takes the selection tint, and the field names it with `aria-activedescendant`. A row is any element with `role="option"`. One that acts by itself is a button or a link with `tabindex="-1"`, so Tab passes the list by.
+
+Say what a row is with words, such as "Current" at its end, and not with a second tint: the tint is where the keys are.
+
+The palette opens near the top of the window and is 34rem tall at most. Its list scrolls. On a phone it sits clear of the keyboard and its rows are 44px. The close button says Esc where there is a key for it and shows a cross under a finger, by the two utilities on what it holds.
+
+Everything a palette offers must be reachable some other way as well.
+
+### 10.28 Divided grid
 
 ```html
 <ul role="list" class="grid grid-cols-3">

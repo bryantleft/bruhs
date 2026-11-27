@@ -69,6 +69,7 @@ const measure = (within) => `(async () => {
         icon: control.matches(".btn-icon"),
         small: control.matches(".input-sm, .select-sm"),
         alone: control.matches(".checkbox, .radio, .toggle") && !control.closest("label.choice"),
+        palette: Boolean(control.closest(".palette-list")),
       });
     }
   }
@@ -211,7 +212,9 @@ describe("under a mouse", { skip }, () => {
 
   test("nothing has grown: each control is the size it was", () => {
     for (const control of of(controls, ".btn")) assert.ok(control.height <= 37, `${named(control)} is ${control.height}px tall`);
-    for (const control of of(controls, ".menu-item")) assert.equal(control.height, 33, named(control));
+    // A row of a menu is 33px, and a row of a command palette 40px.
+    for (const control of of(controls, ".menu-item")) assert.equal(control.height, control.palette ? 40 : 33, named(control));
+    assert.ok(of(controls, ".menu-item").some((control) => control.palette) && of(controls, ".menu-item").some((control) => !control.palette), "the specimen lacks one of the two kinds of row");
     for (const kind of [".checkbox", ".radio"]) for (const control of of(controls, kind)) assert.deepEqual([control.width, control.height], [16, 16], named(control));
     for (const control of of(controls, ".toggle")) assert.deepEqual([control.width, control.height], [36, 20], named(control));
     for (const kind of [".input", ".select"]) {

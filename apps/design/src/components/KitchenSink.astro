@@ -14,7 +14,7 @@ const { label } = Astro.props;
 const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 ---
 
-<div class="flex flex-col gap-5 bg-canvas p-5 text-fg">
+<div class="relative z-0 flex flex-col gap-5 bg-canvas p-5 text-fg">
   <p class="text-label-sm text-fg-tertiary">{label}</p>
 
   <header class="flex flex-col gap-1">
@@ -162,6 +162,40 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
       <p class="px-3 pt-2 pb-1 text-label text-fg-secondary">Final cut of the trip</p>
       <button type="button" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
       <button type="button" class="menu-item menu-item-danger"><span class="icon-trash"></span>Move to Trash</button>
+    </div>
+  </dialog>
+
+  <!-- Toasts in their corner, set in the flow here: one with an action and one that failed. -->
+  <div class="toaster static w-full" role="region" aria-label={`Notifications, ${label}`}>
+    <div class="toast" role="status">
+      <span class="icon-trash"></span>
+      <p>Message deleted</p>
+      <button type="button" class="btn btn-ghost btn-sm">Undo</button>
+    </div>
+    <div class="toast tone-critical" role="status">
+      <span class="icon-warning-circle"></span>
+      <p>Couldn't save the scan</p>
+    </div>
+  </div>
+
+  <!-- A command palette, open and in the flow: its field, a group of rows, its status line and its keys. -->
+  <dialog open class="dialog palette static m-0 w-full transition-none" aria-label={`Commands, ${label}`}>
+    <div class="palette-field">
+      <span class="icon-magnifying-glass"></span>
+      <input type="text" role="combobox" aria-expanded="true" aria-controls={`${id}-commands`} aria-autocomplete="list" aria-activedescendant={`${id}-command-scan`} aria-label={`Search commands, ${label}`} placeholder="Search commands" />
+      <button type="button" class="btn btn-ghost btn-sm" aria-label={`Close commands, ${label}`}><kbd class="kbd">Esc</kbd></button>
+    </div>
+    <div class="palette-list" id={`${id}-commands`} role="listbox" aria-label={`Commands, ${label}`}>
+      <p class="palette-heading" role="presentation">Scan</p>
+      <button type="button" class="menu-item" role="option" id={`${id}-command-scan`} tabindex="-1" aria-selected="true"><span class="icon-play"></span>Scan this Mac</button>
+      <button type="button" class="menu-item" role="option" tabindex="-1" aria-selected="false">
+        <span class="icon-moon"></span>Dark<span class="ml-auto text-label-sm text-fg-secondary">Current</span>
+      </button>
+    </div>
+    <p class="palette-status" role="presentation">Nothing else matches</p>
+    <div class="palette-keys" aria-hidden="true">
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd>Move</span>
+      <span><kbd class="kbd">Enter</kbd>Run</span>
     </div>
   </dialog>
 

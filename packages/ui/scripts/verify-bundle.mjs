@@ -32,6 +32,7 @@ const expected = [
   ...["table", "table-hover", "table-compact"],
   ...["alert", "alert-title", "progress", "meter", "skeleton"],
   ...["sheet"],
+  ...["toaster", "toast", "palette", "palette-field", "palette-list", "palette-heading", "palette-status", "palette-keys"],
   ...["italic", "not-italic"],
   ...["prose", "prose-sm"],
   ...["ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07", "ss08", "ss09", "ligatures", "ligatures-none"].map((set) => `font-${set}`),
@@ -54,6 +55,8 @@ const promised = {
   "the system colour utility for a mark in forced colours": ".forced-colors\\:bg-\\[CanvasText\\]{",
   "the extended fonts beside the bundle": "url(./fonts/extended/MonaspaceNeonVariable.woff2)",
   "a range on the extended fonts, so a page fetches one only for a character it needs": "unicode-range:U+129,",
+  // A leaving a script sets off: the class waits on the element until `data-leaving` is set.
+  ...Object.fromEntries(["fade", "rise", "drop", "pop"].map((name) => [`data-leaving:animate-${name}-out`, `.data-leaving\\:animate-${name}-out[data-leaving]{`])),
 };
 const dropped = Object.entries(promised).filter(([, needle]) => !css.includes(needle)).map(([name]) => name);
 if (dropped.length) {
