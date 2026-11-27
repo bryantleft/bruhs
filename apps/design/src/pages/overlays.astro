@@ -132,9 +132,14 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
         Focus stays in the field, and the row the arrow keys are on is marked <code class="code-inline">aria-selected="true"</code>.
         It opens near the top of the window, and its list scrolls.
       </p>
+      <p class={p}>
+        The theme's script moves the mark with Down and Up, presses the marked row on Enter and closes the palette.
+        With <code class="code-inline">data-filter</code> it also leaves only the rows that hold every word typed, in their own words or in their <code class="code-inline">data-keywords</code>.
+        Type "night" to find Dark.
+      </p>
       <Demo
         code={`<button type="button" class="btn btn-outline" onclick="commands.showModal()">Open commands</button>
-<dialog id="commands" class="dialog palette" aria-label="Commands">
+<dialog id="commands" class="dialog palette" aria-label="Commands" data-filter>
   <div class="palette-field">
     <span class="icon-magnifying-glass"></span>
     <input type="text" role="combobox" aria-expanded="true" aria-controls="command-list" aria-autocomplete="list" aria-activedescendant="command-scan" aria-label="Search commands" placeholder="Search commands" autocomplete="off" spellcheck="false" />
@@ -149,8 +154,8 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
     <button type="button" class="menu-item" role="option" id="command-last" tabindex="-1" aria-selected="false"><span class="icon-clock-counter-clockwise"></span>Show the last scan</button>
     <button type="button" class="menu-item" role="option" id="command-pause" tabindex="-1" aria-selected="false"><span class="icon-pause"></span>Pause scanning</button>
     <p class="palette-heading" role="presentation">Appearance</p>
-    <button type="button" class="menu-item" role="option" id="command-dark" tabindex="-1" aria-selected="false"><span class="icon-moon"></span>Dark<span class="ml-auto text-label-sm text-fg-secondary">Current</span></button>
-    <button type="button" class="menu-item" role="option" id="command-light" tabindex="-1" aria-selected="false"><span class="icon-sun"></span>Light</button>
+    <button type="button" class="menu-item" role="option" id="command-dark" tabindex="-1" aria-selected="false" data-keywords="night"><span class="icon-moon"></span>Dark<span class="ml-auto text-label-sm text-fg-secondary">Current</span></button>
+    <button type="button" class="menu-item" role="option" id="command-light" tabindex="-1" aria-selected="false" data-keywords="day"><span class="icon-sun"></span>Light</button>
     <button type="button" class="menu-item" role="option" id="command-system" tabindex="-1" aria-selected="false"><span class="icon-monitor"></span>Follow the system</button>
     <button type="button" class="menu-item" role="option" id="command-contrast" tabindex="-1" aria-selected="false"><span class="icon-circle-half"></span>Increase contrast</button>
   </div>

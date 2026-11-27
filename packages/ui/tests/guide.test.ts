@@ -531,6 +531,15 @@ test("toast and the command palette are classes in the guide", () => {
   assert.match(bodyOf("10.5 Menu, listbox and command palette"), /section 10\.27/);
 });
 
+test("the guide says what the script does for a toast and for a palette", () => {
+  const toast = bodyOf("10.26 Toast");
+  for (const text of ['import { toast } from "@bruhs/theme/script";', 'toast("Link copied");', 'tone: "tone-critical"', 'icon: "icon-trash"', "`duration: 0`", "`data-dismiss`", "`dismiss()`", "5 seconds", "Three show at once", "inside the dialog"]) assert.ok(toast.includes(text), `10.26 lacks ${text}`);
+  // A tone is the class, written whole: the bare name would write no rule.
+  assert.doesNotMatch(toast, /tone: "(?!tone-)/);
+  const palette = bodyOf("10.27 Command palette");
+  for (const text of ["`data-filter`", "`data-keywords`", "`data-keep-open`", '`data-hotkey="k"`', "`bruhs:select`", "Nothing matches"]) assert.ok(palette.includes(text), `10.27 lacks ${text}`);
+});
+
 test("the readme and the changelog name the toast and the palette", () => {
   for (const name of ["toast", "palette"]) assert.ok(readmeClasses.includes(`\`${name}\``), `the readme's classes lack ${name}`);
   const lines = added080.split("\n").filter((line) => line.startsWith("- **"));

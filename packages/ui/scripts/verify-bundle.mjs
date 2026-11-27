@@ -6,15 +6,16 @@
  */
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { shipped } from "./script-file.mjs";
 
 const css = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
 
-// The optional script ships as one file, which is the module as it is written. It is held to 6 KB compressed: every
-// page that loads it pays that, whatever it uses.
+// The optional script ships as one file, which is the module without its comments. It is held to 6 KB compressed:
+// every page that loads it pays that, whatever it uses.
 const SCRIPT_LIMIT = 6144;
 const script = readFileSync(new URL("../dist/bruhs.js", import.meta.url));
-if (!script.equals(readFileSync(new URL("../src/script/index.mjs", import.meta.url)))) {
-  console.error("dist/bruhs.js is not src/script/index.mjs. Run scripts/build-script.mjs (the build script does).");
+if (script.toString() !== shipped(readFileSync(new URL("../src/script/index.mjs", import.meta.url), "utf8"))) {
+  console.error("dist/bruhs.js is not what src/script/index.mjs ships as. Run scripts/build-script.mjs (the build script does).");
   process.exit(1);
 }
 const scriptSize = gzipSync(script, { level: 9 }).length;

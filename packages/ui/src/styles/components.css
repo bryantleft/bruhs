@@ -1260,6 +1260,11 @@
     min-width: 0;
     flex: 1;
   }
+  /* A button with nothing in it is the toast's close button, which the script makes. The class draws its cross. */
+  .toast > button:empty::before {
+    @apply icon-x;
+    content: "";
+  }
   /*
    * It rises in, and sinks out once it carries `data-leaving`. The entrance leaves nothing behind when it has ended,
    * as a named animation's does. Neither runs for someone who asked for less motion.

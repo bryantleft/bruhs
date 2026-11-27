@@ -85,6 +85,24 @@ const rule = "text-body text-pretty text-fg-secondary";
   <p>Link copied</p>
 </div>`}
       />
+      <p class={p}>
+        With the theme's script, <code class="code-inline">toast()</code> makes one, shows three at a time and takes each away after 5 seconds, or 10 when it has an action.
+        The clock stops while the pointer or focus is on a toast, and a duration of 0 keeps it until it is dismissed.
+        Its tone and its icon are classes, written whole where the app calls it.
+      </p>
+      <Demo
+        note="Each button makes the toast on its line of the script."
+        code={`<button type="button" class="btn btn-outline" data-toast="plain">Copy link</button>
+<button type="button" class="btn btn-outline" data-toast="undo">Delete message</button>
+<button type="button" class="btn btn-outline" data-toast="failed">Save the scan</button>
+<button type="button" class="btn btn-outline" data-toast="stays">Move to Trash</button>`}
+        script={`import { toast } from "@bruhs/theme/script";
+
+toast("Link copied");
+toast("Message deleted", { icon: "icon-trash", action: { label: "Undo", run: restore } });
+toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-circle", action: { label: "Try again", run: save } });
+toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check", duration: 0 });`}
+      />
     </Section>
 
     <Section id="progress-and-meter">

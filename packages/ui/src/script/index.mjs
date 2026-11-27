@@ -8,7 +8,10 @@
 
 /** Whether there is a page. Without one the module only exports its two functions, which then do nothing. */
 const HAS_PAGE = typeof document !== "undefined";
-/** Set on the document by the first copy of this module to start, so a second copy adds no listeners. */
+/**
+ * Set on the document by the first copy of this module to start, so a second copy adds no listeners. It holds the
+ * toasts that are waiting their turn, so two copies keep one line.
+ */
 const STARTED = Symbol.for("bruhs.script");
 
 const TABLIST = '[role="tablist"]';
@@ -16,6 +19,8 @@ const TAB = '[role="tab"]';
 const MENU = '[role="menu"], [role="listbox"]';
 const ROW = '[role^="menuitem"], [role="option"]';
 const SOME = "input[data-indeterminate]";
+const PALETTE = "dialog.palette";
+const OPTION = '[role="option"]';
 
 /**
  * Starts an element's leaving and waits for it: sets `data-leaving`, then waits for every animation that started or
@@ -33,9 +38,145 @@ export async function leave(element) {
   await Promise.race([Promise.allSettled(ending.map((animation) => animation.finished)), new Promise((done) => setTimeout(done, longest + 100))]);
 }
 
-/** Shows a toast. */
-export function toast(text, options = {}) {
-  return { dismiss() {} };
+/**
+ * Shows a toast: a message that leaves by itself, in the page's `toaster` or one made for it. Three show at once and
+ * the rest wait their turn. `tone` and `icon` are classes, written whole where the app calls this, since a stylesheet
+ * built by Tailwind holds a utility only where it has read its name.
+ */
+export function toast(text, { tone, icon, action, duration = action ? 10000 : 5000 } = {}) {
+  if (!HAS_PAGE) return { dismiss() {} };
+  const { waiting } = document[STARTED];
+  const made = document.createElement("div");
+  made.className = tone ? `toast ${tone}` : "toast";
+  // What went wrong is said at once. Anything else waits for a pause.
+  const urgent = tone?.endsWith("-critical");
+  made.setAttribute("role", urgent ? "alert" : "status");
+  if (icon) made.appendChild(document.createElement("span")).className = icon;
+  const words = made.appendChild(document.createElement("p"));
+  words.textContent = text;
+  const button = (press) => {
+    const added = made.appendChild(document.createElement("button"));
+    added.type = "button";
+    added.className = "btn btn-ghost btn-sm";
+    added.addEventListener("click", press);
+    return added;
+  };
+  // Zero, or anything that is no length of time, keeps it until it is dismissed.
+  const stays = !(duration > 0);
+  // The clock: what is left of its time, held while the pointer or focus is on it and while nobody can see the page.
+  let [timer, left, since, over, inside, gone, back] = [0, duration, 0, false, false, false, null];
+  const hold = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = 0;
+    left -= Date.now() - since;
+  };
+  const run = () => {
+    if (gone || stays || timer || over || inside || document.hidden || !made.isConnected) return;
+    since = Date.now();
+    timer = setTimeout(dismiss, Math.max(left, 0));
+  };
+  const show = () => {
+    const box = corner();
+    lift(box);
+    // A screen reader says what changes in a status that is already there, and may pass over one that arrives
+    // holding its words. So the words are kept from it for a moment, and what a person sees does not wait.
+    if (!urgent) {
+      words.setAttribute("aria-hidden", "true");
+      setTimeout(() => words.removeAttribute("aria-hidden"), 100);
+    }
+    box.append(made);
+    run();
+  };
+  async function dismiss() {
+    if (gone) return;
+    gone = true;
+    hold();
+    if (waiting.includes(show)) return void waiting.splice(waiting.indexOf(show), 1);
+    // Focus goes back where it came from, not to the top of the page.
+    if (made.contains(document.activeElement) && back?.isConnected) back.focus();
+    made.style.animation = "";
+    await leave(made);
+    const box = made.parentElement;
+    made.remove();
+    if (waiting.length) next();
+    else if (box?.showPopover && !box.children.length && box.matches(":popover-open")) box.hidePopover();
+  }
+  if (action) {
+    button(() => {
+      // Whatever the action does, the toast has done its part.
+      try {
+        action.run();
+      } finally {
+        dismiss();
+      }
+    }).textContent = action.label;
+  }
+  // One that stays needs a way out. The button is empty: the stylesheet draws its cross.
+  if (stays) button(dismiss).setAttribute("aria-label", corner().dataset.dismiss ?? "Dismiss");
+  made.addEventListener("pointerenter", () => {
+    over = true;
+    hold();
+  });
+  made.addEventListener("pointerleave", () => {
+    over = false;
+    run();
+  });
+  made.addEventListener("focusin", (event) => {
+    if (!inside) back = event.relatedTarget;
+    inside = true;
+    hold();
+  });
+  made.addEventListener("focusout", (event) => {
+    inside = made.contains(event.relatedTarget);
+    run();
+  });
+  made.addEventListener("bruhs:clock", () => (document.hidden ? hold() : run()));
+  waiting.push(show);
+  next();
+  return { dismiss };
+}
+
+/**
+ * Shows the toasts that are waiting, in the order they were made, while fewer than three are on show. The page is
+ * asked how many there are each time, so a corner that a router took away is not counted.
+ */
+function next() {
+  const { waiting } = document[STARTED];
+  while (waiting.length && corner().querySelectorAll(".toast:not([data-leaving])").length < 3) waiting.shift()();
+}
+
+/**
+ * The corner toasts stack in. A page's own is used where it is fixed to the window: one set in the flow of a page is
+ * there for show, and one inside a closed dialog can't be seen. A corner inside the dialog that is open over the page
+ * comes first, since nothing outside that dialog can be pressed. With none, one is made at the end of the page, and
+ * made again if a router takes it away.
+ */
+function corner() {
+  const modal = [...document.querySelectorAll("dialog:modal")].pop();
+  const all = [...document.querySelectorAll(".toaster")].filter((found) => getComputedStyle(found).position === "fixed" && !found.closest("dialog:not([open])"));
+  let box = all.find((found) => modal?.contains(found)) ?? all[0];
+  if (!box) {
+    box = document.body.appendChild(document.createElement("div"));
+    box.className = "toaster";
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-label", "Notifications");
+  }
+  return box;
+}
+
+/** Lifts the corner into the top layer, where it is drawn over an open dialog and its scrim. */
+function lift(box) {
+  if (!box.showPopover) return;
+  if (box.popover !== "manual") box.popover = "manual";
+  if (box.matches(":popover-open")) {
+    // It is up already, and under any dialog opened since. Down and up again puts it over that one too.
+    if (!document.querySelector("dialog:modal")) return;
+    // What has entered does not enter again.
+    for (const made of box.children) made.style.animation = "none";
+    box.hidePopover();
+  }
+  box.showPopover();
 }
 
 /** The element an event came from, or its nearest ancestor that matches. */
@@ -103,6 +244,73 @@ function menuKey(event, menu) {
   to.focus();
 }
 
+/* ---------------------------------------------------------------- the command palette */
+
+const fieldOf = (palette) => palette.querySelector(".palette-field input");
+const optionsOf = (palette) => [...palette.querySelectorAll(OPTION)].filter(usable);
+const marked = (row) => row.getAttribute("aria-selected") === "true";
+
+/**
+ * Marks one row as the one the keys are on, names it to the field, and says so on the list when the mark moved.
+ * Focus stays in the field, so the mark is all there is to say where the keys are.
+ */
+function mark(palette, row, scroll = true) {
+  const moved = row && !marked(row);
+  for (const other of palette.querySelectorAll(OPTION)) write(other, "aria-selected", String(other === row));
+  const field = fieldOf(palette);
+  if (row) {
+    row.id ||= `bruhs-${Math.random().toString(36).slice(2, 8)}`;
+    if (field) write(field, "aria-activedescendant", row.id);
+    if (scroll) row.scrollIntoView({ block: "nearest" });
+  } else field?.removeAttribute("aria-activedescendant");
+  if (moved) row.closest(".palette-list")?.dispatchEvent(new CustomEvent("bruhs:select", { bubbles: true, detail: { item: row } }));
+}
+
+/** Leaves the rows that hold every word typed, in their own words or their keywords, and hides a group with none left. */
+function sift(palette) {
+  const typed = fieldOf(palette)?.value.trim() ?? "";
+  const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
+  for (const row of palette.querySelectorAll(OPTION)) {
+    const holds = `${row.textContent} ${row.dataset.keywords ?? ""}`.toLowerCase();
+    row.hidden = !words.every((word) => holds.includes(word));
+  }
+  for (const heading of palette.querySelectorAll(".palette-heading")) {
+    let any = false;
+    for (let next = heading.nextElementSibling; next && !next.matches(".palette-heading"); next = next.nextElementSibling) any ||= next.matches(OPTION) && !next.hidden;
+    heading.hidden = !any;
+  }
+  const shown = optionsOf(palette);
+  const list = palette.querySelector(".palette-list");
+  if (list) list.hidden = !shown.length;
+  const status = palette.querySelector(".palette-status");
+  if (status) status.textContent = shown.length ? "" : `Nothing matches ${typed.slice(0, 40)}.`;
+  mark(palette, shown[0]);
+}
+
+/** A palette that has just opened: one the script filters starts over, and any has a row marked. */
+function opened(palette) {
+  const field = fieldOf(palette);
+  if (!palette.matches("[data-filter]")) return mark(palette, optionsOf(palette).find(marked) ?? optionsOf(palette)[0]);
+  if (field) field.value = "";
+  sift(palette);
+}
+
+/**
+ * Down and Up move the mark through the rows on show, and Enter in the field presses the marked one. Enter on
+ * anything else in the palette, such as its close button, is that thing's own.
+ */
+function paletteKey(event, palette) {
+  const rows = optionsOf(palette);
+  const at = rows.findIndex(marked);
+  const field = fieldOf(palette);
+  const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? (at < 0 ? 0 : -1) : null;
+  if (step !== null && rows.length) mark(palette, rows[(at + step + rows.length) % rows.length]);
+  else if (event.key === "Enter" && event.target === field && rows[at]) rows[at].click();
+  else return;
+  event.preventDefault();
+  if (palette.open) field?.focus();
+}
+
 /* ---------------------------------------------------------------- where a popover opens */
 
 /** The button that last opened a popover. A popover does not say what opened it, so this is read when it opens. */
@@ -164,10 +372,25 @@ function onClick(event) {
     // The browser's own way asks first, with an event an app can refuse.
     if (outside && dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
   }
+  // A press on a palette's row closes the palette, unless the row says to stay. The row's own doing comes first.
+  const option = from(event, `${PALETTE} ${OPTION}`);
+  if (!option || !usable(option)) return;
+  if (option.hasAttribute("data-keep-open")) fieldOf(option.closest(PALETTE))?.focus();
+  else option.closest(PALETTE).close();
 }
 
 function onKeydown(event) {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.defaultPrevented || event.isComposing) return;
+  // Command or Control and a palette's own key opens that palette, or closes it.
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && /^[a-z0-9]$/i.test(event.key)) {
+    const keyed = document.querySelector(`${PALETTE}[data-hotkey="${event.key}" i]`);
+    if (!keyed) return;
+    event.preventDefault();
+    return keyed.open ? keyed.close() : keyed.showModal();
+  }
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const palette = from(event, PALETTE);
+  if (palette) return paletteKey(event, palette);
   const tab = from(event, TAB);
   if (tab) return tabKey(event, tab);
   const menu = from(event, MENU);
@@ -176,12 +399,21 @@ function onKeydown(event) {
 
 /* ---------------------------------------------------------------- a partly chosen box */
 
-/** HTML has no attribute for a partly chosen checkbox, so `data-indeterminate` stands in, whenever it is there. */
+/**
+ * What the page's own changes ask of the script. HTML has no attribute for a partly chosen checkbox, so
+ * `data-indeterminate` stands in, whenever it is there. A palette that opens starts over, and one whose rows change
+ * while it is open keeps a row marked.
+ */
 function onChange(records) {
+  const redrawn = new Set();
   for (const record of records) {
-    if (record.type === "attributes") {
-      if (record.target.matches("input")) record.target.indeterminate = record.target.hasAttribute("data-indeterminate");
+    const target = record.target;
+    if (record.attributeName === "open") {
+      if (target.matches(PALETTE) && target.open) opened(target);
+    } else if (record.type === "attributes") {
+      if (target.matches("input")) target.indeterminate = target.hasAttribute("data-indeterminate");
     } else {
+      redrawn.add(target.closest?.(`${PALETTE}[open]`));
       for (const node of record.addedNodes) {
         if (!(node instanceof Element)) continue;
         if (node.matches(SOME)) node.indeterminate = true;
@@ -189,6 +421,9 @@ function onChange(records) {
       }
     }
   }
+  // Rows that an app drew again in an open palette: its first is marked unless the app marked one, and the field
+  // is told which. The list is not scrolled, since a person may be reading further down it.
+  for (const palette of redrawn) if (palette) mark(palette, optionsOf(palette).find(marked) ?? optionsOf(palette)[0], false);
 }
 
 function start() {
@@ -202,11 +437,25 @@ function start() {
   document.addEventListener("toggle", onToggle, true);
   document.addEventListener("scroll", onMove, { capture: true, passive: true });
   addEventListener("resize", onMove);
+  document.addEventListener("input", (event) => {
+    const palette = from(event, `${PALETTE}[data-filter]`);
+    if (palette && event.target === fieldOf(palette)) sift(palette);
+  });
+  // The pointer marks the row it moves over. A row that scrolls under a pointer at rest is left alone, and so is
+  // one under a finger, which is scrolling the list or about to press.
+  document.addEventListener("pointermove", (event) => {
+    const option = event.pointerType !== "touch" && (event.movementX || event.movementY) ? from(event, `${PALETTE} ${OPTION}`) : null;
+    if (option && usable(option) && !marked(option)) mark(option.closest(PALETTE), option, false);
+  });
+  // Each toast keeps its own clock, and hears here that the page was hidden or shown.
+  document.addEventListener("visibilitychange", () => {
+    for (const made of document.querySelectorAll(".toast")) made.dispatchEvent(new Event("bruhs:clock"));
+  });
   for (const box of document.querySelectorAll(SOME)) box.indeterminate = true;
-  new MutationObserver(onChange).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-indeterminate"] });
+  new MutationObserver(onChange).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-indeterminate", "open"] });
 }
 
 if (HAS_PAGE && !document[STARTED]) {
-  document[STARTED] = true;
+  document[STARTED] = { waiting: [] };
   start();
 }

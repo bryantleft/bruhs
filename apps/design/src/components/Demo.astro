@@ -2,6 +2,9 @@
 /**
  * A live demo and the markup that draws it. There is one string: the page renders it as the demo and prints the same
  * string as the code, so the two can't drift.
+ *
+ * A demo that needs a few lines of script to respond prints them too, as `script`. Those are not what runs: the page's
+ * own script does, and a test holds the two together.
  */
 import { highlight } from "@/site/highlight";
 
@@ -11,12 +14,15 @@ interface Props {
   previewClass?: string;
   /** One line under the demo, about what it shows. */
   note?: string;
+  /** The lines of script that make the demo respond, printed under its markup. */
+  script?: string;
 }
 
-const { code, previewClass = "flex flex-wrap items-center gap-3", note } = Astro.props;
+const { code, previewClass = "flex flex-wrap items-center gap-3", note, script } = Astro.props;
 if (Astro.slots.has("default")) throw new Error("A Demo takes its markup as `code` alone. Remove what is between its tags.");
 const lines = code.split("\n").length;
 const html = await highlight(code, "html");
+const scriptHtml = script ? await highlight(script, "tsx") : "";
 ---
 
 <div data-demo class="surface-panel overflow-hidden">
@@ -50,4 +56,20 @@ const html = await highlight(code, "html");
       )
     }
   </div>
+  {
+    script && (
+      <div data-demo-script class="border-t border-hairline">
+        <div class="flex items-center justify-between py-1 pr-2 pl-4">
+          <span class="text-eyebrow text-fg-tertiary">Script</span>
+          <button type="button" data-copy-text={script} data-needs-script class="group/copy btn btn-ghost btn-sm">
+            <span class="icon-copy group-data-copied/copy:hidden" />
+            <span class="icon-check hidden group-data-copied/copy:block" />
+            <span class="group-data-copied/copy:hidden">Copy script</span>
+            <span class="hidden group-data-copied/copy:inline">Copied</span>
+          </button>
+        </div>
+        <div data-scroll class="overflow-x-auto px-4 pb-4 text-code-sm" set:html={scriptHtml} />
+      </div>
+    )
+  }
 </div>

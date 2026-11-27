@@ -374,3 +374,466 @@ describe("a dialog that a press outside closes, a partly chosen box, and waiting
     }
   });
 });
+
+describe("toasts", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  /**
+   * Opens the Feedback page with the module's two functions in reach, and nothing moving unless a test asks. The
+   * site writes a corner of its own, clear of its bars. It is taken out unless a test asks for it, so that what the
+   * script does for a page with none is what is held.
+   */
+  const SITES = `document.querySelector("body > .toaster:not([popover])")`;
+  const start = async ({ motion = false, route = "/feedback", own = false } = {}) => {
+    await desk.send("Emulation.setEmulatedMedia", { media: "", features: motion ? [] : [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    await desk.open(route);
+    if (!own) await desk.run(`${SITES}?.remove()`);
+    await desk.run(`import(${JSON.stringify(MODULE)}).then((script) => { window.toast = script.toast; window.__ran = []; })`);
+  };
+  const SHOWN = `[...document.querySelectorAll(".toaster > .toast")].map((toast) => toast.querySelector("p").textContent)`;
+  const shown = () => desk.run(`JSON.stringify(${SHOWN})`).then(JSON.parse);
+  const wait = (ms) => desk.sleep(ms);
+
+  test("the first toast makes the corner, a region named Notifications, and is a status with its words in a paragraph", async () => {
+    await start();
+    assert.equal(await desk.run(`document.querySelectorAll(".toaster").length`), 0);
+    await desk.run(`window.__first = toast("Link copied")`);
+    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const corner = document.querySelector(".toaster"); const made = corner.firstElementChild; return { corner: [corner.parentElement.tagName, corner.getAttribute("role"), corner.getAttribute("aria-label"), corner.children.length], toast: [made.className, made.getAttribute("role"), made.children.length, made.firstElementChild.tagName, made.textContent], handle: Object.keys(window.__first) }; })())`));
+    assert.deepEqual(got.corner, ["BODY", "region", "Notifications", 1]);
+    assert.deepEqual(got.toast, ["toast", "status", 1, "P", "Link copied"]);
+    assert.deepEqual(got.handle, ["dismiss"]);
+  });
+
+  test("a tone is its class and an icon is its class, and a critical toast is an alert", async () => {
+    await start();
+    await desk.run(`toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-circle" }); toast("Moved 3 files to the Trash", { tone: "tone-normal", icon: "icon-check" })`);
+    const got = JSON.parse(await desk.run(`JSON.stringify([...document.querySelectorAll(".toaster > .toast")].map((made) => [made.className, made.getAttribute("role"), made.firstElementChild.className, getComputedStyle(made.firstElementChild).color !== getComputedStyle(made).color]))`));
+    assert.deepEqual(got, [["toast tone-critical", "alert", "icon-warning-circle", true], ["toast tone-normal", "status", "icon-check", true]]);
+  });
+
+  test("words that hold markup are shown as words", async () => {
+    await start();
+    await desk.run(`toast('<img src=x onerror="window.__ran.push(1)"> <b>bold</b>')`);
+    const got = JSON.parse(await desk.run(`JSON.stringify([document.querySelector(".toaster .toast p").children.length, document.querySelector(".toaster .toast p").textContent, window.__ran])`));
+    assert.deepEqual(got, [0, '<img src=x onerror="window.__ran.push(1)"> <b>bold</b>', []]);
+  });
+
+  test("three show at once and the rest wait their turn, in order", async () => {
+    await start();
+    await desk.run(`window.__made = ["One", "Two", "Three", "Four", "Five"].map((words) => toast(words, { duration: 0 }))`);
+    assert.deepEqual(await shown(), ["One", "Two", "Three"]);
+    await desk.run(`window.__made[1].dismiss()`);
+    await desk.until(`${SHOWN}.join() === "One,Three,Four"`);
+    // One that is still waiting can be taken out of the line, and never shows.
+    await desk.run(`window.__made[4].dismiss(); window.__made[0].dismiss()`);
+    await wait(150);
+    assert.deepEqual(await shown(), ["Three", "Four"]);
+  });
+
+  test("a toast leaves by itself: after 5 seconds, 10 with an action, or the time it is given", async () => {
+    await start();
+    // The clock is read, not waited for: what a toast would wait is on it for the test to see.
+    await desk.run(`window.__waits = []; const real = window.setTimeout; window.setTimeout = (run, ms, ...rest) => { if (ms >= 300) window.__waits.push(Math.round(ms)); return real(run, ms, ...rest); }; toast("Plain"); toast("With an action", { action: { label: "Undo", run() {} } }); toast("Short", { duration: 400 });`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(window.__waits)`)), [5000, 10000, 400]);
+    await desk.until(`${SHOWN}.join() === "Plain,With an action"`);
+  });
+
+  test("its clock stops while the pointer is on it, and goes on with what was left when the pointer goes", async () => {
+    await start();
+    await desk.run(`toast("Stay a while", { duration: 500 })`);
+    const at = JSON.parse(await desk.run(`JSON.stringify((() => { const r = document.querySelector(".toaster .toast").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })())`));
+    await wait(200);
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+    await wait(700);
+    assert.deepEqual(await shown(), ["Stay a while"], "a toast left from under the pointer");
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 });
+    // 300ms were left of its 500: it is still there shortly after, and gone soon after that.
+    await wait(120);
+    assert.deepEqual(await shown(), ["Stay a while"], "the clock started again from nothing, or never stopped");
+    await desk.until(`${SHOWN}.length === 0`, { timeout: 1500 });
+  });
+
+  test("its clock stops while the page is hidden", async () => {
+    await start();
+    await desk.run(`toast("While you were away", { duration: 400 }); Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange"));`);
+    await wait(800);
+    assert.deepEqual(await shown(), ["While you were away"], "a toast left while nobody could see it");
+    await desk.run(`Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange"));`);
+    await desk.until(`${SHOWN}.length === 0`, { timeout: 1500 });
+  });
+
+  test("a toast made while the page is hidden waits for it to be seen", async () => {
+    await start();
+    await desk.run(`Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); toast("Made unseen", { duration: 300 });`);
+    await wait(700);
+    assert.deepEqual(await shown(), ["Made unseen"]);
+    await desk.run(`Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange"));`);
+    await desk.until(`${SHOWN}.length === 0`, { timeout: 1500 });
+  });
+
+  test("with the keyboard alone: Tab reaches its action, focus holds it there, Enter runs the action, and focus goes back where it was", async () => {
+    await start();
+    await desk.run(`toast("Message deleted", { icon: "icon-trash", duration: 500, action: { label: "Undo", run() { window.__ran.push("undo"); } } })`);
+    // The corner is the last thing in the page, so Tab from the last thing before it reaches the toast.
+    await desk.run(`(() => { const all = [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")].filter((found) => !found.closest(".toaster") && found.tabIndex >= 0 && !found.disabled && found.checkVisibility()); window.__before = all.at(-1); window.__before.focus(); })()`);
+    await desk.key("Tab");
+    assert.equal(await desk.run(`document.activeElement.closest(".toast") ? document.activeElement.textContent : document.activeElement.tagName`), "Undo");
+    await wait(800);
+    assert.deepEqual(await shown(), ["Message deleted"], "a toast left while focus was on its action");
+    await desk.key("Enter");
+    await desk.until(`${SHOWN}.length === 0`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(window.__ran)`)), ["undo"]);
+    assert.equal(await desk.run(`document.activeElement === window.__before`), true, "focus was lost when the toast left");
+  });
+
+  test("one that stays has a close button named Dismiss, drawn as a cross, and dismissing twice does nothing more", async () => {
+    await start();
+    await desk.run(`window.__stays = toast("The scan found 214 GB to clear", { duration: 0 })`);
+    await wait(300);
+    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const made = document.querySelector(".toaster .toast"); const close = made.querySelector("button"); const cross = getComputedStyle(close, "::before"); return { label: close.getAttribute("aria-label"), text: close.textContent, type: close.type, cross: [cross.content, cross.width, cross.maskImage.startsWith("url(")], last: made.lastElementChild === close }; })())`));
+    assert.deepEqual(got, { label: "Dismiss", text: "", type: "button", cross: ['""', "16px", true], last: true });
+    await desk.click(".toaster .toast button");
+    await desk.until(`${SHOWN}.length === 0`);
+    assert.equal(await desk.run(`(() => { try { window.__stays.dismiss(); window.__stays.dismiss(); return "quiet"; } catch (error) { return String(error); } })()`), "quiet");
+  });
+
+  test("an action that throws still takes its toast away, and a duration that is no length of time stays with a way out", async () => {
+    await start();
+    await desk.run(`window.__errors = []; addEventListener("error", (event) => { window.__errors.push(event.message); event.preventDefault(); }); toast("Message deleted", { action: { label: "Undo", run() { throw new Error("no message to put back"); } } })`);
+    await desk.click(".toaster .toast button");
+    await desk.until(`${SHOWN}.length === 0`);
+    assert.match(JSON.parse(await desk.run(`JSON.stringify(window.__errors)`)).join(), /no message to put back/, "the error was swallowed");
+    // Less than nothing, or not a number at all: it stays, and can be dismissed.
+    await desk.run(`toast("Minus one", { duration: -1 }); toast("Not a number", { duration: Number.NaN })`);
+    await wait(300);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify([...document.querySelectorAll(".toaster > .toast")].map((made) => [made.querySelector("p").textContent, made.querySelector("button")?.getAttribute("aria-label") ?? null]))`)), [["Minus one", "Dismiss"], ["Not a number", "Dismiss"]]);
+  });
+
+  test("a page's own corner is used where it stands, with its own name and its own word for Dismiss", async () => {
+    await start();
+    await desk.run(`(() => { const corner = document.createElement("div"); corner.className = "toaster"; corner.id = "own-corner"; corner.setAttribute("role", "region"); corner.setAttribute("aria-label", "Mitteilungen"); corner.dataset.dismiss = "Schließen"; document.querySelector("[data-page-main]").append(corner); toast("Gespeichert", { duration: 0 }); })()`);
+    const got = JSON.parse(await desk.run(`JSON.stringify([document.querySelectorAll(".toaster").length, document.querySelector("#own-corner .toast button").getAttribute("aria-label"), document.getElementById("own-corner").getAttribute("aria-label")])`));
+    assert.deepEqual(got, [1, "Schließen", "Mitteilungen"]);
+  });
+
+  test("a toast shows after the router has changed the page, in a corner made again", async () => {
+    await start();
+    await desk.run(`toast("Before", { duration: 0 })`);
+    await desk.click('[data-sidebar] a[href="/tables"]');
+    await desk.until(`location.pathname === "/tables" && document.querySelector("h1")?.textContent.trim() === "Tables"`);
+    // The corner the script made went with the old page. The new page's own is taken out as well, so the script has
+    // to make one again.
+    await desk.run(`${SITES}?.remove(); toast("After", { duration: 0 })`);
+    const got = JSON.parse(await desk.run(`JSON.stringify([document.querySelectorAll(".toaster").length, document.querySelector(".toaster").isConnected, ${SHOWN}])`));
+    assert.deepEqual(got, [1, true, ["After"]]);
+  });
+
+  test("the site's own corner holds its toasts clear of the key bar on a desktop and of the dock on a phone, and the next page has one too", async () => {
+    await start({ own: true });
+    assert.equal(await desk.run(`document.querySelectorAll(".toaster").length`), 1, "the site writes no corner of its own");
+    await desk.run(`toast("Link copied", { duration: 0 })`);
+    const CLEAR = (bar) => `JSON.stringify((() => { const made = document.querySelector(".toaster > .toast").getBoundingClientRect(); const bar = document.querySelector(${JSON.stringify(bar)}).getBoundingClientRect(); return { shown: bar.height > 0, gap: Math.round(bar.top - made.bottom), inside: made.bottom <= innerHeight && made.right <= innerWidth && made.left >= 0 }; })())`;
+    const wide = JSON.parse(await desk.run(CLEAR("[data-key-bar]")));
+    assert.ok(wide.shown && wide.inside && wide.gap >= 8, `on a desktop the toast is ${wide.gap}px above the key bar`);
+    // The router brings the next page's corner, and a toast made there goes into it.
+    await desk.click('[data-sidebar] a[href="/tables"]');
+    await desk.until(`location.pathname === "/tables" && document.querySelector("h1")?.textContent.trim() === "Tables"`);
+    await desk.run(`toast("After", { duration: 0 })`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify([document.querySelectorAll(".toaster").length, ${SHOWN}])`)), [1, ["After"]]);
+    // On a phone, in a browser of its own: touch stays on for as long as a browser lives.
+    const phone = await launch();
+    try {
+      await phone.open("/feedback", { width: 390, height: 844, touch: true });
+      await phone.run(`import(${JSON.stringify(MODULE)}).then((script) => script.toast("Link copied", { duration: 0 }))`);
+      const narrow = JSON.parse(await phone.run(CLEAR("[data-dock-pill]")));
+      assert.ok(narrow.shown && narrow.inside && narrow.gap >= 8, `on a phone the toast is ${narrow.gap}px above the dock`);
+    } finally {
+      await phone.close();
+    }
+  });
+
+  test("toasts that were waiting when the corner was taken away come with the next one, in order", async () => {
+    await start();
+    await desk.run(`["One", "Two", "Three", "Four", "Five"].forEach((words) => toast(words, { duration: 0 }))`);
+    assert.deepEqual(await shown(), ["One", "Two", "Three"]);
+    // What a router does to a corner the script made: it goes with the rest of the page, and nothing dismisses the
+    // toasts that were in it.
+    await desk.run(`document.querySelector(".toaster").remove(); toast("Six", { duration: 0 })`);
+    assert.deepEqual(await shown(), ["Four", "Five", "Six"]);
+  });
+
+  test("a status's words are kept from a screen reader for a moment, so that it has a change to say, and an alert's are not", async () => {
+    await start();
+    const HIDDEN = `JSON.stringify([...document.querySelectorAll(".toaster > .toast p")].map((words) => words.getAttribute("aria-hidden")))`;
+    // Made and read in one turn of the page, so the moment has not passed.
+    const first = await desk.run(`(() => { toast("Link copied", { duration: 0 }); toast("Couldn't save the scan", { tone: "tone-critical", duration: 0 }); return ${HIDDEN}; })()`);
+    assert.deepEqual(JSON.parse(first), ["true", null]);
+    // What a person sees does not wait.
+    assert.deepEqual(await shown(), ["Link copied", "Couldn't save the scan"]);
+    await desk.until(`${HIDDEN} === "[null,null]"`);
+  });
+
+  test("a corner written into a page for show, where it stands in the flow, is left alone", async () => {
+    await start({ route: "/appearance" });
+    const before = await desk.run(`document.querySelectorAll(".toaster").length + ":" + document.querySelectorAll(".toaster .toast").length`);
+    assert.match(before, /^[1-9]\d*:[1-9]/, "the page shows no corner of its own any more, so this test holds nothing");
+    await desk.run(`toast("Saved", { duration: 0 })`);
+    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const made = [...document.querySelectorAll(".toast")].find((found) => found.textContent === "Saved"); const corner = made.parentElement; return [corner.parentElement.tagName, corner.matches(":popover-open"), getComputedStyle(corner).position, document.querySelectorAll(".toaster").length + ":" + document.querySelectorAll(".toaster .toast").length]; })())`));
+    const [corners, toasts] = before.split(":").map(Number);
+    assert.deepEqual(got, ["BODY", true, "fixed", `${corners + 1}:${toasts + 1}`]);
+  });
+
+  test("a corner written inside a dialog is passed over while the dialog is closed, and used while it is open, where its toasts can be pressed", async () => {
+    await start();
+    await desk.run(`(() => { const dialog = document.createElement("dialog"); dialog.id = "inside-probe"; dialog.className = "dialog"; dialog.setAttribute("aria-label", "Probe"); dialog.innerHTML = '<p>Words</p><div class="toaster" role="region" aria-label="Notifications"></div>'; document.body.prepend(dialog); })()`);
+    const WHERE = (words) => `(() => { const made = [...document.querySelectorAll(".toast")].find((found) => found.querySelector("p").textContent === ${JSON.stringify(words)}); return made ? [made.closest("dialog")?.id ?? "page", made.parentElement.matches(":popover-open")] : null; })()`;
+    // Closed, its corner can't be seen, so a toast goes to the page's.
+    await desk.run(`toast("Outside", { duration: 0 })`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(${WHERE("Outside")})`)), ["page", true]);
+    // Open, a toast goes inside it, where nothing is inert.
+    await desk.run(`document.getElementById("inside-probe").showModal(); window.__undone = 0; toast("Inside", { duration: 0, action: { label: "Undo", run() { window.__undone += 1; } } })`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(${WHERE("Inside")})`)), ["inside-probe", true]);
+    await wait(100);
+    await desk.click("#inside-probe .toast button");
+    await desk.until(`window.__undone === 1`);
+    await desk.run(`document.getElementById("inside-probe").close(); document.getElementById("inside-probe").remove()`);
+  });
+
+  test("a toast made while a dialog is open is drawn over the dialog's scrim, not under it", async () => {
+    await start();
+    await desk.run(`toast("Before the dialog", { duration: 0 })`);
+    await desk.run(`(() => { const dialog = document.createElement("dialog"); dialog.id = "over-probe"; dialog.className = "dialog"; dialog.setAttribute("aria-label", "Probe"); dialog.innerHTML = "<p>Words</p>"; document.body.append(dialog); dialog.showModal(); toast("Saved", { duration: 0 }); })()`);
+    await wait(200);
+    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const corner = document.querySelector(".toaster"); const made = [...corner.children].at(-1); const r = made.getBoundingClientRect(); const probe = document.createElement("span"); probe.style.backgroundColor = "var(--role-surface-floating)"; document.body.append(probe); const c = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d"); c.fillStyle = getComputedStyle(probe).backgroundColor; c.fillRect(0, 0, 1, 1); probe.remove(); return { open: corner.matches(":popover-open"), box: { x: r.left + scrollX + 4, y: r.top + scrollY + 4, width: 6, height: 6 }, floating: [...c.getImageData(0, 0, 1, 1).data].slice(0, 3), count: corner.children.length }; })())`));
+    assert.equal(got.open, true, "the corner is not in the top layer");
+    assert.equal(got.count, 2);
+    const { data } = await desk.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { ...got.box, scale: 1 } });
+    const { decode } = await import("./png.mjs");
+    const pixel = decode(Buffer.from(data, "base64")).at(3, 3).slice(0, 3);
+    assert.ok(pixel.every((channel, at) => Math.abs(channel - got.floating[at]) <= 3), `the toast's own fill is ${got.floating}, and what is painted there is ${pixel}: it is under the scrim`);
+    await desk.run(`document.getElementById("over-probe").close(); document.getElementById("over-probe").remove()`);
+  });
+
+  test("the page's buttons make live toasts", async () => {
+    await start({ motion: true });
+    await desk.click('[data-demo-preview] [data-toast="undo"]');
+    await desk.until(`${SHOWN}.length === 1`);
+    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const made = document.querySelector(".toaster .toast"); return [made.firstElementChild.className, made.querySelector("p").textContent, made.querySelector("button").textContent, made.getAnimations().map((animation) => animation.animationName)]; })())`));
+    assert.deepEqual(got.slice(0, 3), ["icon-trash", "Message deleted", "Undo"]);
+    await desk.click(".toaster .toast button");
+    await desk.until(`${SHOWN}.length === 0`);
+  });
+});
+
+describe("the command palette, with the keyboard alone", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  const open = async () => {
+    await desk.open("/overlays");
+    await desk.run(`(() => { window.__marks = []; document.addEventListener("bruhs:select", (event) => window.__marks.push([event.target.className, event.detail.item.id])); document.querySelector('[data-demo-preview] button[onclick*="commands"]').focus(); })()`);
+    await desk.key("Enter");
+    await desk.until(`document.getElementById("commands").open && document.getElementById("commands").getAnimations().length === 0`);
+  };
+  const STATE = `JSON.stringify((() => { const palette = document.getElementById("commands"); const field = palette.querySelector("input"); const rows = [...palette.querySelectorAll('[role="option"]')]; return { open: palette.open, focus: document.activeElement === field ? "field" : (document.activeElement.id || document.activeElement.tagName), value: field.value, shown: rows.filter((row) => !row.hidden).map((row) => row.id.replace("command-", "")), marked: rows.filter((row) => row.getAttribute("aria-selected") === "true").map((row) => row.id.replace("command-", "")), names: field.getAttribute("aria-activedescendant"), headings: [...palette.querySelectorAll(".palette-heading")].filter((heading) => !heading.hidden).map((heading) => heading.textContent), status: palette.querySelector(".palette-status").textContent, list: !palette.querySelector(".palette-list").hidden }; })())`;
+  const state = () => desk.run(STATE).then(JSON.parse);
+  const ALL = ["scan", "folder", "last", "pause", "dark", "light", "system", "contrast"];
+
+  test("it opens with focus in its field, every row on show and the first marked", async () => {
+    await open();
+    const got = await state();
+    assert.deepEqual([got.focus, got.value, got.shown, got.marked, got.names], ["field", "", ALL, ["scan"], "command-scan"]);
+    assert.deepEqual(got.headings, ["Scan", "Appearance"]);
+  });
+
+  test("typing leaves the rows that hold every word typed, in their own words or their keywords, and hides a group with none left", async () => {
+    await open();
+    await desk.type("scan");
+    let got = await state();
+    assert.deepEqual(got.shown, ["scan", "folder", "last", "pause"]);
+    assert.deepEqual(got.headings, ["Scan"]);
+    assert.deepEqual(got.marked, ["scan"]);
+    // Two words: both must be there, in any order.
+    await desk.type(" last");
+    got = await state();
+    assert.deepEqual([got.shown, got.marked, got.names], [["last"], ["last"], "command-last"]);
+    // A word that is only in a row's keywords finds it.
+    await desk.run(`(() => { const field = document.querySelector("#commands input"); field.value = "night"; field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    got = await state();
+    assert.deepEqual([got.shown, got.headings], [["dark"], ["Appearance"]]);
+  });
+
+  test("what matches nothing says so, with what was typed cut at 40 characters, and the list takes no room", async () => {
+    await open();
+    const long = "zzz".repeat(20);
+    await desk.run(`(() => { const field = document.querySelector("#commands input"); field.value = ${JSON.stringify(long)}; field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    const got = await state();
+    assert.deepEqual([got.shown, got.marked, got.names, got.list], [[], [], null, false]);
+    assert.equal(got.status, `Nothing matches ${long.slice(0, 40)}.`);
+    // And it comes back when something matches again.
+    await desk.run(`(() => { const field = document.querySelector("#commands input"); field.value = ""; field.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    const back = await state();
+    assert.deepEqual([back.shown, back.status, back.list, back.marked], [ALL, "", true, ["scan"]]);
+  });
+
+  test("Down and Up move the mark through the rows on show and round at each end, and focus never leaves the field", async () => {
+    await open();
+    await desk.key("ArrowDown");
+    let got = await state();
+    assert.deepEqual([got.marked, got.names, got.focus], [["folder"], "command-folder", "field"]);
+    await desk.key("ArrowUp");
+    await desk.key("ArrowUp");
+    got = await state();
+    assert.deepEqual([got.marked, got.focus], [["contrast"], "field"], "Up from the first row did not go round to the last");
+    await desk.key("ArrowDown");
+    assert.deepEqual((await state()).marked, ["scan"]);
+    // The list says where the mark went, each time it moved.
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(window.__marks.map(([list, id]) => [list, id.replace("command-", "")]))`)), [["palette-list", "folder"], ["palette-list", "scan"], ["palette-list", "contrast"], ["palette-list", "scan"]]);
+    // Among what a query leaves, too.
+    await desk.type("scan");
+    await desk.key("ArrowUp");
+    assert.deepEqual((await state()).marked, ["pause"]);
+  });
+
+  test("Enter presses the marked row, the palette closes, and focus goes back to the button that opened it", async () => {
+    await open();
+    await desk.run(`window.__pressed = []; document.getElementById("commands").addEventListener("click", (event) => { const row = event.target.closest('[role="option"]'); if (row) window.__pressed.push(row.id); })`);
+    await desk.key("ArrowDown");
+    await desk.key("Enter");
+    await desk.until(`!document.getElementById("commands").open`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(window.__pressed)`)), ["command-folder"]);
+    assert.equal(await desk.run(`document.activeElement.getAttribute("onclick")`), "commands.showModal()", "focus did not go back to the button");
+    // Opened again, it has forgotten the last time.
+    await desk.key("Enter");
+    await desk.until(`document.getElementById("commands").open`);
+    const got = await state();
+    assert.deepEqual([got.value, got.shown, got.marked], ["", ALL, ["scan"]]);
+  });
+
+  test("Enter on the close button closes the palette and presses no row", async () => {
+    await open();
+    await desk.run(`window.__pressed = []; document.getElementById("commands").addEventListener("click", (event) => { const row = event.target.closest('[role="option"]'); if (row) window.__pressed.push(row.id); })`);
+    await desk.key("Tab");
+    assert.equal(await desk.run(`document.activeElement.getAttribute("aria-label")`), "Close");
+    await desk.key("Enter");
+    await desk.until(`!document.getElementById("commands").open`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify(window.__pressed)`)), []);
+  });
+
+  test("Escape closes it and gives focus back, and with nothing marked Enter does nothing", async () => {
+    await open();
+    await desk.type("zzz");
+    await desk.key("Enter");
+    assert.equal((await state()).open, true);
+    await desk.key("Escape");
+    await desk.until(`!document.getElementById("commands").open`);
+    assert.equal(await desk.run(`document.activeElement.getAttribute("onclick")`), "commands.showModal()");
+  });
+
+  test("a row that says to keep the palette open does, and focus stays in the field", async () => {
+    await open();
+    await desk.run(`document.getElementById("command-contrast").setAttribute("data-keep-open", "")`);
+    await desk.key("ArrowUp");
+    await desk.key("Enter");
+    await desk.sleep(150);
+    const got = await state();
+    assert.deepEqual([got.open, got.focus, got.marked], [true, "field", ["contrast"]]);
+    // With the pointer too: a press on the row leaves the palette open and puts focus back in the field.
+    await desk.click("#command-contrast");
+    const after = await state();
+    assert.deepEqual([after.open, after.focus], [true, "field"]);
+  });
+
+  test("a press on a row that can't be used leaves the palette open, and the keys pass that row by", async () => {
+    await open();
+    await desk.run(`document.getElementById("command-pause").setAttribute("aria-disabled", "true")`);
+    await desk.click("#command-pause");
+    await desk.sleep(100);
+    assert.equal((await state()).open, true, "a press on a row that can't be used closed the palette");
+    for (const _ of [1, 2, 3]) await desk.key("ArrowDown");
+    assert.deepEqual((await state()).marked, ["dark"]);
+  });
+
+  test("a finger that drags across the rows moves no mark", async () => {
+    // In a browser of its own: touch stays on for as long as a browser lives.
+    const phone = await launch();
+    try {
+      await phone.open("/overlays", { width: 390, height: 844, touch: true });
+      await phone.click('[data-demo-preview] button[onclick*="commands"]', { touch: true });
+      await phone.until(`document.getElementById("commands").open && document.getElementById("commands").getAnimations().length === 0`);
+      const at = JSON.parse(await phone.run(`JSON.stringify((() => { const r = document.getElementById("command-last").getBoundingClientRect(); return { x: Math.round(r.left + 60), y: Math.round(r.top + r.height / 2) }; })())`));
+      await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+      await phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: at.x + 4, y: at.y + 3 }] });
+      await phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: at.x + 9, y: at.y + 6 }] });
+      await phone.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+      await phone.sleep(100);
+      assert.equal(await phone.run(`[...document.querySelectorAll('#commands [role="option"]')].filter((row) => row.getAttribute("aria-selected") === "true").map((row) => row.id).join()`), "command-scan");
+    } finally {
+      await phone.close();
+    }
+  });
+
+  test("moving the pointer over a row marks it, and a row that scrolls under a pointer at rest is left alone", async () => {
+    await open();
+    const at = JSON.parse(await desk.run(`JSON.stringify((() => { const r = document.getElementById("command-light").getBoundingClientRect(); return { x: r.left + 40, y: r.top + r.height / 2 }; })())`));
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: at.x - 6, y: at.y - 3 });
+    await desk.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+    await desk.sleep(80);
+    assert.deepEqual((await state()).marked, ["light"]);
+    // The keys move the mark away. The pointer has not moved, so it does not take the mark back.
+    await desk.key("ArrowDown");
+    await desk.sleep(80);
+    assert.deepEqual((await state()).marked, ["system"]);
+  });
+
+  test("a palette that asks for a key opens and closes on Command or Control and that key, and one that asks for none does not", async () => {
+    await desk.open("/overlays");
+    await desk.run(`(() => { const palette = document.getElementById("commands").cloneNode(true); palette.id = "keyed"; palette.setAttribute("data-hotkey", "j"); for (const found of palette.querySelectorAll("[id]")) found.id = "keyed-" + found.id; document.body.append(palette); })()`);
+    await desk.key("j", { meta: true });
+    await desk.until(`document.getElementById("keyed").open`);
+    assert.deepEqual(JSON.parse(await desk.run(`JSON.stringify([document.getElementById("commands").open, document.getElementById("keyed").matches(":modal"), document.activeElement === document.querySelector("#keyed input")])`)), [false, true, true]);
+    await desk.key("j", { ctrl: true });
+    await desk.until(`!document.getElementById("keyed").open`);
+    // The letter by itself types, and opens nothing.
+    await desk.key("j");
+    assert.equal(await desk.run(`document.getElementById("keyed").open`), false);
+  });
+
+  test("a palette whose app draws its rows is not filtered, and its keys still work", async () => {
+    await desk.open("/overlays");
+    await desk.run(`(() => { const palette = document.getElementById("commands"); palette.removeAttribute("data-filter"); palette.showModal(); })()`);
+    await desk.until(`document.getElementById("commands").open`);
+    await desk.type("scan");
+    const got = await state();
+    assert.deepEqual(got.shown, ALL, "the script hid rows of a palette that did not ask it to");
+    await desk.key("ArrowDown");
+    assert.deepEqual((await state()).marked, ["folder"]);
+  });
+
+  test("when an app redraws the rows of an open palette, the first is marked and the field names it, and a row the app marked is left marked", async () => {
+    await desk.open("/overlays");
+    await desk.run(`(() => { const palette = document.getElementById("commands"); palette.removeAttribute("data-filter"); palette.showModal(); })()`);
+    await desk.until(`document.getElementById("commands").open`);
+    const READ = `JSON.stringify((() => { const rows = [...document.querySelectorAll('#command-list [role="option"]')]; const field = document.querySelector("#commands input"); const at = rows.findIndex((row) => row.getAttribute("aria-selected") === "true"); return { marked: rows.map((row) => row.getAttribute("aria-selected")), named: at >= 0 && rows[at].id !== "" && field.getAttribute("aria-activedescendant") === rows[at].id, focus: document.activeElement === field }; })())`;
+    // What a framework does after a query: other rows, none of them marked, and no ids.
+    const row = (words, more = "") => `<button type="button" class="menu-item" role="option" tabindex="-1"${more}>${words}</button>`;
+    await desk.run(`document.getElementById("command-list").innerHTML = ${JSON.stringify(row("First result") + row("Second result"))}`);
+    await desk.until(`document.querySelector('#command-list [aria-selected="true"]')`);
+    assert.deepEqual(JSON.parse(await desk.run(READ)), { marked: ["true", "false"], named: true, focus: true });
+    await desk.key("ArrowDown");
+    assert.deepEqual(JSON.parse(await desk.run(READ)).marked, ["false", "true"]);
+    // An app that marks a row itself is not corrected: the field is told which one.
+    await desk.run(`document.getElementById("command-list").innerHTML = ${JSON.stringify(row("First result") + row("Second result") + row("Third result", ' aria-selected="true"'))}`);
+    await desk.until(`document.querySelector("#commands input").getAttribute("aria-activedescendant") === document.querySelector('#command-list [role="option"]:last-child').id && document.querySelector('#command-list [role="option"]:last-child').id !== ""`);
+    assert.deepEqual(JSON.parse(await desk.run(READ)), { marked: ["false", "false", "true"], named: true, focus: true });
+  });
+});

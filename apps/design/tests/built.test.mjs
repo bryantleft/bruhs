@@ -183,6 +183,35 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     for (const toast of toasts) assert.match(toast, /<p>[^<]+<\/p>/, toast.slice(0, 80));
   });
 
+  test("/feedback has four buttons that make live toasts, and prints the call each one makes, which is the page's own", () => {
+    const markup = html("/feedback");
+    const live = demos(markup).find((demo) => demo.code.includes("data-toast="));
+    assert.ok(live, "no demo makes a toast");
+    const names = [...live.code.matchAll(/<button type="button" class="btn btn-outline" data-toast="([a-z]+)">[^<]+<\/button>/g)].map((found) => found[1]);
+    assert.deepEqual(names, ["plain", "undo", "failed", "stays"]);
+    // The printed script is what a reader copies, and it has a button of its own to copy it.
+    const block = region(markup, "data-demo-script");
+    const printed = decode(attribute(block.match(/<button\b[^>]*\sdata-copy-text="[^"]*"[^>]*>/)[0], "data-copy-text"));
+    assert.match(block, />Copy script</);
+    assert.match(printed, /^import \{ toast \} from "@bruhs\/theme\/script";\n/);
+    const calls = printed.split("\n").filter((line) => line.startsWith("toast("));
+    assert.equal(calls.length, names.length);
+    // What is printed is not what runs, so the two are held together here: each call is in the page's script, one to
+    // a button, in the order of the buttons.
+    const own = read("../src/scripts/demos.ts");
+    for (const [at, call] of calls.entries()) assert.ok(own.includes(`  ${names[at]}: () => ${call.replace(/;$/, "")},`), `${names[at]} does not make ${call}`);
+    // A tone and an icon are whole classes there, which is how the site's stylesheet comes to hold them.
+    assert.deepEqual([...printed.matchAll(/(?:tone|icon): "([a-z-]+)"/g)].map((found) => found[1]), ["icon-trash", "tone-critical", "icon-warning-circle", "tone-normal", "icon-check"]);
+  });
+
+  test("/overlays has a palette the script filters, with a row that a word not written on it finds", () => {
+    const code = demos(html("/overlays")).find((demo) => demo.code.includes('class="dialog palette"')).code;
+    assert.ok(code.includes('<dialog id="commands" class="dialog palette" aria-label="Commands" data-filter>'), "the palette does not ask to be filtered");
+    assert.match(code, /id="command-dark"[^>]*\sdata-keywords="night"/);
+    // The site's search has Command K, so this one takes no key of its own.
+    assert.doesNotMatch(code, /data-hotkey/);
+  });
+
   test("/overlays has two menus that open: one of actions, and one with a row that is the choice made", () => {
     const shown = demos(html("/overlays")).filter((demo) => / popover class="popover/.test(demo.code));
     assert.equal(shown.length, 2);

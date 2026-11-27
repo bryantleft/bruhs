@@ -1230,6 +1230,22 @@ A toast floats over the page, so it is a floating surface and stays whole: the p
 
 A toast rises in when it is added. Set `data-leaving` on it and it sinks out. Remove it when that animation ends. Neither runs for reduced motion.
 
+With the theme's script, `toast()` makes a toast and takes it away:
+
+```js
+import { toast } from "@bruhs/theme/script";
+
+toast("Link copied");
+toast("Message deleted", { icon: "icon-trash", action: { label: "Undo", run: restore } });
+toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-circle", duration: 0 });
+```
+
+`tone` and `icon` are classes, written whole: Tailwind writes a tone's rule and an icon's only where it reads the class in your own source. A toast with `tone-critical` is an alert, and any other is a status.
+
+Three show at once and the rest wait their turn. A toast stays 5 seconds, or 10 with an action, and `duration` sets another length in milliseconds. At `duration: 0` it stays until it is dismissed, and has a close button named "Dismiss", or what the toaster's `data-dismiss` says. The clock stops while the pointer or focus is on a toast and while the page is hidden. `toast()` gives back a handle, and its `dismiss()` takes the toast away.
+
+The script uses the page's `toaster` where it is fixed to the window, and makes one at the end of `body` when there is none. It shows the toaster over an open dialog, where a toast can be read but not pressed, and a screen reader does not say it: everything outside an open dialog is out of reach. For toasts that can be pressed there, write a `toaster` inside the dialog. The script uses that one while the dialog is open.
+
 Write one short sentence, and one action at most. A toast is never the only place for something a person must act on: that is an alert, which stays.
 
 A `toaster` written in the page can be moved with utilities, as in `toaster right-auto left-4`. A press between two toasts reaches the page under them.
@@ -1261,6 +1277,12 @@ Put `palette` beside `dialog` for a list of commands or results that a person se
 ```
 
 Focus stays in the field. The row the arrow keys are on carries `aria-selected="true"` and takes the selection tint, and the field names it with `aria-activedescendant`. A row is any element with `role="option"`. One that acts by itself is a button or a link with `tabindex="-1"`, so Tab passes the list by.
+
+With the theme's script, Down and Up move that mark through the rows on show and go round at each end. Enter in the field presses the marked row, and a press on a row closes the palette, unless the row is marked `data-keep-open`. The pointer marks the row it moves over. After the mark moves, the script fires `bruhs:select` on the `palette-list`, with the row as `detail.item`. `data-hotkey="k"` on the palette opens and closes it on Command K or Control K.
+
+Add `data-filter` to the palette and the script filters it. Typing leaves the rows that hold every word typed, in their own words or in their `data-keywords`. A heading with no row left under it is hidden, and when no row is left, `palette-status` says "Nothing matches" and what was typed. Opening the palette empties the field and marks the first row. Without `data-filter` the rows are yours to draw: the script keeps one marked as they change, and leaves the field to you.
+
+Without the script, leave `tabindex="-1"` off the rows, so that Tab reaches them.
 
 Say what a row is with words, such as "Current" at its end, and not with a second tint: the tint is where the keys are.
 

@@ -751,6 +751,11 @@ describe("a toast", () => {
     assert.ok(ruleOf(".toast").includes("padding: --spacing(1.5) --spacing(1.5) --spacing(1.5) --spacing(3);"));
     assert.ok(ruleOf(".toast:not(:has(> :is(button, a, form):last-child))").includes("padding-right: --spacing(3);"));
   });
+  test("a button with nothing in it is the toast's close button, and the class draws its cross", () => {
+    // The script makes that button. A class the script named would have no rule in an app whose Tailwind never read it.
+    const cross = ruleOf(".toast > button:empty::before");
+    assert.ok(cross.includes("@apply icon-x;") && cross.includes('content: "";'), cross);
+  });
   test("it rises in and sinks out only for someone who has not asked for less motion", () => {
     assert.doesNotMatch(ruleOf(".toast"), /animation|--motion/);
     for (const selector of [".toast", ".toast[data-leaving]"]) assert.ok(insideQuery("prefers-reduced-motion: no-preference", selector), selector);

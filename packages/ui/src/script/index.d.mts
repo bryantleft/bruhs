@@ -7,9 +7,13 @@
 export type Tone = "lychee" | "persimmon" | "durian" | "pandan" | "blueberry" | "mangosteen" | "dragonfruit" | "accent" | "normal" | "warning" | "critical";
 
 export interface ToastOptions {
-  /** The tone its icon takes. A critical toast is an alert to a screen reader, and any other a status. */
-  tone?: Tone;
-  /** An icon's class, such as `"icon-trash"`. */
+  /**
+   * The tone its icon takes, as the tone's class: `"tone-critical"`. A class, written whole, because Tailwind writes
+   * a tone's rule only where it reads the class in your own source. A critical toast is an alert to a screen reader,
+   * and any other a status.
+   */
+  tone?: `tone-${Tone}`;
+  /** An icon's class, such as `"icon-trash"`, for the same reason. */
   icon?: string;
   /** One action. Running it dismisses the toast. */
   action?: { label: string; run(): void };
