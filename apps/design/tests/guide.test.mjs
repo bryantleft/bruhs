@@ -101,7 +101,13 @@ test("a page's plain text carries its blocks word for word", () => {
 });
 
 test("a page with no block takes the text it is given", () => {
-  assert.equal(markdownOf(pageAt("/bruhs"), guide, "The logo's code."), "# Logo\n\nThree expressions and eight palettes.\n\nThe logo's code.\n");
+  assert.equal(markdownOf(pageAt("/agents"), guide, "The setup guide."), "# Agents\n\nCopy the setup guide for your coding agent.\n\nThe setup guide.\n");
+});
+
+test("a page with blocks takes the text it is given after them", () => {
+  const text = markdownOf(pageAt("/bruhs"), guide, "The logo's code.");
+  assert.match(text, /^# Logo\n\n[^\n]+\.\n\n## 20\. Brand assets\n/);
+  assert.ok(text.endsWith("\n\nThe logo's code.\n"));
 });
 
 test("cuts the changelog at each version", () => {

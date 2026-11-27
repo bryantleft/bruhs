@@ -82,7 +82,16 @@ export const pages: readonly PageEntry[] = [
   { path: "/mac", name: "Native Mac apps", group: "Guidelines", kind: "guide", line: "Tokens and rules for AppKit and SwiftUI", guide: ["native-mac-apps/*"] },
 
   // Brand
-  { path: "/bruhs", name: "Logo", group: "Brand", kind: "specimen", line: "Three expressions and eight palettes", guide: [] },
+  {
+    path: "/bruhs",
+    name: "Logo",
+    group: "Brand",
+    kind: "specimen",
+    line: "Three expressions, eight palettes, and the files every app needs",
+    guide: ["brand-assets/*"],
+    renders: ["brand-assets/pieces", "brand-assets/files-for-an-app", "brand-assets/rules"],
+    sections: sections("Expressions and palettes", "Sizes"),
+  },
   { path: "/dither", name: "Dither", group: "Brand", kind: "specimen", line: "The dot Bruh, a level meter and a dotted rule", guide: ["dither/*"], renders: ["dither/page-transitions", "dither/rules"], sections: sections("Bruh", "Level meter", "Rule") },
 
   // The header's links

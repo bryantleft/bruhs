@@ -1,10 +1,13 @@
 ---
+import GuideBlocks from "@/components/GuideBlocks.astro";
 import LogoShowcase from "@/components/LogoShowcase";
 import Page from "@/components/Page.astro";
+import Section from "@/components/Section.astro";
 import { colorVariations, logoVariants, type ResolvedColorVariation } from "@/data/branding";
 import Shell from "@/layouts/Shell.astro";
 import { highlight } from "@/site/highlight";
 import { tokenFile } from "@/site/load";
+import { pageAt } from "@/site/pages";
 import { buildLogoCode, LOGO_CODE_PLACEHOLDERS } from "@/utils/logo-code";
 
 /** A color token's literal value, for a code sample that must work without the theme. */
@@ -25,6 +28,10 @@ const colors: ResolvedColorVariation[] = colorVariations.map((c) => ({
 }));
 const code = buildLogoCode(LOGO_CODE_PLACEHOLDERS);
 const html = await highlight(code, "tsx");
+const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
+/** The small cut at each size it is for, then the large cut. Each is the file bruhs-theme-brand writes for this site. */
+const smalls = [16, 20, 32, 64];
+const files = ["left", "original", "right"].flatMap((variant) => [`${variant}.svg`, `${variant}-small.svg`]);
 ---
 
 <Shell>
@@ -33,8 +40,39 @@ const html = await highlight(code, "tsx");
       Choose an expression and a palette for the Bruhs face.
       Open Code to copy a React component with no extra dependencies.
     </Fragment>
-    <div class="mt-10">
+    <Section id="expressions-and-palettes">
       <LogoShowcase client:visible variants={logoVariants} colors={colors} codeTemplate={{ code, html }} />
-    </div>
+    </Section>
+
+    <Section id="sizes">
+      <p class={p}>
+        At 64px and under, the logo's eyes and mouth are under a pixel tall.
+        The small cut draws them twice as tall, so the face still shows in a browser tab.
+      </p>
+      <div data-sizes class="surface-panel flex flex-wrap items-end gap-x-10 gap-y-6 p-6">
+        {
+          smalls.map((size) => (
+            <figure class="flex flex-col items-center gap-3">
+              <img src="/bruhs/original-small.svg" width={size} height={size} alt="" />
+              <figcaption class="text-label-sm tabular-nums text-fg-tertiary">{size}px</figcaption>
+            </figure>
+          ))
+        }
+        <figure class="flex flex-col items-center gap-3">
+          <img src="/bruhs/original.svg" width="128" height="128" alt="" />
+          <figcaption class="text-label-sm tabular-nums text-fg-tertiary">128px, large cut</figcaption>
+        </figure>
+        <figure class="flex flex-col items-center gap-3">
+          <img src="/apple-touch-icon.png" width="90" height="90" alt="" class="rounded-lychee" />
+          <figcaption class="text-label-sm text-fg-tertiary">App icon</figcaption>
+        </figure>
+      </div>
+      <p class="mt-4 text-body-sm text-fg-secondary">
+        Each expression in both cuts:
+        {files.map((file, at) => <>{at > 0 && ", "}<a href={`/bruhs/${file}`} download class="link">{file}</a></>)}.
+      </p>
+    </Section>
+
+    <GuideBlocks addresses={pageAt("/bruhs").renders ?? []} />
   </Page>
 </Shell>

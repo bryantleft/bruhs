@@ -1,19 +1,25 @@
 ---
+/**
+ * The Bruh in the site's own chrome, where it is 24 or 32px: the small cut, whose features show at that size. Its
+ * colors are classes, so it follows the theme's tokens wherever it is drawn.
+ */
+import { bruhFeatures, type Cut } from "@bruhs/theme/brand";
 import { type BruhVariant, bruhGeometry } from "@bruhs/theme/logo";
 
 interface Props {
   variant?: BruhVariant;
+  cut?: Cut;
   class?: string;
 }
 
-const { variant = "original", class: className } = Astro.props;
-const { base, eye, mouth, faces, viewBox } = bruhGeometry;
-const face = faces[variant];
+const { variant = "original", cut = "small", class: className } = Astro.props;
+const { base, viewBox } = bruhGeometry;
+const [left, right, mouth] = bruhFeatures(base.cx, base.cy, base.r, { variant, cut });
 ---
 
 <svg viewBox={viewBox} fill="none" xmlns="http://www.w3.org/2000/svg" class={className} aria-hidden="true">
   <circle cx={base.cx} cy={base.cy} r={base.r} class="fill-bruh-base"></circle>
-  <ellipse cx={face.leftEye.x} cy={face.leftEye.y} rx={eye.rx} ry={eye.ry} class="fill-bruh-eye"></ellipse>
-  <ellipse cx={face.rightEye.x} cy={face.rightEye.y} rx={eye.rx} ry={eye.ry} class="fill-bruh-eye"></ellipse>
-  <ellipse cx={face.mouth.x} cy={face.mouth.y} rx={mouth.rx} ry={mouth.ry} class="fill-bruh-mouth"></ellipse>
+  <ellipse cx={left.cx} cy={left.cy} rx={left.rx} ry={left.ry} class="fill-bruh-eye"></ellipse>
+  <ellipse cx={right.cx} cy={right.cy} rx={right.rx} ry={right.ry} class="fill-bruh-eye"></ellipse>
+  <ellipse cx={mouth.cx} cy={mouth.cy} rx={mouth.rx} ry={mouth.ry} class="fill-bruh-mouth"></ellipse>
 </svg>

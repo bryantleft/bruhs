@@ -898,6 +898,31 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
   const SITE = "https://design.bruhs.dev";
   const meta = (markup, key) => markup.match(new RegExp(`<meta\\b[^>]*(?:name|property)="${key}"[^>]*>`))?.[0];
 
+  test("/bruhs has the showcase, the sizes and the guide's brand assets, each size drawn from a file the command writes", () => {
+    const page = html("/bruhs");
+    assert.deepEqual(headings(page).map((heading) => heading.id), ["expressions-and-palettes", "sizes", "pieces", "files-for-an-app", "rules"]);
+    const sizes = region(page, "data-sizes");
+    const drawn = [...sizes.matchAll(/<img\b[^>]*>/g)].map(([tag]) => [attribute(tag, "src"), attribute(tag, "width")]);
+    assert.deepEqual(drawn, [["/bruhs/original-small.svg", "16"], ["/bruhs/original-small.svg", "20"], ["/bruhs/original-small.svg", "32"], ["/bruhs/original-small.svg", "64"], ["/bruhs/original.svg", "128"], ["/apple-touch-icon.png", "90"]]);
+    for (const [src] of drawn) assert.ok(existsSync(new URL(src.slice(1), OUT)), `${src} is not in the build`);
+  });
+
+  test("every page links the brand files in the guide's order, and draws its own Bruh in the small cut", () => {
+    for (const path of [...MOVED, "/404"]) {
+      const page = path === "/404" ? readFileSync(new URL("404.html", OUT), "utf8") : html(path);
+      const head = page.slice(0, page.indexOf("</head>"));
+      const links = [...head.matchAll(/<link\b[^>]*\srel="(icon|apple-touch-icon|manifest)"[^>]*>/g)].map(([tag, rel]) => [rel, attribute(tag, "href"), attribute(tag, "sizes") ?? attribute(tag, "type") ?? ""]);
+      assert.deepEqual(links, [
+        ["icon", "/favicon.ico", "32x32"],
+        ["icon", "/favicon.svg", "image/svg+xml"],
+        ["apple-touch-icon", "/apple-touch-icon.png", ""],
+        ["manifest", "/manifest.webmanifest", ""],
+      ], path);
+    }
+    const logo = region(html("/colors"), "data-header").match(/<svg\b[\s\S]*?<\/svg>/)[0];
+    assert.deepEqual([...logo.matchAll(/<ellipse\b[^>]*>/g)].map(([tag]) => Number(attribute(tag, "ry"))), [20, 20, 20]);
+  });
+
   test("a missing address has a page of its own that no search engine keeps, with one way on and no plain text", () => {
     const page = readFileSync(new URL("404.html", OUT), "utf8");
     assert.match(page, /<title>Page not found \| Bruhs<\/title>/);
@@ -1560,7 +1585,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
 
   test("its plain text is the guide's section, and search finds its sections", () => {
     const plain = readFileSync(new URL("script.md", OUT), "utf8");
-    for (const heading of ["What it does", "How to load it", "The keys", "Without it"]) assert.match(plain, new RegExp(`^### 20\\.\\d ${heading}$`, "m"), heading);
+    for (const heading of ["What it does", "How to load it", "The keys", "Without it"]) assert.match(plain, new RegExp(`^### 21\\.\\d ${heading}$`, "m"), heading);
     const index = JSON.parse(readFileSync(new URL("search.json", OUT), "utf8"));
     assert.ok(index.some((record) => record.u === "/script#the-keys" || (record.p === "/script" && record.n === "The keys")), "search has no record for The keys");
   });
