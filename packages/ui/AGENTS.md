@@ -1756,6 +1756,8 @@ Run `bruhs-theme-brand` with the app's public folder and its name. Keep it as a 
 | `icon-192.png`, `icon-512.png` | The app icon for the manifest, for any use and for a mask |
 | `manifest.webmanifest` | The app's name, its icons and the ground around them |
 
+The manifest names no start page and no display mode, so it gives a home-screen shortcut its icon and name, and no browser offers to install the app. An app that is meant to be installed adds `start_url` and `display` itself.
+
 The app icon is the Bruh on the darkest longan, 62.5% of its width, so a phone that cuts it to a circle or a rounded square leaves the face whole. `--logos` adds each expression under `bruhs/`, as `original.svg` and `original-small.svg`. `--card "A line."` adds `card.png`, a card with the app's name and that line.
 
 Link the files in this order. Give the ICO its size: without it, Chrome takes the ICO over the SVG.

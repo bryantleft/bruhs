@@ -17,22 +17,27 @@ import { load } from "./load.mjs";
 
 const usage = "Usage: bruhs-theme-brand <folder> --name <name> [--short-name <name>] [--logos] [--card <line>] [--check]";
 const args = process.argv.slice(2);
+const usageError = () => {
+  console.error(usage);
+  process.exit(2);
+};
+/** A flag's value, or undefined when the flag is absent. A flag with no value, or another flag after it, is a mistake. */
 const option = (flag) => {
   const at = args.indexOf(flag);
-  return at >= 0 ? args[at + 1] : undefined;
+  if (at < 0) return undefined;
+  const value = args[at + 1];
+  if (value === undefined || value.startsWith("--")) usageError();
+  return value;
 };
 const folder = args[0] && !args[0].startsWith("--") ? args[0] : undefined;
 const name = option("--name");
-if (!folder || !name) {
-  console.error(usage);
-  process.exit(2);
-}
+if (!folder || !name) usageError();
 const shortName = option("--short-name");
 const line = option("--card");
 const logos = args.includes("--logos");
 const check = args.includes("--check");
 
-const { CARD_LAYOUT, brandPlan, isCurrent, loadRenderer, stamp } = await load("scripts/lib/brand-files");
+const { CARD_LAYOUT, brandPlan, isCurrent, loadRenderer, sourceOf, stamp } = await load("scripts/lib/brand-files");
 
 /** Ends the command with one line, for a fault of the setup rather than of the command. */
 function fail(message) {
@@ -96,10 +101,10 @@ if (check) {
         if (error?.code !== "ERR_MODULE_NOT_FOUND") throw error;
         fail("bruhs-theme-brand lays a card out with satori and draws it with @resvg/resvg-js. Add both to the app's development dependencies.");
       });
-      writeFileSync(target, stamp(render(await cardSvg(card.input, card.fonts), entry.width), entry.card));
+      writeFileSync(target, stamp(render(await cardSvg(card.input, card.fonts), entry.width), sourceOf(entry)));
       continue;
     }
-    const png = stamp(render(entry.svg, entry.width), entry.svg);
+    const png = stamp(render(entry.svg, entry.width), sourceOf(entry));
     writeFileSync(target, entry.ico ? icoOf([{ size: entry.width, data: png }]) : png);
   }
   console.log(`bruhs-theme-brand: wrote ${plan.length} files to ${folder}`);

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { brandPlan, loadRenderer, sourceHash, stamp, stampOf } from "../scripts/lib/brand-files.ts";
+import { brandPlan, isCurrent, loadRenderer, sourceHash, sourceOf, stamp, stampOf } from "../scripts/lib/brand-files.ts";
 import { appIconSvg, bruhSvg, icoOf, webManifest } from "../src/lib/brand.ts";
 
 const paths = (plan: { path: string }[]) => plan.map((entry) => entry.path);
@@ -56,6 +56,18 @@ describe("a PNG's stamp", () => {
 
   test("is missing from a PNG nobody stamped", () => {
     assert.equal(stampOf(png()), undefined);
+  });
+
+  test("is missing from a file that is empty or cut short, which is then not current", () => {
+    assert.equal(stampOf(new Uint8Array(0)), undefined);
+    assert.equal(stampOf(png().slice(0, 10)), undefined);
+    assert.equal(stampOf(Uint8Array.from([0, 0, 1, 0, 1, 0])), undefined, "an ICO header with no entry");
+  });
+
+  test("covers the size a drawing is rendered at, so an icon drawn at another size is not current", () => {
+    const entry = { path: "favicon.ico", svg: "<svg/>", width: 32, ico: true } as const;
+    assert.equal(isCurrent(entry, stamp(png(), sourceOf(entry))), true);
+    assert.equal(isCurrent(entry, stamp(png(), sourceOf({ ...entry, width: 16 }))), false);
   });
 });
 
@@ -116,6 +128,23 @@ describe("the command", () => {
     const bare = spawnSync(process.execPath, [command], { encoding: "utf8" });
     assert.equal(bare.status, 2);
     assert.match(bare.stderr, /Usage: bruhs-theme-brand <folder> --name <name>/);
+  });
+
+  test("takes no flag as the value of another", () => {
+    for (const args of [["--name", "--check"], ["--name", "Domains", "--card"], ["--name", "Domains", "--card", "--check"]]) {
+      const out = spawnSync(process.execPath, [command, folder, ...args], { encoding: "utf8" });
+      assert.equal(out.status, 2, args.join(" "));
+      assert.match(out.stderr, /Usage: bruhs-theme-brand/);
+    }
+  });
+
+  test("names an icon that is empty as not current, with no stack", () => {
+    run();
+    writeFileSync(path.join(folder, "icon-192.png"), "");
+    const checked = run("--check");
+    assert.equal(checked.status, 1);
+    assert.match(checked.stderr, /: icon-192\.png\./);
+    assert.doesNotMatch(checked.stderr, /\n\s+at /);
   });
 });
 

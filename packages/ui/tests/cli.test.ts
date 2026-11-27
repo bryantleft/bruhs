@@ -110,6 +110,26 @@ test("the commands run from an installed copy, where Node refuses the package's 
   }
 });
 
+test("bruhs-theme-brand checks an app from an installed copy, with the compiled generator and no renderer", () => {
+  const pkg = fileURLToPath(new URL("..", import.meta.url));
+  const root = mkdtempSync(path.join(tmpdir(), "bruhs-theme-installed-brand-"));
+  try {
+    const installed = path.join(root, "node_modules", "@bruhs", "theme");
+    copyOfPackage(installed);
+    const generator = path.join(installed, "dist", "tokens", "scripts", "lib", "brand-files.js");
+    writeFileSync(generator, `${readFileSync(generator, "utf8")}\nconsole.error("ran the compiled generator");\n`);
+    const args = [path.join(root, "public"), "--name", "Domains", "--logos"];
+    // The checkout writes, with its renderer. The installed copy has none beside it, and checks.
+    const wrote = spawnSync(process.execPath, [path.join(pkg, "scripts", "brand.mjs"), ...args], { cwd: root, encoding: "utf8" });
+    assert.equal(wrote.status, 0, wrote.stderr);
+    const checked = spawnSync(process.execPath, [path.join(installed, "scripts", "brand.mjs"), ...args, "--check"], { cwd: root, encoding: "utf8" });
+    assert.equal(checked.status, 0, checked.stderr);
+    assert.match(checked.stderr, /ran the compiled generator/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("a checkout never runs a compiled copy, which may be older than its sources", () => {
   // A Node that can't run TypeScript must stop here, not write from whatever an earlier build left in dist/tokens.
   const root = mkdtempSync(path.join(tmpdir(), "bruhs-theme-checkout-"));

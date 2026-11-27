@@ -56,7 +56,17 @@ export function brandPlan(request: BrandRequest, card?: string): Entry[] {
 
 const KEYWORD = "bruhs-source";
 
-/** The first 16 hex digits of the SVG's SHA-256. */
+/**
+ * What a file is drawn from, as the stamp records it: a PNG's drawing with the size it is rendered at and whether an
+ * ICO holds it, or the card's description.
+ */
+export function sourceOf(entry: Entry): string {
+  if ("text" in entry) return entry.text;
+  if ("card" in entry) return `card ${entry.width}\n${entry.card}`;
+  return `${entry.ico ? "ico" : "png"} ${entry.width}\n${entry.svg}`;
+}
+
+/** The first 16 hex digits of the source's SHA-256. */
 export const sourceHash = (svg: string): string => createHash("sha256").update(svg).digest("hex").slice(0, 16);
 
 /** The PNG with a text chunk after its header that names the drawing it was rendered from. */
@@ -72,11 +82,14 @@ export function stamp(png: Uint8Array, svg: string): Uint8Array {
   return Uint8Array.from(Buffer.concat([png.subarray(0, at), chunk, png.subarray(at)]));
 }
 
-/** The stamp in a PNG, or in the first image of an ICO, or undefined. */
+/** The stamp in a PNG, or in the first image of an ICO, or undefined: for a file cut short too. */
 export function stampOf(bytes: Uint8Array): string | undefined {
   const file = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const png = file.readUInt16LE(0) === 0 && file.readUInt16LE(2) === 1 ? file.subarray(file.readUInt32LE(18)) : file;
-  for (let at = 8; at + 12 <= png.length; ) {
+  if (file.length < 8) return undefined;
+  const ico = file.readUInt16LE(0) === 0 && file.readUInt16LE(2) === 1;
+  if (ico && file.length < 22) return undefined;
+  const png = ico ? file.subarray(file.readUInt32LE(18)) : file;
+  for (let at = 8; at + 12 <= png.length && at + 12 + png.readUInt32BE(at) <= png.length; ) {
     const length = png.readUInt32BE(at);
     const type = png.toString("latin1", at + 4, at + 8);
     if (type === "tEXt") {
@@ -93,7 +106,7 @@ export function stampOf(bytes: Uint8Array): string | undefined {
 export function isCurrent(entry: Entry, current: Uint8Array | undefined): boolean {
   if (!current) return false;
   if ("text" in entry) return Buffer.from(current).toString("utf8") === entry.text;
-  return stampOf(current) === sourceHash("card" in entry ? entry.card : entry.svg);
+  return stampOf(current) === sourceHash(sourceOf(entry));
 }
 
 export type Render = (svg: string, width: number) => Uint8Array;
