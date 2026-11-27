@@ -5,6 +5,25 @@
 
 export type Action = "search" | "filter" | "format-next" | "format-previous" | "theme" | "previous-page" | "next-page" | "keys";
 
+/**
+ * A key whose cap is a sign, and the name a screen reader is given for it. What a screen reader makes of a sign by
+ * itself depends on the reader and on how much punctuation it is set to say: an arrow's long name, or nothing. A cap
+ * that is already the key's name, such as Home or F8, is read as it stands.
+ */
+export const KEY_WORDS: Readonly<Record<string, string>> = {
+  "←": "Left",
+  "→": "Right",
+  "↓": "Down",
+  "↑": "Up",
+  "⌘": "Command",
+  Ctrl: "Control",
+  Esc: "Escape",
+  "/": "Slash",
+  "[": "Left bracket",
+  "]": "Right bracket",
+  "?": "Question mark",
+};
+
 export interface KeyInput {
   readonly key: string;
   readonly meta: boolean;

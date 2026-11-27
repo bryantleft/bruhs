@@ -1,4 +1,5 @@
 ---
+import Cap from "@/components/Cap.astro";
 import Page from "@/components/Page.astro";
 import Section from "@/components/Section.astro";
 import Snippet from "@/components/Snippet.astro";
@@ -50,8 +51,7 @@ const DOES: readonly { does: string; on: string; href: string; shown: string }[]
   { does: "Waits for something to leave", on: code("leave()"), href: "/motion#enter-and-leave", shown: "Enter and leave" },
 ];
 
-/** The keys, by what they work in. A cap is what is drawn, and its word is what a screen reader says for an arrow. */
-const WORDS: Readonly<Record<string, string>> = { "←": "Left", "→": "Right", "↓": "Down", "↑": "Up", "⌘": "Command", Ctrl: "Control" };
+/** The keys, by what they work in. A cap is what is drawn, and `Cap` writes the name a screen reader says for a sign. */
 const KEYS: readonly { where: string; keys: readonly (readonly string[])[]; also?: string; does: string }[] = [
   {
     where: "Tabs",
@@ -187,12 +187,7 @@ const noBuild = `<script type="module">
                 <span data-label class="sr-only">Keys</span>
                 {entry.keys.map((combo) => (
                   <span class="flex gap-0.5">
-                    {combo.map((cap) => (
-                      <>
-                        <kbd class="kbd" aria-hidden={cap in WORDS ? "true" : undefined}>{cap}</kbd>
-                        {cap in WORDS && <span class="sr-only">{WORDS[cap]}</span>}
-                      </>
-                    ))}
+                    {combo.map((cap) => <Cap cap={cap} />)}
                   </span>
                 ))}
                 {entry.also && <span class="text-body-sm text-fg-secondary">{entry.also}</span>}

@@ -119,6 +119,29 @@ describe("with a mouse and a keyboard", { skip }, () => {
     assert.ok(top, "the open shade is drawn over the band's name");
   });
 
+  test("a code block of the guide's copies what the guide wrote, quotes and all, and says so", async () => {
+    await desk.open("/start");
+    const buttons = await desk.run(`[...document.querySelectorAll('[data-page-main] .prose [data-snippet] [data-copy-text]')].map((button) => button.dataset.copyText)`);
+    assert.ok(buttons.length >= 5, `only ${buttons.length} code blocks on Get started`);
+    const at = buttons.indexOf('"check": "tsc && bruhs-theme-lint src"');
+    assert.ok(at >= 0, "the line for a check script is not there to copy");
+    await desk.run(`document.querySelectorAll('[data-page-main] .prose [data-snippet] [data-copy-text]')[${at}].setAttribute('data-test-copy', '')`);
+    await desk.click("[data-test-copy]");
+    await desk.until(`document.querySelector('[data-test-copy]').hasAttribute('data-copied')`);
+    assert.equal(await desk.run("window.__copied.at(-1)"), '"check": "tsc && bruhs-theme-lint src"');
+    assert.equal(await desk.run(`document.querySelector('[data-test-copy]').innerText.trim()`), "Copied");
+    // A block of three lines is copied with its lines.
+    assert.equal(buttons[0], '/* your-app.css */\n@import "tailwindcss";\n@import "@bruhs/theme/styles/index.css";');
+    // The code is in one frame: the frame long text gives a block of code is not drawn again inside it.
+    const frames = await desk.run(`(() => { const box = document.querySelector('[data-page-main] .prose [data-snippet]'); const pre = box.querySelector('pre'); const s = getComputedStyle(pre); return { ring: s.boxShadow, pad: s.paddingLeft, size: s.fontSize, lead: s.lineHeight, box: getComputedStyle(box).boxShadow }; })()`);
+    assert.equal(frames.ring, "none");
+    assert.equal(frames.pad, "0px");
+    assert.notEqual(frames.box, "none");
+    // It is set in the size long text sets code in.
+    assert.equal(frames.size, "13px");
+    assert.equal(Number.parseFloat(frames.lead).toFixed(1), "20.8");
+  });
+
   test("a browser that won't copy is told so where it can be seen, with the value to select", async () => {
     await desk.open("/roles", { clipboard: "refuse" });
     await desk.click("#canvas");

@@ -1,0 +1,16 @@
+---
+/**
+ * One key, drawn as its cap. A cap that is a sign is for the eye, and its name is written beside it for a screen
+ * reader. A cap that is the key's name is read as it stands.
+ */
+import { KEY_WORDS } from "@/site/keys";
+
+interface Props {
+  cap: string;
+}
+
+const { cap } = Astro.props;
+const word = KEY_WORDS[cap];
+---
+
+<kbd class="kbd" aria-hidden={word ? "true" : undefined}>{cap}</kbd>{word && <span class="sr-only">{word}</span>}

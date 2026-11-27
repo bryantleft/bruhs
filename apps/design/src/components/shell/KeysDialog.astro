@@ -1,5 +1,6 @@
 ---
 /** Every key the site answers to, and the switch that turns the single keys off. Opened with `?`. */
+import Cap from "@/components/Cap.astro";
 
 const rows: [keys: string[][], does: string][] = [
   [[["⌘", "K"], ["Ctrl", "K"]], "Opens search"],
@@ -26,7 +27,7 @@ const rows: [keys: string[][], does: string][] = [
         <div class="grid gap-x-6 gap-y-1 py-2.5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-baseline">
           <dt class="flex flex-wrap items-center gap-x-2 gap-y-1">
             {keys.map((combo) => (
-              <span class="flex gap-0.5">{combo.map((cap) => <kbd class="kbd">{cap}</kbd>)}</span>
+              <span class="flex gap-0.5">{combo.map((cap) => <Cap cap={cap} />)}</span>
             ))}
           </dt>
           <dd class="text-body-sm text-pretty text-fg-secondary">{does}</dd>
@@ -34,9 +35,9 @@ const rows: [keys: string[][], does: string][] = [
       ))
     }
   </dl>
-  <label class="mt-5 flex min-h-11 items-center gap-3 text-body-sm text-fg">
-    <input type="checkbox" data-single-keys checked class="size-5 accent-accent-fill" />
-    Single-key shortcuts
+  <label class="choice mt-5">
+    <input type="checkbox" data-single-keys checked class="checkbox" aria-describedby="single-keys-help" />
+    <span>Single-key shortcuts</span>
   </label>
-  <p class="text-body-sm text-pretty text-fg-secondary">Turn them off if a key press reaches the page by accident, such as from speech input. Command K still opens search.</p>
+  <p id="single-keys-help" class="mt-1.5 text-body-sm text-pretty text-fg-secondary">Turn them off if a key press reaches the page by accident, such as from speech input. Command K still opens search.</p>
 </dialog>

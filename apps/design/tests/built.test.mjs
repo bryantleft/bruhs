@@ -695,6 +695,23 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.ok(tall(close) && wide(close), "the search's close is under 44px");
   });
 
+  test("a checkbox the site writes for itself is the theme's, in a choice, with what it is for said after its name", () => {
+    let seen = 0;
+    for (const page of pages) {
+      for (const [tag] of html(page.path).matchAll(/<input\b[^>]*\stype="checkbox"[^>]*>/g)) {
+        const names = (attribute(tag, "class") ?? "").split(" ");
+        assert.ok(names.includes("checkbox") || names.includes("toggle"), `${page.path}: a checkbox the browser draws by itself: ${tag}`);
+        seen += 1;
+      }
+    }
+    assert.ok(seen >= pages.length, `only ${seen} checkboxes in the build`);
+    const keys = region(html("/"), "data-keys-dialog");
+    assert.match(keys, /<label class="choice[^"]*">\s*<input\b[^>]*\sdata-single-keys\b[^>]*>\s*<span>Single-key shortcuts<\/span>\s*<\/label>/);
+    const help = attribute(keys.match(/<input\b[^>]*\sdata-single-keys\b[^>]*>/)[0], "aria-describedby");
+    assert.ok(help, "what the switch is for is not tied to it");
+    assert.match(keys, new RegExp(`<p\\b[^>]*\\sid="${help}"[^>]*>Turn them off`));
+  });
+
   test("a size for a finger is asked for by the pointer, never taken away by the window's width", () => {
     // A tablet on its side is wide and touched. A control that is 44px tall until `lg` and 32px after is small there.
     for (const page of pages) {
@@ -1565,3 +1582,77 @@ describe("a demo's code", { skip: built ? false : "there is no build in dist: ru
   });
 });
 
+describe("code to read and to copy", { skip: built ? false : "there is no build in dist: run `pnpm run build` first" }, () => {
+  /** A block of highlighted code as the text it shows. */
+  const shown = (pre) => decode(pre.replace(/<[^>]*>/g, "").replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16))));
+  /** Every element of a page that carries a marker, from its opening tag to its close. */
+  const regions = (markup, marker) => [...markup.matchAll(new RegExp(`<[a-z0-9]+\\b[^>]*\\s${marker}(?=[\\s=>])`, "g"))].map((found) => ({ at: found.index, markup: region(markup.slice(found.index), marker) }));
+  /** The code a block of the guide's Markdown fences, in order. */
+  const fenced = (markdown) => [...markdown.matchAll(/^( *)```[a-z]*\n([\s\S]*?)\n\1```$/gm)].map(([, indent, code]) => code.split("\n").map((line) => line.slice(indent.length)).join("\n"));
+  /** What a page's buttons copy from a block of code that stands by itself, in order. */
+  const copied = (path) => regions(html(path), "data-snippet").map((snippet) => decode(attribute(snippet.markup.match(/<button\b[^>]*\sdata-copy-text="[^"]*"[^>]*>/)?.[0] ?? "", "data-copy-text") ?? ""));
+
+  test("no block of code on the site is without a button that copies what it shows", () => {
+    let count = 0;
+    for (const page of pages) {
+      const markup = html(page.path);
+      const held = [...regions(markup, "data-snippet"), ...regions(markup, "data-demo")];
+      for (const pre of markup.matchAll(/<pre class="shiki/g)) {
+        assert.ok(held.some((box) => pre.index > box.at && pre.index < box.at + box.markup.length), `${page.path}: a block of code stands with no button to copy it: ${text(markup.slice(pre.index, pre.index + 300)).slice(0, 80)}`);
+      }
+      for (const snippet of regions(markup, "data-snippet")) {
+        const blocks = [...snippet.markup.matchAll(/<pre class="shiki[\s\S]*?<\/pre>/g)];
+        const buttons = [...snippet.markup.matchAll(/<button\b[^>]*\sdata-copy-text="([^"]*)"[^>]*>/g)];
+        assert.equal(blocks.length, 1, `${page.path}: a snippet holds one block of code`);
+        assert.equal(buttons.length, 1, `${page.path}: a snippet holds one button`);
+        assert.equal(decode(buttons[0][1]), shown(blocks[0][0]), `${page.path}: the button copies something other than the code on show`);
+        // It is offered only where a script can copy.
+        assert.match(buttons[0][0], /\sdata-needs-script(?=[\s=>])/, `${page.path}: the button shows with script off`);
+        count += 1;
+      }
+    }
+    assert.ok(count >= 15, `only ${count} blocks of code that stand by themselves`);
+  });
+
+  test("a page of the guide's own words copies each of the guide's code blocks as the guide wrote it", () => {
+    let count = 0;
+    for (const page of pages.filter((entry) => entry.kind === "guide")) {
+      const written = expand(page.guide, guide.blocks).flatMap((block) => fenced(block.markdown));
+      assert.deepEqual(copied(page.path), written, page.path);
+      count += written.length;
+    }
+    assert.ok(count >= 7, `only ${count} code blocks on the guide's pages`);
+  });
+
+  test("a code block of the guide's is drawn as a snippet is: the same button, and the code in one frame", () => {
+    const button = (markup) => markup.match(/<button\b[^>]*\sdata-copy-text="[^"]*"[^>]*>[\s\S]*?<\/button>/)[0].replace(/\sdata-copy-text="[^"]*"/, "").replace(/\s+/g, " ").replace(/> </g, "><");
+    const own = regions(html("/script"), "data-snippet")[0].markup;
+    const guides = regions(html("/start"), "data-snippet")[0]?.markup;
+    assert.ok(guides, "the guide's code blocks are not snippets");
+    assert.equal(button(guides), button(own));
+    // The frame is the theme's code block, so long text draws no second frame round the code inside it.
+    assert.match(guides, /^<div\b[^>]*class="[^"]*\bcode-block\b/);
+    // It says what the code is, as a snippet does.
+    assert.match(text(guides), /^CSS Copy Copied/);
+    assert.deepEqual(regions(html("/mac"), "data-snippet").map((snippet) => text(snippet.markup).split(" ")[0]), ["Shell", "Swift"]);
+  });
+
+  test("the keys dialog draws a key that is a sign and says its name", () => {
+    const keys = region(html("/"), "data-keys-dialog");
+    const said = Object.fromEntries([...keys.matchAll(/<kbd class="kbd" aria-hidden="true">([^<]+)<\/kbd>\s*<span class="sr-only">([^<]+)<\/span>/g)].map(([, sign, word]) => [decode(sign), word]));
+    assert.deepEqual(said, { "⌘": "Command", Ctrl: "Control", "/": "Slash", "↑": "Up", "↓": "Down", "←": "Left", "→": "Right", "[": "Left bracket", "]": "Right bracket", "?": "Question mark", Esc: "Escape" });
+    // A key whose cap is its name is read as it is.
+    for (const cap of ["Home", "End", "Enter", "Shift", "K", "F", "T", "F8"]) assert.ok(keys.includes(`<kbd class="kbd">${cap}</kbd>`), `${cap} lost its cap`);
+    // No sign is left for a screen reader to make what it can of.
+    const bare = [...keys.matchAll(/<kbd class="kbd">([^<]+)<\/kbd>/g)].map((cap) => decode(cap[1])).filter((cap) => !/^[A-Z][A-Za-z0-9]*$/.test(cap));
+    assert.deepEqual(bare, []);
+  });
+
+  test("the Script page and the keys dialog say a sign's name in the same words", () => {
+    const said = (markup) => Object.fromEntries([...markup.matchAll(/<kbd class="kbd" aria-hidden="true">([^<]+)<\/kbd>\s*<span class="sr-only">([^<]+)<\/span>/g)].map(([, sign, word]) => [decode(sign), word]));
+    const dialog = said(region(html("/script"), "data-keys-dialog"));
+    const page = said(html("/script").replace(region(html("/script"), "data-keys-dialog"), ""));
+    for (const [sign, word] of Object.entries(page)) assert.equal(dialog[sign], word, `${sign} is ${word} on the page`);
+    assert.ok(Object.keys(page).length >= 6);
+  });
+});
