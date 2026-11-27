@@ -53,7 +53,7 @@ function BruhMessage({ content, error, selected = false }: BruhMessageProps) {
         )}
       >
         <img
-          src="/bruhs/right.svg"
+          src="/bruhs/right-small.svg"
           alt=""
           className="absolute -top-2 -left-2"
           width={20}

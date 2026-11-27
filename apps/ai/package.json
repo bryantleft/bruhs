@@ -5,7 +5,8 @@
   "scripts": {
     "build": "bruhs-theme-fonts && react-router build",
     "dev": "bruhs-theme-fonts && portless run react-router dev",
-    "check": "react-router typegen && tsc -b && biome check && bruhs-theme-lint app && pnpm run test",
+    "brand": "bruhs-theme-brand public --name Bruhs --logos",
+    "check": "react-router typegen && tsc -b && biome check && bruhs-theme-lint app && pnpm run brand --check && pnpm run test",
     "test": "node --test 'tests/*.test.mjs'",
     "fix": "biome check --write"
   },
