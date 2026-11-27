@@ -23,6 +23,7 @@ const rule = "text-body text-pretty text-fg-secondary";
       </p>
       <Demo
         previewClass="block"
+        controls={[{ label: "Tone", on: ".alert", classes: ["tone-critical", "tone-warning", "tone-normal", "tone-accent", ""], names: ["Critical", "Warning", "Normal", "Accent", "None"] }]}
         code={`<div class="alert tone-critical" role="alert">
   <span class="icon-warning-circle"></span>
   <div>
@@ -68,6 +69,7 @@ const rule = "text-body text-pretty text-fg-secondary";
       </p>
       <Demo
         previewClass="flex flex-col items-start gap-2"
+        play=".toast"
         code={`<div class="toast" role="status">
   <span class="icon-trash"></span>
   <p>Message deleted</p>

@@ -140,7 +140,14 @@ ${FILES.map(
         A wide table goes in a box that scrolls sideways, has a name and takes focus.
         A number keeps its unit beside it with <code class="code-inline">whitespace-nowrap</code>.
       </p>
-      <Demo previewClass="block" code={files} />
+      <Demo
+        previewClass="block"
+        controls={[
+          { label: "Hover", on: "table", class: "table-hover" },
+          { label: "Compact", on: "table", class: "table-compact" },
+        ]}
+        code={files}
+      />
       <p class={`${p} mt-10`}>
         <code class="code-inline">table-compact</code> is the dense one. A <code class="code-inline">caption</code> names the table.
         A row's own heading is a <code class="code-inline">th</code> with <code class="code-inline">scope="row"</code>, and reads as its first cell.

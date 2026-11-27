@@ -48,6 +48,7 @@ const stack = "flex flex-col items-start gap-3";
       </p>
       <Demo
         previewClass={pair}
+        controls={[{ label: "Size", on: ".input", classes: ["", "input-sm"], names: ["Default", "Small"] }, { label: "Disabled", on: ".input", attribute: "disabled" }, { label: "Invalid", on: ".input", attribute: "aria-invalid", value: "true" }]}
         code={`<div class="field">
   <label for="email">Email</label>
   <input id="email" name="email" type="email" placeholder="you@bruhs.dev" class="input" />
@@ -82,6 +83,7 @@ const stack = "flex flex-col items-start gap-3";
       </p>
       <Demo
         previewClass={pair}
+        controls={[{ label: "Size", on: ".select", classes: ["", "select-sm"], names: ["Default", "Small"] }]}
         code={`<div class="field">
   <label for="select-default">Favorite fruit</label>
   <span class="select">
@@ -139,6 +141,7 @@ const stack = "flex flex-col items-start gap-3";
       </p>
       <Demo
         previewClass={stack}
+        controls={[{ label: "Disabled", on: ".checkbox", attribute: "disabled" }]}
         code={`<fieldset class="field">
   <legend>Tell me</legend>
   <label class="choice">
@@ -173,6 +176,7 @@ const stack = "flex flex-col items-start gap-3";
       </p>
       <Demo
         previewClass={stack}
+        controls={[{ label: "Disabled", on: ".radio", attribute: "disabled" }]}
         code={`<fieldset class="field">
   <legend>Logo</legend>
   <label class="choice">
@@ -199,6 +203,7 @@ const stack = "flex flex-col items-start gap-3";
       </p>
       <Demo
         previewClass={stack}
+        controls={[{ label: "Disabled", on: ".toggle", attribute: "disabled" }]}
         code={`<label class="choice">
   <input type="checkbox" role="switch" name="background" class="toggle" checked />
   <span>Scan in the background</span>

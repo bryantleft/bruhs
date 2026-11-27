@@ -20,8 +20,12 @@ html:not([data-js]) [data-needs-script] {
   visibility: hidden;
 }
 
-/* In the dock that place would be an empty stretch of pill, so there the control is left out. */
-html:not([data-js]) [data-dock] [data-needs-script] {
+/*
+ * In the dock that place would be an empty stretch of pill, so there the control is left out. So is the strip of
+ * controls under a demo, which would be an empty band under every one.
+ */
+html:not([data-js]) [data-dock] [data-needs-script],
+html:not([data-js]) [data-demo-controls] {
   display: none;
 }
 

@@ -18,6 +18,7 @@ const rule = "text-body text-pretty text-fg-secondary";
 
     <Section id="tones">
       <Demo
+        controls={[{ label: "Size", on: ".btn", classes: ["", "btn-sm"], names: ["Default", "Small"] }, { label: "Disabled", on: ".btn", attribute: "disabled" }]}
         code={`<button type="button" class="btn btn-primary">Primary</button>
 <button type="button" class="btn btn-soft">Soft</button>
 <button type="button" class="btn btn-outline">Outline</button>
@@ -47,6 +48,7 @@ const rule = "text-body text-pretty text-fg-secondary";
         Give it an <code class="code-inline">aria-label</code> that names the action.
       </p>
       <Demo
+        controls={[{ label: "Size", on: ".btn", classes: ["", "btn-sm"], names: ["Default", "Small"] }]}
         code={`<button type="button" class="btn btn-primary pl-2"><span class="icon-magnifying-glass"></span> Search</button>
 <button type="button" class="btn btn-outline pr-2">Continue <span class="icon-caret-right"></span></button>
 <button type="button" class="btn btn-ghost btn-icon" aria-label="Close"><span class="icon-x"></span></button>`}

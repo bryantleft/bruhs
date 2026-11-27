@@ -8,7 +8,11 @@
  *
  * In the browser the code is read back from the demo whenever the demo changes (`scripts/demo.ts`), so it goes on
  * saying what is on the screen. A demo that moves by itself is `still`: its code stays as it was written.
+ *
+ * Under the demo is a strip, for where script runs: the controls the demo declares, each of which swaps a class or an
+ * attribute on what it names, and the appearance this one demo is drawn in. Neither is part of the code.
  */
+import { type Control, isPick, namesOf } from "@/site/controls";
 import { colorHtml } from "@/site/color-html";
 import { highlight } from "@/site/highlight";
 
@@ -22,9 +26,13 @@ interface Props {
   script?: string;
   /** For a demo the page keeps moving: its code is not read back, so it holds still to be read and copied. */
   still?: boolean;
+  /** What a reader can change. See `site/controls.ts`. */
+  controls?: readonly Control[];
+  /** A selector for what enters: a Play button runs its entering again. */
+  play?: string;
 }
 
-const { code, previewClass = "flex flex-wrap items-center gap-3", note, script, still = false } = Astro.props;
+const { code, previewClass = "flex flex-wrap items-center gap-3", note, script, still = false, controls = [], play } = Astro.props;
 if (Astro.slots.has("default")) throw new Error("A Demo takes its markup as `code` alone. Remove what is between its tags.");
 const lines = code.split("\n").length;
 // By the site's own function, which draws what the highlighter draws and can run again in the browser.
@@ -37,8 +45,48 @@ const scriptHtml = script ? await highlight(script, "tsx") : "";
       still applies to one set in the flow of a flex box for show, and lifted it over the header as it scrolled under.
       A layer of its own at zero holds them. `isolate` would too, but has the browser paint the preview as a group,
       which shifts a tinted fill by a level. */}
-  <div data-demo-preview data-demo-still={still ? "" : undefined} class:list={["relative z-0 p-6", previewClass]} set:html={code} />
+  {/* Given an appearance of its own, the preview is an island of it and paints that appearance's canvas. */}
+  <div data-demo-preview data-demo-still={still ? "" : undefined} class:list={["relative z-0 p-6 data-theme:bg-canvas", previewClass]} set:html={code} />
   {note && <p class="border-t border-hairline px-4 py-2 text-body-sm text-fg-secondary">{note}</p>}
+  <div data-demo-controls data-needs-script class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline px-4 py-2">
+    {
+      controls.map((control) =>
+        isPick(control) ? (
+          <div class="flex items-center gap-2">
+            <span aria-hidden="true" class="text-label-sm text-fg-secondary">{control.label}</span>
+            <div data-demo-pick data-on={control.on} data-classes={JSON.stringify(control.classes)} class="segmented gap-0.5 p-0.5" role="group" aria-label={control.label}>
+              {namesOf(control).map((name, at) => (
+                <button type="button" class="segmented-item px-2 py-1 text-label-sm" aria-pressed="false" data-value={control.classes[at]}>{name}</button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <label class="choice">
+            <input
+              type="checkbox"
+              role="switch"
+              class="toggle"
+              data-demo-switch
+              data-on={control.on}
+              data-class={"class" in control ? control.class : undefined}
+              data-attribute={"attribute" in control ? control.attribute : undefined}
+              data-value={"attribute" in control ? control.value : undefined}
+            />
+            <span class="text-label-sm text-fg-secondary">{control.label}</span>
+          </label>
+        ),
+      )
+    }
+    {/* Under a finger the contrast button takes 48px both ways. The wider gap keeps that room off the switch beside it. */}
+    <div class="ml-auto flex items-center gap-1 pointer-coarse:gap-2">
+      {play && <button type="button" data-demo-play={play} class="btn btn-outline btn-sm mr-2 pl-2"><span class="icon-play"></span>Play</button>}
+      <div data-demo-theme class="segmented gap-0.5 p-0.5" role="group" aria-label="Appearance of this demo">
+        <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="dark" aria-label="Dark" title="Dark"><span class="icon-moon"></span></button>
+        <button type="button" class="segmented-item px-2 py-1.5" aria-pressed="false" data-value="light" aria-label="Light" title="Light"><span class="icon-sun"></span></button>
+      </div>
+      <button type="button" data-demo-contrast aria-pressed="false" aria-label="Increase contrast" title="Increase contrast" class="btn btn-ghost btn-sm btn-icon aria-pressed:bg-fill-hover"><span class="icon-circle-half"></span></button>
+    </div>
+  </div>
   <div class="border-t border-hairline">
     <div class="flex items-center justify-between py-1 pr-2 pl-4">
       <span class="text-eyebrow text-fg-tertiary">HTML</span>
