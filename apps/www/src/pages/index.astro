@@ -1,20 +1,14 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import bruh from "@/assets/bruh.svg";
 import github from "@/assets/github.svg";
 ---
 
 <BaseLayout>
   <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
     <a href="https://bnle.me" class="cursor-pointer">
-      <Image 
-        src={bruh} 
-        alt="bnle.me" 
-        width={60} 
-        height={60} 
-        loading="eager" 
-      />
+      {/* Drawn by bruhs-theme-brand, in the small cut: at 60px the logo's own features are a pixel tall. */}
+      <img src="/bruhs/original-small.svg" alt="bnle.me" width="60" height="60" loading="eager" />
     </a>
   </div>
   

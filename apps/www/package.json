@@ -7,7 +7,8 @@
     "build": "bruhs-theme-fonts && astro build",
     "preview": "astro preview",
     "start": "bruhs-theme-fonts && astro build && astro preview",
-    "check": "astro check && bruhs-theme-lint src",
+    "brand": "bruhs-theme-brand public --name Bruhs --logos --card \"Building bruhs.ai, the Bruhs design system and Outside.\"",
+    "check": "astro check && bruhs-theme-lint src && pnpm run brand --check",
     "astro": "astro"
   },
   "portless": {
