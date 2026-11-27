@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Pith's logo: the bruh mascot as a lemon slice. Everything here is generated from the bruhs
- * colour tokens (packages/ui/src/styles/base.css) and the shared mascot geometry
- * (packages/ui/src/lib/logo.ts), so the icon can't drift from the brand.
+ * colour tokens (packages/ui/src/styles/base.css) and the shared brand generator
+ * (packages/ui/src/lib/brand.ts), so the icon can't drift from the brand. The slice is Pith's
+ * own; the face is the shared one, drawn with Pith's own feature height.
  *
  *   node scripts/brand.mjs          write native/Brand/
  *   node scripts/brand.mjs --check  fail if native/Brand/ differs from what the tokens produce
@@ -10,7 +11,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bruhGeometry } from "../../../packages/ui/src/lib/logo.ts";
+import { bruhFeatures } from "../../../packages/ui/src/lib/brand.ts";
 import { parseColorTokens, toRgb } from "../../../packages/ui/src/lib/oklch.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -39,15 +40,8 @@ const SLICE = { pith: 0.92, flesh: 0.875, core: 0.075, segments: 10, gapDegrees:
 const FEATURE_RY = 14;
 
 const f = (n) => Number(n.toFixed(2));
-function face(cx, cy, radius, ry = FEATURE_RY) {
-  const { base, eye, mouth, faces } = bruhGeometry;
-  const k = radius / base.r, at = (p) => [f(cx + (p.x - base.cx) * k), f(cy + (p.y - base.cy) * k)];
-  const { leftEye, rightEye, mouth: m } = faces.original;
-  return [
-    ...[leftEye, rightEye].map((p) => ({ c: at(p), rx: f(eye.rx * k), ry: f(ry * k), fill: color.eye })),
-    { c: at(m), rx: f(mouth.rx * k), ry: f(ry * k), fill: color.mouth },
-  ];
-}
+const face = (cx, cy, radius, ry = FEATURE_RY) =>
+  bruhFeatures(cx, cy, radius, { ry, colors: { base: color.rind, eye: color.eye, mouth: color.mouth } }).map((e) => ({ c: [e.cx, e.cy], rx: e.rx, ry: e.ry, fill: e.fill }));
 function wedge(cx, cy, r0, r1, a0, a1) {
   const p = (r, a) => { const t = ((a - 90) * Math.PI) / 180; return `${f(cx + r * Math.cos(t))} ${f(cy + r * Math.sin(t))}`; };
   return `M${p(r1, a0)}A${f(r1)} ${f(r1)} 0 0 1 ${p(r1, a1)}L${p(r0, a1)}A${f(r0)} ${f(r0)} 0 0 0 ${p(r0, a0)}Z`;
