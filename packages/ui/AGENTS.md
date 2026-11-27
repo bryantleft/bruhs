@@ -744,6 +744,8 @@ With the theme's script, the menu opens with focus on the row that is checked or
 
 Where the browser can place one thing by another, the menu opens under the button that opened it, 4px away, and flips to the side with room near an edge. Elsewhere the theme's script places it the same way. With neither, it opens in the middle of the window.
 
+A popover shown by a script alone, with no button that opened it, has nothing to open under. Where the browser can place one thing by another it then opens at the top left corner of the window, 4px down, and not in the middle. For such a popover, and for one your own script places, write `position-area: none` on it and place it yourself. With `inset: 0` and `margin: auto` beside that, it opens in the middle, as a browser's own popover does.
+
 A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
 
 Add `menu-item-danger` to a destructive row. It rests in the critical color and takes the soft danger fill when highlighted. Don't color a row with a text utility instead: the critical color alone is 3.50:1 on a highlighted row in dark.
@@ -1244,7 +1246,9 @@ toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-cir
 
 Three show at once and the rest wait their turn. A toast stays 5 seconds, or 10 with an action, and `duration` sets another length in milliseconds. At `duration: 0` it stays until it is dismissed, and has a close button named "Dismiss", or what the toaster's `data-dismiss` says. The clock stops while the pointer or focus is on a toast and while the page is hidden. `toast()` gives back a handle, and its `dismiss()` takes the toast away.
 
-The script uses the page's `toaster` where it is fixed to the window, and makes one at the end of `body` when there is none. It shows the toaster over an open dialog, where a toast can be read but not pressed, and a screen reader does not say it: everything outside an open dialog is out of reach. For toasts that can be pressed there, write a `toaster` inside the dialog. The script uses that one while the dialog is open.
+The script uses the page's `toaster` where it is fixed to the window, and makes one at the end of `body` when there is none. While a dialog is open over the page, everything outside it is out of reach of a press and of a screen reader. So a toast then goes into a corner inside the dialog: the dialog's own `toaster`, or one the script makes there, which stands where the page's does and is gone when it empties. When the dialog closes, a toast still on show comes back to the page's corner. A toast also comes along when a router swaps the page.
+
+F8 moves focus to the newest toast's button, or to the corner when no toast has one. A toast's clock stops while focus is on it, and focus goes back where it came from when the toast leaves.
 
 Write one short sentence, and one action at most. A toast is never the only place for something a person must act on: that is an alert, which stays.
 
@@ -1714,7 +1718,9 @@ Treat a dot Bruh as decoration. Hide its canvas from assistive technology, and k
 
 ## 20. The script
 
-`@bruhs/theme/script` is one file with no dependencies, and it is optional: nothing in the stylesheet needs it. A page loads it once. It listens on `document`, so it works on markup that arrives later and goes on working when a router swaps the page. It acts only on markup that asks for it, so loading it changes nothing on a page that uses none of this.
+`@bruhs/theme/script` is one file with no dependencies, and it is optional: nothing in the stylesheet needs it. A page loads it once. It listens on `document`, so it works on markup that arrives later and goes on working when a router swaps the page.
+
+It acts on the markup the table below names, wherever that is on the page: any tab list, menu or list, by its role, and whatever carries one of its attributes. On a page with none of that, loading it changes nothing. To keep it off something another library runs, such as a menu of that library's own, put `data-bruhs="off"` on that element or on one around it.
 
 ### 20.1 What it does
 
@@ -1747,7 +1753,7 @@ row.remove();
 
 `toast()` is section 10.26. `leave()` sets `data-leaving` on an element and waits for its animations to end, and no longer than they last. With nothing to play, as for someone who asked for reduced motion, it is over at once.
 
-The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden` and `data-leaving`. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
+The script keeps its state in the page. It reads and writes attributes: `aria-selected`, `aria-activedescendant`, `tabindex`, `hidden` and `data-leaving`. It also gives a palette's row an `id` when it has none, makes a `toaster` a popover, and writes inline styles on a popover it places and on a toast it moves. After it changes a choice it fires `bruhs:select` on the tab list or on the palette's list, with the chosen item as `detail.item`.
 
 It works beside a framework, because it never renders. A framework that owns a choice handles the press itself and renders the same attributes the script would have written, which the script then leaves alone. To refuse a press, call `preventDefault()` on it. The script never draws a component, holds an app's data, fetches, or styles anything.
 
@@ -1765,6 +1771,16 @@ A page on the compiled stylesheet loads the same module as one file:
 <script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>
 ```
 
+There is no global. A page with no build calls `toast()` from a module of its own that imports the same file:
+
+```html
+<script type="module">
+  import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";
+
+  toast("Link copied");
+</script>
+```
+
 It is plain JavaScript with its types beside it, so nothing has to compile it. Importing it on a server does nothing, and importing it twice adds its listeners once. `dist/bruhs.js` is held to 6 KB compressed.
 
 ### 20.3 The keys
@@ -1774,6 +1790,7 @@ It is plain JavaScript with its types beside it, so nothing has to compile it. I
 | Tabs | Left, Right, Home, End | Choose the tab before, the tab after, the first or the last, and move focus to it. Left and Right go round at each end, and change places in a list that reads right to left. A tab that can't be chosen is passed over. |
 | A menu or a list | Down, Up, Home, End, a letter | Move focus among the rows that can be used. A letter goes to the next row that starts with it. From a field inside the menu, Down and Up go to the rows and every other key types. |
 | A command palette | Down, Up, Enter, Command K or Control K | Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries `data-hotkey="k"`. |
+| Toasts | F8 | Moves focus to the newest toast's button, or to the toasts' corner when no toast has one. |
 
 Escape closes a menu, a dialog and a palette, and gives focus back to what opened it. That is the browser's own doing, as Enter and Space on a button are.
 

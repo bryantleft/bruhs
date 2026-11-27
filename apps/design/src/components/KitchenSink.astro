@@ -178,8 +178,9 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     </div>
   </div>
 
-  <!-- A command palette, open and in the flow: its field, a group of rows, its status line and its keys. -->
-  <dialog open class="dialog palette static m-0 w-full transition-none" aria-label={`Commands, ${label}`}>
+  <!-- A command palette, open and in the flow: its field, a group of rows, its status line and its keys. It is here
+       to be looked at, so the theme's script is kept off it: a press on a row would close it for good. -->
+  <dialog open data-bruhs="off" class="dialog palette static m-0 w-full transition-none" aria-label={`Commands, ${label}`}>
     <div class="palette-field">
       <span class="icon-magnifying-glass"></span>
       <input type="text" role="combobox" aria-expanded="true" aria-controls={`${id}-commands`} aria-autocomplete="list" aria-activedescendant={`${id}-command-scan`} aria-label={`Search commands, ${label}`} placeholder="Search commands" />

@@ -656,16 +656,19 @@
    */
   .palette {
     width: min(40rem, 100% - --spacing(8));
+    max-height: min(34rem, 100dvh - --spacing(32));
     margin-top: --spacing(24);
     margin-bottom: auto;
     padding: 0;
     overflow: hidden;
+    flex-direction: column;
   }
-  /* Only an open one is laid out: a closed dialog stays closed. */
+  /*
+   * Only an open one is laid out: a closed dialog stays closed. The column and the height are not held to this, since
+   * a dialog stays drawn while it fades out, after `[open]` has gone, and would fall into a row for those frames.
+   */
   .palette[open] {
     display: flex;
-    max-height: min(34rem, 100dvh - --spacing(32));
-    flex-direction: column;
   }
   /* On a phone it sits near the top, clear of the keyboard. */
   @media (width < 40rem) {
@@ -1146,8 +1149,11 @@
       transition: rotate var(--duration-fast) var(--ease-standard);
     }
   }
-  /* What it holds starts under the words, past the caret. */
-  .disclosure > :not(summary) {
+  /*
+   * What it holds starts under the words, past the caret. Inside `:where()`, so it weighs nothing: a button, a badge
+   * or an alert set straight inside keeps its own padding and color.
+   */
+  :where(.disclosure > :not(summary)) {
     padding: 0 0 --spacing(4) --spacing(6);
     color: var(--role-text-secondary);
     font-family: var(--font-neon), var(--font-fallback);

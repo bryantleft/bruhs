@@ -33,7 +33,11 @@ export interface ToastHandle {
  */
 export function leave(element: Element): Promise<void>;
 
-/** Shows a toast in the page's `toaster`, making one if the page has none. Three show at once and the rest wait. */
+/**
+ * Shows a toast in the page's `toaster`, making one if the page has none. Three show at once and the rest wait.
+ * While a dialog is open over the page the toast is in a corner inside that dialog, where it can be pressed and is
+ * read out, and it comes back to the page when the dialog closes. F8 moves focus to the newest toast's button.
+ */
 export function toast(text: string, options?: ToastOptions): ToastHandle;
 
 declare global {

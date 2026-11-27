@@ -782,9 +782,12 @@ describe("a command palette", () => {
     // A closed dialog stays closed: only an open one is laid out.
     assert.doesNotMatch(palette, /display:/);
   });
-  test("open, it is a column no taller than the window less 8rem, and 34rem at most", () => {
-    const open = ruleOf(".palette[open]");
-    for (const line of ["display: flex;", "max-height: min(34rem, 100dvh - --spacing(32));", "flex-direction: column;"]) assert.ok(open.includes(line), line);
+  test("it is a column no taller than the window less 8rem, and 34rem at most, open and while it closes", () => {
+    // Only `display` waits on `[open]`. A dialog stays drawn while it fades out, after `[open]` has gone: with the
+    // column on `[open]` too, the palette fell into a row for those frames.
+    const palette = ruleOf(".palette");
+    for (const line of ["max-height: min(34rem, 100dvh - --spacing(32));", "flex-direction: column;"]) assert.ok(palette.includes(line), line);
+    assert.equal(ruleOf(".palette[open]").replace(/\s+/g, " ").trim(), ".palette[open] { display: flex;");
   });
   test("on a phone it sits near the top, clear of the keyboard", () => {
     assert.match(components, /@media \(width < 40rem\) \{\s*\.palette \{\s*margin-top: --spacing\(4\);/);
@@ -1149,7 +1152,9 @@ describe("a disclosure", () => {
     assert.ok(insideQuery("prefers-reduced-motion: no-preference", ".disclosure > summary::before"), "the caret's turn is eased for everyone");
   });
   test("sets what it holds under the words, in the secondary color", () => {
-    const held = ruleOf(".disclosure > :not(summary)");
+    // Inside `:where()`, so it weighs nothing: a button or a badge set straight inside keeps its own padding and color.
+    assert.doesNotMatch(components, /\n  \.disclosure > :not\(summary\) \{/);
+    const held = ruleOf(":where(.disclosure > :not(summary))");
     for (const line of ["padding: 0 0 --spacing(4) --spacing(6);", "color: var(--role-text-secondary);", "font-family: var(--font-neon), var(--font-fallback);"]) assert.ok(held.includes(line), line);
   });
   test("several in a group sit on hairlines", () => {

@@ -1457,7 +1457,7 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     const guides = written("the-keys");
     assert.deepEqual(rows.map((row) => [text(row[0]), text(row[2])]), guides.map((row) => [row[0], row[2]]));
     const caps = rows.map((row) => [...row[1].matchAll(/<kbd class="kbd"[^>]*>([^<]+)<\/kbd>/g)].map((cap) => decode(cap[1])));
-    assert.deepEqual(caps, [["←", "→", "Home", "End"], ["↓", "↑", "Home", "End"], ["↓", "↑", "Enter", "⌘", "K", "Ctrl", "K"]]);
+    assert.deepEqual(caps, [["←", "→", "Home", "End"], ["↓", "↑", "Home", "End"], ["↓", "↑", "Enter", "⌘", "K", "Ctrl", "K"], ["F8"]]);
     // An arrow is a sign to the eye and a word to a screen reader, and so are the two keys that are held.
     for (const [sign, word] of [["←", "Left"], ["→", "Right"], ["↓", "Down"], ["↑", "Up"], ["⌘", "Command"], ["Ctrl", "Control"]]) {
       assert.match(sectionOf("the-keys"), new RegExp(`<kbd class="kbd" aria-hidden="true">${sign}</kbd>\\s*<span class="sr-only">${word}</span>`), `${sign} is not read as ${word}`);
@@ -1466,6 +1466,18 @@ describe("Script", { skip: built ? false : "there is no build in dist: run `pnpm
     assert.ok(sectionOf("the-keys").includes('<kbd class="kbd">Home</kbd>'));
     // A letter is no one key, so it is written as words.
     assert.match(text(rows[1][1]), /a letter/);
+  });
+
+  test("says how to keep the script off another library's widget, and how a page with no build calls toast()", () => {
+    assert.match(text(sectionOf("what-it-does")), /data-bruhs="off"/);
+    assert.doesNotMatch(text(page()), /acts only on markup that asks for it/);
+    const copies = [...page().matchAll(/<button\b[^>]*\sdata-copy-text="([^"]*)"[^>]*>/g)].map((found) => decode(found[1]));
+    assert.ok(copies.some((code) => code.includes('import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";')), "a page with no build is not shown how to call toast()");
+  });
+
+  test("the site's own list of keys names the one that reaches a toast", () => {
+    const keys = region(page(), "data-keys-dialog");
+    assert.match(keys, /<kbd class="kbd">F8<\/kbd>/);
   });
 
   test("says what each piece does without it, in the guide's words", () => {

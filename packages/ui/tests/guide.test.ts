@@ -595,7 +595,8 @@ test("the script's section names everything the script reads and offers, both wa
   assert.deepEqual(does.map((row) => row[1].match(/`[^`]+`/)?.[0]), ['`[role="tablist"]`', '`[role="menu"]`', "`[popover]`", "`dialog.palette[data-filter]`", "`dialog.palette`", '`dialog.palette[data-hotkey="k"]`', '`dialog[closedby="any"]`', "`input[data-indeterminate]`", "`toast()`", "`leave()`"]);
   // The keys, by what they work in.
   const keys = tableOf("20.3 The keys");
-  assert.deepEqual(keys.map((row) => row[0]), ["Tabs", "A menu or a list", "A command palette"]);
+  assert.deepEqual(keys.map((row) => row[0]), ["Tabs", "A menu or a list", "A command palette", "Toasts"]);
+  assert.ok(keys[3][1] === "F8", `the toasts' key is written ${keys[3][1]}`);
   for (const text of ["Left", "Right", "Home", "End", "Down", "Up", "a letter", "Enter", "Command K", "Control K"]) assert.ok(keys.flat().join(" ").includes(text), `the keys lack ${text}`);
   // What each piece does without it.
   const without = tableOf("20.4 Without it");
@@ -629,5 +630,33 @@ test("the readme and the changelog name the script, and the entry says what a st
   // What an app that changes nothing gets, measured on Pith's stylesheet: 99,759 bytes before, 134,796 now.
   const lead = entry080.slice(0, entry080.indexOf("### Added"));
   assert.match(lead, /about 35 KB larger, under 5 KB compressed/);
+});
+
+test("the guide and the changelog say what a popover that carries the class now does by itself, and the way out", () => {
+  // It is a change to what already shipped, so it stands under Changed, with what to write to keep the old way.
+  const lines = changed080.split("\n").filter((line) => line.startsWith("- **"));
+  const placed = lines.find((line) => line.includes("`[popover]`") && line.includes("opens under"));
+  assert.ok(placed, "Changed does not say a popover now opens under its button");
+  for (const text of ["`position-area: none`", "corner", "shown by a script"]) assert.ok(placed.includes(text), `the line on popovers lacks ${text}`);
+  assert.ok(lines.some((line) => line.includes("slide") && line.includes("`segmented`") && line.includes("`tab`")), "Changed does not say the marks now slide");
+  const menu = bodyOf("10.5 Menu, listbox and command palette");
+  for (const text of ["`position-area: none`", "shown by a script", "corner of the window"]) assert.ok(menu.includes(text), `10.5 lacks ${text}`);
+});
+
+test("the guide says what the script acts on, how to keep it off, what it writes, and how a page with no build calls it", () => {
+  const section = guide.slice(guide.indexOf("## 20. The script"), guide.indexOf("## 21. "));
+  // It acts on any tab list, menu or list by its role, whoever wrote it. The guide no longer says otherwise.
+  assert.doesNotMatch(section, /acts only on markup that asks for it/);
+  for (const text of ['`data-bruhs="off"`', "by its role", "another library"]) assert.ok(section.includes(text), `the section lacks ${text}`);
+  // Everything it writes into the page.
+  for (const text of ["an `id`", "a popover", "inline styles"]) assert.ok(section.includes(text), `the section does not say the script writes ${text}`);
+  // There is no global: a page with no build imports the same file.
+  assert.ok(section.includes('import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";'), "a page with no build is not shown how to call toast()");
+});
+
+test("the guide says where a toast goes while a dialog is open, and the key that reaches a toast", () => {
+  const toast = bodyOf("10.26 Toast");
+  assert.doesNotMatch(toast, /read but not pressed/);
+  for (const text of ["inside the dialog", "F8", "comes back"]) assert.ok(toast.includes(text), `10.26 lacks ${text}`);
 });
 

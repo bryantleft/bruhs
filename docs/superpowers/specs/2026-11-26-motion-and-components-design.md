@@ -649,18 +649,18 @@ The sheet and the polish:
 
 - **A sheet is never taller than the window less 32px.** The site's own had no ceiling, and a sheet with a long form would have run past the top of the screen.
 - **Where the raised part of a segmented control slides, only the pressed item gives up its own raised look.** The prototype cleared every item's.
-- **A popover shown by script alone, with no button that opened it, sits where it is written** where a browser can anchor. It has nothing to be placed by.
+- **A popover shown by a script alone, with no button that opened it, opens at the top left corner of the window** where a browser can anchor, 4px down. It has nothing to be placed by, and the class's rule has taken the browser's own centering away. The guide says to write `position-area: none` on such a popover, and on one an app's own script places, and the changelog lists the change. After review: this line first said it "sits where it is written".
 
 Toast and the command palette:
 
-- **The corner toasts stack in is a popover.** A fixed box sits under an open dialog's scrim. The script shows the corner in the top layer, so a toast made while a dialog is open is drawn over the dialog. There it can be read and not pressed, and a screen reader does not say it. A `toaster` written inside the dialog is used while that dialog is open, and its toasts can be pressed.
+- **Toasts go where they can be reached.** A fixed box sits under an open dialog's scrim, so the corner toasts stack in is a popover, in the top layer. While a dialog is open over the page, everything outside it is out of reach of a press and of a screen reader, so toasts are then in a corner inside that dialog: the dialog's own `toaster`, or one the script makes there, which stands where the page's does and is gone when it empties. When the dialog closes, or a framework takes it away, they come back to the page's corner. A toast comes along when a router swaps the page, too. After review: the build first drew a toast over the dialog from outside it, where it was silent, could not be pressed, and did not stop its clock under the pointer.
 - **A palette is as wide as a browser lets any dialog be:** 352px on a 390px phone, where this document's `100% - 2rem` would be 358px.
 - **The palette's close button says Esc where there is a key for it and shows a cross under a finger.** This document's markup had the key alone.
 
 The script:
 
 - **A toast's `tone` is the tone's class:** `tone: "tone-critical"`, where this document's example writes `tone: "critical"`. Tailwind writes a tone's rule only where it reads the class whole in the app's own source, and it never reads the theme's script.
-- **The file a page loads, `dist/bruhs.js`, is the module without its comments.** As written it is 6.9 KB compressed, over the limit, and 4.9 KB without them. The limit stays at 6 KB and the source keeps its comments. The build leaves out whole lines of comment and stops at anything it cannot be sure of.
+- **The file a page loads, `dist/bruhs.js`, is the module without its comments.** As written it is over the limit: 8.7 KB compressed, and 5.2 KB without them. The limit stays at 6 KB and the source keeps its comments. The build leaves out whole lines of comment and stops at anything it cannot be sure of.
 - **The script takes a `toaster` for the corner only where it is fixed to the window.** One set in the flow of a page is there for show, as the site's kitchen sink has.
 - **A status's words reach a screen reader 100ms after its toast is added,** so that it has a change to say. An alert's are there at once. This is the known way to have a status read out, and it has not been heard with a screen reader.
 - **The close button of a toast that stays is named "Dismiss", or what the toaster's `data-dismiss` says.** An action that throws still takes its toast away, and a duration that is no length of time stays.
@@ -684,4 +684,16 @@ The site:
 Sizes:
 
 - **Pith's stylesheet is 135 KB where it was 100 KB before this project,** and 4.7 KB larger compressed. Outside's site, on `base.css`, is the size it was.
+
+After review, beyond the lines marked above:
+
+- **The script moves and shows only a popover it placed itself.** It re-placed any popover that had a `top` of its own when the page scrolled, and took any popover an app had hidden for one it had hidden, in every browser.
+- **A key and a press pass by what is not drawn.** A tab or a row that a class hides was chosen by the arrow keys, since only the `hidden` attribute was read.
+- **A menu takes focus only when its button opened it,** and not when focus is already inside it. A list an app showed under a field took focus out of the field.
+- **A palette's row closes the palette whoever else took the press,** such as a router's link. Enter that ends a word being composed presses no row.
+- **`data-indeterminate="false"` marks nothing,** as a framework writes a false value out.
+- **F8 moves focus to the newest toast's button, or to the corner.** A toast's action took 76 presses of Tab to reach on the site's Feedback page, for a toast that lasts 10 seconds.
+- **What sits inside an element marked `data-bruhs="off"` is left alone.** The script acts on any tab list, menu or list by its role, which this document's design asks for and which also reaches another library's own. The guide said it "acts only on markup that asks for it".
+- **A palette is a column while it closes.** The column and the height were held to `[open]`, and a dialog stays drawn while it fades out.
+- **What a disclosure holds is set by a rule that weighs nothing.** A button or a badge set straight inside one lost its padding and its color to the rule for the disclosure's words.
 

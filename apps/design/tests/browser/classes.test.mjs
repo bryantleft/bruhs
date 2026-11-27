@@ -522,6 +522,18 @@ describe("tabs, breadcrumb and disclosure, in a browser", { skip }, () => {
     assert.deepEqual(await state(), { open: true, shown: true, turn: "90deg", marker: "none" });
   });
 
+  test("a component set straight inside a disclosure keeps its own look", async () => {
+    await desk.open("/navigation");
+    const got = await inPage(
+      '<button type="button" class="btn btn-primary" id="ref">Go</button><details class="disclosure" open><summary>More</summary><button type="button" class="btn btn-primary" id="held">Go</button><span class="badge" id="held-badge">New</span><p id="held-words">Words</p></details><span class="badge" id="ref-badge">New</span>',
+      `(() => { const read = (id) => { const style = getComputedStyle(host.querySelector("#" + id)); return [style.paddingLeft, style.paddingBottom, style.color, style.fontSize]; }; return { button: [read("held"), read("ref")], badge: [read("held-badge"), read("ref-badge")], words: read("held-words") }; })()`,
+    );
+    assert.deepEqual(got.button[0], got.button[1], "a button inside a disclosure lost its padding or its label's color");
+    assert.deepEqual(got.badge[0], got.badge[1], "a badge inside a disclosure lost its padding or its color");
+    // Plain words still start under the summary's, past the caret.
+    assert.deepEqual(got.words.slice(0, 2), ["24px", "16px"]);
+  });
+
   test("two disclosures with one name leave one open, and the group sets a hairline between them", async () => {
     await desk.open("/navigation");
     const got = JSON.parse(

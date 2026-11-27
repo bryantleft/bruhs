@@ -69,6 +69,7 @@ const KEYS: readonly { where: string; keys: readonly (readonly string[])[]; also
     keys: [["↓"], ["↑"], ["Enter"], ["⌘", "K"], ["Ctrl", "K"]],
     does: `Down and Up move the mark and go round at each end. Enter in the field presses the marked row. Command K or Control K opens and closes a palette that carries ${code('data-hotkey="k"')}.`,
   },
+  { where: "Toasts", keys: [["F8"]], does: "Moves focus to the newest toast's button, or to the toasts' corner when no toast has one." },
 ];
 
 /** What each piece does on a page that never loads the script. The guide's words. */
@@ -94,6 +95,12 @@ toast("Couldn't save the scan", { tone: "tone-critical", icon: "icon-warning-cir
 
 await leave(row);
 row.remove();`;
+
+const noBuild = `<script type="module">
+  import { toast } from "https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js";
+
+  toast("Link copied");
+</script>`;
 ---
 
 <Shell>
@@ -106,7 +113,11 @@ row.remove();`;
     <Section id="what-it-does">
       <p class={p}>
         A page loads it once. It listens on the document, so it works on markup that arrives later and goes on working when a router swaps the page.
-        It acts only on markup that asks for it, so loading it changes nothing on a page that uses none of this.
+      </p>
+      <p class={p}>
+        It acts on the markup this list names, wherever that is on the page: any tab list, menu or list, by its role, and whatever carries one of its attributes.
+        On a page with none of that, loading it changes nothing.
+        To keep it off something another library runs, put <code class="code-inline">data-bruhs="off"</code> on that element or on one around it.
       </p>
       <div aria-hidden="true" class:list={[labels, DOES_COLUMNS]}>
         <span>It does</span>
@@ -138,6 +149,7 @@ row.remove();`;
       <Snippet label="Script" lang="tsx" code={functions} />
       <p class={p}>
         The script keeps its state in the page. It reads and writes attributes: <code class="code-inline">aria-selected</code>, <code class="code-inline">aria-activedescendant</code>, <code class="code-inline">tabindex</code>, <code class="code-inline">hidden</code> and <code class="code-inline">data-leaving</code>.
+        It also gives a palette's row an <code class="code-inline">id</code> when it has none, makes a <code class="code-inline">toaster</code> a popover, and writes inline styles on a popover it places and on a toast it moves.
         After it changes a choice it fires <code class="code-inline">bruhs:select</code> on the tab list or on the palette's list, with the chosen item as <code class="code-inline">detail.item</code>.
       </p>
       <p class={p}>
@@ -151,6 +163,8 @@ row.remove();`;
       <Snippet label="Script" lang="tsx" code={`import "@bruhs/theme/script";`} />
       <p class={p}>A page on the compiled stylesheet loads the same module as one file.</p>
       <Snippet label="HTML" lang="html" code={`<script type="module" src="https://cdn.jsdelivr.net/npm/@bruhs/theme/dist/bruhs.js"></script>`} />
+      <p class={p}>There is no global. A page with no build calls <code class="code-inline">toast()</code> from a module of its own that imports the same file.</p>
+      <Snippet label="HTML" lang="html" code={noBuild} />
       <p class={p}>
         It is plain JavaScript with its types beside it, so nothing has to compile it.
         Importing it on a server does nothing, and importing it twice adds its listeners once.
