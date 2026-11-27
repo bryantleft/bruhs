@@ -251,7 +251,7 @@ function Stat({
     <div className="px-6 py-3.5 first:pl-6 sm:px-6">
       <div className="flex items-center gap-2">
         <p className="text-eyebrow text-rambutan-500 truncate">{label}</p>
-        {badge && <span className="badge -my-0.5">{badge}</span>}
+        {badge && <span className="badge -my-1.5">{badge}</span>}
       </div>
       <p
         className={`text-h2 mt-1 tabular-nums ${

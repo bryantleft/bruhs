@@ -105,8 +105,9 @@ describe("the web app's page, on the theme's classes", () => {
       ),
       "the hint is not the theme's alert",
     );
-    // Taller than the small label beside it, the badge takes none of the row's height: the strip stays as tall.
-    assert.ok(page.includes('<span className="badge -my-0.5">{badge}</span>'));
+    // A badge is 26px tall and the small label beside it 16.5px. With 6px taken off above and below it adds nothing
+    // to the row, so the four figures stand on one line. With less, this one stood lower than the other three.
+    assert.ok(page.includes('<span className="badge -my-1.5">{badge}</span>'));
     assert.ok(
       page.includes('badge={summary.engine === "bulk" ? "Bulk" : "Standard"}'),
     );
