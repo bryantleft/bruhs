@@ -5,8 +5,23 @@
  * Run after `pnpm build`, against the precompiled bundle.
  */
 import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 
 const css = readFileSync(new URL("../dist/bruhs.css", import.meta.url), "utf8");
+
+// The optional script ships as one file, which is the module as it is written. It is held to 6 KB compressed: every
+// page that loads it pays that, whatever it uses.
+const SCRIPT_LIMIT = 6144;
+const script = readFileSync(new URL("../dist/bruhs.js", import.meta.url));
+if (!script.equals(readFileSync(new URL("../src/script/index.mjs", import.meta.url)))) {
+  console.error("dist/bruhs.js is not src/script/index.mjs. Run scripts/build-script.mjs (the build script does).");
+  process.exit(1);
+}
+const scriptSize = gzipSync(script, { level: 9 }).length;
+if (scriptSize > SCRIPT_LIMIT) {
+  console.error(`dist/bruhs.js is ${scriptSize} bytes compressed. The limit is ${SCRIPT_LIMIT}: make it smaller, or raise the limit and say so in the changelog.`);
+  process.exit(1);
+}
 
 const expected = [
   ...["blink", "fast", "standard", "slow", "bloom"].map((d) => `duration-${d}`),
@@ -102,3 +117,4 @@ if (css.includes(".md\\:font-ss02")) {
 }
 
 console.log(`verify-bundle: all ${expected.length} documented classes compile, with ${Object.keys(promised).length} rules that aren't classes and ${wanted.length} icon classes: ${core.length} core icons and ${own.length} of Bruhs' own, at three sizes`);
+console.log(`verify-bundle: dist/bruhs.js is ${script.length} bytes, ${scriptSize} compressed, of ${SCRIPT_LIMIT} allowed`);

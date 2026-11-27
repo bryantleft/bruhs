@@ -49,14 +49,14 @@ import github from "@/assets/github.svg";
 
 <script>
   // Fade out before leaving, but only for plain left clicks: modified clicks open new
-  // tabs or windows as usual, and reduced-motion users navigate immediately. Without
-  // JS (or before it loads) links are ordinary links. Both fades are the theme's own
-  // named animations, which stand still for reduced motion.
-  const FADE_MS = 300;
-  const home = document.getElementById("home");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // tabs or windows as usual. Without JS (or before it loads) links are ordinary links.
+  // Both fades are the theme's own named animations, and the theme's `leave()` waits for
+  // the second: with reduced motion nothing plays, so it is over at once.
+  import { leave } from "@bruhs/theme/script";
 
-  document.addEventListener("click", (event) => {
+  const home = document.getElementById("home");
+
+  document.addEventListener("click", async (event) => {
     const link = event.target instanceof Element ? event.target.closest("a") : null;
     if (
       !home ||
@@ -67,16 +67,13 @@ import github from "@/assets/github.svg";
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
-      link.target === "_blank" ||
-      reduceMotion.matches
+      link.target === "_blank"
     ) {
       return;
     }
     event.preventDefault();
-    home.toggleAttribute("data-leaving", true);
-    setTimeout(() => {
-      window.location.href = link.href;
-    }, FADE_MS);
+    await leave(home);
+    window.location.href = link.href;
   });
 
   // Coming back through the back/forward cache restores the faded-out page; undo it.

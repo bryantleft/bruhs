@@ -76,20 +76,19 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
 
     <Section id="menu">
       <p class={p}>
-        Use <code class="code-inline">popover</code> for the surface and <code class="code-inline">menu-item</code> for each row.
-        The row under the pointer takes the plain fill, and so does the row the arrow keys are on: mark it with <code class="code-inline">data-highlighted</code>.
+        Use <code class="code-inline">popover</code> for the surface and <code class="code-inline">menu-item</code> for each row, on a native <code class="code-inline">[popover]</code> that a button opens.
+        It opens under its button, and the browser closes it on Escape or a press outside.
+        With the theme's script, Up, Down, Home and End move among the rows, and a letter jumps to the row that starts with it.
         Add <code class="code-inline">menu-item-danger</code> to a destructive row.
-        The example stays open to show the styles.
-        In an app, use a <code class="code-inline">[popover]</code> element.
       </p>
       <Demo
-        previewClass="flex"
-        code={`<div class="popover w-64" role="menu" aria-label="File">
-  <button type="button" class="menu-item" role="menuitem">Rename</button>
-  <button type="button" class="menu-item" role="menuitem" data-highlighted>Duplicate</button>
+        code={`<button type="button" class="btn btn-soft pr-2" popovertarget="file-menu" aria-haspopup="menu">File<span class="icon-caret-down"></span></button>
+<div id="file-menu" popover class="popover w-64" role="menu" aria-label="File">
+  <button type="button" class="menu-item" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Rename</button>
+  <button type="button" class="menu-item" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Duplicate</button>
   <button type="button" class="menu-item" role="menuitem" aria-disabled="true">Share</button>
   <div class="my-1 border-t border-hairline" role="separator"></div>
-  <button type="button" class="menu-item menu-item-danger" role="menuitem">Move to Trash</button>
+  <button type="button" class="menu-item menu-item-danger" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Move to Trash</button>
 </div>`}
       />
       <p class="mt-8 mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary">
@@ -97,18 +96,15 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
         Mark it with the state its role has: <code class="code-inline">aria-checked</code>, <code class="code-inline">aria-selected</code>,
         <code class="code-inline">aria-pressed</code> or <code class="code-inline">aria-current</code>.
         Where none fits, <code class="code-inline">data-selected</code> does the same.
-        Say the choice with a mark as well, since the tint alone is gone in forced colors.
+        Say the choice with a mark as well, since the tint alone is gone in forced colors. The menu opens with focus on that row.
       </p>
       <Demo
-        previewClass="flex"
-        code={`<div class="popover w-64" role="menu" aria-label="Copy format">
-  <button type="button" class="menu-item" role="menuitemradio" aria-checked="true">
-    Class
-    <span class="icon-check ml-auto"></span>
-  </button>
-  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false" data-highlighted>Variable</button>
-  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false">Hex</button>
-  <button type="button" class="menu-item" role="menuitemradio" aria-checked="false" disabled>Swift</button>
+        code={`<button type="button" class="btn btn-soft pr-2" popovertarget="format-menu" aria-haspopup="menu">Copy as<span class="icon-caret-down"></span></button>
+<div id="format-menu" popover class="popover w-64" role="menu" aria-label="Copy format">
+  <button type="button" class="group menu-item" role="menuitemradio" aria-checked="true" popovertarget="format-menu" popovertargetaction="hide">Class<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
+  <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" popovertarget="format-menu" popovertargetaction="hide">Variable<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
+  <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" popovertarget="format-menu" popovertargetaction="hide">Hex<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
+  <button type="button" class="group menu-item" role="menuitemradio" aria-checked="false" disabled>Swift<span class="icon-check invisible ml-auto group-aria-checked:visible"></span></button>
 </div>`}
       />
     </Section>

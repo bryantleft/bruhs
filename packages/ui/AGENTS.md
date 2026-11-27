@@ -699,7 +699,7 @@ Add `dialog` to a native `<dialog>` and open it with `showModal()`. The class se
 </dialog>
 ```
 
-If clicking the backdrop should close the dialog, put padding on an inner wrapper and use `dialog p-0`. A click on the dialog's own padding counts as an inside click.
+For a dialog that a press outside should close, add `closedby="any"`. Newer browsers close it themselves, and the theme's script closes it where they don't. A press on the dialog's own padding is a press inside it.
 
 ### 10.5 Menu, listbox and command palette
 
@@ -730,17 +730,19 @@ Say the choice with a mark or a word as well, as the check does here. The tint a
 
 In a list whose focus stays in a field, such as a command palette, the row the arrow keys are on is the choice: it carries `aria-selected="true"` and takes the tint. See section 10.27.
 
-A menu on a native popover opens from a button with `popovertarget`. The browser closes it on Escape or a press outside, and gives focus back. Tab moves through its rows.
+A menu on a native popover opens from a button with `popovertarget`. The browser closes it on Escape or a press outside, and gives focus back. A row that should close the menu when it is pressed names it too, with `popovertargetaction="hide"`.
 
 ```html
-<button type="button" class="btn btn-soft" popovertarget="file-menu">File</button>
+<button type="button" class="btn btn-soft" popovertarget="file-menu" aria-haspopup="menu">File</button>
 <div id="file-menu" popover class="popover w-64" role="menu" aria-label="File">
-  <button type="button" class="menu-item" role="menuitem">Rename</button>
-  <button type="button" class="menu-item" role="menuitem">Duplicate</button>
+  <button type="button" class="menu-item" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Rename</button>
+  <button type="button" class="menu-item" role="menuitem" popovertarget="file-menu" popovertargetaction="hide">Duplicate</button>
 </div>
 ```
 
-Where the browser can place one thing by another, the menu opens under the button that opened it, 4px away, and flips to the side with room near an edge. Elsewhere it opens in the middle of the window.
+With the theme's script, the menu opens with focus on the row that is checked or selected, or on its first. Up, Down, Home and End move among the rows that can be used, and a letter jumps to the next row that starts with it. The same keys work in any element with `role="menu"` or `role="listbox"`. Without the script, Tab moves through its rows.
+
+Where the browser can place one thing by another, the menu opens under the button that opened it, 4px away, and flips to the side with room near an edge. Elsewhere the theme's script places it the same way. With neither, it opens in the middle of the window.
 
 A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
 
@@ -954,7 +956,7 @@ Use `choice` to set it beside its words. A press on the words reaches the contro
 </label>
 ```
 
-A checkbox that stands for a group shows a bar when only some of the group is chosen. HTML has no attribute for that. Set `input.indeterminate = true` in a script of your own, and mark the box `data-indeterminate` so that script can find it.
+A checkbox that stands for a group shows a bar when only some of the group is chosen. HTML has no attribute for that, so mark the box `data-indeterminate`. The theme's script shows such a box partly chosen for as long as it carries the mark. Without that script, set `input.indeterminate = true` in one of your own.
 
 ```html
 <input type="checkbox" name="all" aria-label="Every folder" class="checkbox" data-indeterminate />
@@ -1019,7 +1021,9 @@ Tabs that swap a panel are buttons with `role="tab"`. The chosen one carries `ar
 <div role="tabpanel" id="panel-kind" aria-labelledby="tab-kind" tabindex="0" hidden>…</div>
 ```
 
-Choosing a tab takes script. On a press, and on Left, Right, Home and End, it sets `aria-selected`, `tabindex` and `hidden`. Without script, leave `hidden` off and every panel shows.
+The theme's script, `@bruhs/theme/script`, chooses a tab on a press, and on Left, Right, Home and End, which also move focus. It sets `aria-selected`, `tabindex` and `hidden`, and passes over a tab that can't be chosen. Then it fires `bruhs:select` on the list, with the tab as `detail.item`. Without the script, leave `hidden` off and every panel shows.
+
+An app that owns the choice changes nothing: it handles the press and renders the same attributes, and an arrow key reaches it as a press. To refuse a choice, call `preventDefault()` on the click.
 
 Tabs that are pages are links in a `nav`, and need no script. Mark the page with `aria-current="page"`.
 

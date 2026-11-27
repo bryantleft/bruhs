@@ -1310,7 +1310,8 @@ describe("what a specimen may not do to the page around it", { skip }, () => {
     for (const route of ["/overlays", "/feedback"]) {
       await desk.open(route);
       const got = JSON.parse(await desk.run(OVER("[data-demo-preview]")));
-      if (route === "/overlays") assert.ok(got.layered >= 2, `only ${got.layered} things in a demo of ${route} carry a layer`);
+      // The tooltip. The page's menus are real popovers now, which the browser lifts above everything by itself.
+      if (route === "/overlays") assert.ok(got.layered >= 1, `nothing in a demo of ${route} carries a layer`);
       assert.deepEqual(got.over, [], `${route}: a demo's ${got.over.join(", ")} passed over the header`);
     }
   });

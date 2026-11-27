@@ -108,9 +108,10 @@ export async function launch({ args = [] } = {}) {
     /**
      * Opens a path of the site and waits for it to load.
      * `width`, `height`; `touch` for a phone; `storage` to seed localStorage; `clipboard: "refuse"` for a browser
-     * that won't copy; `script: false` to turn JavaScript off; `block` for URL patterns that fail to load.
+     * that won't copy; `script: false` to turn JavaScript off; `block` for URL patterns that fail to load; `boot` for
+     * script that runs before the page's own, such as one that takes a feature away.
      */
-    async open(route, { width = 1280, height = 900, touch = false, storage, clipboard = "allow", script = true, block = [] } = {}) {
+    async open(route, { width = 1280, height = 900, touch = false, storage, clipboard = "allow", script = true, block = [], boot: before = "" } = {}) {
       for (const identifier of scripts) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
       scripts = [];
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: touch });
@@ -122,6 +123,7 @@ export async function launch({ args = [] } = {}) {
         clipboard === "refuse"
           ? "Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('refused')), write: () => Promise.reject(new Error('refused')) } });"
           : "Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text) => { window.__copied.push(text); return Promise.resolve(); }, write: async (items) => { for (const item of items) window.__copied.push(await (await item.getType('text/plain')).text()); } } });",
+        before,
         storage ? `try { if (!sessionStorage.getItem('__seeded')) { ${Object.entries(storage).map(([key, value]) => `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)});`).join(" ")} sessionStorage.setItem('__seeded', '1'); } } catch {}` : "",
       ].join("\n");
       scripts.push((await send("Page.addScriptToEvaluateOnNewDocument", { source: boot })).identifier);

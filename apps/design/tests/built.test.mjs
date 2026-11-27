@@ -183,6 +183,34 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     for (const toast of toasts) assert.match(toast, /<p>[^<]+<\/p>/, toast.slice(0, 80));
   });
 
+  test("/overlays has two menus that open: one of actions, and one with a row that is the choice made", () => {
+    const shown = demos(html("/overlays")).filter((demo) => / popover class="popover/.test(demo.code));
+    assert.equal(shown.length, 2);
+    for (const demo of shown) {
+      // A button opens it and says what it opens. Each row that can be used closes it.
+      const id = demo.code.match(/<div id="([a-z-]+)" popover class="popover w-64" role="menu" aria-label="[^"]+">/)?.[1];
+      assert.ok(id, demo.code.slice(0, 120));
+      assert.match(demo.code, new RegExp(`<button type="button" class="btn btn-soft pr-2" popovertarget="${id}" aria-haspopup="menu">`));
+      const rows = demo.code.match(/<button type="button" class="[^"]*\bmenu-item\b[^"]*" role="menuitem(?:radio)?"[^>]*>/g) ?? [];
+      assert.ok(rows.length >= 4, `${id} has ${rows.length} rows`);
+      for (const row of rows) assert.ok(/\s(?:disabled|aria-disabled="true")/.test(row) || row.includes(`popovertarget="${id}" popovertargetaction="hide"`), `${row} neither closes its menu nor is disabled`);
+      assert.ok(rows.some((row) => /\s(?:disabled|aria-disabled="true")/.test(row)), `${id} has no row that can't be used`);
+    }
+    const [actions, choice] = shown.map((demo) => demo.code);
+    assert.match(actions, /class="menu-item menu-item-danger" role="menuitem"/);
+    assert.equal((choice.match(/role="menuitemradio" aria-checked="true"/g) ?? []).length, 1);
+    assert.equal((choice.match(/role="menuitemradio" aria-checked="false"/g) ?? []).length, 3);
+    // No menu is held open for show any more: the kitchen sink has one that is.
+    assert.doesNotMatch(demos(html("/overlays")).map((demo) => demo.code).join("\n"), /data-highlighted/);
+  });
+
+  test("the site loads the theme's script once, in its shell", () => {
+    const shell = read("../src/layouts/Shell.astro");
+    assert.equal((shell.match(/import "@bruhs\/theme\/script";/g) ?? []).length, 1);
+    // And no script of the site's own does what it does.
+    assert.doesNotMatch(read("../src/scripts/demos.ts"), /indeterminate = true/);
+  });
+
   test("/overlays has a command palette that a button opens, with its field, its groups, its status line and its keys", () => {
     const palette = demos(html("/overlays")).find((demo) => demo.code.includes('class="dialog palette"'));
     assert.ok(palette, "no demo holds a palette");

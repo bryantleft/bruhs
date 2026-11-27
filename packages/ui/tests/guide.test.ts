@@ -387,8 +387,9 @@ test("the guide's sizes and promises are the ones the stylesheet keeps", () => {
   // With a mouse a choice ends at its words. Under a finger it is the whole row.
   assert.doesNotMatch(body("10.15 Checkbox"), /A press anywhere on the row/);
   assert.match(body("10.15 Checkbox"), /Under a finger/);
-  // No script of the theme's sets a partly chosen box yet.
+  // The theme's script shows a marked box partly chosen. Without it, a script of the app's own does.
   assert.doesNotMatch(body("10.15 Checkbox"), /so the script can find it/);
+  assert.match(body("10.15 Checkbox"), /theme's script/);
   // A radio is wrong as a group, and the group is where the mark goes.
   assert.ok(body("10.16 Radio").includes('role="radiogroup"') && body("10.16 Radio").includes('aria-invalid="true"'));
   // An icon in a link takes its own margin.
@@ -539,4 +540,20 @@ test("the readme and the changelog name the toast and the palette", () => {
   assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
   const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
   for (const name of ["toast", "toaster", "palette", "palette-field", "palette-list", "palette-heading", "palette-status", "palette-keys"]) assert.ok(names.includes(`\`${name}\``), `Changed does not say ${name} is the theme's`);
+});
+
+test("the guide says what the theme's script does to tabs, a menu, a dialog and a marked box, and what is left without it", () => {
+  // Each sentence sits with the component it is about. The script has a section of its own as well.
+  const tabs = bodyOf("10.18 Tabs");
+  for (const text of ["`@bruhs/theme/script`", "Left, Right, Home and End", "`bruhs:select`", "`preventDefault()`"]) assert.ok(tabs.includes(text), `10.18 lacks ${text}`);
+  assert.match(tabs, /Without the script, leave `hidden` off/);
+  assert.doesNotMatch(tabs, /Choosing a tab takes script\./);
+  const menu = bodyOf("10.5 Menu, listbox and command palette");
+  for (const text of ["Up, Down, Home and End", "a letter", 'popovertargetaction="hide"', "theme's script"]) assert.ok(menu.includes(text), `10.5 lacks ${text}`);
+  // Without it the rows are still reached, and the menu still opens somewhere.
+  assert.match(menu, /Without the script, Tab moves through its rows/);
+  assert.match(menu, /middle of the window/);
+  const dialog = bodyOf("10.4 Dialog");
+  assert.ok(dialog.includes('closedby="any"'), "10.4 does not say how a dialog closes on a press outside");
+  assert.match(dialog, /theme's script/);
 });

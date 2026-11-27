@@ -1,9 +1,11 @@
 /**
- * What a demo needs to respond: a segmented control that flips its pressed item, a checkbox shown half checked, which
- * only script can set, and a table that sorts and lets a row be chosen, which are an app's to do. Nothing here is
- * part of a class.
+ * What a demo needs to respond, each of which is an app's to do: a segmented control that flips its pressed item, a
+ * menu whose pressed row becomes the choice made, and a table that sorts and lets a row be chosen. Nothing here is
+ * part of a class, and nothing here is what the theme's script does.
  */
-import { onPage } from "@/scripts/page";
+
+// A module, as every script of the site is, so its names are its own.
+export {};
 
 document.addEventListener("click", (event) => {
   const item = event.target instanceof Element ? event.target.closest("[data-demo-preview] .segmented-item") : null;
@@ -12,8 +14,12 @@ document.addEventListener("click", (event) => {
   for (const other of group.querySelectorAll(".segmented-item")) other.setAttribute("aria-pressed", String(other === item));
 });
 
-onPage(() => {
-  for (const box of document.querySelectorAll<HTMLInputElement>('[data-demo-preview] input[type="checkbox"][data-indeterminate]')) box.indeterminate = true;
+/** A menu of choices: the pressed row is checked and the others are not. The row closes the menu itself. */
+document.addEventListener("click", (event) => {
+  const row = event.target instanceof Element ? event.target.closest('[data-demo-preview] [role="menuitemradio"]') : null;
+  const menu = row?.closest('[role="menu"]');
+  if (!row || !menu) return;
+  for (const other of menu.querySelectorAll('[role="menuitemradio"]')) other.setAttribute("aria-checked", String(other === row));
 });
 
 /** A heading that sorts. The page reorders the rows and says which way, as an app would: the class only draws the arrow. */

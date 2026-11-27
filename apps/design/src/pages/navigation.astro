@@ -12,7 +12,7 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
     <Fragment slot="lead">
       Ways through a page and between pages.
       A link, a breadcrumb and a disclosure are each a class on the native element, and need no script.
-      Tabs that swap a panel need a little.
+      Tabs that swap a panel take the theme's.
     </Fragment>
 
     <Section id="link">
@@ -46,7 +46,7 @@ const p = "mb-6 max-w-[65ch] text-body text-pretty text-fg-secondary";
       <p class={p}>
         Put <code class="code-inline">tabs</code> on the list and <code class="code-inline">tab</code> on each tab.
         Tabs that swap a panel are buttons. The chosen one says <code class="code-inline">aria-selected="true"</code>, and a panel that is not shown is <code class="code-inline">hidden</code>.
-        Choosing a tab takes script. Without it, leave <code class="code-inline">hidden</code> off and every panel shows.
+        The theme's script chooses a tab on a press, and on Left, Right, Home and End. Without it, leave <code class="code-inline">hidden</code> off and every panel shows.
       </p>
       <Demo
         previewClass="block"
