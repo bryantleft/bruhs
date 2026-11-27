@@ -87,7 +87,7 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
     >
       <div className="p-6">
         <div className="flex items-start gap-3">
-          <span className="rounded-grape bg-lychee-500/15 text-lychee-300 flex size-9 shrink-0 items-center justify-center">
+          <span className="tone-critical rounded-grape flex size-9 shrink-0 items-center justify-center bg-(--tone-soft) text-(--tone-ink)">
             <span className="icon-warning" />
           </span>
           <div className="min-w-0 flex-1">
@@ -114,10 +114,7 @@ export function DeleteDialog({ target, onClose, onTrashed }: Props) {
         </div>
 
         {error && (
-          <p
-            role="alert"
-            className="text-body-sm rounded-grape bg-lychee-500/10 text-lychee-200 ring-lychee-500/20 mt-4 px-3 py-2 ring-1 ring-inset"
-          >
+          <p role="alert" className="alert tone-critical mt-4">
             {error}
           </p>
         )}

@@ -69,10 +69,10 @@ describe("the icon set", () => {
         ),
       ].map((match) => match[1]),
     );
-    // The nine the web app shows: its header, its banners, the path above the map, the hint and the two buttons.
+    // The eight the web app shows: its header, its alerts, the way up above the map, the hint and the two buttons.
+    // The carets between the folders of the trail are the breadcrumb class's own, so none is written.
     for (const name of [
       "arrow-elbow-left-up",
-      "caret-right",
       "hard-drive",
       "info",
       "magnifying-glass",
@@ -314,10 +314,11 @@ describe("a banner on the web app's page", () => {
       message: "The scanner could not start.",
     });
     assert.match(failed, /The scanner could not start\./);
-    // The ink is set on what holds the icon. An icon is no SVG, so a rule that reaches for one colours nothing.
+    // It is the theme's alert, which gives its icon the tone's ink. An icon is no SVG, so a rule that reaches for
+    // one colours nothing.
     assert.match(
       failed,
-      /<span class="[^"]*\btext-lychee-400\b[^"]*"><span class="icon-warning"><\/span><\/span>/,
+      /<div role="alert" class="alert tone-critical[^"]*"><span class="icon-warning"><\/span><p>/,
     );
     assert.doesNotMatch(failed, /_svg\]/);
   });

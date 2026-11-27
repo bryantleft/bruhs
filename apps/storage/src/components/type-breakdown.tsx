@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { type CSSProperties, useMemo } from "react";
 import { CATEGORY_LABEL, CATEGORY_VAR, formatBytes } from "~/lib/format";
 import { aggregateByCategory } from "~/lib/tree-utils";
 import type { TreeNode } from "~/lib/types";
@@ -35,15 +35,21 @@ export function TypeBreakdown({ node }: { node: TreeNode }) {
                   </span>
                 </div>
               </div>
-              <div className="rounded-orb bg-longan-800 mt-1.5 h-1.5 overflow-hidden">
-                <div
-                  className="rounded-orb h-full"
-                  style={{
-                    width: `${pct}%`,
-                    background: `var(${CATEGORY_VAR[r.category]})`,
-                  }}
-                />
-              </div>
+              {/* The theme's meter, filled in the kind's own color. */}
+              <meter
+                className="meter mt-1.5"
+                min={0}
+                max={100}
+                value={Math.round(pct)}
+                aria-label={`${CATEGORY_LABEL[r.category]}, ${pct.toFixed(0)}% of this folder`}
+                style={
+                  {
+                    "--tone-ink": `var(${CATEGORY_VAR[r.category]})`,
+                  } as CSSProperties
+                }
+              >
+                {pct.toFixed(0)}%
+              </meter>
             </li>
           );
         })}

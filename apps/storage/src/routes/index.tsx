@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { DeleteDialog } from "~/components/delete-dialog";
 import { LargestFiles } from "~/components/largest-files";
 import { ScanControls } from "~/components/scan-controls";
@@ -25,7 +25,7 @@ function Home() {
     <div className="bg-longan-950 isolate flex h-dvh flex-col">
       <header className="border-longan-800/70 flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-b px-6 py-4">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-grape bg-blueberry-500/15 text-blueberry-300 flex size-7 items-center justify-center">
+          <span className="tone-blueberry rounded-grape flex size-7 items-center justify-center bg-(--tone-soft) text-(--tone-ink)">
             <span className="icon-hard-drive" />
           </span>
           <div>
@@ -43,10 +43,15 @@ function Home() {
         </div>
       </header>
 
+      {/* Across the page, edge to edge: the alert keeps its tint and its ring, and gives up its corners. */}
       {state.status === "error" && (
-        <Banner tone="danger" icon={<span className="icon-warning" />}>
-          {state.message}
-        </Banner>
+        <div
+          role="alert"
+          className="alert tone-critical shrink-0 rounded-none px-6"
+        >
+          <span className="icon-warning" />
+          <p>{state.message}</p>
+        </div>
       )}
 
       {state.status === "done" ? (
@@ -105,17 +110,21 @@ function ScanView({ result }: { result: ResultEvent }) {
     <>
       <StatStrip summary={summary} />
       {needsFda && (
-        <Banner tone="warning" icon={<span className="icon-shield-warning" />}>
-          <span className="tabular-nums">
-            {summary.errors.toLocaleString()}
-          </span>{" "}
-          folders were skipped (permission denied). To scan everything, grant{" "}
-          <strong className="text-durian-50 font-medium">
-            Full Disk Access
-          </strong>{" "}
-          to your terminal in System Settings → Privacy &amp; Security, then
-          rescan.
-        </Banner>
+        <div
+          role="status"
+          className="alert tone-warning shrink-0 rounded-none px-6"
+        >
+          <span className="icon-shield-warning" />
+          <p>
+            <span className="tabular-nums">
+              {summary.errors.toLocaleString()}
+            </span>{" "}
+            folders were skipped (permission denied). To scan everything, grant{" "}
+            <strong className="text-fg font-medium">Full Disk Access</strong> to
+            your terminal in System Settings → Privacy &amp; Security, then
+            rescan.
+          </p>
+        </div>
       )}
 
       <main className="flex min-h-0 flex-1">
@@ -128,42 +137,37 @@ function ScanView({ result }: { result: ResultEvent }) {
                 onClick={() => breadcrumbTo(stack.length - 2)}
                 aria-label="Go up one level"
                 title="Go up one level"
-                className="rounded-grape text-rambutan-400 hover:bg-longan-800 hover:text-rambutan-100 flex size-7 shrink-0 items-center justify-center"
+                className="btn btn-ghost btn-sm btn-icon"
               >
                 <span className="icon-arrow-elbow-left-up" />
               </button>
             )}
+            {/* The theme's breadcrumb: it draws the carets and cuts a long name. Where the map stands is plain text. */}
             <nav
               aria-label="Folder path"
-              className="text-code flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto"
+              className="min-w-0 flex-1 overflow-x-auto"
             >
-              {stack.map((p, i) => {
-                const node = findByPath(tree, p);
-                const label =
-                  i === 0
-                    ? node?.path || "/"
-                    : node?.name || p.split("/").pop();
-                const isLast = i === stack.length - 1;
-                return (
-                  <span key={p} className="flex shrink-0 items-center gap-0.5">
-                    {i > 0 && (
-                      <span className="icon-caret-right text-rambutan-700 size-3.5" />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => breadcrumbTo(i)}
-                      aria-current={isLast ? "location" : undefined}
-                      className={`rounded-seed max-w-[15rem] truncate px-1.5 py-1 ${
-                        isLast
-                          ? "bg-blueberry-500/15 text-blueberry-200"
-                          : "text-rambutan-400 hover:bg-longan-800 hover:text-rambutan-100"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  </span>
-                );
-              })}
+              {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops a list's role once its markers are styled away */}
+              <ol role="list" className="breadcrumb text-code flex-nowrap">
+                {stack.map((p, i) => {
+                  const node = findByPath(tree, p);
+                  const label =
+                    i === 0
+                      ? node?.path || "/"
+                      : node?.name || p.split("/").pop();
+                  return (
+                    <li key={p}>
+                      {i === stack.length - 1 ? (
+                        <span aria-current="location">{label}</span>
+                      ) : (
+                        <button type="button" onClick={() => breadcrumbTo(i)}>
+                          {label}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
             </nav>
             <span className="text-code text-rambutan-400 shrink-0 tabular-nums">
               {formatBytes(current.size)}
@@ -188,9 +192,9 @@ function ScanView({ result }: { result: ResultEvent }) {
               onTrash={() => setDeleteTarget(selected)}
             />
           ) : (
-            <div className="surface-well text-body-sm text-rambutan-400 flex shrink-0 items-start gap-2 p-3">
-              <span className="icon-info text-rambutan-500 mt-0.5" />
-              <p className="text-pretty">
+            <div className="alert shrink-0">
+              <span className="icon-info" />
+              <p>
                 Click a block to inspect or delete it. Double-click a folder to
                 zoom in.
               </p>
@@ -226,7 +230,7 @@ function StatStrip({ summary }: { summary: ScanSummary }) {
       <Stat
         label="Scan time"
         value={`${summary.elapsedMs.toLocaleString()} ms`}
-        badge={summary.engine}
+        badge={summary.engine === "bulk" ? "Bulk" : "Standard"}
       />
     </div>
   );
@@ -247,11 +251,7 @@ function Stat({
     <div className="px-6 py-3.5 first:pl-6 sm:px-6">
       <div className="flex items-center gap-2">
         <p className="text-eyebrow text-rambutan-500 truncate">{label}</p>
-        {badge && (
-          <span className="text-eyebrow rounded-seed bg-longan-800 text-rambutan-400 px-1.5 py-0.5">
-            {badge}
-          </span>
-        )}
+        {badge && <span className="badge -my-0.5">{badge}</span>}
       </div>
       <p
         className={`text-h2 mt-1 tabular-nums ${
@@ -260,32 +260,6 @@ function Stat({
       >
         {value}
       </p>
-    </div>
-  );
-}
-
-function Banner({
-  tone,
-  icon,
-  children,
-}: {
-  tone: "danger" | "warning";
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  const styles =
-    tone === "danger"
-      ? "bg-lychee-500/10 text-lychee-100 ring-lychee-500/20"
-      : "bg-durian-500/10 text-durian-100 ring-durian-500/20";
-  // The ink goes on what holds the icon, which is a flex box so the icon sits on no line of text.
-  const ink = tone === "danger" ? "text-lychee-400" : "text-durian-400";
-  return (
-    <div
-      role={tone === "danger" ? "alert" : "status"}
-      className={`text-body-sm flex shrink-0 items-start gap-2.5 px-6 py-2.5 ring-1 ring-inset ${styles}`}
-    >
-      <span className={`mt-0.5 flex ${ink}`}>{icon}</span>
-      <p className="text-pretty">{children}</p>
     </div>
   );
 }
@@ -351,7 +325,7 @@ function EmptyState({
 }) {
   return (
     <div className="empty-state size-full">
-      <span className="rounded-mango bg-blueberry-500/10 text-blueberry-300 ring-blueberry-500/20 flex size-14 items-center justify-center ring-1">
+      <span className="tone-blueberry rounded-mango flex size-14 items-center justify-center bg-(--tone-soft) text-(--tone-ink) ring-1 ring-(--tone-ring)">
         <span className="icon-hard-drive/24" />
       </span>
       <h2 className="text-h3 text-rambutan-100 mt-3 text-balance">
