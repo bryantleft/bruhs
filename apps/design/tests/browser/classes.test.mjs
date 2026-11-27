@@ -920,3 +920,160 @@ describe("alert, progress, meter and skeleton, in a browser", { skip }, () => {
     assert.notEqual(got.fill, "rgba(0, 0, 0, 0)");
   });
 });
+
+describe("the sheet and what newer browsers add, in a browser", { skip }, () => {
+  /** @type {NonNullable<Awaited<ReturnType<typeof launch>>>} */
+  let desk;
+  before(async () => {
+    desk = await launch();
+  });
+  after(() => desk?.close());
+
+  const reduced = (on) => desk.send("Emulation.setEmulatedMedia", { media: "", features: on ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [] });
+  const still = (expression) => desk.until(`(${expression}).getAnimations({ subtree: true }).length === 0`);
+  /** The edges of a box against the window. */
+  const BOX = `((found) => { const r = found.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; })`;
+
+  test("a sheet opens at the foot of a phone's window, as wide as it, and Escape closes it and gives focus back", async () => {
+    await desk.open("/overlays", { width: 390, height: 844 });
+    await desk.run(`document.querySelector('[data-demo-preview] button[onclick*="share"]').focus()`);
+    await desk.key("Enter");
+    await desk.until(`document.getElementById("share").open`);
+    await still(`document.getElementById("share")`);
+    const got = JSON.parse(await desk.run(`JSON.stringify((() => { const sheet = document.getElementById("share"); const style = getComputedStyle(sheet); return { box: ${BOX}(sheet), window: [innerWidth, innerHeight], corners: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius], modal: sheet.matches(":modal"), inside: sheet.contains(document.activeElement) }; })())`));
+    assert.deepEqual([got.box.left, got.box.width], [0, got.window[0]]);
+    assert.ok(Math.abs(got.box.bottom - got.window[1]) < 0.5, `the sheet ends at ${got.box.bottom} in a window ${got.window[1]} tall`);
+    assert.deepEqual(got.corners, ["22px", "22px", "0px", "0px"]);
+    assert.equal(got.modal, true);
+    assert.equal(got.inside, true, "focus did not move into the sheet");
+    await desk.key("Escape");
+    await desk.until(`!document.getElementById("share").open`);
+    assert.equal(await desk.run(`document.activeElement === document.querySelector('[data-demo-preview] button[onclick*="share"]')`), true, "focus did not go back to the button");
+  });
+
+  test("a sheet that holds more than the window stops short of the window's top, and scrolls", async () => {
+    await desk.open("/overlays", { width: 390, height: 844 });
+    await reduced(true);
+    try {
+      const got = JSON.parse(
+        await desk.run(`(() => { const sheet = document.createElement("dialog"); sheet.className = "sheet"; sheet.setAttribute("aria-label", "Probe"); sheet.innerHTML = '<div style="height:2000px">Tall</div>'; document.body.append(sheet); sheet.showModal(); const out = { box: ${BOX}(sheet), scrolls: sheet.scrollHeight > sheet.clientHeight, overflow: getComputedStyle(sheet).overflowY }; sheet.close(); sheet.remove(); return JSON.stringify(out); })()`),
+      );
+      assert.ok(got.box.top >= 31.5, `a tall sheet starts ${got.box.top}px from the window's top`);
+      assert.ok(Math.abs(got.box.bottom - 844) < 0.5);
+      assert.equal(got.scrolls, true);
+      assert.equal(got.overflow, "auto");
+    } finally {
+      await reduced(false);
+    }
+  });
+
+  /** The mark under a list's chosen tab: where it is drawn, and its edges against the chosen tab's. */
+  const MARK = `((list) => {
+    const chosen = list.querySelector('[aria-selected="true"], [aria-current]:not([aria-current="false"])');
+    const tab = chosen.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    const own = getComputedStyle(chosen, "::after");
+    if (own.content !== "none") return { on: "tab", left: tab.left, right: tab.right, tab: [tab.left, tab.right] };
+    const slid = getComputedStyle(list, "::after");
+    return { on: slid.content === "none" ? "nothing" : "list", left: box.left + list.clientLeft + parseFloat(slid.left), right: box.right - list.clientLeft - parseFloat(slid.right), tab: [tab.left, tab.right], thick: slid.borderBottomWidth };
+  })`;
+  const LIST = `document.querySelector('[data-page-main] [data-demo-preview] [role="tablist"]')`;
+
+  test("where a browser can tie one thing to another, the list draws the chosen tab's mark, and it slides to the next tab chosen", async () => {
+    await desk.open("/navigation");
+    assert.equal(await desk.run(`CSS.supports("anchor-scope: --a")`), true, "this Chrome can't anchor: the test proves nothing here");
+    const first = JSON.parse(await desk.run(`JSON.stringify(${MARK}(${LIST}))`));
+    assert.equal(first.on, "list");
+    assert.equal(first.thick, "2px");
+    assert.ok(Math.abs(first.left - first.tab[0]) < 0.5 && Math.abs(first.right - first.tab[1]) < 0.5, `the mark runs ${first.left} to ${first.right} under a tab at ${first.tab}`);
+    // Choose the third tab, as a script would. Part-way there the mark is between the two.
+    const moving = JSON.parse(
+      await desk.run(`(async () => { const list = ${LIST}; const tabs = [...list.querySelectorAll('[role="tab"]')]; tabs[0].setAttribute("aria-selected", "false"); tabs[2].setAttribute("aria-selected", "true"); await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); const running = list.getAnimations({ subtree: true }).filter((animation) => animation.effect.pseudoElement === "::after").map((animation) => animation.transitionProperty); await new Promise((done) => setTimeout(done, 90)); return JSON.stringify({ running, mid: ${MARK}(list) }); })()`),
+    );
+    assert.deepEqual(moving.running.toSorted(), ["left", "right"]);
+    assert.ok(moving.mid.left > first.left + 1 && moving.mid.left < moving.mid.tab[0] - 1, `90ms in, the mark starts at ${moving.mid.left}, between ${first.left} and ${moving.mid.tab[0]}`);
+    await still(LIST);
+    const rest = JSON.parse(await desk.run(`JSON.stringify(${MARK}(${LIST}))`));
+    assert.ok(Math.abs(rest.left - rest.tab[0]) < 0.5 && Math.abs(rest.right - rest.tab[1]) < 0.5, `at rest the mark runs ${rest.left} to ${rest.right} under a tab at ${rest.tab}`);
+    assert.notEqual(rest.tab[0], first.tab[0]);
+  });
+
+  test("for someone who asked for less motion the tab draws its own mark, which moves at once", async () => {
+    await reduced(true);
+    try {
+      await desk.open("/navigation");
+      const got = JSON.parse(await desk.run(`(() => { const list = ${LIST}; const before = ${MARK}(list); const tabs = [...list.querySelectorAll('[role="tab"]')]; tabs[0].setAttribute("aria-selected", "false"); tabs[2].setAttribute("aria-selected", "true"); const after = ${MARK}(list); return JSON.stringify({ before, after, running: list.getAnimations({ subtree: true }).length, listMark: getComputedStyle(list, "::after").content }); })()`));
+      assert.equal(got.before.on, "tab");
+      assert.equal(got.after.on, "tab");
+      assert.equal(got.listMark, "none");
+      assert.notEqual(got.after.left, got.before.left);
+      // Only the tab's own color eases, which is a fade.
+      assert.equal(got.running <= 2, true);
+    } finally {
+      await reduced(false);
+    }
+  });
+
+  test("a segmented control draws its raised part itself, over the pressed item, and it slides to the next item pressed", async () => {
+    await desk.open("/forms");
+    const CONTROL = `document.querySelector('[data-page-main] [data-demo-preview] .segmented')`;
+    const RAISED = `((control) => { const part = getComputedStyle(control, "::before"); const box = control.getBoundingClientRect(); const pressed = control.querySelector('[aria-pressed="true"]'); const item = pressed.getBoundingClientRect(); return { content: part.content, part: [box.left + control.clientLeft + parseFloat(part.left), box.top + control.clientTop + parseFloat(part.top), box.right - control.clientLeft - parseFloat(part.right), box.bottom - control.clientTop - parseFloat(part.bottom)].map((n) => Math.round(n * 10) / 10), item: [item.left, item.top, item.right, item.bottom].map((n) => Math.round(n * 10) / 10), own: [getComputedStyle(pressed).backgroundColor, getComputedStyle(pressed).boxShadow], fill: part.backgroundColor, radius: part.borderTopLeftRadius, itemRadius: getComputedStyle(pressed).borderTopLeftRadius }; })`;
+    const first = JSON.parse(await desk.run(`JSON.stringify(${RAISED}(${CONTROL}))`));
+    assert.equal(first.content, '""');
+    assert.deepEqual(first.part, first.item, "the raised part is not over the pressed item");
+    assert.deepEqual(first.own, ["rgba(0, 0, 0, 0)", "none"], "the pressed item still draws a raised look of its own under the sliding one");
+    assert.notEqual(first.fill, "rgba(0, 0, 0, 0)");
+    assert.equal(first.radius, first.itemRadius);
+    // Press another item with the pointer, as a person would. The page's own script moves the attribute.
+    await desk.click(`[data-page-main] [data-demo-preview] .segmented .segmented-item[aria-pressed="false"]`);
+    const running = JSON.parse(await desk.run(`JSON.stringify(${CONTROL}.getAnimations({ subtree: true }).filter((animation) => animation.effect.pseudoElement === "::before").map((animation) => animation.transitionProperty).toSorted())`));
+    assert.ok(running.includes("left") && running.includes("right"), `the raised part moved at once: ${running.join(", ") || "nothing runs"}`);
+    await still(CONTROL);
+    const rest = JSON.parse(await desk.run(`JSON.stringify(${RAISED}(${CONTROL}))`));
+    assert.deepEqual(rest.part, rest.item);
+    assert.notDeepEqual(rest.item, first.item);
+  });
+
+  test("a popover opened by its button sits 4px under it from its left edge, and flips above it at the foot of the window", async () => {
+    await desk.open("/overlays");
+    assert.equal(await desk.run(`CSS.supports("position-area: block-end")`), true, "this Chrome can't place a popover: the test proves nothing here");
+    try {
+      await desk.run(`(() => { const host = document.createElement("div"); host.id = "pop-probe"; host.innerHTML = '<button type="button" id="pop-high" class="btn btn-soft" popovertarget="pop-a" style="position:fixed;top:120px;left:200px;z-index:99">File</button><div id="pop-a" popover class="popover w-64" role="menu" aria-label="File"><button type="button" class="menu-item" role="menuitem">Rename</button><button type="button" class="menu-item" role="menuitem">Duplicate</button></div><button type="button" id="pop-low" class="btn btn-soft" popovertarget="pop-b" style="position:fixed;bottom:12px;right:12px;z-index:99">More</button><div id="pop-b" popover class="popover w-64" role="menu" aria-label="More"><button type="button" class="menu-item" role="menuitem">Rename</button><button type="button" class="menu-item" role="menuitem">Duplicate</button></div>'; document.body.append(host); })()`);
+      await desk.click("#pop-high");
+      await desk.until(`document.getElementById("pop-a").matches(":popover-open")`);
+      const high = JSON.parse(await desk.run(`JSON.stringify({ button: ${BOX}(document.getElementById("pop-high")), menu: ${BOX}(document.getElementById("pop-a")) })`));
+      assert.ok(Math.abs(high.menu.top - (high.button.bottom + 4)) < 0.6, `the menu starts at ${high.menu.top} under a button that ends at ${high.button.bottom}`);
+      assert.ok(Math.abs(high.menu.left - high.button.left) < 0.6, `the menu starts at ${high.menu.left} across, and its button at ${high.button.left}`);
+      assert.equal(high.menu.width, 256);
+      await desk.key("Escape");
+      await desk.click("#pop-low");
+      await desk.until(`document.getElementById("pop-b").matches(":popover-open")`);
+      const low = JSON.parse(await desk.run(`JSON.stringify({ button: ${BOX}(document.getElementById("pop-low")), menu: ${BOX}(document.getElementById("pop-b")), window: [innerWidth, innerHeight] })`));
+      assert.ok(Math.abs(low.menu.bottom - (low.button.top - 4)) < 0.6, `at the foot of the window the menu ends at ${low.menu.bottom} over a button that starts at ${low.button.top}`);
+      assert.ok(low.menu.right <= low.window[0] + 0.5 && low.menu.left >= 0, `the menu runs ${low.menu.left} to ${low.menu.right} in a window ${low.window[0]} wide`);
+      await desk.key("Escape");
+    } finally {
+      await desk.run(`document.getElementById("pop-probe")?.remove()`);
+    }
+  });
+
+  test("a disclosure eases open where a browser can size to auto, and opens at once for someone who asked for less motion", async () => {
+    await desk.open("/navigation");
+    assert.equal(await desk.run(`CSS.supports("interpolate-size: allow-keywords")`), true, "this Chrome can't size to auto: the test proves nothing here");
+    // Chrome lists no animation for the part that eases, so its height is read as it goes: three frames in, and at rest.
+    const OPEN = `(async () => { const details = [...document.querySelectorAll("[data-page-main] details.disclosure")].find((found) => !found.open); const frame = () => new Promise((done) => requestAnimationFrame(done)); const tall = () => details.getBoundingClientRect().height; const closed = tall(); details.querySelector("summary").click(); await frame(); await frame(); await frame(); const early = tall(); await new Promise((done) => setTimeout(done, 450)); return JSON.stringify({ closed, early, rest: tall(), open: details.open }); })()`;
+    const eased = JSON.parse(await desk.run(OPEN));
+    assert.equal(eased.open, true);
+    assert.ok(eased.rest > eased.closed + 20, `an open disclosure is ${eased.rest}px tall, and a closed one ${eased.closed}px`);
+    assert.ok(eased.early > eased.closed && eased.early < eased.rest - 1, `three frames in a disclosure is ${eased.early}px tall, on its way from ${eased.closed} to ${eased.rest}`);
+    await reduced(true);
+    try {
+      await desk.open("/navigation");
+      const still = JSON.parse(await desk.run(OPEN));
+      assert.equal(still.open, true);
+      assert.equal(still.early, still.rest, `for reduced motion a disclosure is ${still.early}px tall three frames in, and ${still.rest}px at rest`);
+    } finally {
+      await reduced(false);
+    }
+  });
+});

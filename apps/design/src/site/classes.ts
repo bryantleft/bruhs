@@ -23,6 +23,7 @@ export const CLASS_PAGES: Readonly<Record<string, string>> = Object.fromEntries(
   ...at("/forms#segmented-control", "segmented", "segmented-item"),
   ...at("/surfaces#hierarchy", "surface-panel", "surface-card", "surface-floating", "surface-modal", "surface-well", "surface-interactive"),
   ...at("/overlays#dialog", "dialog"),
+  ...at("/overlays#sheet", "sheet"),
   ...at("/overlays#menu", "popover", "menu-item", "menu-item-danger"),
   ...at("/overlays#tooltip", "tooltip"),
   ...at("/code#keys", "kbd"),

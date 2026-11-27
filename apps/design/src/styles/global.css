@@ -68,47 +68,6 @@ body:has([data-toolbar]) [data-keys-for="pages"] {
 }
 
 /*
- * The phone's sheet of pages: a dialog that sits at the foot of the screen and rises into place. The theme's dialog
- * class centres a dialog, so this is the site's own.
- */
-.sheet {
-  width: 100%;
-  max-width: none;
-  max-height: none;
-  margin: auto 0 0;
-  padding: 0 0 env(safe-area-inset-bottom);
-  border: 0;
-  border-radius: var(--radius-mango) var(--radius-mango) 0 0;
-  background-color: var(--role-surface-modal);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
-  color: var(--role-text);
-}
-
-.sheet::backdrop {
-  background-color: var(--role-scrim);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .sheet {
-    transition-property: translate, display, overlay;
-    transition-duration: var(--duration-standard);
-    transition-timing-function: var(--ease-entrance);
-    transition-behavior: allow-discrete;
-  }
-
-  .sheet:not([open]) {
-    translate: 0 100%;
-    transition-timing-function: var(--ease-exit);
-  }
-
-  @starting-style {
-    .sheet[open] {
-      translate: 0 100%;
-    }
-  }
-}
-
-/*
  * The page being read, in the sidebar. The router keeps the sidebar in place between pages, which keeps its scroll,
  * so the mark is drawn from `aria-current` alone and a script moves that one attribute.
  */

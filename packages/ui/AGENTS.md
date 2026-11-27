@@ -600,7 +600,7 @@ Use `min-h-dvh` for full viewport height.
 
 Keep touch targets at least 44px square at every breakpoint. The theme's classes do, as above.
 
-Adjust dividers when the column count changes. See section 10.25.
+Adjust dividers when the column count changes. See section 10.26.
 
 ---
 
@@ -730,6 +730,18 @@ Say the choice with a mark or a word as well, as the check does here. The tint a
 
 In a list whose focus stays in a field, such as a command palette, the row the arrow keys are on is the choice: it carries `aria-selected="true"` and takes the tint.
 
+A menu on a native popover opens from a button with `popovertarget`. The browser closes it on Escape or a press outside, and gives focus back. Tab moves through its rows.
+
+```html
+<button type="button" class="btn btn-soft" popovertarget="file-menu">File</button>
+<div id="file-menu" popover class="popover w-64" role="menu" aria-label="File">
+  <button type="button" class="menu-item" role="menuitem">Rename</button>
+  <button type="button" class="menu-item" role="menuitem">Duplicate</button>
+</div>
+```
+
+Where the browser can place one thing by another, the menu opens under the button that opened it, 4px away, and flips to the side with room near an edge. Elsewhere it opens in the middle of the window.
+
 A row that can't be used takes `aria-disabled="true"`, or `disabled` when it is a button.
 
 Add `menu-item-danger` to a destructive row. It rests in the critical color and takes the soft danger fill when highlighted. Don't color a row with a text utility instead: the critical color alone is 3.50:1 on a highlighted row in dark.
@@ -755,6 +767,8 @@ Use a segmented control to choose one of two to four views. Mark the active item
   <button type="button" class="segmented-item" aria-pressed="false">Code</button>
 </div>
 ```
+
+Where the browser can tie one thing to another, the raised part slides from the item that was pressed to the one that is. Elsewhere, and for reduced motion, it moves at once. Nothing is asked of the markup.
 
 ### 10.8 Code and keys
 
@@ -1018,6 +1032,8 @@ Tabs that are pages are links in a `nav`, and need no script. Mark the page with
 
 A count inside a tab is plain text in the tertiary color, as in `<span class="text-fg-tertiary">12</span>`. A tab that can't be chosen takes `disabled`, or `aria-disabled="true"` when it is a link.
 
+Where the browser can tie one thing to another, the line slides from the tab that was chosen to the one that is. Elsewhere, and for reduced motion, it moves at once.
+
 Use tabs for views that each fill the space under them. For two to four views of the same thing in one place, `segmented` stays the choice.
 
 ### 10.19 Breadcrumb
@@ -1061,6 +1077,8 @@ Several in a `disclosure-group` sit on hairlines. Give them one `name` and the b
   </details>
 </div>
 ```
+
+Where the browser can size a box to its contents over time, a disclosure eases open and shut. Elsewhere, and for reduced motion, it opens at once.
 
 What a disclosure holds is set in the small body type, in the secondary color, and starts under the summary's words. Don't put in one anything a person must read to go on.
 
@@ -1168,7 +1186,25 @@ A skeleton is decoration. Hide each one from a screen reader, and say "Loading" 
 
 Show a skeleton where the shape of what is coming is known. Use a `spinner` where it is not.
 
-### 10.25 Divided grid
+### 10.25 Sheet
+
+Put `sheet` on a native `dialog` in place of `dialog`. It sits at the foot of the window, as wide as it, and rises into place. Open it with `showModal()`. Escape or a form with `method="dialog"` closes it.
+
+```html
+<dialog id="share" class="sheet" aria-labelledby="share-title">
+  <form method="dialog" class="flex flex-col gap-1 p-2">
+    <h2 id="share-title" class="px-3 pt-3 pb-1 text-label text-fg-secondary">Final cut of the trip</h2>
+    <button value="link" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
+    <button value="cancel" class="btn btn-soft mt-2">Cancel</button>
+  </form>
+</dialog>
+```
+
+Use a sheet on a phone, for a short list of actions or a few settings that belong to what is under it. It is never taller than the window, and what it holds scrolls. It keeps clear of the home indicator by itself.
+
+On a wide window a sheet as wide as the window is too much. Give it a width and center it, as in `sheet sm:mx-auto sm:max-w-md`, or use `dialog` there.
+
+### 10.26 Divided grid
 
 ```html
 <ul role="list" class="grid grid-cols-3">

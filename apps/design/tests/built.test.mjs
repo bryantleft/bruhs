@@ -158,6 +158,18 @@ describe("the built site", { skip: built ? false : "there is no build in dist: r
     assert.equal((all.match(/>Loading</g) ?? []).length, 1);
   });
 
+  test("/overlays has a section for the sheet after the dialog, with a sheet that a button opens", () => {
+    const markup = html("/overlays");
+    assert.deepEqual(headings(markup).map((heading) => heading.id), ["dialog", "sheet", "menu", "tooltip", "layers"]);
+    const sheet = demos(markup).find((demo) => /<dialog\b[^>]*\sclass="sheet\b/.test(demo.code));
+    assert.ok(sheet, "no demo holds a sheet");
+    for (const text of ['onclick="share.showModal()"', '<dialog id="share" class="sheet', 'aria-labelledby="share-title"', 'id="share-title"', '<form method="dialog"']) assert.ok(sheet.code.includes(text), text);
+    // Every row in it closes it: each is a button of the form.
+    assert.ok((sheet.code.match(/<button value="[a-z]+" class="menu-item/g) ?? []).length >= 2, "the sheet holds no rows");
+    // The site's own stylesheet no longer writes the class: the page's sheet of pages is the theme's.
+    assert.match(markup, /<dialog\b[^>]*\sdata-pages-sheet\b[^>]*\sclass="sheet"/);
+  });
+
   test("/tables has a section for the table, for sorting and for choosing rows", () => {
     const markup = html("/tables");
     assert.deepEqual(headings(markup).map((heading) => heading.id), ["table", "sorting", "choosing-rows"]);

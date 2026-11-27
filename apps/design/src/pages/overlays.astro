@@ -54,6 +54,26 @@ const layers: Row[] = layerRows(tokenFile).map((layer) => {
       />
     </Section>
 
+    <Section id="sheet">
+      <p class={p}>
+        Put <code class="code-inline">sheet</code> on the dialog in place of <code class="code-inline">dialog</code>, for a phone.
+        It sits at the foot of the window, as wide as it, and rises into place. It is never taller than the window.
+        On a wide window give it a width, as here, or use <code class="code-inline">dialog</code> there.
+      </p>
+      <Demo
+        code={`<button type="button" class="btn btn-outline" onclick="share.showModal()">Share file</button>
+<dialog id="share" class="sheet sm:mx-auto sm:max-w-md" aria-labelledby="share-title">
+  <form method="dialog" class="flex flex-col gap-1 p-2">
+    <h2 id="share-title" class="px-3 pt-3 pb-1 text-label text-fg-secondary">Final cut of the trip</h2>
+    <button value="link" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
+    <button value="name" class="menu-item"><span class="icon-copy"></span>Copy name</button>
+    <button value="trash" class="menu-item menu-item-danger"><span class="icon-trash"></span>Move to Trash</button>
+    <button value="cancel" class="btn btn-soft mt-2">Cancel</button>
+  </form>
+</dialog>`}
+      />
+    </Section>
+
     <Section id="menu">
       <p class={p}>
         Use <code class="code-inline">popover</code> for the surface and <code class="code-inline">menu-item</code> for each row.

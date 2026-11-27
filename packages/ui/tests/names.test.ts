@@ -88,6 +88,13 @@ describe("the names the theme takes", () => {
     assert.deepEqual(clashes, []);
   });
 
+  test("the theme's own site has no class of its own by one of them: its phone sheet is the theme's sheet now", () => {
+    // It was left out while its `.sheet` was the one the theme took its own from.
+    const files = SOURCES.flatMap((source) => filesOf(path.join(apps, "design", source)));
+    assert.ok(files.length > 50, `only ${files.length} of the site's files were read`);
+    assert.deepEqual(files.flatMap((file) => defined(readFileSync(file, "utf8"), path.extname(file)).map((name) => `${path.relative(apps, file)}: .${name}`)), []);
+  });
+
   test("Outside's site, which has classes of its own by four of the theme's names, takes the theme without its components", () => {
     const css = readFileSync(path.join(apps, "outside-site/src/styles/global.css"), "utf8");
     assert.match(css, /^@import "@bruhs\/theme\/styles\/base\.css";$/m);

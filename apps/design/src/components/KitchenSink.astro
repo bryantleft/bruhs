@@ -156,6 +156,15 @@ const id = `sink-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-
     </div>
   </dialog>
 
+  <!-- A sheet, open and in the flow as the dialog above is: its top corners are round, and its foot is the window's. -->
+  <dialog open class="sheet static m-0 transition-none" aria-label={`Share, ${label}`}>
+    <div class="flex flex-col gap-1 p-2">
+      <p class="px-3 pt-2 pb-1 text-label text-fg-secondary">Final cut of the trip</p>
+      <button type="button" class="menu-item"><span class="icon-link-simple"></span>Copy link</button>
+      <button type="button" class="menu-item menu-item-danger"><span class="icon-trash"></span>Move to Trash</button>
+    </div>
+  </dialog>
+
   <!-- Badges: neutral, toned and outline. Then a link and a quiet one, each in words that surround it. -->
   <div class="flex flex-wrap items-center gap-2">
     <span class="badge">Draft</span>

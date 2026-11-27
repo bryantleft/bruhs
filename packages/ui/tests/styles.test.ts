@@ -296,7 +296,7 @@ describe("the theme's own styles", () => {
       assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [], [], `${file} has a hex colour`);
       assert.deepEqual(css.match(/\b(?:white|black)\b(?!-space)/g) ?? [], [], `${file} names a colour`);
     }
-    // One literal is allowed: the dialog backdrop's fallback, held to the scrim's value below.
+    // One literal is allowed: the fallback of a dialog's and a sheet's backdrop, held to the scrim's value below.
     assert.deepEqual(components.match(colourFunctions), ["oklch("]);
     assert.equal(baseLayers.match(colourFunctions), null);
   });
@@ -363,14 +363,18 @@ describe("the theme's own styles", () => {
     assert.ok(components.includes("color-mix(in oklab, var(--role-ring) var(--surface-ring), transparent)"));
     assert.ok(components.includes("--surface-ring: var(--ring-5);"));
   });
-  test("give the dialog backdrop a literal to fall back on, the scrim's own dark value", () => {
+  test("give the backdrop of a dialog and of a sheet a literal to fall back on, the scrim's own dark value", () => {
     // Where ::backdrop inherits no variables the literal is all there is, so it must not drift from the role.
     const scrim = semanticColors.scrim.dark;
     assert.ok(typeof scrim === "object" && "token" in scrim, "the scrim is no longer one colour at an alpha");
-    const fallback = components.match(/var\(--role-scrim, oklch\(([\d.]+) ([\d.]+) ([\d.]+) \/ ([\d.]+)\)\)/);
-    assert.ok(fallback, "the backdrop has no literal fallback");
+    // One rule for both, so there is one literal to keep true.
+    const fallbacks = [...components.matchAll(/var\(--role-scrim, oklch\(([\d.]+) ([\d.]+) ([\d.]+) \/ ([\d.]+)\)\)/g)];
+    assert.equal(fallbacks.length, 1, "the backdrops have no literal fallback, or more than one");
     const { l, c, h } = readTheme().colors.get(scrim.token)!.oklch;
-    assert.deepEqual(fallback.slice(1).map(Number), [l, c, h, scrim.alpha]);
+    assert.deepEqual(fallbacks[0].slice(1).map(Number), [l, c, h, scrim.alpha]);
+    assert.match(ruleOf(".dialog::backdrop,\n  .sheet::backdrop"), /background-color: var\(--role-scrim, oklch\(/);
+    // And no backdrop names the role bare.
+    assert.doesNotMatch(components, /::backdrop \{\s*background-color: var\(--role-scrim\);/);
   });
 });
 
@@ -658,6 +662,106 @@ describe("a skeleton", () => {
 
 /** The rule that strengthens a badge in a row: one list of selectors, for a menu's row and a table's. */
 const BADGE_IN_ROW = '.menu-item .badge,\n  table.table-hover tbody .badge,\n  table.table tr[aria-selected="true"] .badge';
+
+/** The body of an `@supports` block of the stylesheet, by what it asks. */
+const supporting = (query: string): string => block(components, `@supports (${query})`)?.body ?? "";
+/** Whether everything in a block sits inside one query for motion that is wanted. */
+const allInsideMotion = (body: string): boolean => {
+  const inner = block(body, "@media (prefers-reduced-motion: no-preference)");
+  return Boolean(inner) && body.replace(inner?.body ?? "", "").replace("@media (prefers-reduced-motion: no-preference) {}", "").trim() === "";
+};
+
+describe("a sheet", () => {
+  test("is a dialog at the foot of the window, as wide as it, with its top corners rounded", () => {
+    const sheet = ruleOf(".sheet");
+    for (const line of [
+      "width: 100%;",
+      "max-width: none;",
+      "margin: auto 0 0;",
+      "padding: 0 0 env(safe-area-inset-bottom);",
+      "border: 0;",
+      "border-radius: var(--radius-mango) var(--radius-mango) 0 0;",
+      "background-color: var(--role-surface-modal);",
+      "box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);",
+      "color: var(--role-text);",
+    ]) assert.ok(sheet.includes(line), line);
+  });
+  test("is never taller than the window, so its top stays in reach and what it holds scrolls", () => {
+    // The site's own had no ceiling, and held its contents to 85% of the window itself.
+    assert.ok(ruleOf(".sheet").includes("max-height: calc(100dvh - --spacing(8));"));
+    assert.doesNotMatch(ruleOf(".sheet"), /max-height: none/);
+  });
+  test("rises into place and sinks away, only for someone who has not asked for less motion", () => {
+    assert.doesNotMatch(ruleOf(".sheet"), /transition|translate/);
+    for (const selector of [".sheet", ".sheet:not([open])"]) assert.ok(insideQuery("prefers-reduced-motion: no-preference", selector), selector);
+    assert.match(components, /\.sheet \{\s*transition-property: translate, display, overlay;\s*transition-duration: var\(--duration-standard\);\s*transition-timing-function: var\(--ease-entrance\);\s*transition-behavior: allow-discrete;/);
+    assert.match(components, /\.sheet:not\(\[open\]\) \{\s*translate: 0 100%;\s*transition-timing-function: var\(--ease-exit\);/);
+    assert.match(components, /@starting-style \{\s*\.sheet\[open\] \{\s*translate: 0 100%;/);
+  });
+  test("keeps an edge in forced colors, and its focus ring", () => {
+    const rules = rulesIn(forced);
+    assert.ok(rules.some((rule) => rule.selectors.includes(".sheet") && rule.body.includes("outline: 1px solid CanvasText;")));
+    assert.ok(rules.some((rule) => rule.selectors.includes(".sheet:focus-visible") && rule.body.includes("outline: 2px solid Highlight;")));
+  });
+});
+
+describe("polish that newer browsers add", () => {
+  const PRESSED = '.segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"])';
+
+  test("the chosen tab's mark and a segmented control's raised part slide, where a browser can tie one thing to another and motion is wanted", () => {
+    const body = supporting("anchor-scope: --bruhs-on");
+    assert.ok(body, "the stylesheet asks for no anchor support");
+    assert.ok(allInsideMotion(body), "a sliding mark is written for someone who asked for less motion");
+    for (const text of [
+      ".tabs,\n      .segmented {\n        anchor-scope: --bruhs-on;",
+      "anchor-name: --bruhs-on;",
+      "left: anchor(--bruhs-on left);",
+      "right: anchor(--bruhs-on right);",
+      "transition-property: left, right;",
+      "top: anchor(--bruhs-on top);",
+      "bottom: anchor(--bruhs-on bottom);",
+      "transition-property: top, right, bottom, left;",
+      "border-bottom: 2px solid var(--role-accent);",
+      "background-color: var(--role-control-raised);",
+      "transition-duration: var(--duration-standard);",
+    ]) assert.ok(body.includes(text), text);
+  });
+  test("where the mark slides, the tab and the item give up their own, and only where one is chosen", () => {
+    const body = supporting("anchor-scope: --bruhs-on");
+    // A list with no chosen tab has no anchor: its tabs keep whatever they had.
+    assert.ok(body.includes(`.tabs:has(> ${CHOSEN_TAB}) > .tab::after {\n        content: none;`), "a tab keeps its own mark under the sliding one");
+    assert.ok(body.includes(`.segmented:has(> ${PRESSED}) > ${PRESSED} {\n        background-color: transparent;\n        box-shadow: none;`), "an item keeps its own raised look under the sliding one");
+    assert.ok(body.includes(`.tabs:has(> ${CHOSEN_TAB})::after {`) && body.includes(`.segmented:has(> ${PRESSED})::before {`));
+  });
+  test("nothing of it is written outside that question, so a browser that can't anchor draws the mark on the item, as before", () => {
+    const outside = components.replace(`@supports (anchor-scope: --bruhs-on) {${supporting("anchor-scope: --bruhs-on")}}`, "");
+    assert.ok(outside.length < components.length - 500, "the block was not found whole");
+    assert.doesNotMatch(outside, /anchor-name|anchor-scope: |anchor\(/);
+    assert.doesNotMatch(outside.slice(0, outside.indexOf("@media (forced-colors: active) {")), /\.tabs[^{]*::after|\.segmented[^{]*::before/);
+  });
+  test("in forced colors the sliding mark is the system's highlight too", () => {
+    assert.ok(rulesIn(forced).some((rule) => rule.selectors.includes(".tabs::after") && rule.body.includes("border-bottom-color: Highlight;")));
+  });
+  test("a popover opens under the button that opened it and flips near an edge, where a browser can place one thing by another", () => {
+    const body = supporting("position-area: block-end");
+    assert.ok(body, "the stylesheet asks for no way to place a popover");
+    for (const text of [".popover:popover-open {", "inset: auto;", "margin: --spacing(1) 0;", "position-area: block-end span-inline-end;", "position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;"]) assert.ok(body.includes(text), text);
+    assert.doesNotMatch(components.replace(`@supports (position-area: block-end) {${body}}`, ""), /position-area: [a-z]|position-try/);
+  });
+  test("a disclosure eases open and shut, where a browser can size to auto and motion is wanted", () => {
+    const body = supporting("interpolate-size: allow-keywords");
+    assert.ok(body, "the stylesheet asks for no way to ease to a size");
+    assert.ok(allInsideMotion(body), "a disclosure eases for someone who asked for less motion");
+    for (const text of [".disclosure {\n        interpolate-size: allow-keywords;", ".disclosure::details-content {", "block-size: 0;", "overflow: clip;", "block-size var(--duration-standard) var(--ease-standard)", "content-visibility var(--duration-standard) allow-discrete", ".disclosure[open]::details-content {\n        block-size: auto;"]) assert.ok(body.includes(text), text);
+    assert.doesNotMatch(components.replace(`@supports (interpolate-size: allow-keywords) {${body}}`, ""), /::details-content|interpolate-size/);
+  });
+  test("the three sit after the classes they polish and before the block for a finger", () => {
+    for (const query of ["anchor-scope: --bruhs-on", "position-area: block-end", "interpolate-size: allow-keywords"]) {
+      const at = components.indexOf(`@supports (${query}) {`);
+      assert.ok(at > components.indexOf("\n  table.table {") && at < components.indexOf("@media (pointer: coarse) {"), query);
+    }
+  });
+});
 
 describe("a table", () => {
   const tableRules = rulesIn(components).filter((rule) => rule.selectors.some((selector) => /\.table(?![\w])/.test(selector)));

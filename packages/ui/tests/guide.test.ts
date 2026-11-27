@@ -492,3 +492,28 @@ test("the readme and the changelog name alert, progress, meter and skeleton", ()
   const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
   for (const name of ["alert", "alert-title", "progress", "meter", "skeleton"]) assert.ok(names.includes(`\`${name}\``), `Changed does not say ${name} is the theme's`);
 });
+
+test("the sheet is a class in the guide, and the guide says what newer browsers add", () => {
+  assert.match(guide, titled("10.25 Sheet"));
+  const body = bodyOf("10.25 Sheet");
+  for (const text of ['class="sheet"', "<dialog", "showModal()", 'method="dialog"', "`dialog`", "sm:mx-auto sm:max-w-md"]) assert.ok(body.includes(text), `10.25 lacks ${text}`);
+  assert.match(body, /never taller than the window/);
+  // Where a menu on a native popover opens.
+  const menu = bodyOf("10.5 Menu, listbox and command palette");
+  for (const text of ["popovertarget=", " popover ", "under the button"]) assert.ok(menu.includes(text), `10.5 lacks ${text}`);
+  // The three things that only add polish, each where its class is described.
+  assert.match(bodyOf("10.18 Tabs"), /slides/);
+  assert.match(bodyOf("10.7 Segmented control"), /slides/);
+  assert.match(bodyOf("10.20 Disclosure"), /eases/);
+});
+
+test("the readme and the changelog name the sheet and the polish", () => {
+  assert.ok(readmeClasses.includes("`sheet`"), "the readme's classes lack sheet");
+  const lines = added080.split("\n").filter((line) => line.startsWith("- **"));
+  const at = (text: string): number => lines.findIndex((line) => line.startsWith(`- **${text}`));
+  const order = ["`skeleton`", "`sheet`", "Marks that slide", "`recipe`"].map(at);
+  assert.ok(order.every((index) => index >= 0), `a part is missing from Added: ${order.join(", ")}`);
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "Added is out of order");
+  const names = changed080.split("\n").find((line) => line.includes("names are the theme's")) ?? "";
+  assert.ok(names.includes("`sheet`"), "Changed does not say sheet is the theme's");
+});

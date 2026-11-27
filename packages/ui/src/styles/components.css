@@ -498,8 +498,12 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
     color: var(--role-text);
   }
-  /* ::backdrop inherits variables only in newer engines (Safari 17.4), so the scrim falls back to its dark value. */
-  .dialog::backdrop {
+  /*
+   * ::backdrop inherits variables only in newer engines (Safari 17.4), so the scrim falls back to its dark value.
+   * One rule for a dialog and a sheet, so there is one literal to keep true to the role.
+   */
+  .dialog::backdrop,
+  .sheet::backdrop {
     background-color: var(--role-scrim, oklch(0.18 0.01 65 / 0.7));
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -525,6 +529,41 @@
       }
       .dialog[open] {
         scale: var(--motion-pop);
+      }
+    }
+  }
+
+  /*
+   * Sheet: a native <dialog> that sits at the foot of the window, as wide as it, and rises into place. Put `sheet`
+   * on the dialog in place of `dialog`, which centers one. It is never taller than the window, so its top stays in
+   * reach and what it holds scrolls.
+   */
+  .sheet {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - --spacing(8));
+    margin: auto 0 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border: 0;
+    border-radius: var(--radius-mango) var(--radius-mango) 0 0;
+    background-color: var(--role-surface-modal);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-20), transparent);
+    color: var(--role-text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet {
+      transition-property: translate, display, overlay;
+      transition-duration: var(--duration-standard);
+      transition-timing-function: var(--ease-entrance);
+      transition-behavior: allow-discrete;
+    }
+    .sheet:not([open]) {
+      translate: 0 100%;
+      transition-timing-function: var(--ease-exit);
+    }
+    @starting-style {
+      .sheet[open] {
+        translate: 0 100%;
       }
     }
   }
@@ -1468,6 +1507,96 @@
   }
 
   /*
+   * Polish that newer browsers add and older ones leave out. The mark under the chosen tab, and the raised part of
+   * a segmented control, slide to the next choice. Each is tied to the chosen item by anchor positioning, which
+   * needs no script and no measuring. A browser without it draws the mark on the item, as above, and moves it at
+   * once. So does every browser for someone who asked for less motion.
+   */
+  @supports (anchor-scope: --bruhs-on) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tabs,
+      .segmented {
+        anchor-scope: --bruhs-on;
+      }
+      .segmented,
+      .segmented-item {
+        position: relative;
+      }
+      .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+      .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+        anchor-name: --bruhs-on;
+      }
+      /* Where one is chosen, the list draws the mark and the tab gives up its own. */
+      .tabs:has(> .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))) > .tab::after {
+        content: none;
+      }
+      .tabs:has(> .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])))::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: anchor(--bruhs-on left);
+        right: anchor(--bruhs-on right);
+        border-bottom: 2px solid var(--role-accent);
+        pointer-events: none;
+        transition-property: left, right;
+        transition-duration: var(--duration-standard);
+        transition-timing-function: var(--ease-standard);
+      }
+      .segmented:has(> .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"])) > .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+        background-color: transparent;
+        box-shadow: none;
+      }
+      .segmented:has(> .segmented-item:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]))::before {
+        content: "";
+        position: absolute;
+        top: anchor(--bruhs-on top);
+        right: anchor(--bruhs-on right);
+        bottom: anchor(--bruhs-on bottom);
+        left: anchor(--bruhs-on left);
+        border-radius: var(--radius-seed);
+        background-color: var(--role-control-raised);
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--role-ring) var(--ring-10), transparent);
+        pointer-events: none;
+        transition-property: top, right, bottom, left;
+        transition-duration: var(--duration-standard);
+        transition-timing-function: var(--ease-standard);
+      }
+    }
+  }
+
+  /*
+   * A popover opens under the button that opened it, where the browser can place one thing by another. The button
+   * is its anchor without being named. Near an edge it flips to the side with room.
+   */
+  @supports (position-area: block-end) {
+    .popover:popover-open {
+      inset: auto;
+      margin: --spacing(1) 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+
+  /* A disclosure eases open and shut where the browser can size to "auto". Elsewhere it opens at once. */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .disclosure {
+        interpolate-size: allow-keywords;
+      }
+      .disclosure::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--duration-standard) var(--ease-standard),
+          content-visibility var(--duration-standard) allow-discrete;
+      }
+      .disclosure[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  /*
    * Under a finger. A button keeps its look and takes room around it, 44px tall, that draws nothing. A row in a
    * stack grows to 44px instead: room that reached over the next row would send a press to the wrong one. A field
    * is 44px tall, and a small one is set in type a phone does not zoom the page for.
@@ -1581,6 +1710,7 @@
     .surface-modal,
     .surface-well,
     .dialog,
+    .sheet,
     .popover,
     .tooltip,
     .kbd,
@@ -1686,8 +1816,10 @@
     .tabs {
       border-bottom: 1px solid CanvasText;
     }
-    /* The mark under the chosen tab is a border, which keeps its place and takes the system's highlight. */
-    .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after {
+    /* The mark under the chosen tab is a border, which keeps its place and takes the system's highlight. So does
+     * the one that slides. */
+    .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after,
+    .tabs::after {
       border-bottom-color: Highlight;
     }
 
@@ -1714,6 +1846,7 @@
     .surface-modal:focus-visible,
     .surface-well:focus-visible,
     .dialog:focus-visible,
+    .sheet:focus-visible,
     .popover:focus-visible,
     .tooltip:focus-visible,
     .kbd:focus-visible,
