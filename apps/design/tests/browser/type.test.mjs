@@ -176,7 +176,8 @@ describe("type, in a browser", { skip }, () => {
   });
 
   test("a page of Latin text and a key sign fetches no extended file", async () => {
-    await desk.open("/colors");
+    // The Command sign is drawn on a Mac: elsewhere the header says Ctrl, which is Latin text.
+    await desk.open("/colors", { boot: "Object.defineProperty(Navigator.prototype, 'platform', { configurable: true, get: () => 'MacIntel' });" });
     await desk.run("document.fonts.ready");
     assert.ok(await desk.run(`document.querySelector('[data-header]').textContent.includes('\\u2318')`), "the header shows no key sign, so this proves nothing");
     const fetched = await fontsFetched();
