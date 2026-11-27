@@ -64,9 +64,14 @@ describe("the model palette", () => {
 
   test("the settings' box and its field are the theme's classes", async () => {
     const settings = await render("/app/components/settings.tsx", "default", {});
-    assert.match(settings, /<label class="choice"><input[^>]*\stype="checkbox"[^>]*\sclass="checkbox"[^>]*\/?><span[^>]*>Remember keys on this device<\/span><\/label>/);
+    assert.match(settings, /<label class="choice [^"]*"><input[^>]*\stype="checkbox"[^>]*\sclass="checkbox"[^>]*\/?><span[^>]*>Remember keys on this device<\/span><\/label>/);
     assert.match(settings, /<div class="field">/);
     assert.doesNotMatch(settings, /accent-persimmon/);
+    // The panel keeps its own small, quiet type on the classes: its three labels are set alike, as they were.
+    const small = "text-label-sm text-fg-secondary";
+    assert.match(settings, new RegExp(`<legend class="${small} mb-2">Model</legend>`));
+    assert.match(settings, new RegExp(`<label for="[^"]*" class="${small}">API key \\(`));
+    assert.match(settings, new RegExp(`<label class="choice ${small}">`));
   });
 });
 

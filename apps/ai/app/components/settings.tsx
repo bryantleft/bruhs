@@ -58,7 +58,7 @@ export default function Settings() {
         )}
       >
         <fieldset className="mb-4">
-          <legend className="text-label-sm text-rambutan-400 mb-2">
+          <legend className="text-label-sm text-fg-secondary mb-2">
             Model
           </legend>
           <div className="space-y-1">
@@ -98,8 +98,11 @@ function ApiKeyField({ model }: { model: Model }) {
   const isSaved = savedKey !== undefined;
 
   return (
+    // The panel is a small one. Its labels keep its own small, quiet type, as the list's above does.
     <div className="field">
-      <label htmlFor={inputId}>API key ({model.provider})</label>
+      <label htmlFor={inputId} className="text-label-sm text-fg-secondary">
+        API key ({model.provider})
+      </label>
       <div className="relative w-full">
         <input
           id={inputId}
@@ -137,7 +140,7 @@ function ApiKeyField({ model }: { model: Model }) {
           )}
         </div>
       </div>
-      <label className="choice">
+      <label className="choice text-label-sm text-fg-secondary">
         <input
           id={rememberId}
           type="checkbox"
