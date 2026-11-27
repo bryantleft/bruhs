@@ -57,7 +57,9 @@ import PithCore
         // icons go by the places' rule, and finding the places asks LaunchServices for a few apps.
         Icons.prepare()
         NSApp.setActivationPolicy(.accessory)
-        BruhsFonts.register()
+        // Monaspace ships inside the app next to the disk map. Every type role follows the View menu's text size.
+        BruhsFonts.register(folder: Bundle.main.resourceURL?.appendingPathComponent("web/fonts"))
+        BruhsType.scale = { TextSize.shared.size($0) }
         NSApp.mainMenu = makeMainMenu()
         // The permission question is the one update window nobody asked for, at a launch, so it comes forward without
         // taking focus from whatever the person is doing.

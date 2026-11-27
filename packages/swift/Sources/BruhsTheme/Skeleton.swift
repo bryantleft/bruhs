@@ -2,13 +2,19 @@ import AppKit
 import SwiftUI
 
 /// A decorative placeholder. The containing view supplies the real loading message once, outside these shapes.
-struct BruhsSkeleton: View {
+public struct BruhsSkeleton: View {
     var width: CGFloat?
-    var height: CGFloat = 12
-    var radius: CGFloat = 3
+    var height: CGFloat
+    var radius: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
+    public init(width: CGFloat? = nil, height: CGFloat = 12, radius: CGFloat = 3) {
+        self.width = width
+        self.height = height
+        self.radius = radius
+    }
+
+    public var body: some View {
         SkeletonSurface(radius: radius, animates: !reduceMotion)
             .frame(width: width, height: height)
             .allowsHitTesting(false)
@@ -25,13 +31,13 @@ private struct SkeletonSurface: NSViewRepresentable {
 }
 
 /// Core Animation fades the highlight without waking SwiftUI for every frame of a long disk scan.
-final class SkeletonView: NSView {
+public final class SkeletonView: NSView {
     private let highlight = CALayer()
     private var animates: Bool
     private static let epoch = CACurrentMediaTime()
-    static let pulseKey = "skeleton-pulse"
+    public static let pulseKey = "skeleton-pulse"
 
-    init(radius: CGFloat, animates: Bool) {
+    public init(radius: CGFloat, animates: Bool) {
         self.animates = animates
         super.init(frame: .zero)
         wantsLayer = true
@@ -45,7 +51,7 @@ final class SkeletonView: NSView {
 
     required init?(coder: NSCoder) { fatalError("SkeletonView is created in code") }
 
-    override func layout() {
+    override public func layout() {
         super.layout()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -53,17 +59,17 @@ final class SkeletonView: NSView {
         CATransaction.commit()
     }
 
-    override func viewDidMoveToWindow() {
+    override public func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         updatePulse()
     }
 
-    override func viewDidChangeEffectiveAppearance() {
+    override public func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         paint()
     }
 
-    func setAnimates(_ value: Bool) {
+    public func setAnimates(_ value: Bool) {
         guard value != animates else { return }
         animates = value
         updatePulse()

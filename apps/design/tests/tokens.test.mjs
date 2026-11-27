@@ -7,7 +7,7 @@ import { allTokens, brandRows, durationRows, easeRows, fontRows, layerRows, radi
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const file = JSON.parse(read("../../../packages/ui/src/lib/tokens.json"));
-const swift = read("../../storage/native/Sources/Pith/Theme/BruhsTokens.swift");
+const swift = read("../../../packages/swift/Sources/BruhsTheme/BruhsTokens.swift");
 const named = (rows, name) => rows.find((row) => row.name === name);
 
 test("a palette color copies in five formats", () => {
