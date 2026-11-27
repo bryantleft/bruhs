@@ -1,7 +1,7 @@
 /**
- * A page's card for a shared link: a 1200 by 630 PNG with the Bruh, the page's name and its line, and a band of
- * color along the foot. Drawn at build time with no browser. It takes everything it needs as arguments and imports
- * nothing from Astro, so the shared brand generator of project 5 can take it over.
+ * A card for a shared link: a 1200 by 630 PNG with the Bruh, a name and a line, and a band of color along the foot.
+ * Drawn at build time with no browser. The design site draws one for each page with it, and `bruhs-theme-brand`
+ * draws one for an app. It needs `satori` and `@resvg/resvg-js`, which the package names as optional peers.
  */
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";

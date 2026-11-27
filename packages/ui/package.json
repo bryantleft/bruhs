@@ -40,6 +40,7 @@
     "./styles/*": "./src/styles/*",
     "./logo": "./src/lib/logo.ts",
     "./brand": "./src/lib/brand.ts",
+    "./brand/card": "./src/lib/brand-card.ts",
     "./dither": "./src/lib/dither.ts",
     "./oklch": "./src/lib/oklch.ts",
     "./semantic": "./src/lib/semantic.ts",
@@ -65,10 +66,24 @@
   },
   "devDependencies": {
     "@phosphor-icons/core": "2.1.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/cli": "^4.3.4",
     "@types/node": "26.6.6",
+    "satori": "^0.63.2",
     "tailwindcss": "^4.3.4",
     "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2"
+  },
+  "peerDependenciesMeta": {
+    "@resvg/resvg-js": {
+      "optional": true
+    },
+    "satori": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"

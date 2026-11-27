@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { bruhGeometry } from "@bruhs/theme/logo";
+import { bruhSvg } from "@bruhs/theme/brand";
 import type { APIRoute } from "astro";
-import { type CardFonts, renderCard } from "@/site/card";
+import { type CardFonts, renderCard } from "@bruhs/theme/brand/card";
 import { tokenFile } from "@/site/load";
 import { type PageEntry, pages } from "@/site/pages";
 import { scales } from "@/site/tokens";
@@ -26,9 +26,7 @@ let fonts: Promise<CardFonts> | undefined;
 const font = (family: string): Promise<Buffer> => readFile(path.resolve(process.cwd(), "node_modules/@bruhs/theme/fonts", `Monaspace${family}Variable.woff`));
 const loadFonts = (): Promise<CardFonts> => (fonts ??= Promise.all([font("Krypton"), font("Neon")]).then(([krypton, neon]) => ({ krypton, neon })));
 
-const { base, eye, mouth, faces, viewBox } = bruhGeometry;
-const face = faces.original;
-const bruh = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><circle cx="${base.cx}" cy="${base.cy}" r="${base.r}" fill="${hex("bruh-base")}"/><ellipse cx="${face.leftEye.x}" cy="${face.leftEye.y}" rx="${eye.rx}" ry="${eye.ry}" fill="${hex("bruh-eye")}"/><ellipse cx="${face.rightEye.x}" cy="${face.rightEye.y}" rx="${eye.rx}" ry="${eye.ry}" fill="${hex("bruh-eye")}"/><ellipse cx="${face.mouth.x}" cy="${face.mouth.y}" rx="${mouth.rx}" ry="${mouth.ry}" fill="${hex("bruh-mouth")}"/></svg>`;
+const bruh = bruhSvg();
 
 const all = scales(tokenFile);
 const persimmon = all.find((scale) => scale.key === "persimmon")?.shades.map((shade) => shade.copies.hex as string) ?? [];
