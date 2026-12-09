@@ -67,6 +67,31 @@ Local Supabase data and sessions are not imported. The migration does not remove
 
 Board reads use two party-scoped indexed queries and return twenty rows per page. Sorting and ranking currently read the private party's full membership and requested weekly scores; very large parties will need a different ranking index before expanding the product's scope. Dates retain the current phone-local daily-bucket semantics, with a common Monday 00:00 UTC week label.
 
+## Bug reports
+
+The `bugReports` table is the intake destination for
+`https://report.bruhs.dev/<project>`. The Bruhs AI repository owns the public
+form, Vercel proxy, and project slug registry. The proxy sends requests to the
+Convex HTTP action at `POST /bug-reports`. Set `REPORT_INTAKE_SECRET` on the
+same Convex deployment that receives them. Use a freshly generated secret
+(`openssl rand -hex 32`) and enter the same value in the server-side Vercel
+environment. Configure that environment's `REPORT_CONVEX_SITE_URL` with the
+deployment's HTTP Actions URL (`CONVEX_SITE_URL` in local development).
+Use separate credentials and deployments for test and production.
+
+Reports store a project slug, a submission ID, title, description, optional
+reproduction steps, optional contact email, and optional app version and
+platform. Convex supplies the creation time. A transaction deduplicates on
+project and submission ID. New reports have their own global rate limit of
+20 per minute with bursts up to 40. A replay can confirm an earlier save even
+while the rate limit is active. The Vercel proxy validates the public slug
+and drops any request properties outside the report contract.
+
+The dashboard's Data view can filter `bugReports` by project. Only team members
+with deployment access can view rows. Reports remain in the table until an
+operator deletes them. The public endpoint writes reports and exposes no
+read operation.
+
 ## Checks
 
 `pnpm check:api` runs formatting/lint, TypeScript and Convex-test cases. Convex-test uses an in-memory backend. Real local and hosted Auth/API checks and browser flows are recorded separately in [Outside's migration note](../outside/docs/convex-migration.md); these do not establish physical-device behavior. Generated client references are exported as `bruhs-api/api`; regenerate them with `pnpm --filter bruhs-api codegen` after changing functions.

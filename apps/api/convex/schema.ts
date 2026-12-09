@@ -34,6 +34,16 @@ export default defineSchema({
     .index('by_token', ['tokenHash'])
     .index('by_status', ['status'])
     .index('by_status_invited', ['status', 'invitedAt']),
+  bugReports: defineTable({
+    project: v.string(),
+    attempt: v.string(),
+    title: v.string(),
+    happened: v.string(),
+    steps: v.optional(v.string()),
+    email: v.optional(v.string()),
+    version: v.optional(v.string()),
+    platform: v.optional(v.string()),
+  }).index('by_project_attempt', ['project', 'attempt']),
   outsideParties: defineTable({ invite: v.string(), members: v.number() }).index('by_invite', ['invite']),
   // Seven daily buckets per weekly row, instead of a query per member or day.
   outsideScores: defineTable({

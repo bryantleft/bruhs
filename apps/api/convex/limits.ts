@@ -8,6 +8,7 @@ const FLOOD = { kind: 'token bucket', rate: 20, period: MINUTE, capacity: 40 } a
 
 export const rateLimiter = new RateLimiter(components.rateLimiter, {
   waitlistJoin: FLOOD,
+  bugReport: FLOOD,
   waitlistLeave: FLOOD,
   anonymousSignIn: FLOOD,
   waitlistConfirm: FLOOD,
