@@ -15,7 +15,7 @@ pnpm dev:design
 Starts the design system documentation site. Dev servers run through
 [portless](https://github.com/vercel-labs/portless), so each app is served at a stable
 named URL instead of a port: `design-bruhs.localhost`, `www-bruhs.localhost`,
-`domains-bruhs.localhost`, `ai-bruhs.localhost`, `storage-bruhs.localhost`, `outside-bruhs.localhost`. The first run
+`domains-bruhs.localhost`, `storage-bruhs.localhost`, `outside-bruhs.localhost`. The first run
 starts an HTTPS proxy (may prompt for sudo to bind port 443). Set `PORTLESS=0` before any
 `pnpm dev:*` command to bypass the proxy and use the plain port.
 
