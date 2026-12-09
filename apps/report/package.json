@@ -1,0 +1,23 @@
+{
+  "name": "bruhs-report",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bruhs-theme-fonts && portless run astro dev",
+    "build": "bruhs-theme-fonts && astro build",
+    "check": "tsc -p . && pnpm run build && node --test test/*.test.ts"
+  },
+  "portless": {
+    "name": "report-bruhs"
+  },
+  "dependencies": {
+    "@bruhs/theme": "workspace:*",
+    "@tailwindcss/vite": "4.3.4",
+    "astro": "7.4.5",
+    "tailwindcss": "4.3.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  }
+}

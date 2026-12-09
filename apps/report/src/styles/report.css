@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@bruhs/theme/styles/base.css";
+
+body {
+  min-height: 100vh;
+  background: var(--role-canvas);
+  color: var(--role-text);
+  font-family: var(--font-argon), var(--font-fallback);
+}
+.display { font-family: var(--font-krypton), var(--font-fallback); line-height: 1.1; }
+.label { color: var(--role-text-secondary); font-size: .8125rem; }
+.report-submit {
+  padding: .7rem 1rem;
+  border-radius: var(--radius-grape);
+  background: var(--role-accent-fill);
+  color: var(--role-on-accent-fill);
+  font-weight: 600;
+  cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 3px; }

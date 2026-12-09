@@ -70,7 +70,7 @@ Board reads use two party-scoped indexed queries and return twenty rows per page
 ## Bug reports
 
 The `bugReports` table is the intake destination for
-`https://report.bruhs.dev/<project>`. The Bruhs AI repository owns the public
+`https://report.bruhs.dev/<project>`. The [report app](../report/) owns the public
 form, Vercel proxy, and project slug registry. The proxy sends requests to the
 Convex HTTP action at `POST /bug-reports`. Set `REPORT_INTAKE_SECRET` on the
 same Convex deployment that receives them. Use a freshly generated secret
