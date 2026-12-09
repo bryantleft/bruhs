@@ -9,6 +9,11 @@
       "source": "/",
       "destination": "/bruhs-ai",
       "permanent": false
+    },
+    {
+      "source": "/reports/:slug([a-z0-9-]+)",
+      "destination": "/:slug",
+      "permanent": true
     }
   ],
   "headers": [
